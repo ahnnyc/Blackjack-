@@ -1961,7 +1961,7 @@ function expenseRows(){
   const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)) + (covered('ride') ? 0 : ridePrice(L)))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && S.line ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
-  if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: 'every ' + SHARK_EVERY + ' hands until you pay him back', amt: money(sharkCut()), why: 'His price for the loan. Paying him back ends it.' });
+  if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: 'every ' + SHARK_EVERY + ' hands until you pay him back', amt: money(sharkCut()), why: 'His price for the loan. Paying him back ends it, after his cut for the hands you’ve had it.' });
   return rows;
 }
 function renderExpenses(){
@@ -2039,12 +2039,12 @@ function cashierLabels(){
   else if (S.shark > 0){
     const left = Math.max(0, S.sharkNext - n);
     $('sharkNote').textContent = 'You owe him ' + money(S.shark) + '. Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of it from your chips: ' + money(sharkCut()) +
-      ', due after hand ' + S.sharkNext + ' (' + (left === 1 ? 'next hand' : left + ' hands from now') + '). If you can’t pay, he takes your stuff; with nothing to take, the game is over.';
+      ', due after hand ' + S.sharkNext + ' (' + (left === 1 ? 'next hand' : left + ' hands from now') + '). Pay him back sooner and he still takes his cut for the hands you’ve had it: ' + sharkHandsUsed() + ' so far (' + pct(sharkRate() * sharkHandsUsed() / SHARK_EVERY) + ' of what you pay back). If you can’t pay, he takes your stuff; with nothing to take, the game is over.';
   } else $('sharkNote').textContent = (S.line ? 'No room left on your credit. ' : 'You have no credit. ') + 'He lends up to ' + money(sharkMax()) + '. Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of what you owe from your chips. If you can’t pay, he takes your stuff; with nothing to take, the game is over. Owing money holds your rank back.';
   const sv = Math.floor(Number($('sharkInput').value) || 0);
-  const sb = Math.min(sv, sharkLeft()), sp = Math.min(sv, S.shark, S.bankroll);
+  const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
-  $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) : 'Pay back';
+  $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) + ' + ' + money(earlyCut(sp)) + ' cut' : 'Pay back';
   $('sharkBorrow').disabled = sb <= 0 || !cardMaxed(); $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0;
 }
 function cashErr(t){ $('cashErr').textContent = t; $('cashErr').hidden = false; }
@@ -2061,17 +2061,24 @@ function borrow(who){
   say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + ', plus a ' + money(fee) + ' fee.' : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table
 }
+// Paying the juice man back early is not free (Mike, 2026-11-28: "If I borrow for four bets and pay him back I should pay
+// for those"): on what you pay back he takes his cut for the hands you've had it since his last cut, at least one hand.
+const sharkHandsUsed = () => Math.max(1, Math.min(SHARK_EVERY, handsThisGame() - (S.sharkNext - SHARK_EVERY)));
+const earlyCut = a => cents(a * sharkRate() * sharkHandsUsed() / SHARK_EVERY);
+const sharkPayMax = () => Math.min(S.shark, Math.floor(S.bankroll / (1 + sharkRate() * sharkHandsUsed() / SHARK_EVERY)));
 function payBack(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
   const owed = who === 'card' ? S.card : S.shark;
-  const amt = cents(Math.min(v, owed, S.bankroll));
+  const amt = cents(Math.min(v, owed, who === 'shark' ? sharkPayMax() : S.bankroll));
   if (amt <= 0) return cashErr('Nothing to pay back with that amount.');
+  const early = who === 'shark' ? earlyCut(amt) : 0;
   if (who === 'card') S.card = cents(S.card - amt);
   else { S.shark = cents(S.shark - amt); if (S.shark <= 0){ S.shark = 0; S.sharkNext = 0; } }
   const before = moneyMove(-amt, who + 'pay');
+  if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCashier'));
-  say('Paid back ' + money(amt) + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
+  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
   tablesAfterHand();
 }
 

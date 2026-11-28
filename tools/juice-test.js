@@ -1,0 +1,52 @@
+// Paying the juice man back before his cut is due still costs his cut for the hands you've had the money (at least one).
+// Usage: node tools/juice-test.js [shotsdir]
+const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame };\n";
+fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
+  await p.goto('file://' + dir + '/juice-page.html'); await p.waitForTimeout(1500);
+  const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
+  const rows = () => p.$$eval('#tablesList .trow', rs => rs.map(r => r.innerText.replace(/\n+/g, ' / ')));
+  const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
+  // play one hand with a given bet (stand on everything), answering any pop-ups
+  const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
+  const playHand = async (bet) => {
+    await p.evaluate(b => { __bj.hideSheets(); const S = __bj.S; S.bet = b; __bj.render(); }, bet);
+    await p.click('#actions button:has-text("Deal")');
+    for (let i = 0; i < 300; i++) {
+      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      if (labels.some(isChip) || labels.includes('Borrow')) break;
+      if (!labels.length) { await p.waitForTimeout(40); continue; }
+      const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);
+      await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
+      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+    }
+    await p.waitForTimeout(500);
+  };
+  await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; S.settings.rules.stay = false; __bj.hideSheets(); });
+  // borrow $1,000 from the juice man (no credit yet, so he lends)
+  await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 1000; __bj.borrow('shark'); });
+  const b0 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, next: __bj.S.sharkNext, n: __bj.handsThisGame() }));
+  check('borrowed', b0.bank === 2000 && b0.owe === 1000 && b0.next === b0.n + 5, b0);
+  // two hands later, pay it all back: his cut for 2 of 5 hands is 20% x 2/5 = 8% of $1,000 = $80
+  await playHand(5); await playHand(5);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkInput').value = 1000; document.getElementById('sharkInput').dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(200);
+  const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkNote').textContent }));
+  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 cut' && /Pay him back sooner and he still takes his cut for the hands you’ve had it: 2 so far \(8% of what you pay back\)\./.test(ui.note), ui);
+  if (shots) { await p.evaluate(() => document.getElementById('sharkNote').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/juice-pay.png' }); }
+  await p.evaluate(() => __bj.payBack('shark'));
+  const a = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
+  check('earlyPayCosts', a.bank === 920 && a.owe === 0, a);
+  // borrow and pay straight back: still one hand's cut (4%)
+  await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.borrow('shark'); __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.payBack('shark'); });
+  const c = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
+  check('instantPayCostsOneHand', c.bank === 900 && c.owe === 0, c);
+  console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
+})();
