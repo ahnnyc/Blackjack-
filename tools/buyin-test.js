@@ -47,7 +47,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-1-tables.png' });
   check('tablesScreen', /^6 decks \/ \$5 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $25 to $5,000 / 🔒 Opens after 200 hands. You’ve played 140.' && /Opens after 1,000 hands\. You’ve played 140\./.test(r1[2]) && /Opens after 5,000 hands/.test(r1[3]), r1);
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '140', '');
-  check('tablesNote', /Tables open as you play: every hand counts, whatever you bet, and every \$10 you spend on things counts as a hand\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
+  check('tablesNote', /Tables open as you play: every hand counts, whatever you bet, and every \$10 you spend on things counts as a hand \(at least 10 for anything you buy\)\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // the 200th hand opens the 4-deck table, with a message
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; }); await pad(199);
   await playHand(25); await p.waitForTimeout(800);

@@ -40,11 +40,19 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   // the offer screen
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'comedy'))); await p.waitForTimeout(700);
   const t = await sheet();
-  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Used once: it doesn’t raise your rank and can’t be sold back. / • Counts as 4 hands toward opening the 4-deck table.', t);
+  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Used once: it doesn’t raise your rank and can’t be sold back. / • Counts as 10 hands toward opening the 4-deck table.', t);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-1-comedy.png' });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, bought: __bj.boughtHands(), stash: __bj.stashList().length }));
-  check('treatBought', after.bank === 960 && after.spent === 40 && after.bought === 4 && after.stash === 0, after);
+  check('treatBought', after.bank === 960 && after.spent === 40 && after.bought === 10 && after.stash === 0, after);
+  // the cigar is a drawn cigar, not the cigarette emoji, and counts as 10 hands
+  await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); }); await p.waitForTimeout(700);
+  const cg = await p.evaluate(() => ({ svg: !!document.querySelector('#fenceArt svg'), text: document.getElementById('fenceArt').textContent, body: document.getElementById('fenceText').innerText }));
+  check('cigarDrawn', cg.svg && !cg.text.includes('🚬') && /Counts as 10 hands/.test(cg.body), cg);
+  if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-4-cigar.png' });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigarbox')); }); await p.waitForTimeout(700);
+  if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-5-box.png' });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 960; });
   // the shirt says who sells it
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(700);
   const sh = await sheet();
