@@ -2417,6 +2417,21 @@ function openBank(first, leave){
 
 /* ---------- out of chips: what you can borrow ---------- */
 // Shown each time the chips run out, so the credit card and the juice man come up when they're needed.
+// What starting over would cost you, shown when the chips run out (Mike, 2026-11-28: "this reminds them what they lose"):
+// the hands played toward the next table first, then the tables opened, rank, stuff and people.
+function loseList(){
+  const out = [], n = handsPlayed(), next = TABLES.findIndex((t, i) => !tableOpen(i)), bought = boughtHands();
+  const opened = TABLES.map((t, i) => i).filter(i => i > 0 && tableOpen(i)).map(i => TABLES[i].d + '-deck');
+  out.push(n.toLocaleString('en-US') + ' hands played' + (bought ? ' (counting what you’ve bought)' : '') +
+    (next > 0 ? ': ' + (UNLOCK[next] - n).toLocaleString('en-US') + ' more opens the <b>' + deckTable(TABLES[next].d) + '</b>.' : '.'));
+  if (opened.length) out.push('The ' + andList(opened) + ' table' + (opened.length > 1 ? 's' : '') + ' you’ve opened.');
+  const r = rankNo(); if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>.');
+  const things = [...new Set(stashList().map(x => x.item))];
+  if (things.length) out.push('Your stuff: ' + esc(things.length > 4 ? things.length + ' things worth ' + money(cents(stashList().reduce((a, x) => a + (x.paid || 0), 0))) : andList(things)) + '.');
+  const p = people(), who = [p.candy && 'your eye candy', p.crew && 'your entourage'].filter(Boolean);
+  if (who.length) out.push(cap1(andList(who)) + '.');
+  return out;
+}
 function brokeAfterHand(){
   if (S.dead || S.round || S.bet || S.bankroll >= minBet()) return;
   queueSheet(() => {
@@ -2426,7 +2441,7 @@ function brokeAfterHand(){
     if (!cardMaxed()) text = 'Borrow, or leave town and start over from the beginning. You can borrow up to ' + money(cardLeft()) + ' on ' + lineName() + ', at ' + pct(cardRate()) + ' interest a day.';
     else if (sharkLeft() >= 1) text = (S.line ? 'No room left on your credit. ' : 'You have no credit yet. ') + 'A juice man will lend up to ' + money(sharkLeft()) + '. Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of what you owe from your chips. If you can’t pay, he takes your stuff; with nothing to take, the game is over.';
     else text = 'You can’t borrow any more. Sell your stuff, or leave town and start over from the beginning.';
-    fenceSheet('Out of chips', '💸', text, [btn('Leave town', () => openBank(false, true)), btn('Borrow', () => { hideSheets(); openCashier(); }, { primary:true, disabled: !canBorrow() })]);
+    fenceSheet('Out of chips', '💸', text + '<br><br>Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), [btn('Leave town', () => openBank(false, true)), btn('Borrow', () => { hideSheets(); openCashier(); }, { primary:true, disabled: !canBorrow() })]);
   });
 }
 
