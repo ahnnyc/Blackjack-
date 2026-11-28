@@ -213,7 +213,7 @@ body.still #banner.pop{animation:none}
 .btn.primary{background:var(--gold);color:#22180c;border-color:var(--gold)}
 .btn:disabled{opacity:.45;border-style:dashed;cursor:default}
 .btn.primary:disabled{background:transparent;color:var(--gold)}
-#chips{display:flex;justify-content:space-between;align-items:center;gap:6px;height:52px}
+#chips{display:flex;justify-content:flex-start;align-items:center;gap:14px;height:52px}   /* grouped from the left, so no chip sits centred over a button (Mike, 2026-11-28) */
 .chip{
   width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
   border:4px dashed rgba(255,255,255,.85);box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 0 0 3px rgba(0,0,0,.18);
