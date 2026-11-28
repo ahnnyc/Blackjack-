@@ -2688,11 +2688,16 @@ function saveLines(o){
   else out.push('No more paying for ' + what + ' (now ' + money(per) + ' a day). Pays for itself in ' + Math.ceil(o.price / per).toLocaleString('en-US') + ' days, and keeps working when you rank up.');
   return out;
 }
+// Credit offers all read the same way (Mike, 2026-11-28): the line, its interest and the cash fee in one sentence, then
+// that debt costs you perks (debt pulls your rank down, and the perks follow your rank).
+const DEBT_PERKS = 'Debt makes the casino withhold player perks.';
+const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest a day, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
 function creditLines(o){
-  if (isMarker(o.id)) return ['Borrow up to ' + tierTerms(o.limit, luxCount()) + '.', 'The more luxuries you have, the more you can borrow and the lower the rate. With a condo, a luxury car and a chef: ' + tierTerms(o.limit, 3) + '.', 'Each withdrawal costs ' + pct(CASH_FEE) + ' (at least ' + money(CASH_FEE_MIN) + ').'].concat(S.line ? ['Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + ' (' + money(S.line.limit) + ' at ' + pct(S.line.rate) + '). What you owe carries over.'] : []);
-  const out = ['Borrow up to ' + (o.limit >= 1e11 ? 'any amount' : money(o.limit)) + ', at ' + pct(o.rate) + ' interest a day on what you owe.', 'Each cash withdrawal costs ' + pct(CASH_FEE) + ' (at least ' + money(CASH_FEE_MIN) + '), added to what you owe.'];
-  if (S.line) out.push('Replaces ' + esc(S.line.name) + ' (' + (S.line.limit >= 1e11 ? 'no limit' : money(S.line.limit)) + ' at ' + pct(S.line.rate) + ' a day). What you owe carries over.');
-  else out.push('Your first credit. Without it, only the juice man lends.');
+  const out = isMarker(o.id)
+    ? [lineTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share), LUX_TIERS[luxCount()].rate), 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + ' at ' + pct(LUX_TIERS[3].rate) + ' interest a day.']
+    : [lineTerms(o.limit, o.rate)];
+  out.push(DEBT_PERKS);
+  if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
   return out;
 }
 // the offers you could get now: your rank's first, then any you skipped at lower ranks
@@ -2780,7 +2785,7 @@ function fenceOffer(o){
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
   guyOffer = true;
   const nm = esc(o.name);
-  if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), o.art, (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'A line of credit from ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
+  if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), o.art, (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
   const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? ['Used once: it doesn’t raise your rank and can’t be sold back.'] : prestigeLines(o.price);
   const next = TABLES.findIndex((t, i) => !tableOpen(i)), hh = Math.floor(o.price / SPEND_PER_HAND);
