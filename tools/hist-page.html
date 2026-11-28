@@ -45,9 +45,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #top{display:flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #ctl::before{content:"";position:absolute;top:-2px;left:-100vmax;right:-100vmax;height:2px;background:var(--rail-line)}
 #topgap{flex:1}
-#bank{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding-top:5px}   /* room for fins and spouts above the badge */   /* rank and chips on top, centered; progress, up/down and debt under them */
-#bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
-#bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
+/* The bottom panel sits on one grid (Mike, 2026-11-28: "clean and tight"): rank and progress down the left edge, chips and
+   up/down down the right edge, both lined up with the outer edges of the chips and buttons below; three chips sit
+   centred over the three buttons. */
+#bank{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;padding-top:5px}   /* room for fins and spouts above the badge */
+#bank .bank-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;min-width:0}
+#bank .bank-top .amt{margin-left:auto}   /* a very long bankroll on a narrow phone drops under the badge, still on the right */
+#bank .bank-sub{display:flex;align-items:baseline;justify-content:flex-start;gap:2px 12px;min-width:0;font-size:16px;min-height:20px}
+#bank .bank-sub #plTag{margin-left:auto}
 @media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
 @media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
@@ -80,7 +85,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 #plTag{font-size:16px;font-weight:700;white-space:nowrap;color:var(--muted)}
 #plTag.up{color:var(--good)} #plTag.down{color:var(--bad)}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-#bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
+#bank .amt{font-size:clamp(22px, 7vw, 30px);font-weight:700;line-height:1;white-space:nowrap}
 .topbtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;font-size:16px;font-weight:600;color:var(--gold)}
 
 /* table */
@@ -203,19 +208,21 @@ body.still #banner.pop{animation:none}
 #spot[disabled]{cursor:default}
 
 /* controls */
-#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:8px;position:relative;
-  background:var(--rail-felt);box-shadow:0 0 0 100vmax var(--rail-felt), inset 0 10px 14px -12px rgba(0,0,0,.6);clip-path:inset(0 -100vmax -100vmax -100vmax)}
+#ctl{border-top:2px solid transparent;padding:8px 0 calc(4px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:8px;position:relative;
+  background:var(--rail-felt);box-shadow:0 0 0 100vmax var(--rail-felt);clip-path:inset(0 -100vmax -100vmax -100vmax)}
+#ctl::after{content:"";position:absolute;top:0;left:-100vmax;right:-100vmax;height:12px;background:linear-gradient(rgba(0,0,0,.32),transparent);pointer-events:none}   /* the rail's shadow runs edge to edge, so no box shows at the gutters */
 #msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
-#actions{display:grid;grid-template-rows:52px 52px;gap:8px}
+#actions{display:grid;grid-template-rows:48px 48px;gap:8px}
+#actions .row{height:48px}
 .row{display:flex;gap:8px;height:52px}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
 .btn{min-height:46px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.18);font-size:17px;font-weight:600;padding:0 4px}
 .btn.primary{background:var(--gold);color:#22180c;border-color:var(--gold)}
 .btn:disabled{opacity:.45;border-style:dashed;cursor:default}
 .btn.primary:disabled{background:transparent;color:var(--gold)}
-#chips{display:flex;justify-content:space-between;align-items:center;gap:6px;height:52px}
+#chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-items:center;align-items:center;gap:8px;height:48px}   /* each chip centred in its own column */
 .chip{
-  width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
+  width:clamp(40px, calc((100vw - 64px) / 5), 46px);height:clamp(40px, calc((100vw - 64px) / 5), 46px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
   border:4px dashed rgba(255,255,255,.85);box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 0 0 3px rgba(0,0,0,.18);
   display:grid;place-items:center;padding:0;text-shadow:0 1px 1px rgba(0,0,0,.6)
 }
@@ -2672,13 +2679,13 @@ function saveLines(o){
   else out.push('No more paying for ' + what + ' (now ' + money(per) + ' a day). Pays for itself in ' + Math.ceil(o.price / per).toLocaleString('en-US') + ' days, and keeps working when you rank up.');
   return out;
 }
-// Credit offers all read the same way (Mike, 2026-11-28): the line, its interest and the cash fee in one sentence, then
+// Credit offers all read the same way (Mike, 2026-11-28; "Take out a day"): the line, its interest and the cash fee in one sentence, then
 // that debt costs you perks (debt pulls your rank down, and the perks follow your rank).
 const DEBT_PERKS = 'Debt makes the casino withhold player perks.';
-const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest a day, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
+const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
 function creditLines(o){
   const out = isMarker(o.id)
-    ? [lineTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share), LUX_TIERS[luxCount()].rate), 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + ' at ' + pct(LUX_TIERS[3].rate) + ' interest a day.']
+    ? [lineTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share), LUX_TIERS[luxCount()].rate), 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + ' at ' + pct(LUX_TIERS[3].rate) + ' interest.']
     : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
