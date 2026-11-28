@@ -44,7 +44,8 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
   if (shots) { await p.evaluate(() => { const pn = document.querySelector('#cashSheet .panel'); pn.scrollTop = 380; }); await p.waitForTimeout(200); await p.locator('#cashSheet .panel').screenshot({ path: shots + '/cr-5-expenses.png' }); }
-  check('expensesSaysFrozen', /^Your marker: \$25,000 at 5% a day, set by your luxuries \(none now\)\. With a condo, a luxury car and a chef: \$100,000 at 3% a day\./.test(note), note);
+  const led = await p.$$eval('#cardLedger .er', rs => rs.map(r => r.innerText.replace(/\n+/g, ' ')));
+  check('expensesSaysFrozen', /^Set by your luxuries \(none now\)\. With a condo, a luxury car and a chef: \$100,000 at 3% a day\./.test(note) && led[0] === 'Credit limit $25,000' && led.some(x => /^Interest \(5% a day\)/.test(x)), [note, led]);
   check('cantBorrowOverLimit', await p.evaluate(() => document.getElementById('cardBorrow').disabled), '');
   await p.evaluate(() => __bj.hideSheets());
   // 4. lease again: the casino reopens it

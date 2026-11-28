@@ -96,10 +96,19 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => { __bj.S.card = 0; __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,5', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
   check('limitsSign', /\$5–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
-  // 8) the juice man: takes stuff when you can't pay, the grave when stuff can't cover it
-  await p.evaluate(() => { const S = __bj.S; S.card = S.line.limit; S.shark = 2000; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash.push({ id: 'z', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 2500 }); __bj.render(); });
+  // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
+  await p.evaluate(() => { const S = __bj.S; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
-  check('sharkTookStuff', /took .*gold watch/.test(await sheet() || ''), await sheet()); await closeAll();
+  const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
+  check('rescueOffered', /^The juice man \| You can’t cover his \$400 cut\. He’ll lend you more, at 6% a hand on everything you owe him\./.test(rescue || '') && rb.join('|') === 'Cover his cut: $400|His cut plus $2,500 to play with|His cut plus your casino credit ($2,000)|No thanks', [rescue, rb]);
+  const bank0 = await p.evaluate(() => __bj.S.bankroll);
+  await p.click('#fenceBtns button:has-text("Cover his cut")'); await p.waitForTimeout(400);
+  const after = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, bank: __bj.S.bankroll }));
+  check('rescueTaken', after.owe === 2400 && after.n === 1 && after.bank === bank0, [after, bank0]);
+  // 8) cut off after three rescues: he takes stuff at a quarter of what you paid, the grave when stuff can't cover it
+  await p.evaluate(() => { const S = __bj.S; S.shark = 2000; S.sharkRescues = 3; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash.push({ id: 'z', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 8000 }); __bj.render(); });
+  await playHand(); await p.waitForTimeout(500);
+  check('sharkTookStuff', /took .*gold watch instead\. He counts them at a quarter of what you paid: \$2,000\./.test(await sheet() || ''), await sheet()); await closeAll();
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(2500);
   check('grave', /shallow grave/.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
@@ -110,7 +119,8 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 10) out of chips with no credit: leave town or borrow from the shark
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.S.fenceLast = 1e9; });
   for (let k = 0; k < 30; k++) { await p.evaluate(() => { __bj.S.bankroll = 5; __bj.render(); }); await playHand(); if (await p.isVisible('#fenceSheet')) break; }
-  check('outOfChips', /no credit yet/i.test(await sheet() || ''), await sheet());
+  const ob = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
+  check('outOfChips', /^Out of chips \| Leave town and you lose:/.test(await sheet() || '') && ob.join('|') === 'Leave town|Go to the juice man', [await sheet(), ob]);
   out.errors = errs; out.fails = fails;
   console.log(JSON.stringify(out, null, 1)); await b.close();
   if (fails.length || errs.length) process.exit(1);

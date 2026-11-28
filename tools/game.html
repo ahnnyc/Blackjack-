@@ -145,6 +145,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 .exp .er .what small.why{font-style:italic;margin-top:2px}
 .exp .er .amt{font-weight:700;white-space:nowrap;text-align:right}
 .exp .er.total{border-bottom:0;font-size:18px}
+.ledger .er.total{border-top:2px solid var(--gold);border-bottom:1px solid var(--line)}   /* the statement's balance line */
 .exp .er.total .what{font-weight:700}
 .exp .er.total .what small{font-weight:400}
 #oweV{font-size:16px;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe */
@@ -208,6 +209,7 @@ body.still #banner.pop{animation:none}
 #msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 #actions{display:grid;grid-template-rows:52px 52px;gap:8px}
 .row{display:flex;gap:8px;height:52px}
+#fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
 .btn{min-height:46px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.18);font-size:17px;font-weight:600;padding:0 4px}
 .btn.primary{background:var(--gold);color:#22180c;border-color:var(--gold)}
@@ -435,13 +437,14 @@ body.still .card.flip{animation:none}
     <div class="gtitle">Borrowing</div>
     <div class="gtitle" id="cardH">Credit</div>
     <p class="note num" id="cardNote"></p>
+    <div class="exp ledger" id="cardLedger" hidden></div>
     <div id="cardCtl">
       <p class="note">Tap amounts to add them up.</p>
       <div class="seg" id="cardPresets"></div>
       <div class="amt-in"><span>$</span><input id="cardInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars, credit card"><button class="clr" type="button" id="cardClear">Clear</button></div>
       <div class="row"><button class="btn" type="button" id="cardPay">Pay back</button><button class="btn primary" type="button" id="cardBorrow">Borrow</button></div>
     </div>
-    <div class="gtitle">Juice man</div>
+    <div class="gtitle" id="sharkH">Juice man</div>
     <p class="note num" id="sharkNote"></p>
     <div id="sharkCtl">
       <p class="note" id="sharkTap">Tap amounts to add them up.</p>
@@ -825,7 +828,7 @@ function migrate(){
 function freshState(amount = START){
   return { v:2, settings:{ decks:6, fix:2, rules:{...DEFAULT_RULES} }, bankroll:amount, session:1,
     sessions:[{ s:1, start:amount, at:Date.now() }], bet:0, lastBet:0, round:null, shoe:null, pos:0, shoeDecks:0, updatedAt:0,
-    spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
+    spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
 }
 const rules = () => S.settings.rules;
 
@@ -1679,7 +1682,7 @@ function renderControls(){
       a.append(row(
         btn('Clear', clearBet, { disabled: !S.bet }),
         btn(S.lastBet ? 'Rebet ' + money(Math.min(S.lastBet, maxBet())) : 'Rebet', rebet, { disabled: !canRe }),
-        btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
       ));
     }
   }
@@ -1877,8 +1880,12 @@ const handsThisGame = () => history.reduce((a, r) => a + (r.s === S.session ? 1 
 const lineName = () => S.line ? S.line.name.replace(/^(a|an) /, 'your ') : 'credit';
 const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.floor(S.line.limit * LUX_TIERS[luxCount()].share) : S.line.limit) : 0;   // a marker follows your luxuries
 const cardRate = () => S.line ? (isMarker(S.line.id) ? LUX_TIERS[luxCount()].rate : S.line.rate) : 0;
-const sharkMax = () => cents(SHARK_MAX + prestige());
-const sharkRate = () => prestige() >= 100000 ? 0.10 : prestige() >= 25000 ? 0.15 : SHARK_RATE;
+// What he'll lend follows your rank, so a Minnow can't borrow $250,000 (Mike, 2026-11-28). When you can't pay his cut he
+// offers to lend you more, each time at 2% a hand more; after SHARK_RESCUES of those he cuts you off.
+const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 3, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
+const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
+const sharkMax = () => sharkCutOff() ? 0 : SHARK_LIMITS[rankNo()];
+const sharkRate = () => (prestige() >= 100000 ? 0.10 : prestige() >= 25000 ? 0.15 : SHARK_RATE) + SHARK_BUMP * (S.sharkRescues || 0);
 const cardLeft = () => Math.max(0, cents(cardLimit() - S.card));
 const cardMaxed = () => maxCash(cardLeft()) < 1;   // a few dollars left can't cover the fee
 const sharkLeft = () => Math.max(0, cents(sharkMax() - S.shark));
@@ -1904,7 +1911,7 @@ function showMove(before, from, to){
 }
 
 /* ---------- cashier: the credit card and the juice man ---------- */
-function openCashier(){
+function openCashier(at){
   if (S.dead) return;
   hideSheets();
   $('cashErr').hidden = true;
@@ -1928,6 +1935,7 @@ function openCashier(){
   $('cardInput').value = 0; $('sharkInput').value = 0;
   cashierLabels();
   $('cashSheet').hidden = false;
+  if (at && $(at)) $(at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];
@@ -2014,6 +2022,25 @@ function openChoice(what){
     : perk + 'A cheaper choice just saves money. ') + 'Your rank stays the same whatever you choose, and you can change back any time.';
   t.append(eff);
 }
+function renderLedger(nextDay){
+  const box = $('cardLedger'); box.replaceChildren(); box.hidden = !S.line;
+  if (!S.line) return;
+  const cs = cashList().filter(c => c.s === S.session), sum = (k, f) => cents(cs.filter(c => c.k === k).reduce((a, c) => a + Math.abs(f ? c[f] || 0 : c.a), 0));
+  const borrowed = sum('card'), fees = sum('cardfee', 'amt'), interest = sum('cardint', 'amt'), paid = sum('cardpay');
+  const carried = cents(S.card - (borrowed + fees + interest - paid));   // anything from before this statement was kept
+  const rows = [['Credit limit', S.line.limit >= 1e11 ? 'No limit' : money(cardLimit())]];
+  if (Math.abs(carried) >= 0.01) rows.push(['Carried over', money(carried)]);
+  rows.push(['Borrowed', money(borrowed)], ['Withdrawal fees (' + pct(CASH_FEE) + ')', money(fees)], ['Interest (' + pct(cardRate()) + ' a day)', money(interest)], ['Paid back', paid ? '−' + money(paid) : money(0)]);
+  rows.push(['You owe', money(S.card), 'total']);
+  rows.push(['Left to borrow', S.line.limit >= 1e11 ? 'No limit' : money(maxCash(cardLeft()))]);
+  if (S.card > 0) rows.push(['Next interest, after hand ' + nextDay, money(cardInterest())]);
+  for (const [k, v, t] of rows){
+    const row = document.createElement('div'); row.className = 'er' + (t ? ' total' : '');
+    const w = document.createElement('div'); w.className = 'what'; w.textContent = k;
+    const a = document.createElement('div'); a.className = 'amt num'; a.textContent = v;
+    row.append(w, a); box.append(row);
+  }
+}
 function cashierLabels(){
   renderExpenses();
   const ip = inPlay(), n = handsThisGame();
@@ -2022,12 +2049,11 @@ function cashierLabels(){
   const cv = Math.floor(Number($('cardInput').value) || 0);
   const nextDay = (Math.floor(n / DAY) + 1) * DAY;
   $('cardH').textContent = S.line ? S.line.name.replace(/^(a|an) /, '').replace(/^./, c => c.toUpperCase()) : 'Credit';
+  // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   $('cardNote').textContent = !S.line ? 'No credit yet. Lines of credit are offered between hands as you rank up.'
-    : isMarker(S.line.id) ? 'Your marker: ' + money(cardLimit()) + ' at ' + pct(cardRate()) + ' a day, set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 3 ? ' With a condo, a luxury car and a chef: ' + tierTerms(S.line.limit, 3) + '.' : '') + (S.card > 0 ? ' You owe ' + money(S.card) + ': ' + money(cardInterest()) + ' interest at the end of the day.' + (cardMaxed() ? ' No room left to borrow.' : '') : '') + ' Each cash withdrawal costs ' + pct(CASH_FEE) + ' (at least ' + money(CASH_FEE_MIN) + ').'
-    : S.card > 0
-      ? 'You owe ' + money(S.card) + '. ' + (cardMaxed() ? 'No room left on it.' : money(maxCash(cardLeft())) + ' left to borrow.') +
-        ' Interest is ' + pct(cardRate()) + ' a day: ' + money(cardInterest()) + ' at the end of the day (after hand ' + nextDay + '). Each cash withdrawal costs ' + pct(CASH_FEE) + ' (at least ' + money(CASH_FEE_MIN) + '), added to what you owe.' + (debtCost() > 0 ? ' Owing money holds your rank back.' : '')
-      : 'You owe nothing. The limit is ' + (S.line.limit >= 1e11 ? 'unlimited' : money(cardLimit())) + '. Interest is ' + pct(cardRate()) + ' a day on what you owe. Each cash withdrawal costs ' + pct(CASH_FEE) + ' (at least ' + money(CASH_FEE_MIN) + '), added to what you owe. Owing money holds your rank back.';
+    : (isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 3 ? ' With a condo, a luxury car and a chef: ' + tierTerms(S.line.limit, 3) + '.' : '') : '') + (debtCost() > 0 ? (isMarker(S.line.id) ? ' ' : '') + 'Owing money holds your rank back.' : '');
+  $('cardNote').hidden = !$('cardNote').textContent;
+  renderLedger(nextDay);
   const cb = Math.min(cv, maxCash(cardLeft())), cp = Math.min(cv, S.card, S.bankroll);
   $('cardBorrow').textContent = cb > 0 ? 'Borrow ' + money(cb) + ' (+' + money(cashFee(cb)) + ' fee)' : 'Borrow';
   $('cardPay').textContent = cp > 0 ? 'Pay back ' + money(cp) : 'Pay back';
@@ -2039,7 +2065,7 @@ function cashierLabels(){
   $('sharkTap').hidden = !!S.line;   // the hint shows once, on the first set of amounts on screen
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
-  $('sharkNote').textContent = sharkLine;
+  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(SHARK_LIMITS[rankNo()]) + ' as a ' + LEVELS[rankNo()].name + '.';
   const sv = Math.floor(Number($('sharkInput').value) || 0);
   const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
@@ -2083,6 +2109,53 @@ function payBack(who){
 
 /* ---------- interest, the shark's cut, and the end ---------- */
 // After each hand: the card's interest, the shark's weekly cut, a warning before he collects.
+// When you won't (or he won't) take a rescue loan, he takes your things at a quarter of what you paid, the most valuable
+// first, until his cut is covered (he keeps any extra); with too little to take, the game is over. Returns true then.
+const takeWorth = x => cents((x.paid || 0) * SHARK_TAKE);
+function sharkSeize(cut, n){
+  if (stashList().reduce((a, x) => a + takeWorth(x), 0) >= cut){
+      // he takes stuff instead, the most valuable first, until it covers his cut (he keeps any extra)
+      const list = stashList().slice().sort((a, b) => (b.paid || 0) - (a.paid || 0)), took = [];
+      let got = 0;
+      for (const x of list){ if (got >= cut) break; took.push(x); got += takeWorth(x); }
+      S.stash = stashList().filter(x => !took.includes(x));
+      took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid }));
+      S.sharkNext = n + SHARK_EVERY;
+      touch(); saveLocal(); saveCloudState(); render();
+      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead. He counts them at a quarter of what you paid: ' + money(got) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
+  } else {
+      S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), hands: n, stuff: stashList().length, game: S.session };
+      cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut });
+      touch(); saveLocal(); saveCloudState(); render();
+      setTimeout(showDead, D * 2 + 400);
+    return true;
+  }
+  return false;
+}
+// The rescue loan: cover his cut, his cut plus chips to play with, or his cut plus your casino credit, at 2% a hand more.
+let mustAnswer = false;   // a message that can only be closed by answering it
+function sharkRescue(){
+  const o = S.sharkOffer; if (!o || S.dead) return pumpSheets(0);
+  guyOffer = false;
+  const cut = o.cut, extra = SHARK_LIMITS[rankNo()], next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
+  const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
+  if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
+  opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); }));
+  fenceSheet('The juice man', '🕴️', 'You can’t cover his <b>' + money(cut) + '</b> cut. He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
+  mustAnswer = true;
+}
+function sharkRescueTake(extra, card){
+  const o = S.sharkOffer; if (!o) return hideSheets();
+  mustAnswer = false; S.sharkOffer = null;
+  S.sharkRescues = (S.sharkRescues || 0) + 1;
+  const debt = card ? S.card : 0, loan = cents(o.cut + extra + debt), b0 = S.bankroll;
+  S.shark = cents(S.shark + loan);
+  moneyMove(loan, 'shark'); moneyMove(-o.cut, 'vig');
+  if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; }
+  S.sharkNext = handsThisGame() + SHARK_EVERY;
+  touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  if (extra) showMove(b0, $('openCashier'), $('bankAmt'));
+}
 function debtsAfterHand(){
   if (S.dead || S.round) return !!S.dead;
   const n = handsThisGame();
@@ -2096,30 +2169,20 @@ function debtsAfterHand(){
       render(); showMove(before, $('bankAmt'), $('openCashier'));
       const owed = S.shark, rate = sharkRate();
       queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
-    } else if (stashList().reduce((a, x) => a + (x.paid || 0), 0) >= cut){
-      // he takes stuff instead, the most valuable first, until it covers his cut (he keeps any extra)
-      const list = stashList().slice().sort((a, b) => (b.paid || 0) - (a.paid || 0)), took = [];
-      let got = 0;
-      for (const x of list){ if (got >= cut) break; took.push(x); got += x.paid || 0; }
-      S.stash = stashList().filter(x => !took.includes(x));
-      took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid }));
-      S.sharkNext = n + SHARK_EVERY;
+    } else if (!sharkCutOff()){
+      // he'd rather lend you more than take your things (Mike, 2026-11-28)
+      S.sharkOffer = { cut };
       touch(); saveLocal(); saveCloudState(); render();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead (worth ' + money(got) + ').', [btn('OK', () => hideSheets(), { primary:true })]); });
-    } else {
-      S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), hands: n, stuff: stashList().length, game: S.session };
-      cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut });
-      touch(); saveLocal(); saveCloudState(); render();
-      setTimeout(showDead, D * 2 + 400);
+      queueSheet(() => sharkRescue());
       return true;
-    }
+    } else if (sharkSeize(cut, n)) return true;
   }
   touch(); saveLocal(); saveCloudState();
   if (S.shark > 0 && S.sharkNext - n === 1 && S.bankroll < sharkCut()){
     queueSheet(() => {
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
-      fenceSheet('The juice man', '🕴️', 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. If you can’t pay, he takes your stuff. With nothing to take, the game is over.',
+      fenceSheet('The juice man', '🕴️', 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he takes your stuff at a quarter of what you paid. With too little to take, the game is over.' : 'If you can’t pay, he’ll offer to lend you more at a higher rate.'),
         [btn('Sell stuff', () => openStuff()), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
@@ -2444,12 +2507,12 @@ function brokeAfterHand(){
   queueSheet(() => {
     if (S.dead || S.round || S.bankroll >= minBet()) return pumpSheets(0);
     guyOffer = false;
-    let text;
-    const juice = 'The juice man lends up to ' + money(sharkLeft()) + ', no questions asked, at ' + pct(sharkHandRate()) + ' a hand on what you owe. If you can’t pay him, he takes your stuff; with nothing to take, the game is over.';
-    if (!cardMaxed()) text = 'Borrow, or leave town and start over from the beginning. You can borrow up to ' + money(maxCash(cardLeft())) + ' on ' + lineName() + ', at ' + pct(cardRate()) + ' interest a day.' + (sharkLeft() >= 1 ? ' ' + juice : '');
-    else if (sharkLeft() >= 1) text = (S.line ? 'No room left on your credit. ' : 'You have no credit yet. ') + juice;
-    else text = 'You can’t borrow any more. Sell your stuff, or leave town and start over from the beginning.';
-    fenceSheet('Out of chips', '💸', text + '<br><br>Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), [btn('Leave town', () => openBank(false, true)), btn('Borrow', () => { hideSheets(); openCashier(); }, { primary:true, disabled: !canBorrow() })]);
+    // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
+    const opts = [btn('Leave town', () => openBank(false, true))];
+    if (stashList().length) opts.push(btn('Sell stuff', () => openStuff()));
+    if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardH')));
+    if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkH')));
+    fenceSheet('Out of chips', '💸', 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
 }
 
@@ -2776,7 +2839,9 @@ function creditWatch(){
 }
 function fenceSheet(title, art, html, buttons){
   hideSheets();
+  mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
+  $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
   if (typeof art === 'object' && art && art.rank != null){   // your rank's fish badge instead of a picture
     const f = document.createElement('span'); f.className = 'fishsvg fl' + art.rank; f.innerHTML = fishSVG(art.rank, 1.4);
     $('fenceArt').replaceChildren(f);
@@ -3117,7 +3182,7 @@ function showHist(on){ $('histBox').hidden = !on; $('histBtn').setAttribute('ari
 $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
 $('openRecord').addEventListener('click', () => { hideSheets(); logShown = 50; showHist(false); $('recordSheet').hidden = false; renderRecord(); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
-const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden);
+const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet' || s.id === 'warnSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
 $('bankCancel').addEventListener('click', hideSheets);
 $('resetRules').addEventListener('click', () => { S.settings.rules = { ...DEFAULT_RULES }; settingsChanged(); });

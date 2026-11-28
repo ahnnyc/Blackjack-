@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkInput').value = 1000; document.getElementById('sharkInput').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(200);
   const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkNote').textContent }));
-  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 cut' && ui.note === 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is 4% a hand.', ui);
+  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 cut' && ui.note === 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is 4% a hand. He’ll lend you up to $1,000 as a Guppy.', ui);
   if (shots) { await p.evaluate(() => document.getElementById('sharkNote').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/juice-pay.png' }); }
   await p.evaluate(() => __bj.payBack('shark'));
   const a = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
