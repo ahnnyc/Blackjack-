@@ -45,8 +45,8 @@ fs.writeFileSync(dir + '/hist-page.html', '<!doctype html><html><head><meta char
   s = await st(); check('foldsAgainOnReopen', s.box && s.label === 'Hands Played History', s);
   // net worth shows after the debt figure, only while you owe: chips minus debt
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 2000; __bj.S.bankroll = 500; __bj.render(); }); await p.waitForTimeout(200);
-  let nw = await p.evaluate(() => ({ owe: document.getElementById('oweV').textContent, net: document.getElementById('netV').textContent, shown: !document.getElementById('netV').hidden }));
-  check('netWorthInDebt', nw.shown && nw.owe === 'Owe $2,000' && nw.net === 'Net worth −$1,500', nw);
+  let nw = await p.evaluate(() => ({ owe: document.getElementById('oweV').textContent, net: document.getElementById('netV').textContent, shown: !document.getElementById('netV').hidden, red: getComputedStyle(document.getElementById('netV')).color }));
+  check('netWorthInDebt', nw.shown && nw.owe === 'Owe $2,000' && nw.net === 'Net worth minus $1,500' && nw.red === 'rgb(255, 107, 94)', nw);
   await p.evaluate(() => { __bj.S.card = 0; __bj.render(); }); await p.waitForTimeout(200);
   nw = await p.evaluate(() => ({ shown: !document.getElementById('netV').hidden }));
   check('netWorthHiddenNoDebt', !nw.shown, nw);
