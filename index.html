@@ -1977,7 +1977,7 @@ function expenseRows(){
   const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)) + (covered('ride') ? 0 : ridePrice(L)))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && S.line ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
-  if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: 'every ' + SHARK_EVERY + ' hands until you pay him back', amt: money(sharkCut()), why: 'His price for the loan. Paying him back ends it, after his cut for the hands you’ve had it.' });
+  if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: 'every ' + SHARK_EVERY + ' hands until you pay him back', amt: money(sharkCut()), why: 'His price for the loan.' });
   return rows;
 }
 function renderExpenses(){
@@ -2051,12 +2051,9 @@ function cashierLabels(){
   const open = cardMaxed() || S.shark > 0;
   $('sharkCtl').hidden = !open;
   $('sharkTap').hidden = !!S.line;   // the hint shows once, on the first set of amounts on screen
-  if (!open) $('sharkNote').textContent = 'He only lends once you have no room left on your credit.';
-  else if (S.shark > 0){
-    const left = Math.max(0, S.sharkNext - n);
-    $('sharkNote').textContent = 'You owe him ' + money(S.shark) + '. Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of it from your chips: ' + money(sharkCut()) +
-      ', due after hand ' + S.sharkNext + ' (' + (left === 1 ? 'next hand' : left + ' hands from now') + '). Pay him back sooner and he still takes his cut for the hands you’ve had it: ' + sharkHandsUsed() + ' so far (' + pct(sharkRate() * sharkHandsUsed() / SHARK_EVERY) + ' of what you pay back). If you can’t pay, he takes your stuff; with nothing to take, the game is over.';
-  } else $('sharkNote').textContent = (S.line ? 'No room left on your credit. ' : 'You have no credit. ') + 'He lends up to ' + money(sharkMax()) + '. Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of what you owe from your chips. If you can’t pay, he takes your stuff; with nothing to take, the game is over. Owing money holds your rank back.';
+  // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
+  const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkRate()) + '.';
+  $('sharkNote').textContent = open ? sharkLine : sharkLine + ' He only lends once your credit is used up.';
   const sv = Math.floor(Number($('sharkInput').value) || 0);
   const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
