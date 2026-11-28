@@ -48,5 +48,12 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.borrow('shark'); __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.payBack('shark'); });
   const c = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
   check('instantPayCostsOneHand', c.bank === 900 && c.owe === 0, c);
+  // he lends at any time, even with room left on casino credit
+  await p.evaluate(() => { __bj.S.line = { id:'card', name:'casino credit', limit:10000, rate:0.05 }; __bj.S.card = 0; __bj.openCashier(); document.getElementById('sharkInput').value = 300; document.getElementById('sharkInput').dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(200);
+  const any = await p.evaluate(() => ({ shown: !document.getElementById('sharkCtl').hidden, enabled: !document.getElementById('sharkBorrow').disabled, note: document.getElementById('sharkNote').textContent }));
+  await p.evaluate(() => __bj.borrow('shark'));
+  any.owe = await p.evaluate(() => __bj.S.shark);
+  check('lendsAnyTime', any.shown && any.enabled && any.owe === 300 && !/only lends/.test(any.note), any);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
 })();

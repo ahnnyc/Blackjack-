@@ -1901,7 +1901,8 @@ const sharkLeft = () => Math.max(0, cents(sharkMax() - S.shark));
 const sharkCut = () => cents(S.shark * sharkRate());
 const sharkHandRate = () => sharkRate() / SHARK_EVERY;   // his price per hand (20% per 5 hands is 4% a hand); he collects every SHARK_EVERY hands
 const cardInterest = () => cents(S.card * cardRate());
-function canBorrow(){ return !S.dead && (cardLeft() >= 1 || (cardMaxed() && sharkLeft() >= 1)); }
+// The juice man lends at any time; whether to use him is the player's call (Mike, 2026-11-28).
+function canBorrow(){ return !S.dead && (cardLeft() >= 1 || sharkLeft() >= 1); }
 // Every move of money that isn't a bet goes in the record. k says what kind:
 // card / cardpay / cardint, shark / sharkpay / vig, buy / sell / seized, meal / room / comp.
 function moneyMove(amount, k, extra){
@@ -1939,7 +1940,7 @@ function openCashier(){
     }
   };
   fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', Math.min(maxCash(cardLeft()), 1000000), S.card);   // an open marker offers up to $1,000,000 at a time
-  fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', cardMaxed() ? sharkLeft() : 0, S.shark);
+  fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
   $('cardInput').value = 0; $('sharkInput').value = 0;
   cashierLabels();
   $('cashSheet').hidden = false;
@@ -2049,22 +2050,22 @@ function cashierLabels(){
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
   $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0;
   // juice man
-  const open = cardMaxed() || S.shark > 0;
+  const open = true;
   $('sharkCtl').hidden = !open;
   $('sharkTap').hidden = !!S.line;   // the hint shows once, on the first set of amounts on screen
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
-  $('sharkNote').textContent = open ? sharkLine : sharkLine + ' He only lends once your credit is used up.';
+  $('sharkNote').textContent = sharkLine;
   const sv = Math.floor(Number($('sharkInput').value) || 0);
   const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
   $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) + ' + ' + money(earlyCut(sp)) + ' cut' : 'Pay back';
-  $('sharkBorrow').disabled = sb <= 0 || !cardMaxed(); $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0;
+  $('sharkBorrow').disabled = sb <= 0; $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0;
 }
 function cashErr(t){ $('cashErr').textContent = t; $('cashErr').hidden = false; }
 function borrow(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
-  const room = who === 'card' ? maxCash(cardLeft()) : (cardMaxed() ? sharkLeft() : 0);
+  const room = who === 'card' ? maxCash(cardLeft()) : sharkLeft();
   const amt = Math.min(v, room), fee = who === 'card' ? cashFee(amt) : 0;
   if (amt <= 0) return cashErr(who === 'card' ? (S.line ? 'No room left on your credit.' : 'You have no credit yet.') : 'He won’t lend you any more.');
   if (who === 'card'){ S.card = cents(S.card + amt + fee); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); }
@@ -2460,8 +2461,9 @@ function brokeAfterHand(){
     if (S.dead || S.round || S.bankroll >= minBet()) return pumpSheets(0);
     guyOffer = false;
     let text;
-    if (!cardMaxed()) text = 'Borrow, or leave town and start over from the beginning. You can borrow up to ' + money(cardLeft()) + ' on ' + lineName() + ', at ' + pct(cardRate()) + ' interest a day.';
-    else if (sharkLeft() >= 1) text = (S.line ? 'No room left on your credit. ' : 'You have no credit yet. ') + 'A juice man will lend up to ' + money(sharkLeft()) + ', no questions asked, at ' + pct(sharkHandRate()) + ' a hand on what you owe. If you can’t pay him, he takes your stuff; with nothing to take, the game is over.';
+    const juice = 'The juice man lends up to ' + money(sharkLeft()) + ', no questions asked, at ' + pct(sharkHandRate()) + ' a hand on what you owe. If you can’t pay him, he takes your stuff; with nothing to take, the game is over.';
+    if (!cardMaxed()) text = 'Borrow, or leave town and start over from the beginning. You can borrow up to ' + money(maxCash(cardLeft())) + ' on ' + lineName() + ', at ' + pct(cardRate()) + ' interest a day.' + (sharkLeft() >= 1 ? ' ' + juice : '');
+    else if (sharkLeft() >= 1) text = (S.line ? 'No room left on your credit. ' : 'You have no credit yet. ') + juice;
     else text = 'You can’t borrow any more. Sell your stuff, or leave town and start over from the beginning.';
     fenceSheet('Out of chips', '💸', text + '<br><br>Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), [btn('Leave town', () => openBank(false, true)), btn('Borrow', () => { hideSheets(); openCashier(); }, { primary:true, disabled: !canBorrow() })]);
   });
