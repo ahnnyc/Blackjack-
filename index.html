@@ -162,7 +162,8 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 .exp .er.total{border-bottom:0;font-size:18px}
 .exp .er.total .what{font-weight:700}
 .exp .er.total .what small{font-weight:400}
-#oweV{font-size:16px;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe, beside up/down */
+#oweV{font-size:16px;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe */
+#netV{font-size:16px;font-weight:700;white-space:nowrap}   /* chips minus debt, shown after it while you owe (Mike, 2026-11-28) */
 #shoeLabel{white-space:nowrap;text-align:center;font-size:16px;font-weight:600;color:var(--gold);line-height:1.1}
 #banner{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);pointer-events:none;
   width:max-content;max-width:98%;text-align:center;padding:6px 14px;border-radius:16px;
@@ -377,7 +378,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1559,6 +1560,7 @@ function render(){
   $('limitsV').textContent = shortMoney(minBet()) + '–' + shortMoney(maxBet());
   const owe = cents(S.card + S.shark);
   $('oweV').hidden = !owe; $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
+  { const net = cents(S.bankroll - owe); $('netV').hidden = !owe; $('netV').textContent = 'Net worth ' + money(net); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + (net < 0 ? 'minus ' : '') + money(Math.abs(net))); }
   $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + money(minBet()) + ' to ' + money(maxBet()) + '. Tap to change table.');
   // the result, big
   const ban = $('banner');
