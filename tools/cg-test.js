@@ -41,7 +41,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('prestigeFromPlay', s1.pres === 1.25 && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
-  check('creditOffer', /^Players club card \| A line of credit from the casino’s players club\./.test(await sheet() || ''), await sheet());
+  check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 5% interest, and a 5% cash withdrawal fee\. \/ • Debt makes the casino withhold player perks\.$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
   check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Players club card'

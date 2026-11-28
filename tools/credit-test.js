@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a leased luxury car\. It’s offering you credit\. \/ • Borrow up to \$50,000 at 4% a day\. \/ • The more luxuries you have, the more you can borrow and the lower the rate\. With a condo, a luxury car and a chef: \$100,000 at 3% a day\./.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a leased luxury car\. It’s offering you credit\. \/ • \$50,000 credit line at 4% interest, and a 5% cash withdrawal fee\. \/ • More luxuries raise it\. With a condo, a luxury car and a chef: \$100,000 at 3% interest\. \/ • Debt makes the casino withhold player perks\./.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.card = 40000; __bj.creditWatch(); });
   check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0.04', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
