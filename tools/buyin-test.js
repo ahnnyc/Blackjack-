@@ -2,7 +2,7 @@
 // whatever you bet; every $10 spent on things counts as a hand; starting over loses everything (a standing rule). You also need a table's minimum in chips to sit, and
 // falling below it moves you down. The 6-deck table is $5 to $250. Usage: node tools/buyin-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, openTables, moveTo, tableNo, tablesAfterHand, canSit, migrate, TABLES, newGame, maxBet, fenceOffer, OFFERS };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, openTables, moveTo, tableNo, tablesAfterHand, canSit, migrate, TABLES, newGame, maxBet, fenceOffer, OFFERS, brokeAfterHand, stashList };\n";
 fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -64,9 +64,20 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   const cut = await sheet();
   check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
   await p.evaluate(() => __bj.hideSheets());
+  // out of chips: the message says what leaving town would cost (hands toward the next table first)
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.stashList().push({ id:'t1', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:__bj.S.session, hand:0 }); __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
+  const broke = await sheet();
+  check('brokeShowsLoss', /Leave town and you lose: \/ • [\d,]+ hands played\. \/ • The 4-deck, 2-deck and 1-deck tables you’ve opened\. \/ • Your rank: \w+\. \/ • Your stuff: a gold watch\.$/.test(broke || ''), broke);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.stashList().length = 0; __bj.S.bankroll = 5000; });
   // starting over loses everything, opened tables included
   await p.evaluate(() => { __bj.newGame(false); }); await p.waitForTimeout(400);
   check('startOverLosesTables', (await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent])).join() === '0,false,false,false,0', await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent]));
+  // part way: 1,240 hands (all bought here) shows how far to the next table
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.spent = 12400; __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
+  const broke2 = await sheet();
+  check('brokeShowsProgress', /Leave town and you lose: \/ • 1,240 hands played \(counting what you’ve bought\): 3,760 more opens the 1-deck table\. \/ • The 4-deck and 2-deck tables you’ve opened\.$/.test(broke2 || ''), broke2);
+  if (shots && broke2) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-7-broke.png' });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.spent = 0; __bj.S.bankroll = 1000; });
   // buying things counts: a $600 suit is 60 hands, and its offer says so
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
   const suit = await sheet();
