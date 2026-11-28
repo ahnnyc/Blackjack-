@@ -41,7 +41,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('prestigeFromPlay', s1.pres === 1.25 && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
-  check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 5% interest, and a 5% cash withdrawal fee\. \/ • Debt makes the casino withhold player perks\.$/.test(await sheet() || ''), await sheet());
+  check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 1\.5% interest, and a 5% cash withdrawal fee\. \/ • Debt makes the casino withhold player perks\.$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
   check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Players club card'
@@ -53,7 +53,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while owing don't count until the debt is paid
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtOffer', /^Sharp shirt \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • It won’t raise your rank until your debts are paid \(you owe \$1,050\)\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtOffer', /^Sharp shirt \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • It won’t raise your rank until your debts are paid \(you owe \$1,050\)\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === 0 &&   // $1,000 owed: the $150 shirt cancels $150 of it, the other $850 costs $425, so 0
@@ -63,7 +63,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 151, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Sharp shirt \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 15% closer to Minnow, where you can get \$100 in free chips, breakfast comped every day and \$10,000 of casino credit\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtBenefit', /^Sharp shirt \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 15% closer to Minnow, where you can get \$100 in free chips, breakfast comped every day and \$10,000 of casino credit\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   check('rankUnderBadge', (await p.textContent('#levelPct')) === '15% to Minnow', await p.textContent('#levelPct'));
   await p.evaluate(() => __bj.hideSheets());
   // 4) a deal: the weekly meal deal makes meals free for a week
@@ -91,7 +91,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 6) interest once a day on what you owe
   await p.evaluate(() => { const S = __bj.S, H = __bj.history; S.card = 1000; const last = H[H.length - 1]; while (H.filter(r => r.s === S.session).length < 149) H.push({ ...last, t: Date.now() }); S.staySeen = 149; S.settings.rules.stay = false; });
   await playHand(); await closeAll();
-  check('dailyInterest', (await p.evaluate(() => __bj.S.card)) === 1050, await p.evaluate(() => __bj.S.card));
+  check('dailyInterest', (await p.evaluate(() => __bj.S.card)) === 1015, await p.evaluate(() => __bj.S.card));
   // 7) no minimum by rank: a Barracuda at the 6-deck table can bet the table's $5
   await p.evaluate(() => { __bj.S.card = 0; __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,5', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
