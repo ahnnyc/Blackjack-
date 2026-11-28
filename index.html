@@ -92,8 +92,6 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 .rankfish{display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;white-space:nowrap;box-sizing:border-box}
 #fenceArt .rankfish{font-size:22px;min-height:54px;padding:0 54px 0 28px}
 #fenceArt .rankfish.lv5::before, #fenceArt .rankfish.lv6::before{top:-1px}
-#plTag{font-size:16px;font-weight:700;white-space:nowrap;color:var(--muted)}
-#plTag.up{color:var(--good)} #plTag.down{color:var(--bad)}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 #bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
 .topbtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;font-size:16px;font-weight:600;color:var(--gold)}
@@ -379,7 +377,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="pl num" id="plTag"></span><span class="num" id="oweV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span></span></div>
     <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1506,11 +1504,7 @@ function render(){
   if (S.round && !R) R = S.round;
   $('bankAmt').textContent = money(R && R.countFrom != null ? R.countFrom : S.bankroll);
   renderPrint();
-  // up or down on this bankroll, from hands played (chips bought or cashed in don't count)
-  const pl = cents(history.reduce((a, r) => r.s === S.session ? a + r.n : a, 0)), plTag = $('plTag');
-  plTag.className = 'pl num' + (pl > 0 ? ' up' : pl < 0 ? ' down' : '');
-  plTag.textContent = pl > 0 ? '▲ Up ' + money(pl) : pl < 0 ? '▼ Down ' + money(-pl) : 'Even';
-  plTag.setAttribute('aria-label', pl > 0 ? 'You are up ' + money(pl) + ' this game' : pl < 0 ? 'You are down ' + money(-pl) + ' this game' : 'You are even this game');
+  // Up / Down was taken off the panel (Mike, 2026-11-28): chips and debt say where you stand; Record keeps the net result.
   const n = R ? R.hands.length : 1;
   const w = Math.min(innerWidth, 560) - 32;
   const cw = n === 1 ? Math.min(62, w * 0.18) : n === 2 ? Math.min(50, w * 0.15) : Math.min(42, w * 0.12);
