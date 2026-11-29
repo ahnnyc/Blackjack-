@@ -1643,7 +1643,7 @@ function dealerAtDeal(bet, prev, chips){
   if (R.spoke) return;   // the shuffle call already went up this hand
   // a big bet: the dealer calls it to the pit, by chip color while the chips still have one
   if (bet >= Math.max(100, minBet() * 10) && bet > prev && Math.random() < 0.6){   // only when the big bet goes UP, so a steady big bettor isn't announced every hand
-    const color = bet >= 5000 ? '' : bet >= 1000 ? 'Orange' : bet >= 500 ? 'Purple' : 'Black';
+    const color = bet >= 5000 ? '' : bet >= 1000 ? 'orange' : bet >= 500 ? 'purple' : 'black';   // lowercase: a line that starts with it gets its capital anyway
     dealerSay(dealerPick(color ? 'colorPlay' : 'checksPlay', { bet: money(bet), color }));
     R.spoke = true; return;   // one bubble a hand: after this only a streak, blackjack, aces or five cards gets a word
   }

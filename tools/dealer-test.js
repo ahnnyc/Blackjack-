@@ -3,7 +3,7 @@
 // them, tapping the bubble closes it, and nothing errors.
 // Usage: node tools/dealer-test.js [shotsdir] (saves pictures of the bubble there).
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets }; window.TABLES = TABLES;\n";
+const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, get hist(){ return history.length; }, get dead(){ return !!S.dead; } }; window.TABLES = TABLES;\n";
 fs.writeFileSync(dir + '/dealer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const shots = process.argv[2];
@@ -28,6 +28,7 @@ const shots = process.argv[2];
   async function play(hands, setup){
     if (setup) await p.evaluate(setup);
     for (let n = 0; n < hands; n++){
+      await p.waitForFunction(() => !__bj.S.round, null, { timeout: 8000 }).catch(() => {});
       await p.evaluate(() => {
         const S = __bj.S; __bj.hideSheets(); if (S.bankroll < 2000) S.bankroll = 50000;
         const t = TABLES[S.table || 0], last = S.lastBet || t.min, r = Math.random();
@@ -35,6 +36,7 @@ const shots = process.argv[2];
         S.bet = Math.max(t.min, Math.min(t.max, Math.round(b / 5) * 5)); window.__hand++; __bj.render();
       });
       await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
+      await p.waitForTimeout(700);   // let the deal start before looking for moves
       for (let i = 0; i < 400; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
@@ -49,8 +51,10 @@ const shots = process.argv[2];
   const rich = () => { const S = __bj.S; S.playPres = 6000000; S.bankroll = 2000000; S.open = [true, true, true, true]; __bj.render(); };
   await play(150);
   const low = await p.evaluate(() => window.__said.slice());
+  const handsLow = await p.evaluate(() => __bj.hist), deadLow = await p.evaluate(() => __bj.dead);
   await play(150, rich);
   const all = await p.evaluate(() => window.__said.slice());
+  const handsHigh = (await p.evaluate(() => __bj.hist)) - handsLow;
   const high = all.slice(low.length);
   // shots of the bubble at both ranks
   if (shots){
@@ -72,10 +76,10 @@ const shots = process.argv[2];
   const afterOff = (await p.evaluate(() => window.__said.length)) - before;
   const perHand = {}; all.forEach(x => perHand[x.hand] = (perHand[x.hand] || 0) + 1);
   const twice = Object.values(perHand).filter(v => v > 1).length;
-  console.log(JSON.stringify({ lowRemarks: low.length, lowRanks: [...new Set(low.map(x => x.rank))], highRemarks: high.length, highRanks: [...new Set(high.map(x => x.rank))],
+  console.log(JSON.stringify({ handsLow, deadLow, handsHigh, lowRemarks: low.length, lowRanks: [...new Set(low.map(x => x.rank))], highRemarks: high.length, highRanks: [...new Set(high.map(x => x.rank))],
     handsWithTwo: twice, tapCloses: closed, remarksWhileOff: afterOff, errors: errs }));
   console.log('LOW:\n' + low.map(x => '  ' + x.t).join('\n'));
   console.log('HIGH:\n' + high.map(x => '  ' + x.t).join('\n'));
-  const ok = low.length > 5 && high.length > 5 && closed && afterOff === 0 && !errs.length;
+  const ok = handsHigh > 20 && low.length > 5 && high.length > 5 && closed && afterOff === 0 && !errs.length;
   await b.close(); process.exit(ok ? 0 : 1);
 })();
