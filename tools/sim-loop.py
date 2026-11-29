@@ -16,7 +16,7 @@ def table_dist(edge, bj):
     ev = sum(v * p for v, p in rows); d = (edge - ev) / 2   # move d from loss to win
     rows = [(v, p + d if v == 1 else p - d if v == -1 else p) for v, p in rows]
     return [v for v, _ in rows], [p for _, p in rows]
-TABLES = [(0, 5, 250), (200, 25, 5000), (1000, 500, 25000), (5000, 2500, 100000)]   # (hands to open, min, max)
+TABLES = [(0, 5, 250), (100, 25, 5000), (750, 500, 25000), (7500, 2500, 100000)]   # (hands to open, min, max)
 EDGE_NOW = [-0.0050, -0.0045, -0.0025, 0.0000]          # 3:2 everywhere: fewer decks, better odds
 EDGE_REAL = [-0.0050, -0.0045, -0.0160, -0.0140]        # 6:5 on 1 and 2 decks costs about 1.4%
 ODDS_REAL = V in ('real', 'oddsonly')

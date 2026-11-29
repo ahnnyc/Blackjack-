@@ -2235,7 +2235,7 @@ const buyIn = i => TABLES[i].min;
 // STANDING RULE (Mike, 2026-11-28): starting over loses everything, hands, tables and purchases included, so no restart
 // ever opens a table sooner. Simulated: tables open long before a climbing player needs the bigger bets, so the climb to
 // Super Whale is unchanged (median about 17,700 hands); a player who won every hand would still need 1,100 to 1,650.
-const UNLOCK = [0, 200, 1000, 5000], SPEND_PER_HAND = 10, MIN_BUY_HANDS = 10;   // every $10 is a hand, and anything bought is worth at least 10 (Mike, 2026-11-28)
+const UNLOCK = [0, 100, 750, 7500], SPEND_PER_HAND = 10, MIN_BUY_HANDS = 10;   // every $10 is a hand, and anything bought is worth at least 10 (Mike, 2026-11-28)
 const handsFor = price => Math.max(MIN_BUY_HANDS, Math.floor(price / SPEND_PER_HAND));
 const boughtHands = () => Math.floor((S.spent || 0) / SPEND_PER_HAND) + (S.buyBonus || 0);   // buyBonus: what small buys add to reach 10 hands each
 const handsPlayed = () => handsThisGame() + boughtHands();

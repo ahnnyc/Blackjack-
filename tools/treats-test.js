@@ -80,7 +80,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   check('pianoOffer', /^Liberace’s piano \| From the casino’s auction\. \/ Price: \$5,000,000\..*\/ • Opens the 4-deck, 2-deck and 1-deck tables straight away\.$/.test(pi || ''), pi);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-3-piano.png' });
   // once every table is open, shows and treats stop coming (they would only cost money)
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.spent = 60000; });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.spent = 80000; });
   const g2 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   check('noTreatsWhenAllOpen', !g2.includes('comedy') && !g2.includes('cigar'), g2);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
