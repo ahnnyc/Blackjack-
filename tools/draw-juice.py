@@ -1,4 +1,4 @@
-# The juice man: an original character, not a real person. A noir silhouette in profile: a heavy-set man in a fedora and
+# The juice man: an original character, not a real person. A noir silhouette in profile: a heavy-set man with slicked-back hair, in a
 # dark suit, lit from behind by a warm lamp so only a thin gold rim of light picks out his profile, with a cigarette's
 # glowing tip and smoke curling up. No drawn face: the outline does the work.
 import json
@@ -16,13 +16,12 @@ svg = f'''<svg viewBox="0 0 160 120" width="208" height="156" xmlns="http://www.
 <path d="M118 49 C125 40 115 33 123 23 C129 15 121 8 127 -1" fill="none" stroke="#f3e8d6" stroke-width="1" opacity=".4" filter="url(#jm-soft)"/>
 <path d="M18 122 C20 104 30 92 48 86 C56 83 62 80 64 76 L90 78 C96 84 108 88 120 94 C132 100 140 110 142 122 Z" fill="{INK}"/>
 <path d="M90 78 C96 84 108 88 120 94 C132 100 140 110 142 122" fill="none" stroke="#e7ae62" stroke-width="1.5" opacity=".85"/>
-<path d="M64 80 C62 70 58 60 59 48 C60 40 64 34 70 31 L96 31 C97 34 97 37 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70 L90 78 Z" fill="{INK}"/>
-<path d="M96 31 C97 34 97 37 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70" fill="none" stroke="#efb96a" stroke-width="1.3" opacity=".95"/>
+<path d="M66 80 C64 72 62 68 62 64 C57 58 54 48 55 40 C56 27 66 18 80 17 C90 17 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70 L90 78 Z" fill="{INK}"/>
+<path d="M84 17.5 C92 18.5 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70" fill="none" stroke="#efb96a" stroke-width="1.3" opacity=".95"/>
 <path d="M86 70 L90 78" fill="none" stroke="#efb96a" stroke-width="1.1" opacity=".7"/>
-<path d="M45 32 C58 26 98 25 112 29 C108 32 60 34 45 32 Z" fill="{INK}"/>
-<path d="M62 29 C62 20 64 12 70 9 C75 11 79 11 83 9 C89 11 92 18 93 28 Z" fill="{INK}"/>
-<path d="M63 27 C70 25 86 25 93 26 L93 29 C86 28 70 28 63 30 Z" fill="#3a2a1e"/>
-<path d="M83 9 C89 11 92 18 93 28 M98 27.6 C104 28 110 28.4 112 29" fill="none" stroke="#efb96a" stroke-width="1.1" opacity=".85"/>
+<path d="M94 24 C84 20 68 22 58 34" fill="none" stroke="#c99554" stroke-width=".8" opacity=".35"/>
+<path d="M95 28 C84 25 68 28 57 40" fill="none" stroke="#c99554" stroke-width=".7" opacity=".22"/>
+<path d="M62 64 C57 58 54 48 55 40" fill="none" stroke="#c99554" stroke-width=".8" opacity=".25"/>
 <rect x="99" y="53" width="17" height="2.4" rx="1.1" fill="#e9e1d3" transform="rotate(-10 99 54)"/>
 <circle cx="116.6" cy="50.6" r="1.9" fill="#ff7a2e"/>
 <circle cx="116.6" cy="50.6" r="5" fill="#ff8a3a" opacity=".4" filter="url(#jm-blur)"/>

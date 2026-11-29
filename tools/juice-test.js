@@ -1,7 +1,7 @@
 // Paying the juice man back before his cut is due still costs his cut for the hands you've had the money (at least one).
 // Usage: node tools/juice-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame, sharkSeize, showDead, brokeAfterHand };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame, sharkSeize, showDead, brokeAfterHand, noteMove, playReview, setR(x){ R = x; } };\n";
 fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -78,5 +78,21 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
     fates.push(f);
   }
   check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates.map(f => f.word).join('|') === 'Roughed up|One hand short|Kneecapped|Gone', fates);
+  // the game-over review: right-move share, the most common mistake with the best play, and oversized bets
+  const rev = await p.evaluate(() => {
+    const S = __bj.S; S.play = { right:0, all:0, miss:{}, bets:0, big:0 };
+    __bj.setR({ dealer:[{c:5}] });                       // dealer shows a 6
+    const h16 = { cards:[{c:9},{c:5}] };                  // hard 16 (10 + 6)
+    __bj.noteMove('stand', 'stand', h16); __bj.noteMove('stand', 'hit', h16); __bj.noteMove('stand', 'hit', h16);
+    __bj.noteMove('split', 'stand', { cards:[{c:7},{c:20}] });   // a pair of 8s, stood
+    __bj.setR(null);
+    S.play.bets = 10; S.play.big = 4;
+    S.dead = null; S.stash = []; S.shark = 500; S.bankroll = 0; __bj.sharkSeize(200, __bj.handsThisGame()); __bj.showDead();
+    return document.getElementById('deadText').textContent;
+  });
+  if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/review.png' });
+  check('review', /right move 25% of the time/.test(rev) && /\(2 times\): you hit hard 16 against a 6\. The best play is to stand\./.test(rev) && /4 of your 10 bets were over a quarter/.test(rev), rev);
+  const clean = await p.evaluate(() => { const S = __bj.S; S.play = { right:5, all:5, miss:{}, bets:5, big:0 }; return __bj.playReview(); });
+  check('reviewClean', /right move every time/.test(clean) && !/mistake|quarter/.test(clean), clean);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
 })();
