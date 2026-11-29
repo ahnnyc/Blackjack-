@@ -58,10 +58,10 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   // going broke owing him: what he does depends on how much you owe
   const fates = [];
   for (const owed of [500, 5000, 50000, 500000]) {
-    const f = await p.evaluate(o => { const S = __bj.S; S.dead = null; S.stash = []; S.shark = o; S.bankroll = 0; __bj.sharkSeize(200, __bj.handsThisGame()); __bj.showDead(); return { fate: S.dead && S.dead.fate, svg: !!document.querySelector('#deadArt svg'), text: document.getElementById('deadText').textContent }; }, owed);
+    const f = await p.evaluate(o => { const S = __bj.S; S.dead = null; S.stash = []; S.shark = o; S.bankroll = 0; __bj.sharkSeize(200, __bj.handsThisGame()); __bj.showDead(); return { fate: S.dead && S.dead.fate, word: document.getElementById('deadArt').textContent, text: document.getElementById('deadText').textContent }; }, owed);
     if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/fate-' + owed + '.png' });
     fates.push(f);
   }
-  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates.every(f => f.svg), fates);
+  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates.map(f => f.word).join('|') === 'Roughed up|One hand short|Kneecapped|Gone', fates);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
 })();
