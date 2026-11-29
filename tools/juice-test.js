@@ -1,7 +1,7 @@
 // Paying the juice man back before his cut is due still costs his cut for the hands you've had the money (at least one).
 // Usage: node tools/juice-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame, sharkSeize, showDead };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame, sharkSeize, showDead, brokeAfterHand };\n";
 fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -55,6 +55,21 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => __bj.borrow('shark'));
   any.owe = await p.evaluate(() => __bj.S.shark);
   check('lendsAnyTime', any.shown && any.enabled && any.owe === 300 && !/only lends/.test(any.note), any);
+  // out of chips while owing him: he comes for his cut at once and offers a rescue loan
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.dead = null; S.stash = []; S.sharkRescues = 0; S.sharkOffer = null; S.shark = 800; S.bankroll = 2; S.bet = 0; __bj.brokeAfterHand(); });
+  await p.waitForTimeout(900);
+  const comes = await p.evaluate(() => ({ head: document.getElementById('fenceH').textContent, text: document.getElementById('fenceText').innerText, btns: [...document.querySelectorAll('#fenceBtns button')].map(b => b.textContent) }));
+  if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/juice-comes.png' });
+  check('brokeBringsHim', comes.head === 'The juice man' && /You’re out of chips, so he’s come for his \$160 cut now\./.test(comes.text) && comes.btns.includes('His cut plus $1,000 to play with'), comes);
+  await p.click('#fenceBtns button:has-text("to play with")'); await p.waitForTimeout(900);
+  const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, n: __bj.S.sharkRescues, sheet: document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceH').textContent }));
+  check('rescueGivesChips', after.bank === 1002 && after.owe === 1960 && after.n === 1 && after.sheet === null, after);
+  // cut off and out of chips with nothing to take: the game ends, by what he's owed
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.sharkRescues = 3; S.shark = 5000; S.bankroll = 2; S.bet = 0; __bj.brokeAfterHand(); });
+  await p.waitForTimeout(2500);
+  const end = await p.evaluate(() => ({ dead: !!__bj.S.dead, word: document.getElementById('deadArt').textContent }));
+  check('cutOffBrokeEnds', end.dead && end.word === 'One hand short', end);
+  await p.evaluate(() => { __bj.S.dead = null; document.getElementById('deadSheet').hidden = true; });
   // going broke owing him: what he does depends on how much you owe
   const fates = [];
   for (const owed of [500, 5000, 50000, 500000]) {

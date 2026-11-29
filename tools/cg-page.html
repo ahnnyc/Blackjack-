@@ -2149,8 +2149,8 @@ function sharkRescue(){
   const cut = o.cut, extra = SHARK_LIMITS[rankNo()], next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
-  opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); }));
-  fenceSheet('The juice man', '🕴️', 'You can’t cover his <b>' + money(cut) + '</b> cut. He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
+  opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); if (!S.dead) brokeAfterHand(true); }));
+  fenceSheet('The juice man', '🕴️', (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.') + ' He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
   mustAnswer = true;
 }
 function sharkRescueTake(extra, card){
@@ -2164,6 +2164,7 @@ function sharkRescueTake(extra, card){
   S.sharkNext = handsThisGame() + SHARK_EVERY;
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
   if (extra) showMove(b0, $('openCashier'), $('bankAmt'));
+  brokeAfterHand(true);   // still short after covering his cut: the usual choices
 }
 function debtsAfterHand(){
   if (S.dead || S.round) return !!S.dead;
@@ -2523,8 +2524,18 @@ function loseList(){
   if (who.length) out.push(cap1(andList(who)) + '.');
   return out;
 }
-function brokeAfterHand(){
+function brokeAfterHand(skipJuice){
   if (S.dead || S.round || S.bet || S.bankroll >= minBet()) return;
+  // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
+  // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
+  // Before he cuts you off he offers a rescue loan; after, he takes your things or ends the game.
+  if (S.sharkOffer) return;   // he's already waiting for an answer; answering it brings up the choices
+  if (!skipJuice && S.shark > 0){
+    const cut = sharkCut();
+    if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); queueSheet(() => sharkRescue()); }
+    else if (!sharkSeize(cut, handsThisGame())) brokeAfterHand(true);   // he took things: then the usual choices
+    return;
+  }
   queueSheet(() => {
     if (S.dead || S.round || S.bankroll >= minBet()) return pumpSheets(0);
     guyOffer = false;
