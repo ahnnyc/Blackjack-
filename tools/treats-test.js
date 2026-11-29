@@ -45,14 +45,14 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, bought: __bj.boughtHands(), stash: __bj.stashList().length }));
   check('treatBought', after.bank === 960 && after.spent === 40 && after.bought === 10 && after.stash === 0, after);
-  // the purchase loop: no players club card until you own the sharp shirt, and the shirt says so
+  // the purchase loop: no players club card until you own the designer sunglasses, and they say so
   const g0 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   check('noCardWithoutShirt', !g0.includes('storecard'), g0);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(700);
   const sh0 = await sheet();
   check('shirtUnlocksCard', /• Shows the casino you’re good for it: they’ll offer you a players club card \(\$2,000\)\./.test(sh0 || ''), sh0);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/loop-1-shirt.png' });
-  await p.evaluate(() => { __bj.hideSheets(); __bj.stashList().push({ id:'s1', oid:'shirt', item:'a sharp shirt', art:'👕', paid:150, t:Date.now(), game:__bj.S.session, hand:0 }); });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.stashList().push({ id:'s1', oid:'shirt', item:'a pair of designer sunglasses', art:'🕶️', paid:150, t:Date.now(), game:__bj.S.session, hand:0 }); });
   const g1 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   check('cardWithShirt', g1.includes('storecard'), g1);
   await p.evaluate(() => { __bj.stashList().length = 0; });
@@ -72,7 +72,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   // the shirt says who sells it
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(700);
   const sh = await sheet();
-  check('shirtFrom', /^Sharp shirt \| From the casino’s boutique\. \/ Price: \$150\./.test(sh || ''), sh);
+  check('shirtFrom', /^Designer sunglasses \| From the casino’s boutique\. \/ Price: \$150\./.test(sh || ''), sh);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-2-shirt.png' });
   // a Super Whale sees Liberace's piano
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 6000000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'piano')); }); await p.waitForTimeout(700);
