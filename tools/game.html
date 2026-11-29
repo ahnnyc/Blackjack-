@@ -2649,7 +2649,7 @@ function stayBill(i, day){
   guyOffer = false;
   const L = livingL(), room = i === 3, d = S.day || (S.day = { ok:0, all:0, bills:0 });
   if (livingBelow().length) d.below = 1;   // the sponsor only pays on days you live at your rank
-  const title = room ? 'End of day ' + day : cap1(MEAL_NAMES[i]);
+  const title = room ? 'End of day ' + day + ': room and getting around' : cap1(MEAL_NAMES[i]);
   const art = room ? '🛏️' : MEAL_ART[i];
   if (L.comped){
     const worth = room ? L.room + L.ride : L.meals[i];
@@ -2663,7 +2663,8 @@ function stayBill(i, day){
   if (room){
     parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
       : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : roomPrice(L), covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - roomPrice(L)]);
-    if (L.ride > 0) parts.push(['Getting around by ' + L.go.replace(/^(a|an) /, ''), covered('ride') ? L.ride : ridePrice(L), covered('ride') ? coverName('ride') : '', '', covered('ride') ? 0 : L.ride - ridePrice(L)]);
+    // getting around is always listed, even when it costs nothing (walking), so the room and the ride both show each day
+    parts.push([(L.ride > 0 || covered('ride') ? 'Getting around by ' + L.go.replace(/^(a|an) /, '') : 'Getting around on foot'), covered('ride') ? L.ride : ridePrice(L), covered('ride') ? coverName('ride') : '', '', covered('ride') ? 0 : L.ride - ridePrice(L)]);
   } else parts.push(L.freeMeal === i && !covered('meals') ? [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, L.meals[i], '', 'the players’ club'] : [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, covered('meals') ? L.meals[i] : mealPrice(L, i), covered('meals') ? coverName('meals') : '', '', covered('meals') ? 0 : L.meals[i] - mealPrice(L, i)]);
   const due = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[1]), 0);
   const compd = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[4] || 0), 0);
