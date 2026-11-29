@@ -1575,6 +1575,16 @@ const DEALER_LINES = {
     ["Forgive me. I didn’t earn that one.", "Your hand was a masterpiece. Mine was luck.", "I drew out on a Whale. I’m mortified.", "That card had no business coming out.", "The deck stole that from you. I’m ashamed.", "A perfect hand, beaten by a fluke. Unjust.", "I’d give it back if the rules allowed.", "Please don’t hold that against the table.", "That was yours. Everyone here saw it.", "I’ve dealt a crime. My deepest apologies."],
     ["I beat you from behind? I’ll resign at once.", "That card is banished from Nevada.", "I drew out on you. I may never forgive myself.", "A tragedy. I’ll have the shoe melted down.", "Your hand was perfect. The universe erred.", "I’m so sorry. Shall I deal myself out?", "Arrest that last card. It knows what it did.", "I didn’t win that. The deck did, rudely.", "History will record that hand as yours.", "Please. Take my chair. Take my apron."],
   ],
+  // the juice man comes to your table: his cut, a warning, a rescue loan, or taking your things (Mike, 2026-11-29)
+  juice: [
+    ["Your friend’s back. Should I call security? Nah.", "Uh oh. The juice man. I didn’t see anything.", "He’s here for his cut. I’m not the only one robbing you.", "Pay the man, chump. I like my table clean.", "The juice man? You really know how to live.", "He’s collecting. Tell him the house says hi.", "Borrowing from him on a Guppy budget? Bold.", "I’d tip him if I were you. Oh wait, you can’t.", "There goes your bus fare. Again.", "Keep your hands where he can see them, pal."],
+    ["Friend of yours? He doesn’t look friendly.", "The juice man’s back. Small fish, big hook.", "He wants his cut, small fry. Better pay up.", "I’ll just look at the shoe for a minute.", "Shuttle home sounding pretty good now, huh?", "That’s some expensive lunch money you borrowed.", "He’s not here for the buffet, minnow.", "You owe him? Hell of a vacation.", "He’s collecting. I’d count my fingers after.", "Minnows and loan sharks. Classic Vegas."],
+    ["The juice man again. Rough night.", "I didn’t see him. I never see him.", "He’s here for his cut. Pay it and play on.", "Damn. That vig adds up fast.", "Word of advice: pay him first, play second.", "Barracudas know sharks. Pay the man.", "That cut’s steeper than the house edge.", "Your debts walked in. I’ll wait.", "Easy. He just wants his piece.", "I’d clear that debt soon, if I were you."],
+    ["Your lender’s here. I’ll give you a minute.", "The juice man. Pay him and get back to it.", "Careful with that one. The vig never sleeps.", "He’s collecting. Steady hands, now.", "Pay it off when you can. Trust me.", "I hate seeing him at my table.", "That debt’s eating your wins. Clear it soon.", "Take care of him, then we’ll deal.", "I’ll keep your seat warm.", "Not the company I’d choose for you."],
+    ["The juice man? A Shark shouldn’t need him, boss.", "Want security to walk him out? Kidding. Mostly.", "Pay him off, boss. You’re better than his rates.", "Our cage has better terms. Just saying.", "A Shark meeting a loan shark. Awkward.", "I’ll pretend I didn’t see him, boss.", "Clear him out of your life. You’ve earned it.", "He’s collecting. Don’t let him rattle you.", "A casino marker is cheaper, boss. Much cheaper.", "Even sharks have sharks. Pay and move on."],
+    ["The juice man? For a Whale? I’m appalled.", "Shall I have your host escort him out?", "Someone of your stature, with him? Never again.", "He’s not fit to stand near your chips.", "Your host can arrange a marker. Far kinder terms.", "I’ll look away. Discretion is part of the service.", "He should be paying you for the privilege.", "Let’s settle him quickly and forget this happened.", "A Whale doesn’t owe. A Whale is owed.", "I’ve told nobody. Your secret is safe."],
+    ["The juice man dares approach you? Unthinkable.", "Shall I throw myself between you? Say the word.", "He should bow. Why isn’t he bowing?", "The casino is horrified. So am I.", "Your open marker would bury him. Just saying.", "I’ll have him banned from Nevada. And Utah.", "A Super Whale, troubled by him? Not at my table.", "Pay him with a single chip and let him weep.", "I saw nothing. I’ll swear to it in any court.", "He’ll tell his grandchildren he met you."],
+  ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
   shuffle: [['Shuffle up and deal.', 'Shuffling. Fresh shoe coming up.', 'New shoe. Hands off the felt, please.', 'Shuffle! Cut card’s going in.', 'Fresh shoe. Good luck, everybody.', 'Shuffling up. Bets down when I’m done.', 'New shoe in play.', 'Shuffle check. Bets after the cut.', 'Fresh cards. Let’s see who they like.', 'Shoe’s done. Shuffling up.']],
   checksPlay: [['Checks play! {bet} going down.', 'Checks play, {bet}. Pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play! Big bet on the table.', 'Watch the table, pit. Checks play, {bet}.', 'Checks play! Eye in the sky, look alive.']],
@@ -1714,6 +1724,14 @@ function dealerAfterHand(){
   if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
 }
 // small talk: what you're wearing, or where you sleep, eat and get around
+// When the juice man comes the dealer says something about it; the bubble waits behind his message and shows once
+// you close it. At most once every 20 seconds, so a cut and a rescue offer back to back get one remark.
+let dealerJuiceAt = 0;
+function dealerJuice(){
+  if (!rules().dealerTalk || S.dead || Date.now() - dealerJuiceAt < 20000) return;
+  dealerJuiceAt = Date.now();
+  dealerSay(dealerPick('juice'));
+}
 function dealerHasOffer(id){
   const o = OFFERS.find(x => x.id === id); if (!o) return true;
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
@@ -3353,6 +3371,7 @@ function creditWatch(){
 }
 function fenceSheet(title, art, html, buttons){
   hideSheets();
+  if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
