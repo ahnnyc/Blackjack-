@@ -1,7 +1,7 @@
 // Paying the juice man back before his cut is due still costs his cut for the hands you've had the money (at least one).
 // Usage: node tools/juice-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, borrow, payBack, openCashier, handsThisGame, sharkSeize, showDead };\n";
 fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -55,5 +55,13 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => __bj.borrow('shark'));
   any.owe = await p.evaluate(() => __bj.S.shark);
   check('lendsAnyTime', any.shown && any.enabled && any.owe === 300 && !/only lends/.test(any.note), any);
+  // going broke owing him: what he does depends on how much you owe
+  const fates = [];
+  for (const owed of [500, 5000, 50000, 500000]) {
+    const f = await p.evaluate(o => { const S = __bj.S; S.dead = null; S.stash = []; S.shark = o; S.bankroll = 0; __bj.sharkSeize(200, __bj.handsThisGame()); __bj.showDead(); return { fate: S.dead && S.dead.fate, art: document.getElementById('deadArt').textContent, text: document.getElementById('deadText').textContent }; }, owed);
+    if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/fate-' + owed + '.png' });
+    fates.push(f);
+  }
+  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates[3].art === '🪦', fates);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
 })();
