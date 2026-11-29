@@ -62,6 +62,6 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
     if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/fate-' + owed + '.png' });
     fates.push(f);
   }
-  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates[3].art === '🪦', fates);
+  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks your hand/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates[3].art === '🕳️🌵', fates);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
 })();

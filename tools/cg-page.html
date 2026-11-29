@@ -2198,11 +2198,13 @@ function debtsAfterHand(){
   return false;
 }
 // How the juice man takes it out on you depends on what you owe him (Mike, 2026-11-29). Every one is game over.
+// An arm in a cast and a sling, drawn (no emoji shows one). Yellow like the emoji hands, so it's nobody in particular.
+const CAST_ART = { svg: '<svg viewBox="5 3 54 52" width="108" height="104" aria-hidden="true"><path d="M8 40 Q30 62 54 40 L50 36 Q30 52 12 36 Z" fill="#4a6fae" stroke="#2c4778" stroke-width="1.5"/><path d="M20 6 L12 36 M44 6 L50 36" stroke="#2c4778" stroke-width="3" stroke-linecap="round"/><rect x="10" y="26" width="34" height="14" rx="6" fill="#f4f3ee" stroke="#a9a79c" stroke-width="1.5"/><path d="M18 27v12M26 27v12M34 27v12" stroke="#cfcdc3" stroke-width="1.2"/><ellipse cx="49" cy="33" rx="7" ry="6" fill="#f5c542" stroke="#c99a1c" stroke-width="1.2"/><path d="M52 29.5q4 1 4 3.5M52.5 33q4 .5 4 3M52 36.5q3.5 .5 3 3" fill="none" stroke="#c99a1c" stroke-width="1.2" stroke-linecap="round"/></svg>' };
 const FATES = [
   { under: 1000,     art: '🤕', say: 'He and his friends beat you up in the parking garage.', log: 'Beaten up by the juice man' },
-  { under: 10000,    art: '🩹', say: 'He breaks your hand.', log: 'The juice man broke your hand' },
-  { under: 100000,   art: '🩼', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
-  { under: Infinity, art: '🪦', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
+  { under: 10000,    art: CAST_ART, say: 'He breaks your hand.', log: 'The juice man broke your hand' },
+  { under: 100000,   art: '🦽', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
+  { under: Infinity, art: '🕳️🌵', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
 ];
 const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const fateOf = d => FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
@@ -2210,7 +2212,7 @@ function showDead(){
   if (!S.dead) return;
   const d = S.dead;
   hideSheets();
-  $('deadArt').textContent = fateOf(d).art;
+  { const a = fateOf(d).art; if (a && a.svg) $('deadArt').innerHTML = a.svg; else $('deadArt').textContent = a; }   // a drawn picture is our own, never player text
   $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.cut) + '</b> cut. You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
     'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + '.';
   $('deadSheet').hidden = false;
