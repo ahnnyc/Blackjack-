@@ -1696,14 +1696,22 @@ function dealerAtDeal(bet, prev, chips){
   if (!rules().dealerTalk || !R) return;
   const m = dealerMem();
   m.minRun = bet <= minBet() ? m.minRun + 1 : 0;
+  if (handsThisGame() === 0 && !m.restarted && rules().dealerTalk){ R.spoke = true; dealerSay(dealerPick('firstHand')); return; }   // a new game's first hand: a greeting, in place of the shuffle call
+  m.restarted = false;
   if (R.spoke) return;   // the shuffle call already went up this hand
+  const cands = [];
+  const tc = counts().tc;
+  if (prev > 0 && bet >= prev * 2 && tc >= 3) cands.push(['counting', 0.8, {}]);   // a big raise on a high count: looks like counting
+  if (prev > 0 && bet >= prev * 2 && m.streak <= -3) cands.push(['chase', 0.9, {}]);   // doubling up after a losing streak
+  if ((m.maxBet || 0) > 0 && bet >= m.maxBet * 1.5) cands.push(['recordBet', 0.7, { amt: money(bet) }]);
+  m.maxBet = Math.max(m.maxBet || 0, bet);
+  { const t = dealerChoose(cands); if (t){ R.spoke = true; dealerSay(t); return; } cands.length = 0; }   // counting, chasing or a record bet comes first
   // a big bet: the dealer calls it to the pit, by chip color while the chips still have one
   if (bet >= Math.max(100, minBet() * 10) && bet > prev && Math.random() < 0.6){   // only when the big bet goes UP, so a steady big bettor isn't announced every hand
     const color = bet >= 5000 ? '' : bet >= 1000 ? 'orange' : bet >= 500 ? 'purple' : 'black';   // lowercase: a line that starts with it gets its capital anyway
     dealerSay(dealerPick(color ? 'colorPlay' : 'checksPlay', { bet: money(bet), color }));
     R.spoke = true; return;   // one bubble a hand: after this only a streak, blackjack, aces or five cards gets a word
   }
-  const cands = [];
   if (chips > 0 && bet >= chips * 0.4 && bet > minBet()) cands.push(['bigBet', 0.8, {}]);
   else if (prev > 0 && bet >= prev * 2) cands.push(['betUp', 0.5, { bet: money(bet) }]);
   else if (prev > 0 && bet * 2 <= prev) cands.push(['betDown', 0.5, { bet: money(bet) }]);
@@ -1714,7 +1722,10 @@ function dealerAtDeal(bet, prev, chips){
 // how you played a move, noted as you make it
 function dealerMove(kind, best, h){
   if (!R || !h) return;
-  const v = val(h.cards);
+  const v = val(h.cards), m = dealerMem();
+  if (!best || best === kind){ m.right = (m.right || 0) + 1; if (m.right === 20 || m.right === 50 || m.right === 100) R.rightRun = m.right; }
+  else m.right = 0;
+  if (kind === 'split' && h.cards.length === 2 && cv(h.cards[0].c) === 10 && cv(h.cards[1].c) === 10) R.splitTens = true;
   if (kind === 'stand' && best === 'hit' && !v.soft && v.t >= 12 && v.t <= 16) R.timid = true;
   if (kind === 'hit' && !v.soft && v.t >= 17) R.reckless = true;
   if (kind === 'double' && best && best !== 'double' && !v.soft && v.t <= 8) R.reckless = true;
@@ -1735,6 +1746,15 @@ function dealerAfterHand(){
   if (mile) big.push([m.streak > 0 ? 'winStreak' : 'loseStreak', 1, { n: k }, true]);
   if (one && one.r === 'bj') big.push(['bj', 0.75, {}, true]);
   if (dealerBJ() && n < 0) big.push(['dealerBJ', 0.6, {}, true]);
+  dealerVisitHands++;
+  if (dealerVisitHands % 300 === 0) big.push(['longSession', 1, { n: dealerVisitHands }, true]);
+  if (R.rightRun) big.push(['rightRun', 1, { n: R.rightRun }, true]);
+  if (R.ins && dealerBJ() && R.insRet > 0) big.push(['insWin', 0.9, {}, true]);
+  if (one && one.r === 'push' && val(one.cards).t === 21) big.push(['both21', 0.9, {}, true]);
+  if (R.splitTens) big.push(['splitTens', 0.9, {}, true]);
+  if (R.hands.some(h => h.r === 'sur' && dealerSurrenderWouldWin(h))) big.push(['surrenderWin', 0.9, {}, true]);
+  if (n > 0 && (m.maxWin || 0) > 0 && n >= m.maxWin * 1.5) big.push(['recordWin', 0.8, { amt: money(n) }, true]);
+  if (n > 0) m.maxWin = Math.max(m.maxWin || 0, n);
   { const d2 = R.dealer.slice(0, 2), dv = val(R.dealer).t;   // a bad beat: your strong hand, the dealer drawing past it
     if (!dealerBJ() && R.dealer.length > 2 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose' && val(h.cards).t >= 18)) big.unshift(['badBeat', 0.9, {}, true]); }   // ahead of a streak: it's the story of this hand
   const small = [];
@@ -1746,7 +1766,7 @@ function dealerAfterHand(){
   if (R.hands.some(h => h.r === 'sur')) small.push(['surrender', 0.6, {}]);
   if (R.ins) small.push(['insurance', 0.5, {}]);
   if (R.hands.some(h => h.r === 'bust')) small.push(['bust', 0.25, {}]);
-  if (val(R.dealer).t > 21) small.push(['dealerBust', 0.2, {}]);
+  if (val(R.dealer).t > 21) small.push(cv(R.dealer[0].c) === 10 || rk(R.dealer[0].c) === 0 ? ['dealerBustBig', 0.6, {}] : ['dealerBust', 0.2, {}]);   // busting from a 10 or an ace up: you got lucky
   if (n > 0) small.push(['win', 0.1, {}]); else if (n < 0) small.push(['lose', 0.1, {}]); else if (one && one.r === 'push') small.push(['push', 0.2, {}]);
   let t = dealerChoose(big);
   if (!t && !R.spoke) t = dealerChoose(small.filter(c => c[0]));
@@ -1754,6 +1774,27 @@ function dealerAfterHand(){
   if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
 }
 // small talk: what you're wearing, or where you sleep, eat and get around
+// Moments away from the hand (Mike, 2026-11-29, "All of them except 25"): rank changes, tables, the day's bill, people,
+// credit, selling, coming back. Several can pop up together, so within 12 seconds a lower-priority one doesn't replace
+// a higher one; the bubble waits behind any message and shows once it's closed.
+let dealerEvtAt = 0, dealerEvtPri = 0, dealerVisitHands = 0;
+function dealerEvent(key, vars = {}, pri = 1){
+  if (!rules().dealerTalk || S.dead || !DEALER_LINES[key]) return;
+  const now = Date.now();
+  if (now - dealerEvtAt < 12000 && pri < dealerEvtPri) return;
+  dealerEvtAt = now; dealerEvtPri = pri;
+  dealerSay(dealerPick(key, vars));
+}
+// Which messages the dealer reacts to, by their title
+function dealerSheet(title, art){
+  if (title === 'New rank' || title === 'Rank down') dealerEvent(title === 'New rank' ? 'rankUp' : 'rankDown', { rank: LEVELS[art.rank].name }, 3);
+  else if (title === 'A new table is open') dealerEvent('tableOpen', { table: 'the ' + deckTable(TABLES[Math.max(0, (S.openSeen || 1) - 1)].d) }, 2);
+  else if (title === 'Cut off') dealerEvent('cutOff', { table: 'the ' + deckTable(tbl().d) }, 2);
+  else if (title === 'Out of chips') dealerEvent('lowChips', {}, 2);
+  else if (title === 'Low bets today') dealerEvent('lowDay', {}, 2);
+  else if (title === 'Welcome back') dealerEvent('welcomeBack', {}, 1);
+  else if (/^End of day \d+: room and getting around/.test(title)) dealerEvent('endOfDay', {}, 1);
+}
 // When you borrow from the juice man, or he collects, the dealer says something about it; behind his message the
 // bubble waits and shows once you close it. At most once every 20 seconds, so a cut and a rescue offer back to back get one remark.
 let dealerJuiceAt = 0;
@@ -1761,6 +1802,21 @@ function dealerJuice(){
   if (!rules().dealerTalk || S.dead || Date.now() - dealerJuiceAt < 20000) return;
   dealerJuiceAt = Date.now();
   dealerSay(dealerPick('juice'));
+}
+// Would a surrendered hand have won if you'd stood? Plays the dealer's hand on from the next cards in the shoe without
+// taking them, the way the dealer would have drawn.
+function dealerSurrenderWouldWin(h){
+  if (dealerBJ()) return false;
+  const pt = val(h.cards).t; if (pt > 21) return false;
+  const d = R.dealer.map(x => x.c); let i = S.pos;
+  while (true){
+    const v = val(d.map(c => ({ c })));
+    if (!(v.t < 17 || (v.t === 17 && v.soft && rules().h17))) break;
+    if (!S.shoe || i >= S.shoe.length) return false;
+    d.push(S.shoe[i++]);
+  }
+  const dt = val(d.map(c => ({ c }))).t;
+  return dt > 21 || pt > dt;
 }
 function dealerHasOffer(id){
   const o = OFFERS.find(x => x.id === id); if (!o) return true;
@@ -2631,6 +2687,7 @@ function payBack(who){
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCashier'));
   say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
+  if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
 }
 
@@ -2755,6 +2812,7 @@ function newGame(welcome){
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
   if (welcome === true){ freshWelcome = true; firstVisit = true; openBank(true); }   // starting over goes back to the opening message
+  if (history.length){ dealerMem().restarted = true; dealerEvent('startOver', {}, 3); }   // a fresh start after a game: the dealer remembers you (not on a first visit)
 }
 let freshWelcome = false;
 function sitDown(){
@@ -2777,13 +2835,13 @@ const boughtHands = () => Math.floor((S.spent || 0) / SPEND_PER_HAND) + (S.buyBo
 const handsPlayed = () => handsThisGame() + boughtHands();
 const tableOpen = i => handsPlayed() >= UNLOCK[i];
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
-function moveTo(i){
+function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
   S.table = i; S.settings.decks = TABLES[i].d;
   S.bet = 0;
   if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
-  dealerWelcome(i);
+  if (!quiet) dealerWelcome(i);   // cut off to a cheaper table: the Cut off remark speaks instead
 }
 // the new table's dealer greets you, once the Tables screen has closed (Mike, 2026-11-29)
 function dealerWelcome(i, tries = 0){
@@ -2835,7 +2893,7 @@ function tablesAfterHand(){
     const from = tbl();
     let to = -1; for (let i = tableNo() - 1; i >= 0; i--) if (S.bankroll + S.bet >= buyIn(i)){ to = i; break; }
     if (to < 0) return false;   // nowhere smaller fits your rank: the out-of-chips choices take over
-    moveTo(to); render();
+    moveTo(to, true); render();
     later(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
     return true;
   }
@@ -3080,7 +3138,7 @@ function brokeAfterHand(skipJuice){
 
 /* ---------- people: eye candy and an entourage, offered between hands ---------- */
 // Whoever leaves (sent home, unpaid, or a low-bet day) is remembered in S.gone, so the Expenses list can offer them back
-function sendHome(k){ const p = people(); if (!p[k]) return; S.gone = S.gone || {}; S.gone[k] = p[k]; delete p[k]; }
+function sendHome(k){ const p = people(); if (!p[k]) return; S.gone = S.gone || {}; S.gone[k] = p[k]; delete p[k]; dealerEvent('sendHome', {}, 1); }
 function canBringBack(k){ const o = OFFERS.find(x => x.id === k); return !!(S.gone || {})[k] && !people()[k] && rules().host && rankNo() >= o.rank; }
 function bringBack(k){
   const x = PEOPLE[k]; if (!canBringBack(k) || S.bankroll < x.fee) return;
@@ -3094,7 +3152,7 @@ function hostOffer(k){
   guyOffer = false;
   const x = PEOPLE[k];
   const hire = who => { people()[k] = who; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); tablesAfterHand(); };
+    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(x.prestige, true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
     'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
@@ -3403,6 +3461,7 @@ function creditWatch(){
 function fenceSheet(title, art, html, buttons){
   hideSheets();
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
+  else dealerSheet(title, art);
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
@@ -3441,6 +3500,7 @@ function takeLine(o){
   S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  dealerEvent('newCredit', {}, 2);
   openCashier();   // straight to borrowing, with everything that's left on the line filled in
   $('cardInput').value = Math.floor(Math.min(maxCash(cardLeft()), 1000000)); cashierLabels();
 }
@@ -3505,7 +3565,7 @@ function fenceSell(x){
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
   hideSheets(); render();
   showMove(before, $('openStuff'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.');
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.'); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
