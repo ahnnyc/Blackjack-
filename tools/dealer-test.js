@@ -3,7 +3,7 @@
 // them, tapping the bubble closes it, and nothing errors.
 // Usage: node tools/dealer-test.js [shotsdir] (saves pictures of the bubble there).
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets }; window.TABLES = TABLES;\n";
 fs.writeFileSync(dir + '/dealer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const shots = process.argv[2];
@@ -23,19 +23,26 @@ const shots = process.argv[2];
       .observe(document.getElementById('dealerSayT'), { childList: true, characterData: true, subtree: true });
     __bj.saveLocal(); __bj.render();
   });
+  const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
+  // one hand: a bet that sometimes doubles or halves, then random moves; answers any pop-up
   async function play(hands, setup){
     if (setup) await p.evaluate(setup);
-    let n = 0;
-    for (let step = 0; step < 20000 && n < hands; step++){
-      await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); const S = __bj.S; if (S.bankroll < 2000) { S.bankroll = 50000; __bj.render(); } });
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-      if (!labels.length){ await p.waitForTimeout(30); continue; }
-      if (labels.some(l => l.startsWith('Deal'))){ await p.evaluate(() => window.__hand++); await p.click('#actions button:has-text("Deal")', { timeout: 2000 }).catch(() => {}); n++; continue; }
-      if (labels.some(l => l.startsWith('Rebet')) && Math.random() < 0.6){ await p.click('#actions button:has-text("Rebet")', { timeout: 2000 }).catch(() => {}); continue; }
-      const chips = await p.$$('#actions .chip:not([disabled])');
-      if (chips.length && !labels.includes('Hit')){ const k = Math.floor(Math.random() * Math.min(3, chips.length)); await chips[k].click({ timeout: 2000 }).catch(() => {}); continue; }
-      const pick = labels[Math.floor(Math.random() * labels.length)];
-      await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});
+    for (let n = 0; n < hands; n++){
+      await p.evaluate(() => {
+        const S = __bj.S; __bj.hideSheets(); if (S.bankroll < 2000) S.bankroll = 50000;
+        const t = TABLES[S.table || 0], last = S.lastBet || t.min, r = Math.random();
+        let b = r < 0.15 ? last * 2 : r < 0.3 ? last / 2 : r < 0.35 ? S.bankroll * 0.5 : last;
+        S.bet = Math.max(t.min, Math.min(t.max, Math.round(b / 5) * 5)); window.__hand++; __bj.render();
+      });
+      await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
+      for (let i = 0; i < 400; i++){
+        await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
+        const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        if (labels.some(isChip) || labels.some(l => l.startsWith('Deal')) || labels.some(l => l.startsWith('Rebet'))) break;
+        if (!labels.length){ await p.waitForTimeout(30); continue; }
+        const pick = labels[Math.floor(Math.random() * labels.length)];
+        await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});
+      }
     }
     await p.waitForTimeout(400);
   }
@@ -49,18 +56,18 @@ const shots = process.argv[2];
   if (shots){
     for (const [w, h, tag] of [[390, 797, 'tall'], [375, 600, 'short']]){
       await p.setViewportSize({ width: w, height: h });
-      await p.evaluate(() => { __bj.dealerSay(__bj.dealerPick('timid')); });
+      await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay(__bj.dealerPick('timid')); });
       await p.waitForTimeout(150); await p.screenshot({ path: shots + '/dealer-whale-' + tag + '.png' });
     }
-    await p.evaluate(() => { const S = __bj.S; S.playPres = 0; S.bankroll = 995; __bj.render(); __bj.dealerSay('Bust. Can you even count, dumbass?'); });
+    await p.evaluate(() => { const S = __bj.S; S.playPres = 0; S.bankroll = 995; __bj.hideSheets(); __bj.render(); __bj.dealerSay('Over 21. Can you even count, dumbass?'); });
     await p.setViewportSize({ width: 390, height: 797 }); await p.waitForTimeout(150);
     await p.screenshot({ path: shots + '/dealer-guppy-tall.png' });
   }
   // tapping the bubble closes it
-  await p.evaluate(() => __bj.dealerSay('Tap test.')); await p.click('#dealerSay'); await p.waitForTimeout(500);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay('Tap test.'); }); await p.click('#dealerSay'); await p.waitForTimeout(500);
   const closed = await p.evaluate(() => document.getElementById('dealerSay').hidden);
   // switch off: no more remarks
-  const before = all.length;
+  const before = await p.evaluate(() => window.__said.length);
   await play(60, () => { __bj.S.settings.rules.dealerTalk = false; });
   const afterOff = (await p.evaluate(() => window.__said.length)) - before;
   const perHand = {}; all.forEach(x => perHand[x.hand] = (perHand[x.hand] || 0) + 1);
