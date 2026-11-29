@@ -171,6 +171,15 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   width:max-content;max-width:98%;text-align:center;padding:6px 14px;border-radius:16px;
   background:var(--panel);border:3px solid var(--text);box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #banner[hidden]{display:none}
+/* the dealer's remarks (Mike, 2026-11-29): a speech bubble over the top row, where the word Dealer sits, so it never covers a card; tap to close */
+#dealerSay{position:absolute;left:50%;z-index:5;transform:translateX(-50%);width:calc(100% - 20px);max-width:520px;box-sizing:border-box;
+  padding:8px 14px 9px;border-radius:16px;background:var(--panel);border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);
+  font-size:18px;line-height:1.3;color:var(--text);text-align:left;cursor:pointer;transition:opacity .35s ease}
+#dealerSay[hidden]{display:none}
+#dealerSay.out{opacity:0}
+#dealerSay .who{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:8px}
+#dealerSay::after{content:'';position:absolute;left:50%;top:-9px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:var(--panel);border-left:2px solid var(--gold);border-top:2px solid var(--gold)}
+body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
 #banner.good{border-color:var(--good)} #banner.good .big,#banner.good .amt{color:var(--good)}
@@ -354,6 +363,7 @@ body.still .card.flip{animation:none}
   </header>
 
   <main id="table">
+    <div id="dealerSay" hidden role="status" aria-live="polite"><span class="who">Dealer</span><span id="dealerSayT"></span></div>
     <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span></div>
     <div id="topRow">
       <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
@@ -675,7 +685,7 @@ const LEVELS = [
 const levelOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
-  charlie:false, push22:false, csm:false, totals:false, motion:true, warn:true, fence:true, stay:true, host:true, sound:true };
+  charlie:false, push22:false, csm:false, totals:false, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true };
 const RULES = [
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
@@ -696,6 +706,7 @@ const RULES = [
   { g:'Help', k:'warn', label:'Warn me about mistakes', desc:'Asks “Are you sure?” when a move or insurance goes against basic strategy for these rules.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
+  { g:'Display', k:'dealerTalk', label:'Dealer talks', desc:'The dealer remarks on your play now and then. How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen on the Expenses screen stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
@@ -840,6 +851,7 @@ function migrate(){
   if (S.line && !isMarker(S.line.id)){ const o = OFFERS.find(x => x.id === S.line.id); if (o && o.kind === 'credit' && S.line.rate > o.rate) S.line.rate = o.rate; }
   const st = S.settings; if (!st) return;
   if (!(st.fix >= 1)){ st.rules.resplitAces = true; st.fix = 1; }
+  if (st.rules.dealerTalk === undefined) st.rules.dealerTalk = true;   // the dealer's remarks, new 2026-11-29: on for old saves too
   if (!(st.fix >= 2)){ S.table = 0; S.open = [true, false, false, false]; S.betAt = [0, 0, 0, 0]; st.fix = 2; }
   if (S.line && S.line.id === 'marker2' && S.line.limit < 1000000) S.line.limit = 1000000;   // the Whale marker grew to $1,000,000
   if (S.settings && TABLES[tableNo()] && S.settings.decks !== TABLES[tableNo()].d){ S.settings.decks = TABLES[tableNo()].d; }   // the tables changed (no more 8 decks): your seat's decks
@@ -1032,7 +1044,7 @@ function run(fn){
   if (busy) return;
   busy = true; msgOverride = ''; render();
   Promise.resolve().then(fn)
-    .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } })
+    .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
@@ -1048,8 +1060,10 @@ async function deal(){
   seen = new Set(); flipped = false;
   if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
+  const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
   S.round = R;
+  dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
   let chipsIn = null;
   for (const who of ['p','d','p','d']){
@@ -1059,6 +1073,7 @@ async function deal(){
     await wait(D);
   }
   await chipsIn;
+  R.first = R.hands[0].cards.map(x => x.c);   // for the dealer's remark on a pair of aces
   touch(); saveCloudState();
   await afterDeal();
 }
@@ -1126,7 +1141,7 @@ function action(kind, sure){
       return;
     }
   }
-  if (!busy && R && R.phase === 'player' && cur()) noteMove(advise(cur()), kind, cur());
+  if (!busy && R && R.phase === 'player' && cur()){ const bst = advise(cur()); noteMove(bst, kind, cur()); dealerMove(kind, bst, cur()); }
   run(async () => {
     if (!R || R.phase !== 'player') return;
     const h = cur();
@@ -1316,6 +1331,309 @@ function rebet(){
   flyChips(fromBox, $('spotStack'), b);
 }
 function say(t){ msgOverride = t; render(); }
+
+/* ---------- the dealer talks (Mike, 2026-11-29) ----------
+   One short remark at a time, about the hand, your betting, your streak, your clothes or how you live.
+   The mood follows your rank: one list per rank, Guppy (0) to Super Whale (6). Rough at the bottom (mild swearing, Mike: "Go rough"),
+   flattery at the top. Never a he or she: the dealer speaks to "you". {n} = streak length, {bet} = the bet,
+   {wear} = your best thing to wear. This is the one place in the game where the "no jokes" rule doesn't apply. */
+const DEALER_LINES = {
+  bj: [
+    ['Blackjack. Even a broken clock, huh?', 'Blackjack on that bet? Whoop-de-damn-doo.', 'Blackjack. The deck must pity your sorry ass.'],
+    ['Blackjack. Don’t let it go to your head, hotshot.', 'Hell, even a minnow gets lucky.', 'Blackjack. Frame it. It won’t happen again.'],
+    ['Blackjack. Not bad, I suppose.', 'There’s your blackjack. Try to act like you’ve been here.'],
+    ['Blackjack. Nicely done.', 'Twenty-one on two cards. Well played.'],
+    ['Blackjack! That’s how a Shark eats.', 'Beautiful. The whole table felt that one.'],
+    ['Blackjack! The cards know royalty.', 'Magnificent. I’m honored to have dealt it.'],
+    ['Blackjack! I’d like to thank the deck for its service to you.', 'A blackjack, for the greatest player this casino has ever seen.'],
+  ],
+  dealerBJ: [
+    ['Dealer blackjack. Sorry. Like hell I am.', 'House blackjack. Cry about it.'],
+    ['Blackjack for me. Sucks to be you.', 'Dealer blackjack. Damn, that felt good.'],
+    ['Dealer blackjack. Nothing you could do.', 'House blackjack. Don’t take it personally. I didn’t.'],
+    ['Dealer blackjack. Bad luck.', 'Sorry about that one. Nobody plays around a blackjack.'],
+    ['My apologies. The deck has no manners.', 'Dealer blackjack. I feel terrible, honestly.'],
+    ['Forgive me. I’ll have a word with this shoe.', 'Dealer blackjack. Shameful. Shall I call for a new deck?'],
+    ['I’m so sorry. Should I fire myself? I’ll fire myself.', 'A house blackjack, against you? I’m mortified.'],
+  ],
+  winStreak: [
+    ['{n} in a row? Who the hell are you cheating?', '{n} straight. Enjoy it. It won’t last, chump.'],
+    ['{n} in a row. Even a minnow swims downstream.', '{n} straight wins. Don’t get cocky, small fry.'],
+    ['{n} in a row. Okay, you have my attention. Briefly.', '{n} straight. Hm. Keep it up, I guess.'],
+    ['{n} in a row. You’re on a heater.', '{n} straight. Nicely played.'],
+    ['{n} straight! The pit boss is watching, in a good way.', '{n} in a row. The next table is jealous.'],
+    ['{n} in a row! Should I just hand you the chip tray?', '{n} straight! It’s an honor to lose to you.'],
+    ['{n} in a row! I’ll tell my grandchildren about this.', '{n} straight! Genius. Pure genius. May I take a photo?'],
+  ],
+  loseStreak: [
+    ['{n} losses in a row. Damn, you’re bad at this.', '{n} straight losses. Got bus fare home, loser?'],
+    ['{n} in a row. Thanks for the donation, sucker.', '{n} straight losses. Try the slots. They’re idiot-proof.'],
+    ['{n} losses running. Happens. Mostly to you.', 'Rough stretch. {n} in a row.'],
+    ['{n} losses in a row. It’ll turn.', 'Cold shoe. {n} straight. Hang in there.'],
+    ['{n} in a row. The cards owe you, and they know it.', 'Unlucky run. Someone this good can’t stay down.'],
+    ['{n} in a row? A crime. I’m ashamed of this deck.', '{n} losses. The deck should apologize to you personally.'],
+    ['{n} in a row? Unthinkable. Let me reshuffle my whole life.', '{n} losses? The casino is crying, and so am I.'],
+  ],
+  dblWin: [
+    ['You doubled and won? Hell must’ve frozen over.', 'Doubled and got lucky. Don’t get used to it, chump.'],
+    ['The double paid off. Dumb luck, but sure.', 'Nice double. Took you long enough.'],
+    ['Good double. Even I’ll admit that.', 'The double came in. Fine.'],
+    ['Well doubled.', 'Textbook double. Nicely played.'],
+    ['Fearless double. That’s a Shark move.', 'Doubled and delivered. Respect.'],
+    ['A double worthy of a Whale. Breathtaking.', 'That double belongs in a museum.'],
+    ['That double! I’m getting chills. Real chills.', 'Doubling with such grace. I may weep.'],
+  ],
+  dblLose: [
+    ['Doubled down and lost double. Smooth move, genius.', 'Twice the bet, twice the crap.'],
+    ['Doubled and dropped it. Brilliant. Real brilliant.', 'That double cost you. Live and learn. Or don’t.'],
+    ['The double didn’t land. Happens.', 'Ouch. That double hurt.'],
+    ['Right idea, wrong card.', 'Unlucky double.'],
+    ['Brave double. The card just didn’t deserve you.', 'Unlucky. You played it like a pro.'],
+    ['A heroic double. The deck simply wasn’t worthy.', 'Tragic. That was the double of a legend.'],
+    ['The card was wrong, not you. Never you.', 'I refuse to accept that card. Shall I burn it?'],
+  ],
+  split: [
+    ['Splitting? Great. Now I take two of your bets.', 'Two hands. Twice the ways to screw it up.'],
+    ['Splitting. Ooh, fancy pants.', 'Two hands. Try not to blow them both.'],
+    ['Split it. Let’s see.', 'Two hands. Your funeral, or your party.'],
+    ['Split. Good luck on both.', 'Two hands, two chances.'],
+    ['Splitting like a pro.', 'Bold split. I like it.'],
+    ['Two hands, both blessed by your presence.', 'A split of rare elegance.'],
+    ['Two hands? Twice the honor of dealing to you.', 'A split! Inspired. Visionary, really.'],
+  ],
+  bust: [
+    ['Bust. Shocker.', 'Over 21. Can you even count, dumbass?', 'Bust. Those chips were never really yours.'],
+    ['Bust. The deck says get lost.', 'And that’s a bust. Thanks for playing, sucker.'],
+    ['Bust. It happens.', 'Over. Better luck next one.'],
+    ['Bust. Tough card.', 'Unlucky hit.'],
+    ['Cruel card. Shake it off.', 'Bust. The deck has no respect.'],
+    ['That card was beneath you.', 'A bust? The deck has lost its mind.'],
+    ['That card is fired. I’m so sorry.', 'A bust? I’ll have the deck investigated.'],
+  ],
+  surrender: [
+    ['Giving up already? Spineless.', 'Surrender. Half your bet, all your dignity.'],
+    ['Folding like a cheap lawn chair.', 'Surrender. Saved half. Lost my respect.'],
+    ['Surrender. Sensible, I suppose.', 'Half back. Smart, if boring.'],
+    ['Good surrender. Live to fight on.', 'Knowing when to quit. Respect.'],
+    ['A tactical retreat. Very wise.', 'Surrender saves chips. Sharp.'],
+    ['A strategic masterstroke.', 'Knowing when to walk away. So wise.'],
+    ['Even your retreats are victories.', 'Brilliant. Generals study moves like that.'],
+  ],
+  insurance: [
+    ['Insurance? Scared of little old me, chicken?', 'Buying insurance. What a sucker bet.'],
+    ['Insurance. The house loves suckers.', 'Paying for insurance. Sure, throw it away.'],
+    ['Insurance. Your money.', 'Insurance, huh. Bold choice. Not a good one.'],
+    ['Insurance. Playing it safe.', 'Covering yourself. Fair enough.'],
+    ['Insurance. A careful Shark.', 'Protecting your chips. Prudent.'],
+    ['Insurance, of course. Wealth knows protection.', 'So careful. That’s how fortunes are kept.'],
+    ['Insurance! The wisest choice I’ve ever seen.', 'Protecting the greatest stack in Vegas. Naturally.'],
+  ],
+  betUp: [
+    ['Ooh, {bet}. Big shot.', '{bet}. Did you dig that out of the couch?'],
+    ['Up to {bet}? Who do you think you are?', '{bet}. Look at you, playing grown-up.'],
+    ['Bigger bet. Let’s see if it’s smarter.', '{bet} now. Okay.'],
+    ['Raising to {bet}. Confident.', '{bet}. Let’s go.'],
+    ['{bet}. Now we’re talking.', 'Pressing the bet. I like your style.'],
+    ['{bet}. The table trembles.', 'A Whale’s bet. Magnificent.'],
+    ['{bet}! The whole casino just sat up straight.', '{bet}. I’m honored to hold it.'],
+  ],
+  betDown: [
+    ['Back to crumbs, cheapskate?', 'Shrinking the bet. Shrinking the dream.'],
+    ['Cutting back? Smart. For a nobody.', 'Smaller bet. Scared, small fry?'],
+    ['Pulling back to {bet}.', 'Smaller bet. Cautious.'],
+    ['Easing off to {bet}. Sensible.', 'Smaller bet. Pacing yourself.'],
+    ['Pacing yourself. Smart.', 'Taking it easy. Your call, always.'],
+    ['Restraint. The mark of true wealth.', 'A smaller bet, still the classiest on the floor.'],
+    ['Even your small bets are large in spirit.', '{bet}. Humble. I adore that about you.'],
+  ],
+  bigBet: [
+    ['Half your money on one hand. Real genius.', 'Going big with chump change. Cute.'],
+    ['That’s a lot of your stack. Sweating yet?', 'Big bet for a minnow. Hope you can swim.'],
+    ['That’s most of your chips. Sure?', 'Big swing. Let’s see.'],
+    ['Big bet. Good luck.', 'Putting a lot on this one.'],
+    ['Fearless. That’s a Shark bet.', 'Big move. I respect it.'],
+    ['Now that’s a bet worthy of a legend.', 'The bold always win. Well, often.'],
+    ['Everyone, look! History is being made.', 'A bet this grand deserves a fanfare.'],
+  ],
+  timid: [
+    ['Standing on that? Chicken.', 'You stand on that? My grandma hits that, wimp.'],
+    ['Standing there? Gutless little minnow.', 'Afraid of a card? They don’t bite, chicken.'],
+    ['Standing on that. Cautious.', 'Playing it safe. Too safe.'],
+    ['Standing. Careful play.', 'Holding there. Your call.'],
+    ['Holding steady. A cautious Shark.', 'Standing pat. Steady hands.'],
+    ['Patience. The hallmark of greatness.', 'Standing so calmly. Ice in your veins.'],
+    ['Such restraint. Monks could learn from you.', 'Standing there? Daring. Mysterious. Genius.'],
+  ],
+  reckless: [
+    ['Hitting that? You must want to go home broke.', 'Bold. Stupid as hell, but bold.'],
+    ['That move? You’ve got a death wish, fish.', 'That’s dumb even for this place.'],
+    ['Risky. Very risky.', 'You like to live on the edge.'],
+    ['Daring move.', 'Risky play. Let’s see.'],
+    ['Risky. Sharks don’t flinch.', 'Daring. I like the nerve.'],
+    ['Such courage. Truly fearless.', 'Only a legend tries that.'],
+    ['Unconventional genius! Nobody else would dare.', 'Breathtaking. You make your own rules.'],
+  ],
+  aces: [
+    ['Two aces. Even you can’t screw this up. Right?', 'Pair of aces. Don’t wet yourself.'],
+    ['Two aces. Somebody up there likes you. Not me.', 'Aces. Try not to waste them, dummy.'],
+    ['Pair of aces. Lucky.', 'Two aces. Now don’t blow it.'],
+    ['Two aces. That’s a gift.', 'Aces. Good start.'],
+    ['Two aces for the Shark. Fitting.', 'A pair of aces. The deck knows you.'],
+    ['Aces, for an ace.', 'Two aces. Of course. What else would you get?'],
+    ['Two aces! The deck bows to you.', 'Aces! I arranged nothing, but I wish I had.'],
+  ],
+  charlie: [
+    ['Five cards? You collecting them, weirdo?', 'That’s a hell of a lot of cards for a guppy.'],
+    ['Five cards and still breathing. Huh.', 'Hoarding cards? Cute.'],
+    ['Five cards without busting. Not bad.', 'That hand had a lot of cards in it.'],
+    ['Five cards and still alive. Nice.', 'Patient hand. Well built.'],
+    ['Five cards, no bust. Shark precision.', 'Built that hand like a pro.'],
+    ['Five cards! An architect of luck.', 'A masterpiece, card by card.'],
+    ['Five cards! A symphony! I need to sit down.', 'Each card more beautiful than the last. Like you.'],
+  ],
+  minGrind: [
+    ['The minimum again. Cheap bastard.', 'The minimum. Again. Thrilling. Really.'],
+    ['Another minimum bet. Big spender, huh?', 'Table minimum. Every. Damn. Time.'],
+    ['Minimum bets all night. Steady, I guess.', 'Grinding the minimum. Okay.'],
+    ['Playing the minimum. Patient.', 'Steady at the minimum. Smart with your chips.'],
+    ['Keeping it small tonight? Fair enough.', 'Minimum bets. A Shark at rest.'],
+    ['A humble bet from a great player.', 'Such modesty. Truly refreshing.'],
+    ['Minimum bets, maximum class.', 'Even at the minimum, you light up the room.'],
+  ],
+  lookNone: [
+    ['Nice outfit. Did it come free with a tank of gas?', 'Who dressed you? Your enemies?'],
+    ['Interesting look. Did you dress in the dark?', 'No jewelry? Broke as hell, huh?'],
+    ['Dressed down tonight, huh?', 'Casual look. Very casual.'],
+    ['Comfortable outfit. Smart for a long night.', 'Keeping it simple tonight.'],
+    ['Understated. Real money doesn’t need to show.', 'Sharp look, even without the bling.'],
+    ['You make plain clothes look expensive.', 'Simple elegance. Only the truly rich dare it.'],
+    ['Even in plain clothes, you outshine the chandeliers.', 'That look? Iconic. People will copy it.'],
+  ],
+  lookWear: [
+    ['Nice {wear}. Cheap knockoff?', 'That {wear} doesn’t hide the stink of broke.'],
+    ['Fancy {wear}. Still a nobody, though.', 'Your {wear} can’t fix your lousy play.'],
+    ['Nice {wear}. You almost look like you belong.', 'New {wear}? Moving up, are we?'],
+    ['That {wear} looks good on you.', 'Sharp {wear}.'],
+    ['That {wear}? Classy.', 'Love the {wear}. Very Shark.'],
+    ['That {wear} is stunning. Simply stunning.', 'The {wear} suits you perfectly. Everything does.'],
+    ['That {wear}! I need a moment.', 'Is that {wear} insured? It should be. So should you.'],
+  ],
+  // how you live, one list per rank, written for that rank's own room, meals and ride
+  life: [
+    ['How’s the couch? Your friend sick of you yet?', 'Food court again? The corn dog’s in your budget, barely.', 'Walking home tonight? Watch for puddles, bum.'],
+    ['How’s the roach motel? Ice machine working?', 'Shuttle back to the motel? Living the dream, loser.', 'Food court again? Classy.'],
+    ['Diner for dinner? Get the meatloaf. It’s honest.', 'Standard room, huh? Nice and standard.', 'Still taking the shuttle? Smells like progress.'],
+    ['Deluxe room, taxis everywhere. Look at you.', 'The café again? Try the croissant. It’s almost French.', 'The deluxe rooms have the good towels. Enjoy them.'],
+    ['Enjoying the tower suite? The view’s something.', 'Fine dining tonight? Try the steak. Trust me.', 'Your car’s waiting whenever you’re ready.'],
+    ['How’s the villa? I hear the pool is heated just for you.', 'The chef’s table is lucky to have you tonight.', 'Your limo looks wonderful out front. So do you.'],
+    ['The penthouse must feel small next to your talent.', 'Dinner anywhere you like. Restaurants close to the public for you.', 'Your driver is the luckiest person in Vegas. After me.'],
+  ],
+  lifeBelow: [
+    ['Living even cheaper? How the hell is that possible?'],
+    ['Cutting back? From that? Damn.'],
+    ['Cutting back on the room? Times are tight, huh?'],
+    ['Living a bit cheaper lately? Smart.'],
+    ['Downgraded your life a little? I won’t tell anyone.'],
+    ['Living humbly? How grounded of you.'],
+    ['Living simply? A saint as well as a legend.'],
+  ],
+};
+// what you wear, best first: the dealer notices the most expensive thing you own
+const DEALER_WEAR = [['platwatch','platinum watch'], ['jacket','leather jacket'], ['evening','eveningwear'], ['ring','diamond ring'], ['watch','gold watch'], ['suit','suit'], ['shirt','pair of designer shades']];
+let dealerHide = 0, dealerRecent = [];
+function dealerPick(key, vars = {}){
+  const list = DEALER_LINES[key]; if (!list) return '';
+  const opts = list[Math.min(rankNo(), list.length - 1)] || [];
+  const fresh = opts.filter(t => !dealerRecent.includes(t));
+  const t = pickOne(fresh.length ? fresh : opts); if (!t) return '';
+  dealerRecent.push(t); if (dealerRecent.length > 30) dealerRecent.shift();
+  return t.replace(/\{(\w+)\}/g, (m, k) => vars[k] != null ? vars[k] : m);
+}
+function dealerSay(text){
+  const box = $('dealerSay'); if (!text || !box) return;
+  clearTimeout(dealerHide);
+  $('dealerSayT').textContent = text;
+  const tr = $('topRow'); box.style.top = (tr.offsetTop + 4) + 'px';
+  box.classList.remove('out'); box.hidden = false;
+  dealerHide = setTimeout(dealerHush, 2600 + text.length * 45);   // longer lines stay up longer
+}
+function dealerHush(){
+  const box = $('dealerSay'); if (!box || box.hidden) return;
+  clearTimeout(dealerHide);
+  if (reduced){ box.hidden = true; return; }
+  box.classList.add('out'); dealerHide = setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 380);
+}
+function dealerMem(){ return S.talk || (S.talk = { streak:0, quiet:0, minRun:0 }); }   // lives in the game state, so starting over clears it
+// The first thing worth saying wins; each has a chance so the dealer doesn't comment on every hand.
+// Some always speak (streak milestones, a pair of aces, five cards); others only sometimes, and less often right after the dealer spoke.
+function dealerChoose(cands){
+  const m = dealerMem();
+  for (const [key, chance, vars, always] of cands){
+    const p = always ? chance : chance * (m.quiet === 0 ? 0.4 : 1);
+    if (Math.random() < p){ const t = dealerPick(key, vars); if (t) return t; }
+  }
+  return '';
+}
+// at the deal: a change in your bet
+function dealerAtDeal(bet, prev, chips){
+  if (!rules().dealerTalk || !R) return;
+  const m = dealerMem();
+  m.minRun = bet <= minBet() ? m.minRun + 1 : 0;
+  const cands = [];
+  if (chips > 0 && bet >= chips * 0.4 && bet > minBet()) cands.push(['bigBet', 0.8, {}]);
+  else if (prev > 0 && bet >= prev * 2) cands.push(['betUp', 0.5, { bet: money(bet) }]);
+  else if (prev > 0 && bet * 2 <= prev) cands.push(['betDown', 0.5, { bet: money(bet) }]);
+  else if (m.minRun > 0 && m.minRun % 15 === 0) cands.push(['minGrind', 0.8, {}]);
+  const t = dealerChoose(cands);
+  if (t){ R.spoke = true; dealerSay(t); }
+}
+// how you played a move, noted as you make it
+function dealerMove(kind, best, h){
+  if (!R || !h) return;
+  const v = val(h.cards);
+  if (kind === 'stand' && best === 'hit' && !v.soft && v.t >= 12 && v.t <= 16) R.timid = true;
+  if (kind === 'hit' && !v.soft && v.t >= 17) R.reckless = true;
+  if (kind === 'double' && best && best !== 'double' && !v.soft && v.t <= 8) R.reckless = true;
+}
+// after the chips are paid: the hand, your streak, or now and then your clothes or how you live
+function dealerAfterHand(){
+  if (!R || R.phase !== 'done' || R.talked) return;
+  R.talked = true;
+  const m = dealerMem(), n = R.net || 0;
+  if (n > 0) m.streak = m.streak > 0 ? m.streak + 1 : 1;
+  else if (n < 0) m.streak = m.streak < 0 ? m.streak - 1 : -1;
+  if (!rules().dealerTalk){ m.quiet++; return; }
+  const one = R.hands.length === 1 ? R.hands[0] : null;
+  const k = Math.abs(m.streak), mile = k === 3 || k === 5 || k === 8 || (k >= 10 && k % 5 === 0);
+  const big = [];
+  if (R.first && R.first.length === 2 && rk(R.first[0]) === 0 && rk(R.first[1]) === 0) big.push(['aces', 1, {}, true]);
+  if (R.hands.some(h => h.cards.length >= 5 && val(h.cards).t <= 21)) big.push(['charlie', 0.9, {}, true]);
+  if (mile) big.push([m.streak > 0 ? 'winStreak' : 'loseStreak', 1, { n: k }, true]);
+  if (one && one.r === 'bj') big.push(['bj', 0.75, {}, true]);
+  if (dealerBJ() && n < 0) big.push(['dealerBJ', 0.6, {}, true]);
+  const small = [];
+  const dbl = R.hands.find(h => h.doubled);
+  if (dbl) small.push([dbl.r === 'win' ? 'dblWin' : (dbl.r === 'lose' || dbl.r === 'bust') ? 'dblLose' : '', 0.6, {}]);
+  if (R.reckless) small.push(['reckless', 0.7, {}]);
+  if (R.timid) small.push(['timid', 0.6, {}]);
+  if (R.hands.length > 1) small.push(['split', 0.4, {}]);
+  if (R.hands.some(h => h.r === 'sur')) small.push(['surrender', 0.6, {}]);
+  if (R.ins) small.push(['insurance', 0.5, {}]);
+  if (R.hands.some(h => h.r === 'bust')) small.push(['bust', 0.25, {}]);
+  let t = dealerChoose(big);
+  if (!t && !R.spoke) t = dealerChoose(small.filter(c => c[0]));
+  if (!t && !R.spoke && m.quiet >= 3 && Math.random() < 0.12) t = dealerChit();
+  if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
+}
+// small talk: what you're wearing, or where you sleep, eat and get around
+function dealerChit(){
+  if (Math.random() < 0.5){
+    const w = DEALER_WEAR.find(([id]) => owns(id));
+    return w ? dealerPick('lookWear', { wear: w[1] }) : dealerPick('lookNone');
+  }
+  return livingBelow().length ? dealerPick('lifeBelow') : dealerPick('life');
+}
+
 
 /* ---------- the card counter's count (Hi-Lo) ---------- */
 let countOpen = false;
@@ -1768,7 +2086,7 @@ function renderRules(){
   });
   $('resetRules').disabled = locked;
 }
-function settingsChanged(){ touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
+function settingsChanged(){ if (!rules().dealerTalk) dealerHush(); touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
 
 /* ---------- record sheet ---------- */
 function stats(list){
@@ -2275,6 +2593,7 @@ function newGame(welcome){
     S = { ...freshState(), settings, session: next, sessions: S.sessions.concat({ s: next, start: START, at: Date.now() }), cash, fenceSeen: history.length, fenceLast: history.length };
   }
   firstVisit = false; R = null; seen = new Set(); msgOverride = '';
+  dealerHush(); dealerRecent = [];
   sheetQueue.length = 0;   // nothing from the old game pops up in the new one
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
@@ -3257,6 +3576,7 @@ $('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn
 $('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goBest(); });
 $('countBtn').addEventListener('click', () => { countOpen = !countOpen; renderCount(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
+$('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
 function showHist(on){ $('histBox').hidden = !on; $('histBtn').setAttribute('aria-expanded', String(on)); $('histBtn').textContent = on ? 'Hide Hands Played History' : 'Hands Played History'; }
 $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
