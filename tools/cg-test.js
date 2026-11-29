@@ -111,7 +111,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('sharkTookStuff', /took .*gold watch instead\. He counts them at a quarter of what you paid: \$2,000\./.test(await sheet() || ''), await sheet()); await closeAll();
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(2500);
-  check('grave', /shallow grave/.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
+  check('grave', /You owed him \$2,000\. He breaks your hand\./.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
   // 9) start over from game over: the opening message, everything wiped
   await p.click('#deadStart'); await p.waitForTimeout(400); await p.click('#bankStart'); await p.waitForTimeout(300);
   const s9 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card + __bj.S.shark, line: __bj.S.line, stash: __bj.S.stash.length, pres: __bj.prestige(), session: __bj.S.session }));

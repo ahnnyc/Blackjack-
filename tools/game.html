@@ -314,6 +314,7 @@ body.still #banner.pop{animation:none}
 #limits, #shoeBox{cursor:pointer}
 .fence-art{font-size:64px;line-height:1;text-align:center;margin:4px 0}
 .fence-say{font-size:19px;line-height:1.4;margin:0}
+.fate-word{font-family:var(--f-display);font-weight:700;font-size:clamp(28px, 9.2vw, 44px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--gold);text-shadow:0 0 14px rgba(236,201,121,.45);padding:10px 0 4px;text-wrap:balance}   /* the juice man's ending, set like a casino sign */
 .fence-say b{color:var(--gold)}
 .stash{display:flex;flex-direction:column}
 .stash .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #24453a}
@@ -477,7 +478,7 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="deadSheet" hidden>
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="deadH" aria-describedby="deadText">
     <div class="phead"><h2 id="deadH">Game over</h2></div>
-    <div class="fence-art" aria-hidden="true">🕴️</div>
+    <div class="fate-word" id="deadArt" aria-hidden="true"></div>
     <p class="fence-say" id="deadText"></p>
     <button class="btn primary" type="button" id="deadStart">Start over with $1,000</button>
   </div>
@@ -1669,7 +1670,7 @@ function renderControls(){
     } else if (R && R.msg) text = R.msg;
     else text = '';
     if (S.dead){
-      text = 'Game over. You ended up in a shallow grave in the desert.';
+      text = 'Game over. ' + fateOf(S.dead).say;
       a.append(row(), row(btn('Start over', () => newGame(true), { primary:true })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. Borrow, sell things, or leave town.';
@@ -1778,7 +1779,7 @@ function renderRecord(){
       const c = it.c;
       const title = { buy:'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
-        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s cut', dead:'Killed by the juice man', meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
+        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s cut', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
@@ -2132,8 +2133,8 @@ function sharkSeize(cut, n){
       touch(); saveLocal(); saveCloudState(); render();
       queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead. He counts them at a quarter of what you paid: ' + money(got) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
   } else {
-      S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), hands: n, stuff: stashList().length, game: S.session };
-      cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut });
+      S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
+      cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
       touch(); saveLocal(); saveCloudState(); render();
       setTimeout(showDead, D * 2 + 400);
     return true;
@@ -2197,12 +2198,24 @@ function debtsAfterHand(){
   }
   return false;
 }
+// How the juice man takes it out on you depends on what you owe him (Mike, 2026-11-29). Every one is game over.
+// The juice man's endings are words only, set like a casino sign (Mike, 2026-11-29: "Words only", after pictures
+// in several styles were turned down).
+const FATES = [
+  { under: 1000,     word: 'Roughed up', say: 'He and his friends beat you up in the parking garage.', log: 'Beaten up by the juice man' },
+  { under: 10000,    word: 'One hand short', say: 'He breaks your hand.', log: 'The juice man broke your hand' },
+  { under: 100000,   word: 'Kneecapped', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
+  { under: Infinity, word: 'Gone', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
+];
+const fateFor = owed => FATES.findIndex(f => owed < f.under);
+const fateOf = d => FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
 function showDead(){
   if (!S.dead) return;
   const d = S.dead;
   hideSheets();
-  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.cut) + '</b> cut, and your stuff wasn’t worth enough to cover it. You end up in a shallow grave in the desert.<br><br>' +
-    'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + ' and owed ' + money(d.owed) + '.';
+  $('deadArt').textContent = fateOf(d).word;
+  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.cut) + '</b> cut. You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
+    'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + '.';
   $('deadSheet').hidden = false;
 }
 function newGame(welcome){
