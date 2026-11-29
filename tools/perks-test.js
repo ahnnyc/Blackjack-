@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   b0 = await bank();
   const sw = await rankTo(10000, 'rank-swordfish');
   check('swordfishGift', /Welcome gift from the casino: \$1,000 in free chips\. Your room is comped from now on\. \/ You stay in a deluxe room at the casino, comped, eat at a café and get around by taxis: \$131 a day in all\./.test(sw || '') && (await bank()) === b0 + 1000, [sw, await bank() - b0]);
-  check('roomComped', /^End of day 1 \| A night in a deluxe room at the casino: comped by the casino \/ Getting around by taxis: \$36/.test(await bill(3) || ''), await bill(3));
+  check('roomComped', /^End of day 1: room and getting around \| A night in a deluxe room at the casino: comped by the casino \/ Getting around by taxis: \$36/.test(await bill(3) || ''), await bill(3));
   check('whoSwordfish', /You stay in a deluxe room at the casino, comped, eat at a café and get around by taxis: \$131 a day in all\./.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // the rank's fish badge (drawn as that fish), not a whale, on the new-rank message and on Welcome back
   await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); }); await p.waitForTimeout(700);
