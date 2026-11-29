@@ -1586,6 +1586,35 @@ const DEALER_LINES = {
     ["The juice man? For a Whale? I’m appalled.", "Your host can arrange a marker. Far kinder terms.", "Someone of your stature, owing him? Never again.", "He should be paying you for the privilege.", "Let’s settle him quickly and forget this happened.", "A Whale doesn’t owe. A Whale is owed.", "I’ve told nobody. Your secret is safe.", "Discretion is part of the service. My lips are sealed.", "His money isn’t worthy of your chips.", "Pay him off and let him brag he knew you."],
     ["The juice man? You? Unthinkable.", "Your open marker would bury him. Just saying.", "I’ll have him banned from Nevada. And Utah.", "A Super Whale, owing him? Not at my table.", "Pay him with a single chip and let him weep.", "I heard nothing. I’ll swear to it in any court.", "He’ll tell his grandchildren he lent to you.", "Should I pay him for you? I would. Gladly.", "His interest is an insult to your greatness.", "The casino is horrified. So am I."],
   ],
+  // you buy something from an offer (Mike, 2026-11-29: "Dealer should comment when I buy something"): something to own or wear,
+  // a deal (a rental, a pass, a weekly rate), or a treat (a show, a cigar, the spa)
+  buyThing: [
+    ["Look at you, shopping. With what money?", "Bought something? The gift shop thanks you.", "Fancy. Still a Guppy, though.", "Spending on that instead of better bets? Sure.", "Nice. Did they let you keep the receipt?", "Shopping spree for a Guppy. Adorable.", "Dress it up all you want, pal. Same player.", "Bold purchase for a couch sleeper."],
+    ["New toy, small fry? Cute.", "Shopping on a minnow budget. Brave.", "That’ll impress somebody. Not me.", "Nice buy. Now win something with it.", "The boutique loves you. I tolerate you.", "Moving up in the world. Slowly.", "Hell, look at you spending.", "Treat yourself. The house will treat itself back."],
+    ["Nice buy. You’re starting to look the part.", "Hm. Not bad taste, actually.", "The pit boss noticed that. Mildly.", "Spending a little. Good for you.", "That’s a step up. A small one.", "Okay, that’s a nice touch.", "Look who’s shopping like a regular.", "Not bad. The shop will remember you."],
+    ["Good choice. That suits you.", "Nice purchase. You’ve earned it.", "That’ll get you noticed around here.", "Classy buy.", "Smart. The casino takes note of that.", "Very nice. Enjoy it.", "That’s how a Swordfish shops.", "Good taste. The pit boss agrees."],
+    ["Excellent choice, boss. Very Shark.", "Now that’s style. The floor noticed.", "Beautiful buy. It suits you perfectly.", "The host will hear about that. In a good way.", "Spending like a Shark. I respect it.", "That’s an upgrade worth making, boss.", "Sharp purchase. Sharp player.", "The high-limit room approves, boss."],
+    ["Exquisite. Truly exquisite taste.", "The whole casino is buzzing about your purchase.", "Only a Whale could make that look effortless.", "Magnificent. The shop will frame your receipt.", "Your taste is legendary. This proves it.", "A purchase worthy of a Whale. Bravo.", "The seller should be thanking you.", "Splendid. It already looks like it was always yours."],
+    ["Breathtaking. I need to sit down.", "The casino should rename the shop after you.", "That purchase will be studied for generations.", "I’m honored to deal to the owner of that.", "Even Liberace would be jealous. Truly.", "Perfection meets perfection. I’m moved.", "The whole Strip just got a little classier.", "May I touch it? No. Unworthy. Forgive me."],
+  ],
+  buyDeal: [
+    ["A deal? Cheapskate. Smart cheapskate, though.", "Buying the cheap stuff in bulk? Very Guppy.", "Saving pennies to lose dollars. Classic.", "Living large on a discount, huh?", "Couponing your way to the top, pal?", "Smart. You can’t afford dumb.", "Locking in the cheap stuff. Good call, chump.", "Budget champ of the casino. Congrats."],
+    ["A pass, small fry? Very practical.", "Planning to stick around? Brave.", "Saving where you can. Minnow math.", "Weekly rate? Guess you’re not leaving soon.", "Smart buy. Don’t get used to smart.", "Cheap and cheerful. Very you.", "Locked in. Now lock in some wins.", "First sensible thing you’ve done all day."],
+    ["Good deal. That’ll save you some.", "Smart money move. Nice.", "Planning ahead. I like it.", "That pays for itself if you stick around.", "Sensible. Very sensible.", "Not flashy, but smart.", "Saving a little. Good habit.", "Good. Spend less out there, bet more in here."],
+    ["Good thinking. That saves real money.", "Smart. Comfort without the waste.", "Nice deal. Enjoy it.", "Well planned.", "That’ll make the days easier.", "Sensible and comfortable. Good balance.", "A good deal for a good player.", "That’s money well spent."],
+    ["Smart move, boss. Live well, spend smart.", "A Shark knows a good deal.", "That’s comfort with sense, boss.", "Great choice. You’ll enjoy it.", "The concierge says you chose well.", "Living like a Shark should. Nice.", "Money well spent, boss.", "That’ll make every day better."],
+    ["A Whale’s life deserves nothing less.", "Splendid choice. It suits your stature.", "The finest, for the finest.", "Your host will make sure it’s perfect.", "Wonderful. You deserve every comfort.", "Elegant and wise. A rare pairing.", "The casino is honored to provide it.", "Only the best will do for you."],
+    ["Of course. Nothing is too good for you.", "The universe arranges itself around your comfort.", "Splendid. I’ll personally polish it.", "Living as a legend should.", "The staff are honored to serve you.", "Perfect choice from a perfect player.", "I’ve told everyone. They’re all jealous.", "Comfort, at last, worthy of you."],
+  ],
+  buyTreat: [
+    ["Treating yourself? With what money?", "Enjoy it. It beats watching you play.", "Big night out on a Guppy budget. Cute.", "Spend it now. You’ll lose it anyway.", "Living it up, huh? Don’t get used to it.", "A treat for the guppy. Adorable.", "Go on, have fun. My table will miss your chips.", "Fun money from a broke player. Bold."],
+    ["Night out, small fry? Enjoy it.", "Treat yourself. You’ve lost enough.", "Have fun. Come back with more chips.", "A little fun for a little fish.", "That’ll cheer you up. Briefly.", "Enjoy. Then come lose to me again.", "Spoiling yourself? Bold.", "Hell, you deserve a break from losing."],
+    ["Enjoy yourself. You’ve earned a break.", "Good call. Everybody needs a night off.", "Have fun. The table will be here.", "Treat yourself. Why not.", "Nice. Enjoy it.", "A little fun never hurt.", "Smart. Clear your head.", "Have a good time. I’ll keep the cards warm."],
+    ["Enjoy it. You’ve played well.", "Great choice. Have a wonderful time.", "That’s a good one. You’ll love it.", "Have fun. Come back refreshed.", "Treat yourself. You deserve it.", "Excellent pick.", "Good taste in a night out.", "Enjoy. Your seat will be waiting."],
+    ["Enjoy, boss. You’ve earned it.", "Great pick. The host will make it special.", "Have a great time, boss.", "Living the high-roller life. Love it.", "That’s how a Shark unwinds.", "Enjoy. The table will miss you.", "Best seats in the house, I hope.", "Have fun, boss. Come back hungry."],
+    ["Enjoy every moment. You deserve the world.", "They’ll roll out the red carpet for you.", "A night befitting a Whale. Splendid.", "Your host has made sure it’s perfect.", "The finest evening for the finest guest.", "I hope they know who’s coming.", "The whole place will light up for you.", "Have a magnificent time."],
+    ["The stars themselves will attend.", "They should be paying you to show up.", "History will remember this evening.", "I’ve alerted the press. Kidding. Mostly.", "Enjoy. The casino holds its breath for you.", "May the evening be half as dazzling as you.", "The staff are trembling with honor.", "I’ll count the minutes until you return."],
+  ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
   shuffle: [['Shuffle up and deal.', 'Shuffling. Fresh shoe coming up.', 'New shoe. Hands off the felt, please.', 'Shuffle! Cut card’s going in.', 'Fresh shoe. Good luck, everybody.', 'Shuffling up. Bets down when I’m done.', 'New shoe in play.', 'Shuffle check. Bets after the cut.', 'Fresh cards. Let’s see who they like.', 'Shoe’s done. Shuffling up.']],
   checksPlay: [['Checks play! {bet} going down.', 'Checks play, {bet}. Pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play! Big bet on the table.', 'Watch the table, pit. Checks play, {bet}.', 'Checks play! Eye in the sky, look alive.']],
@@ -3425,7 +3454,7 @@ function fenceBuy(o){
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
     say('You bought ' + o.name + ' for ' + money(o.price) + '.');
-    tablesAfterHand(); return;
+    dealerBought('buyTreat'); tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
     S.deals[o.id] = handsThisGame() + o.days * DAY;
@@ -3433,7 +3462,7 @@ function fenceBuy(o){
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
     say(o.verb ? 'You ' + { Rent:'rented', Lease:'leased', Hire:'hired' }[o.verb] + ' ' + o.thing + ' for ' + o.days + ' days.' : 'You bought ' + o.name + ': it runs for ' + o.days + ' days.');
-    tablesAfterHand(); return;
+    dealerBought('buyDeal'); tablesAfterHand(); return;
   }
   const x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: o.id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: handsThisGame() };
   stashList().push(x);
@@ -3443,8 +3472,10 @@ function fenceBuy(o){
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   cardFly(x);
   say('You bought ' + o.name + ' for ' + money(o.price) + '.');
-  tablesAfterHand();
+  dealerBought('buyThing'); tablesAfterHand();
 }
+// the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
+function dealerBought(key){ if (rules().dealerTalk && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
 // Things sell back for half what you paid
 function sellRankLine(paid){
   const now = prestige(), after = prestige(-paid), r0 = levelOf(now), r1 = levelOf(after);
