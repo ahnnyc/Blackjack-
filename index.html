@@ -2147,7 +2147,7 @@ function sharkSeize(cut, n){
       took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid }));
       S.sharkNext = n + SHARK_EVERY;
       touch(); saveLocal(); saveCloudState(); render();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead. He counts them at a quarter of what you paid: ' + money(got) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead. He counts them at a quarter of what you paid: ' + money(got) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
   } else {
       S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
       cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
@@ -2166,7 +2166,7 @@ function sharkRescue(){
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
   opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); if (!S.dead) brokeAfterHand(true); }));
-  fenceSheet('The juice man', '🕴️', (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.') + ' He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
+  fenceSheet('The juice man', JUICE_ART, (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.') + ' He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
   mustAnswer = true;
 }
 function sharkRescueTake(extra, card){
@@ -2194,7 +2194,7 @@ function debtsAfterHand(){
       S.sharkNext = n + SHARK_EVERY;
       render(); showMove(before, $('bankAmt'), $('openCashier'));
       const owed = S.shark, rate = sharkRate();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', '🕴️', 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
     } else if (!sharkCutOff()){
       // he'd rather lend you more than take your things (Mike, 2026-11-28)
       S.sharkOffer = { cut };
@@ -2208,7 +2208,7 @@ function debtsAfterHand(){
     queueSheet(() => {
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
-      fenceSheet('The juice man', '🕴️', 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he takes your stuff at a quarter of what you paid. With too little to take, the game is over.' : 'If you can’t pay, he’ll offer to lend you more at a higher rate.'),
+      fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he takes your stuff at a quarter of what you paid. With too little to take, the game is over.' : 'If you can’t pay, he’ll offer to lend you more at a higher rate.'),
         [btn('Sell stuff', () => openStuff()), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
@@ -2218,6 +2218,9 @@ function debtsAfterHand(){
 // How the juice man takes it out on you depends on what you owe him (Mike, 2026-11-29). Every one is game over.
 // The juice man's endings are words only, set like a casino sign (Mike, 2026-11-29: "Words only", after pictures
 // in several styles were turned down).
+// The juice man's picture (Mike, 2026-11-29): an original noir character, not a real person: a heavy-set man in a fedora,
+// in profile, lit from behind with a gold rim of light and a lit cigarette. Drawn by tools/draw-juice.py.
+const JUICE_ART = { svg: "<svg viewBox=\"0 0 160 120\" width=\"208\" height=\"156\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n<defs>\n<clipPath id=\"jm-c\"><rect width=\"160\" height=\"120\" rx=\"14\"/></clipPath>\n<radialGradient id=\"jm-bg\" cx=\".7\" cy=\".38\" r=\".7\"><stop offset=\"0\" stop-color=\"#b07a3e\"/><stop offset=\".3\" stop-color=\"#5a3a22\"/><stop offset=\".75\" stop-color=\"#1c1410\"/><stop offset=\"1\" stop-color=\"#0a0807\"/></radialGradient>\n<filter id=\"jm-blur\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.4\"/></filter>\n<filter id=\"jm-soft\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\".7\"/></filter>\n</defs>\n<g clip-path=\"url(#jm-c)\">\n<rect width=\"160\" height=\"120\" fill=\"url(#jm-bg)\"/>\n<path d=\"M118 49 C126 40 114 32 123 22 C130 14 121 8 128 -2\" fill=\"none\" stroke=\"#e6d6bf\" stroke-width=\"3.5\" opacity=\".22\" filter=\"url(#jm-blur)\"/>\n<path d=\"M118 49 C125 40 115 33 123 23 C129 15 121 8 127 -1\" fill=\"none\" stroke=\"#f3e8d6\" stroke-width=\"1\" opacity=\".4\" filter=\"url(#jm-soft)\"/>\n<path d=\"M18 122 C20 104 30 92 48 86 C56 83 62 80 64 76 L90 78 C96 84 108 88 120 94 C132 100 140 110 142 122 Z\" fill=\"#0c0a09\"/>\n<path d=\"M90 78 C96 84 108 88 120 94 C132 100 140 110 142 122\" fill=\"none\" stroke=\"#e7ae62\" stroke-width=\"1.5\" opacity=\".85\"/>\n<path d=\"M64 80 C62 70 58 60 59 48 C60 40 64 34 70 31 L96 31 C97 34 97 37 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70 L90 78 Z\" fill=\"#0c0a09\"/>\n<path d=\"M96 31 C97 34 97 37 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.3\" opacity=\".95\"/>\n<path d=\"M86 70 L90 78\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.1\" opacity=\".7\"/>\n<path d=\"M45 32 C58 26 98 25 112 29 C108 32 60 34 45 32 Z\" fill=\"#0c0a09\"/>\n<path d=\"M62 29 C62 20 64 12 70 9 C75 11 79 11 83 9 C89 11 92 18 93 28 Z\" fill=\"#0c0a09\"/>\n<path d=\"M63 27 C70 25 86 25 93 26 L93 29 C86 28 70 28 63 30 Z\" fill=\"#3a2a1e\"/>\n<path d=\"M83 9 C89 11 92 18 93 28 M98 27.6 C104 28 110 28.4 112 29\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.1\" opacity=\".85\"/>\n<rect x=\"99\" y=\"53\" width=\"17\" height=\"2.4\" rx=\"1.1\" fill=\"#e9e1d3\" transform=\"rotate(-10 99 54)\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"1.9\" fill=\"#ff7a2e\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"5\" fill=\"#ff8a3a\" opacity=\".4\" filter=\"url(#jm-blur)\"/>\n</g>\n<rect x=\"1\" y=\"1\" width=\"158\" height=\"118\" rx=\"13\" fill=\"none\" stroke=\"#e9dcbc\" stroke-opacity=\".5\" stroke-width=\"2\"/></svg>" };
 const FATES = [
   { under: 1000,     word: 'Roughed up', say: 'He and his friends beat you up in the parking garage.', log: 'Beaten up by the juice man' },
   { under: 10000,    word: 'One hand short', say: 'He breaks your hand.', log: 'The juice man broke your hand' },
