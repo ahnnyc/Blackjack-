@@ -178,7 +178,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 #dealerSay[hidden]{display:none}
 #dealerSay.out{opacity:0}
 #dealerSay .who{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:8px}
-#dealerSay::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:var(--panel);border-right:2px solid var(--gold);border-bottom:2px solid var(--gold)}   /* points down at the dealer's cards (Mike, 2026-11-29: pointing up, it looked like the Stuff button was talking) */
+/* no pointer: pointing up it looked like the Stuff button talking, pointing down like the cards (Mike, 2026-11-29); the word Dealer says who speaks */
 body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
@@ -1616,7 +1616,18 @@ function dealerSay(text){
   $('dealerSayT').textContent = text;
   const tr = $('topRow'); box.style.top = (tr.offsetTop + 4) + 'px';
   box.classList.remove('out'); box.hidden = false;
-  dealerHide = setTimeout(dealerHush, 2600 + text.length * 45);   // longer lines stay up longer
+  dealerWait(2600 + text.length * 45, false);   // longer lines stay up longer
+}
+// The bubble's few seconds only count while you're at the table: while an offer, a bill or any other pop-up is open
+// it waits, and once the pop-up closes it shows again for its full time (Mike, 2026-11-29: the remark was gone by the
+// time he'd bought from an offer).
+function dealerWait(ms, waited){
+  clearTimeout(dealerHide);
+  dealerHide = setTimeout(() => {
+    if (sheetOpen()){ dealerWait(ms, true); return; }
+    if (waited){ dealerWait(ms, false); return; }
+    dealerHush();
+  }, waited ? 400 : ms);
 }
 function dealerHush(){
   const box = $('dealerSay'); if (!box || box.hidden) return;
