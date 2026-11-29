@@ -1631,6 +1631,241 @@ const DEALER_LINES = {
     ["Enjoy every moment. You deserve the world.", "They’ll roll out the red carpet for you.", "A night befitting a Whale. Splendid.", "Your host has made sure it’s perfect.", "The finest evening for the finest guest.", "I hope they know who’s coming.", "The whole place will light up for you.", "Have a magnificent time."],
     ["The stars themselves will attend.", "They should be paying you to show up.", "History will remember this evening.", "I’ve alerted the press. Kidding. Mostly.", "Enjoy. The casino holds its breath for you.", "May the evening be half as dazzling as you.", "The staff are trembling with honor.", "I’ll count the minutes until you return."],
   ],
+  // 24 more moments (Mike, 2026-11-29: "All of them except 25"): your play, your money and rank, tables, people and time
+  rightRun: [
+    ["{n} right moves in a row? Who’s texting you the answers?", "{n} by the book. Broke clocks get lucky too, sucker.", "{n} correct plays and you still can’t afford a room.", "{n} in a row? Damn. Did the couch come with a strategy card?", "{n} perfect plays on two-buck bets. Big whoop, cheapskate.", "{n} right in a row. Hell, maybe the food court has a tutor."],
+    ["{n} straight by the book. Who taught you that, small fry?", "{n} right moves. Still riding the shuttle home, though.", "{n} in a row. Find a strategy card in the motel drawer?", "{n} correct plays. Don’t let it go to your head, minnow.", "{n} right in a row and the bet’s still lunch money.", "{n} by the book. Okay, now I’m watching you, small fry."],
+    ["{n} straight by the book. Somebody did homework.", "{n} right in a row. Don’t make me start liking you.", "{n} correct plays. The strategy card is jealous.", "{n} in a row. I’d clap, but I’m busy dealing.", "{n} perfect plays. Fine. Mildly impressed. Mildly.", "{n} right moves. Is somebody whispering in your earpiece?"],
+    ["{n} correct plays in a row. Textbook, and I mean that.", "{n} straight by the book. You’ve earned my respect.", "{n} right in a row. Remind me never to bet against you.", "{n} clean plays. The pit just stopped chewing gum.", "{n} in a row. You could teach at dealer school.", "{n} correct moves. I’m running out of compliments."],
+    ["{n} straight, boss. That’s how high rollers are built.", "{n} perfect plays. The house is taking notes, boss.", "{n} in a row, boss. Pure discipline. Beautiful.", "{n} by the book. The pit boss just loosened a tie.", "{n} correct, boss. You play like you wrote the book.", "{n} right in a row. Respect, boss. Real respect."],
+    ["{n} flawless plays! The deck should be paying you rent!", "{n} in a row! Frame this felt, we’re retiring it!", "{n} perfect moves! Strategy cards study YOU now!", "{n} straight! The math department called. They’re fans!", "{n} correct! I’m honored just to shuffle for you!", "{n} by the book! Vegas should name a street after you!"],
+    ["{n} perfect plays! Your portrait goes in the break room!", "{n} in a row! The Strip just dimmed its lights in awe!", "{n} flawless moves! I’m naming my next deck after you!", "{n} straight! Even the slot machines stopped to watch!", "{n} perfect! Mathematicians weep! I weep! We all weep!", "{n}! Please sign my shoe. The card shoe. Both shoes!"],
+  ],
+  chase: [
+    ["Lost three, so you double up? Classic chump move.", "Chasing losses with couch-cushion money. Bold, sucker.", "Doubling after three losses? There goes the food court.", "Chase it all you want. The cards don’t feel sorry for you.", "Three losses and you go bigger? Damn, you’re my favorite.", "Bet more to win it back? That’s how losers stay losers."],
+    ["Lost three and doubled? That’s shuttle fare, small fry.", "Chasing it, huh? The motel takes cash, not hope.", "Double after a skid. Bold move for a minnow.", "Bigger bet, same luck. Math doesn’t do comebacks.", "Chasing losses. The house sends its warmest thanks.", "Upping the bet after three losses? Cute. Real cute."],
+    ["Doubling after three losses. Interesting strategy.", "Chasing, are we? The deck has no memory, you know.", "Lost three, bet double. Bold or desperate. Pick one.", "Ah, the comeback bet. Seen it. Mostly ends the same.", "Big bet after a skid. I’ll get the tissues ready.", "Chasing it. The cards owe you nothing, for the record."],
+    ["Doubling after a rough patch. Takes nerve. Good luck.", "Pressing after three losses. Gutsy. I’ll deal it fair.", "Upping it after a skid. Let’s see if the luck turns.", "Bigger bet into a cold streak. You like it spicy.", "Chasing a little? No judgment. Okay, some judgment.", "Three down and you press. That’s confidence."],
+    ["Pressing after a skid, boss. That’s high-roller nerve.", "Three losses and you double? Boss, that’s steel.", "Bold, boss. You don’t flinch when the cards bite.", "Doubling into the storm. Respect, boss.", "Most folks back off after three. You raise. Classy, boss.", "Big bet, boss. Let’s turn this table around."],
+    ["Doubling after three? Fearless! The deck trembles!", "A true whale presses! The cards should apologize!", "Three bad hands and you go bigger? Magnificent!", "That deck was rude to you. Now it pays! Bold play!", "Lesser players retreat! You advance! Glorious!", "The shoe stole three hands. Go get them back!"],
+    ["You doubled! I felt it in my soul! The deck surrenders!", "Bravest bet in Vegas history! I’m calling the museum!", "Three losses mean nothing to legends! Press it! Glory!", "The shoe insulted you! Avenge yourself, magnificently!", "In all my years dealing, never such courage! Never!", "Double the bet! Double my devotion! Double everything!"],
+  ],
+  splitTens: [
+    ["You split twenty? Hell, even the tourists know better.", "Breaking up a twenty. That’s chump math right there.", "Twenty’s a great hand, sucker. Was. Was a great hand.", "Splitting tens. The whole table just groaned at you.", "Damn. You turned a sure thing into two maybes.", "Split twenty? No wonder you sleep on a couch."],
+    ["Splitting tens, small fry? Twenty was a winner.", "You broke up a twenty. The pit boss just winced.", "Who splits tens? Minnows, that’s who.", "Twenty was right there. Now it’s homework.", "Splitting tens? That’s motel-room logic.", "Ten and ten, split. The strategy card just fainted."],
+    ["Splitting twenty. The table would like a word.", "Tens split. Bold way to ruin a good thing.", "You had twenty. Had. Past tense.", "Splitting tens. I’ll pretend I didn’t see that.", "A twenty, split. The math folks are crying.", "Interesting choice. Wrong, but interesting."],
+    ["Splitting tens? Gutsy. Most would stand on twenty.", "Twenty’s a beauty, but you want two. Ambitious.", "Tens split. The pit just glanced over. Twice.", "Not the book play, but hey, it’s your money.", "Breaking up twenty. Let’s see if it pays off.", "Two tens, two hands. You like to live loud."],
+    ["Splitting twenty, boss? You play by your own rules.", "Two tens, two hands. Only a boss tries that.", "Bold split, boss. Twenty wasn’t enough for you.", "Most stand on twenty. You want forty. Respect, boss.", "The pit frowns, boss, but they don’t bet your money.", "Tens split. If anyone can make it work, it’s you, boss."],
+    ["Twenty wasn’t worthy of you! Split it! Brilliant!", "Why win one hand when a whale can win two?", "The textbook says no. The textbook never met you!", "Split tens! The deck owes you two twenties now!", "Only true vision sees forty where others see twenty!", "Splitting tens! Daring! The rules bow to you!"],
+    ["You split twenty! The rulebook just rewrote itself!", "Genius! Pure genius! I’ll split my own tens forever!", "Twenty is for mortals! You deserve TWO hands!", "The pit boss gasped! I gasped! History is made!", "Split tens! Somebody bronze those cards immediately!", "Splitting tens! The math is wrong and I love it!"],
+  ],
+  surrenderWin: [
+    ["You gave up a winner. Hell, that’s a new low.", "Surrender? That hand would’ve won, chump.", "Folded a winner. That was half a food court lunch.", "Damn, you quit right before the payday. Classic.", "You surrendered a winner. That’s loser behavior.", "That hand was a winner. You handed it back, sucker."],
+    ["Surrendered a winner. Smooth, small fry.", "That hand won. You walked away from it.", "Gave up half a bet on a winner. That’s shuttle fare.", "Quit too soon, minnow. The cards were on your side.", "You threw in the towel on a winning hand. Ouch.", "Surrender? I would’ve busted. Just saying."],
+    ["You surrendered. You would’ve won. Fun fact.", "Waving the white flag on a winner. Bold.", "That was a winning hand. Was.", "Gave up half the bet. Should’ve kept all of it.", "You surrendered. Then the deck said, “Just kidding.”", "For the record, I’d have busted. Too late now."],
+    ["Tough break. That hand would’ve won it.", "Surrendered a winner. Happens to the best of us.", "You gave up half. I’d have busted. Rough timing.", "Safe play, wrong result. The deck had other plans.", "That one would’ve paid. Still, a defensible call.", "Next card would’ve sunk me. Sorry about that one."],
+    ["That hand was a winner, boss. Rotten luck.", "You played it safe, boss. The deck played it mean.", "Surrendered a winner, boss. The cards owe you one.", "I would’ve busted, boss. Hate to tell you.", "Even a boss can’t see through the deck. Tough one.", "Half back, boss, but that hand had more in it."],
+    ["The deck tricked you! That hand was meant to win!", "You surrendered nobly! The cards cheated, honestly!", "A winner, surrendered with such grace! Shameful deck!", "That deck owes you an apology and a full payout!", "Wise surrender! The cards were just rude about it!", "Even your retreats are elegant! Pity it won, though!"],
+    ["The deck deceived you! I’ll have it shredded at once!", "You surrendered a winner and still look magnificent!", "I’ve filed a formal complaint against those cards!", "A legend’s surrender! The cards wept with shame!", "That hand won?! I’m firing myself. Unforgivable!", "Take the full bet back! I insist! (I can’t. Sorry!)"],
+  ],
+  insWin: [
+    ["Insurance paid. Even a chump gets lucky once.", "Damn, you bought insurance and it worked. Rare.", "You saw the blackjack coming? Bet you guessed.", "Insurance paid off. Don’t make it a habit, sucker.", "Hell, the sucker bet worked. Enjoy it, cheapskate.", "Insured and saved. First smart thing all night."],
+    ["Insurance paid, small fry. Lucky guess, mostly.", "Look at you, covered. The motel would be proud.", "Blackjack for me, insurance for you. Fine. Take it.", "That bet’s usually a trap. Not today, minnow.", "Insured against me. Smart. Annoying, but smart.", "You won the side bet. Small win for a small fry."],
+    ["Insurance paid. Even a bad bet has its day.", "I had blackjack. You had a plan. Fine. Well done.", "You took insurance and I flipped the ace. Annoying.", "Covered. Don’t brag. It’s still a long-shot bet.", "Insurance pays two to one. Enjoy your consolation.", "You saw it coming. I’ll try to look surprised."],
+    ["Good read. Insurance pays two to one. Nicely done.", "You called it. I had blackjack, you had cover.", "Insurance paid off. You saw that ten coming.", "Smart hedge. The blackjack didn’t hurt you.", "Covered right when it mattered. Well played.", "Blackjack for me, payout for you. Fair trade."],
+    ["Insurance paid, boss. You saw it a mile away.", "Covered, boss. That’s how a high roller plays.", "My blackjack, your payout. You read me, boss.", "Smart hedge, boss. The house barely scratched you.", "You called the ten underneath, boss. Sharp instincts.", "Insurance paid. Nothing gets past you, boss."],
+    ["You foresaw my blackjack! You see the future!", "Insurance paid! Your instincts are a national treasure!", "Protected! Of course! The deck can’t outwit you!", "My blackjack meant nothing! You were ready! Genius!", "The house is shaking in its shoes! Bravo! Bravo!", "Two to one? You deserve two hundred to one!"],
+    ["You knew! You KNEW! Are you the felt’s fortune teller?!", "Insurance paid! I’m buying a policy from YOU now!", "Visionary! I hid it face down and you saw it anyway!", "My blackjack trembled before your mighty insurance!", "Insurance companies should beg you to run them!", "I’ll have that insurance payout laminated for you!"],
+  ],
+  both21: [
+    ["Push. You don’t win, but hell, you don’t lose.", "We tied? Damn, I hate sharing with cheapskates.", "Twenty-one each. Take your chips back, chump.", "A tie. Best result you’ve had all night, sucker.", "Both twenty-one. Don’t get excited. Nobody won.", "Push. Keep your crumbs. Go buy a pretzel."],
+    ["Push, small fry. Your money lives another hand.", "We both hit twenty-one. Thrilling. Truly.", "Tie. You keep your bet. Celebrate at the motel.", "Twenty-one each. The house shrugs at you.", "Push. Even when you win, you don’t win.", "Both perfect. You copied me, didn’t you?"],
+    ["Push. Great minds draw alike, apparently.", "Twenty-one each. Nobody wins. How cozy.", "A tie. I’ll call it a moral victory. For me.", "Both twenty-one. You keep your bet. Lucky.", "Push. The most anticlimactic twenty-one ever.", "Matched me. Annoying, but I’ll allow it."],
+    ["Push. Two perfect hands, and nobody blinks.", "Twenty-one each. Call it a handshake.", "We tied. That’s the most polite result there is.", "Both twenty-one. The cards couldn’t pick a side.", "Push. Great hand, wrong night to have it.", "Matched twenty-ones. Fair and square, my friend."],
+    ["Push, boss. Your bet stays right where it belongs.", "Twenty-one each. Even the house can’t top you, boss.", "A tie, boss. I only matched you to stay in the game.", "Both perfect. Let’s call it mutual respect, boss.", "Push, boss. Nobody beats you tonight. Not even me.", "Twenty-one each. Your chips stay home, boss."],
+    ["Forgive me for matching you! I meant no offense!", "A tie! I dared to equal you! Unforgivable deck!", "Twenty-one each, but yours is clearly better!", "Push! The cards were too shy to beat a whale!", "My twenty-one is so humble beside yours!", "A tie? Yours sparkles more. Everyone can see it!"],
+    ["I tied you?! I’ll write a letter of apology tonight!", "My twenty-one is a pale copy of your glorious one!", "A push! The universe could not choose! It’s too much!", "How dare my cards match yours! I resign in disgrace!", "Two twenty-ones, but only yours belongs in a museum!", "Tie! Please accept my blackjack as a humble gift!"],
+  ],
+  dealerBustBig: [
+    ["I showed a ten and busted. Even I feel robbed.", "Damn. You lucked into that one, sucker.", "My ace, my bust, your win. Don’t get used to it.", "Hell, I had you dead. The deck went soft on a chump.", "Dealer busts. You did nothing. Congrats, chump.", "Lucky break. Buy yourself a hot dog, cheapskate."],
+    ["Looked like a monster, popped like a balloon. Lucky.", "I had a ten up and still blew it. You’re welcome.", "That bust saved your shuttle fare, small fry.", "Ace showing, then bust. Even minnows get scraps.", "Don’t thank skill. Thank the deck, small fry.", "I flinched first. Doesn’t mean you’re good."],
+    ["Ten up and I bust. The deck is clearly on your side.", "I looked scary. Then I wasn’t. Enjoy it.", "Ace showing, then bust. Even I didn’t see that.", "Strong card, weak finish. Lucky you.", "I busted from a ten. Let’s never speak of it.", "That should have been mine. Fine. Take it."],
+    ["Ten up and I bust. You held your nerve. Nice.", "I looked unbeatable. Looks lie. Good for you.", "Ace showing, bust anyway. The deck likes you.", "Thought I had you. The cards disagreed.", "That bust is a gift. Accept it gracefully.", "Strong upcard, sloppy ending. Your win, friend."],
+    ["Ten up and I bust, boss. The deck knows who’s boss.", "I looked strong, boss. You looked stronger.", "Ace up, then bust. Luck rides with you, boss.", "You stood your ground, boss. The deck blinked.", "Thought I had you, boss. Glad I didn’t, honestly.", "My ten folded, boss. Your chips, with pleasure."],
+    ["My ten crumbled before you! Of course it did!", "An ace showing and still I bust! You’re destiny!", "The deck tried to scare you! It failed! It always fails!", "I busted! Even my cards know their place!", "Such a strong upcard, so weak before a whale!", "You didn’t even flinch! The deck lost its nerve!"],
+    ["My ace saw you and fainted! A natural reaction!", "I busted from a ten! The cards bowed out of respect!", "Strong card, total collapse! You do that to people!", "The deck had you, then remembered who you are!", "I busted on purpose! (I didn’t. But I would have!)", "My ten turned to dust! An honor to lose to you!"],
+  ],
+  counting: [
+    ["Counting? You can’t even count your chips, chump.", "Big bet out of nowhere? Counting on your fingers?", "The eye in the sky is laughing at you, sucker.", "Counting cards on a couch-surfer budget? Cute.", "Raising like you know something. You don’t, chump.", "Nice bet spread, chump. Two bucks to ten. Terrifying.", "Pit won’t back you off. You’re not worth the heat.", "Counting cards? Damn, the pit thinks you’re just lost."],
+    ["Counting, small fry? Use your fingers, I won’t tell.", "Bet jumped. Somebody’s been reading library books.", "A counter on a shuttle budget. That’s adorable.", "Raising on a hot shoe? The cameras love a minnow.", "Keep counting. The motel’s still not upgrading you.", "Nice bet spread. The pit boss is yawning.", "Counting? With that bankroll? Good luck, small fry.", "The eye in the sky sees you. It’s not impressed."],
+    ["That bet jumped awfully fast. Just an observation.", "Funny how your bets grow right when the tens are due.", "The eye in the sky has a great memory. Just saying.", "Counting? Nobody here counts. Officially.", "Nice spread. Real subtle. The pit noticed.", "Big bet on a rich shoe. Coincidence, I’m sure.", "Keep that up and I might just shuffle early.", "Play any game you like. Maybe not this one, though."],
+    ["Easy on the bet swings. The pit has eyes. Lots.", "Heads up: the eye in the sky loves a big spread.", "Counting is legal. Getting backed off is annoying.", "Your bets track the count a little too well, friend.", "Friendly tip: flat bet for a while. Cool the heat.", "The pit boss just picked up the phone. Not a fluke.", "Smart betting. Maybe a little too smart for this pit.", "I can’t say anything. I can shuffle early, though."],
+    ["Boss, the pit is watching. Maybe flat bet a hand.", "Great timing, boss. Maybe too great for upstairs.", "Raise all you want, boss. I’ll keep the shuffle slow.", "Boss, the eye’s been looking. Act lucky, not smart.", "Between us, boss, the pit boss just made a call.", "Nice bet, boss. Let’s call it a hunch, officially.", "Boss, toss in a silly play. Keeps the heat off.", "You’re just on a hot streak, boss. That’s my story."],
+    ["Counting? Never! You simply feel the cards! Wink!", "The cameras are broken tonight. Totally. Wink.", "I didn’t see that raise. I saw nothing. Ever.", "Pit boss asked. I said “pure luck.” Our secret!", "A whale doesn’t count. A whale just knows!", "Shuffle early? For you? I forgot how to shuffle!", "Raise away! The eye in the sky is dazzled by you!", "Counting? Please. Genius isn’t against the rules!"],
+    ["I covered the camera with my best tie. Bet freely!", "Counting? I’ve forgotten all numbers! What’s a ten?", "The pit boss asked. I fainted on purpose. You’re safe!", "I’ll deal to the last card of the shoe! Forever!", "Raise it! I told the eye in the sky to look away!", "Upstairs called. I said you’re psychic. They bought it!", "Counting? No! You and the deck simply understand!", "Security? I sent them out for snacks. Bet the house!"],
+  ],
+  recordWin: [
+    ["Biggest win yet? {amt}. Don’t spend it all on pretzels.", "Look at you, winning {amt}. Even a broken clock, sucker.", "Lucky hand, chump. The deck felt sorry for you.", "Record win! Now you can afford a second churro.", "{amt}? Hell, that’s almost bus fare. Oh wait, you walk.", "Your best hand ever and I still ain’t impressed, loser."],
+    ["{amt}, small fry. Big day for the motel crowd.", "Personal best? Cute. Frame it next to the ice machine.", "Nice win. The shuttle driver might even wave now.", "{amt}. Try not to blow it on a food court combo.", "Even minnows get lucky. Don’t get used to it.", "Biggest haul yet. The pond’s throwing a tiny parade."],
+    ["{amt}. Okay, that one I’ll admit was decent.", "New personal best. Diner pie’s on you tonight.", "Well, well. {amt}. Don’t let it go to your head.", "Biggest win yet. I’ll pretend I’m not impressed.", "That’s a real win. Mark the date, it may not recur.", "Look who finally bit something. {amt} worth."],
+    ["{amt}! Now that’s a hand worth remembering.", "Your best win yet. I may mention it to the pit boss.", "Nicely done. That’s a deluxe-room kind of win.", "{amt}. I’ll grudgingly call that sharp play.", "Record hand. The taxi tip just got generous.", "Clean win, big number. You’re learning fast."],
+    ["{amt}, boss. The pit just stood up straighter.", "That’s your best yet, boss. Champagne’s on the house.", "Beautiful hand. The car service will wait for you.", "{amt}! Somebody call the chef, we’re celebrating.", "A record win, boss. You make this table look good.", "Big win, bigger style. That’s why you’re a Shark."],
+    ["{amt}! The deck simply knew who it was dealing to.", "A record! Shall I have the limo idle all night?", "Magnificent. The chef’s table will hear of this.", "Your biggest win, and you made it look effortless.", "{amt}. The cards are honored to have lost to you.", "Breathtaking. I’ll be telling this story for years."],
+    ["{amt}! I must lie down. Your greatness is too much.", "A record! Shall I have the casino renamed for you?", "I’m weeping. Someone fetch me a tissue, please!", "{amt}. Mere mortals could never. I’m unworthy.", "The penthouse chandelier is spinning for joy!", "I’ll have this hand bronzed and placed in the lobby."],
+  ],
+  recordBet: [
+    ["{amt}? Big talk for someone sleeping on a couch.", "Your biggest bet yet. Hope that couch is comfy.", "Whoa, high roller. That’s a whole food court budget.", "{amt} on one hand? Hell, that’s brave or dumb.", "Biggest bet you’ve made. Bet you walked here too.", "Raising stakes, sucker? The house sends its thanks."],
+    ["{amt}, small fry? Going big, motel style.", "Biggest bet yet. Shuttle money on the line, huh?", "Easy there. That’s a week of food court tacos.", "{amt}. The minnow’s feeling frisky today.", "Personal record bet. I’ll alert absolutely nobody.", "Pushing chips like that? Brave little fish."],
+    ["{amt}. Bold move. Let’s see if it bites.", "Biggest bet so far. The diner might comp a coffee.", "Ooh, a real bet. I almost felt something.", "{amt} down. I’ll try to look nervous for you.", "Raising the stakes? About time, honestly.", "That bet’s got some bite. Barracuda bite, even."],
+    ["{amt}. Now we’re playing real blackjack.", "Your biggest bet yet. The floor just noticed.", "Confident play. I respect a big, steady bet.", "{amt} on the felt. The deluxe life suits you.", "Bold wager. The taxi meter can keep running.", "Big bet. I’ll deal this one with extra care."],
+    ["{amt}, boss. The pit boss is taking notes.", "Your biggest bet yet. The whole table’s watching.", "That’s high roller money. Welcome to the big leagues.", "{amt}. I’ll shuffle like my job depends on it.", "Bold, boss. The tower suite was a good call.", "Now that’s a bet worth a car waiting outside."],
+    ["{amt}! The felt trembles beneath your chips.", "A record wager! The cards dressed up for it.", "Such courage. I’ll have the limo polished.", "{amt}. The casino feels lucky just to hold it.", "Your biggest bet, and you didn’t even blink.", "Magnificent stakes. The chef wants to cook for you."],
+    ["{amt}! I can barely hold the cards. I’m shaking.", "A record bet! Let me kiss the felt in gratitude.", "Hold on, I need a moment. That’s glorious.", "{amt}. Historians will study this wager.", "Shall I close the other tables? Only you matter now.", "Your chips are so beautiful I may cry on them."],
+  ],
+  lowChips: [
+    ["Broke already? Shocking. Truly. Not at all.", "Can’t cover the minimum, chump. The couch is calling.", "Outta chips? Go borrow, sell, or scram, sucker.", "Hell, even the penny slots won’t take you now.", "Not enough for a hand. Food court’s that way.", "Cheapskate status: achieved. Try a cheaper table."],
+    ["Under the minimum, small fry. Find a shallower pond.", "No chips? The motel has a vending machine, at least.", "Can’t play here broke. Borrow, sell, or scoot.", "Tapped out. Lucky for you the shuttle’s free.", "That’s not a bet, that’s spare change.", "Running on fumes? Smaller tables love a minnow."],
+    ["Below the minimum. Time for a smaller pond.", "Short on chips? Credit or a cheaper table.", "Out of ammo, Barracuda. Reload or relocate.", "Can’t afford the next hand. Diner coffee’s cheap.", "That stack won’t cover my minimum. Just saying.", "Lean times. The cashier window’s open."],
+    ["You’re under the minimum. Want a different table?", "Short stack. Credit or a step down might help.", "Rough patch. Even sharp players hit these.", "Can’t cover the next hand here, I’m afraid.", "Low on chips. Take a breath, then make a plan.", "The table minimum’s out of reach for now."],
+    ["Running light, boss. A marker would fix that.", "Below the minimum, boss. Shall I call the cage?", "A temporary dip. High rollers bounce back.", "Short on chips. The host can sort out credit.", "You’ll need a top-up, boss. No shame in it.", "Even sharks circle back for a refill."],
+    ["Low chips? The deck must be cursed. Not your fault.", "Under the minimum? The cards betrayed you.", "A shocking injustice. Shall I fetch a marker?", "Clearly a faulty shoe. I’ll file a complaint.", "Your chips are merely resting. I’ll call the host.", "The table should apologize to you. I certainly do."],
+    ["Out of chips?! I’ll sell my own car for you!", "Unthinkable! I’m having this deck arrested.", "Please, take my lunch money. Take my tip jar!", "The casino owes you an apology in writing.", "I’ll carry a marker to you on my knees. Gladly.", "A dark day. I’m lowering the flags in your honor."],
+  ],
+  paidOff: [
+    ["Paid up? Look at that. Miracles happen.", "Debt’s gone. Don’t worry, you’ll find more.", "Settled up, chump. The juice crew can stop calling.", "All paid. Now you’re broke AND honest.", "Clean slate. Plenty of room to screw it up again.", "You paid it off? Hell, I still owe somebody five bucks."],
+    ["Square with the house, small fry. Gold star.", "Debt’s cleared. The motel maid is so proud.", "Paid off. Now don’t go borrowing for tacos.", "Look at the minnow, all responsible.", "Settled. The loan shark sends a sad face.", "All paid up. That’s a first, isn’t it?"],
+    ["Paid in full. Weirdly mature of you.", "Clean books. I’d clap, but I’m dealing.", "Debt gone. One less phone call to dodge.", "All square. The diner celebrates with pie.", "Settled up. Didn’t think you had it in you.", "Zero owed. Try not to get used to the feeling."],
+    ["Paid off. Nice to see a clean ledger.", "All square. That’s how pros do it.", "Debt cleared. Your taxi rides feel lighter.", "Settled in full. I respect that.", "Owing nothing. Best feeling at the table.", "Clean slate. Now let’s build on it."],
+    ["All paid, boss. The cage sends its regards.", "Debt cleared. That’s high roller class.", "Settled in full. Your credit just got better.", "Paid off, boss. The host is beaming.", "No debts, no worries. Champagne?", "Clean books, boss. Shall we play big?"],
+    ["Paid in full! The cashier wept with joy.", "Such integrity. The villa glows brighter.", "Debt cleared. Honestly, it never deserved you.", "Settled! Accounting is framing your receipt.", "A flawless payoff. Bravo, truly bravo.", "Zero owed. The limo honks in celebration."],
+    ["You paid it all! I’m commissioning a statue!", "A clean ledger! The accountants are fainting!", "Debt-free! Ring the bells, cancel the shows!", "Paid off. The penthouse orchestra plays for you.", "I’ll frame this receipt above my bed. Forever.", "The casino should pay YOU for the honor."],
+  ],
+  newCredit: [
+    ["Credit for you? Somebody got fired over this.", "Borrowing already? Classic loser move.", "A credit line. The house loves a sucker in debt.", "Now you can lose money you don’t even have.", "Players club card? Hell, they’ll give anyone one.", "Credit, huh? Your couch host should be worried."],
+    ["Credit for a minnow. Bold banking decision.", "Borrowing, small fry? The pond goes deeper.", "Shiny card. Don’t lose it in the motel pool.", "A marker? Easy, it’s not board game money.", "New credit. The shuttle’s still free, by the way.", "Look at you, a real borrower now."],
+    ["Credit approved. They must’ve had a slow day.", "A credit line. Try not to drown in it.", "New card. Use it wisely. Or, you know, not.", "Marker signed. The house thanks you.", "Borrowing? Bold. Let’s see where it goes.", "Fresh credit. The diner takes cash, though."],
+    ["Credit line open. Use it like a pro.", "A marker. Smart, if you play it right.", "New credit. The floor clearly trusts you.", "Card approved. Respect, honestly.", "Fresh line. Just keep an eye on it.", "Credit in hand. Let’s make it count."],
+    ["Marker approved, boss. Instantly, of course.", "Fresh credit. The house knows who you are.", "A credit line for the boss. Naturally.", "The cage rolled out the red carpet.", "New marker, boss. Let’s put it to work.", "Credit like that? You’ve earned the trust."],
+    ["Credit! The bank should be grateful you asked.", "A marker for you is an honor for us.", "Unlimited faith in you. And a credit line.", "The cage signed it with a golden pen.", "Your credit is as fine as your taste.", "The host hand-delivered it, I hear. Kneeling."],
+    ["Credit! Please, take the vault. Take the building!", "The owners begged to lend you money. Begged!", "Your marker is printed on silk, naturally.", "The cage cried tears of joy approving it.", "I’d co-sign with my life savings. Gladly.", "Credit? Just say the word. The casino is yours."],
+  ],
+  sold: [
+    ["Sold it for half? Great deal. For the house.", "Pawning stuff already? Classy, chump.", "Half price. You got hustled, sucker.", "Selling your stuff to keep playing? Hell of a plan.", "Cash for junk. The couch might be next.", "Half back. The casino says thanks, cheapskate."],
+    ["Selling things back, small fry? Rough week.", "Half price. Even the motel got a better deal.", "Hope that wasn’t your shuttle pass.", "Selling off the goods? Minnow math.", "Half its worth. You call that a sale?", "Liquidating? Fancy word for desperate."],
+    ["Sold for half. Not your best negotiation.", "Cashing out your stuff? Interesting strategy.", "Half back. The house never forgets a bargain.", "Selling assets. Very corporate of you.", "That’s a fire sale, Barracuda.", "Half price. Diner pie money, at least."],
+    ["Sold it back. Sometimes you need the liquidity.", "Half price stings, but chips are chips.", "A strategic sale. I get it.", "Cash in hand. Now play it smart.", "Sold off. The taxi fare’s covered, anyway.", "Half back. Not ideal, but practical."],
+    ["A tactical sale, boss. Very savvy.", "Selling back? Just reshuffling the portfolio.", "Half price, but your chips are restocked.", "The casino was lucky to buy it back.", "A smart move, boss. Cash is everything here.", "Sold it. Now let’s win it back twice over."],
+    ["Half price? Robbery! The casino should be ashamed.", "You sold it with such grace. Truly.", "The casino will treasure your former possession.", "Merely trimming the collection. Elegant.", "Half? Your taste alone was worth double.", "A brilliant sale. The villa barely noticed."],
+    ["You sold it? I’ll buy it back for triple!", "The casino will display it in a glass case.", "Half price is a crime. I’m calling the police.", "Even your castoffs are treasures. Museums wait.", "I’ll sleep beside the item to keep it warm.", "The item weeps to leave you. So do I."],
+  ],
+  endOfDay: [
+    ["Day’s done. Back to your buddy’s couch, chump.", "Bill’s in. Lucky the couch is free, huh?", "Food court tab came in. Hell of a corn dog habit.", "End of day. Enjoy the long walk home, sucker.", "Your bill’s one couch and one pretzel. Living large.", "Good news: walking’s free. Bad news: everything else.", "Daily bill: one soggy food court burrito.", "Another day, another borrowed couch. Classy."],
+    ["Motel bill’s in, small fry. Ice machine’s extra.", "End of day. Shuttle back to the motel. Glamorous.", "Your bill: one motel room, one sad food court meal.", "Daily tab. The motel ice machine still works, right?", "Another day. The shuttle driver knows your name.", "Bill time. Motel sheets don’t wash themselves.", "Food court again? Your tray has a reserved spot.", "End of day, minnow. Don’t miss the last shuttle."],
+    ["Room bill’s in. Standard, like your play.", "End of day. Diner meatloaf and a shuttle ride.", "Your tab: one room, two pies, one shuttle.", "Another day closed. The diner booth misses you.", "Bill came in. Standard room, standard luck.", "Day’s done. Shuttle leaves in five, Barracuda.", "Daily bill. At least the room has a mini fridge.", "End of day. The coffee refills were free, at least."],
+    ["Day’s bill. Deluxe room, café lattes, taxis.", "End of day. The taxi line knows your face.", "Bill’s in. That café croissant habit adds up.", "Deluxe room charges posted. Worth every bit.", "Another day done. Your taxi’s waiting.", "Daily tab. The café saved your usual table.", "End of day. A deluxe pillow awaits you.", "Bill came. You live well, Swordfish."],
+    ["Daily bill, boss. Tower suite and fine dining.", "End of day. Your car is idling out front.", "Tab’s in, boss. The sommelier sends regards.", "Tower suite charges posted. Views included.", "Another day closed. Dinner reservations are set.", "Bill time, boss. The driver’s already waiting.", "End of day. Room service is on standby for you.", "Daily tab. Worth it for the skyline, boss."],
+    ["Daily bill. The villa thanks you for existing.", "End of day. The limo has chilled your champagne.", "Your tab, a mere trifle for someone so grand.", "The chef’s table awaits. The bill is an honor.", "Villa charges posted. The pool adores you.", "End of day. The limo driver is polishing again.", "A small bill for a magnificent day.", "Villa, chef, limo. Only the finest for you."],
+    ["The penthouse bill. I’d pay it myself if allowed!", "End of day. Your private car awaits, glowing.", "Your bill arrives on a velvet pillow. Of course.", "The penthouse is honored you slept in it.", "Private car charges. The car is in love with you.", "End of day. I’ll carry your bill on my head.", "The penthouse staff are lining up to bow.", "A bill? For you? The casino should be paying."],
+  ],
+  lowDay: [
+    ["Docked for betting small? As a Guppy? Wow.", "Even guppies bet more than that, cheapskate.", "The casino took your comps. What comps, though?", "Penny bets, penny life. Step it up, chump.", "Betting like that? Hell, the slot machines bet bigger.", "Too cheap even for this crowd. Impressive."],
+    ["Docked, small fry. Even minnows need to swim.", "Bets that tiny? The house noticed. And laughed.", "Comps pulled. Bet like you mean it.", "Your bets shrank smaller than your stack. Nice.", "Too timid, minnow. The pit took your perks.", "Tiny bets, tiny comps. Basic math."],
+    ["Docked. Barracudas are supposed to bite.", "Bets that small cost you some perks.", "The casino expects more bite from you.", "Playing scared. The house took notice.", "Average bet too low. Comps went bye-bye.", "Nibbling won’t cut it at your level."],
+    ["Docked a bit. Swordfish should bet bolder.", "Your average bet ran light for your rank.", "The floor pulled some comps. Bet up tomorrow.", "Cautious play. The perks took a hit.", "A little timid today. You’re better than that.", "The casino wants Swordfish-sized bets."],
+    ["Light betting today, boss. Entourage went home.", "The host pulled some perks. Bet like a Shark.", "Small bets for a boss? The pit noticed.", "Comps trimmed. Tomorrow, let’s swing big.", "A quiet day, boss. The house wants more action.", "Sharks hunt, boss. Today you just floated."],
+    ["Docked you? Absurd! But the bets were small.", "A Whale betting minnow-sized? Surely a typo.", "The entourage left, sobbing. Bet bigger, please!", "Modest bets. Charming, but the perks suffered.", "The villa felt lonely. Bigger bets, perhaps?", "The deck forced you to bet small. I’m sure of it."],
+    ["Tiny bets? It must be humility. So noble!", "The casino docked you? I’ll protest in the lobby!", "Your entourage left. I’ll be your entourage!", "Small bets from a Super Whale? A divine test?", "The perks are gone. I weep. Bet big, I beg you!", "Even your small bets are art. But do bet bigger."],
+  ],
+  rankUp: [
+    ["{rank}? Congrats, you’re officially a bottom feeder.", "Welcome to {rank}. The couch is all yours.", "{rank}. Lowest rung, but hey, it’s a rung.", "You made {rank}. Don’t tell your couch buddy.", "{rank}! The food court is throwing a party. Not.", "Ranked up to {rank}. Hell, I’m stunned.", "{rank} unlocked. Walk proud, sucker.", "Promoted to {rank}. Even chumps get a badge."],
+    ["{rank}, huh? Small fry, slightly bigger.", "Welcome to {rank}. Motel key’s at the desk.", "{rank}. You got a shuttle pass. Thrilling.", "Look at you, a {rank}. Still small fry.", "Up to {rank}. The pond’s mildly impressed.", "{rank}! The food court threw in free napkins.", "Promoted to {rank}. Don’t let it go to your fins.", "{rank} now. Guess I can’t call you guppy anymore."],
+    ["{rank}. Okay, you’ve got a little bite.", "Welcome to {rank}. Standard room, standard perks.", "{rank}! The diner’s pie case is yours.", "Fine. {rank}. I’m almost impressed.", "Up to {rank}. Show me some bite.", "{rank}. Took you long enough.", "A {rank} now. Try not to blow it.", "Promoted to {rank}. Grudging applause."],
+    ["{rank}! You earned this one.", "Welcome to {rank}. The deluxe room’s ready.", "{rank}. I’ll admit it, nicely done.", "Up to {rank}. Taxis from here on out.", "A {rank}. The floor is starting to notice.", "{rank}! The café’s got your table reserved.", "Promoted to {rank}. Respect, honestly.", "You’re a {rank}. Sharp play paid off."],
+    ["{rank}! Welcome to the high rollers, boss.", "Congrats, boss. {rank} suits you.", "{rank}. Tower suite keys, coming right up.", "Your car’s outside, {rank}. Where to?", "A {rank} at my table. What an honor.", "{rank}! Fine dining is booked for tonight.", "Promoted to {rank}. The pit is buzzing.", "Boss, {rank} looks good on you."],
+    ["{rank}! I knew it! I always knew it!", "A {rank}! The villa has been waiting for you.", "{rank}! The chef is crying into the soup.", "The limo is here, {rank}. Champagne’s poured.", "{rank}! The cards themselves applaud.", "Everyone stand! A {rank} has arrived!", "Magnificent! {rank} at last, as destiny demanded.", "I’m honored to deal to a {rank}. Truly."],
+    ["{rank}! I’m fainting! Catch me, somebody!", "A {rank}! The penthouse just applauded!", "{rank}! I’ll name my goldfish after you!", "Bow, everyone! A {rank} graces us!", "{rank}! The casino is legally yours now. Probably.", "I’m unworthy to shuffle for a {rank}!", "The private car is weeping, {rank}. Pure joy.", "{rank}! Fireworks! Trumpets! A parade!"],
+  ],
+  rankDown: [
+    ["Down to {rank}. Saw that coming, chump.", "{rank} again? The couch is still warm.", "Back to {rank}, sucker. Food court’s waiting.", "Demoted to {rank}. Hell, it suits you.", "{rank}. Bottom of the tank. Welcome home.", "Slid to {rank}. Hope you like walking."],
+    ["Back to {rank}, small fry. Shrink much?", "{rank} again. The motel kept your room.", "Dropped to {rank}. The shuttle missed you.", "Down to {rank}. Swim harder next time.", "{rank}. Can’t say I’m shocked.", "Demoted to {rank}. Food court combo, then?"],
+    ["Down to {rank}. Happens to the best of us.", "{rank} again. Dust yourself off.", "Back to {rank}. Diner coffee helps, I hear.", "Slipped to {rank}. Not ideal, not fatal.", "{rank} now. You’ll claw back. Probably.", "Dropped to {rank}. Standard room it is."],
+    ["Down to {rank}. Still solid company.", "{rank} isn’t bad. Regroup and climb.", "Slipped to {rank}. Just a bump in the road.", "Back to {rank}. You’ll bounce back fast.", "{rank} for now. The café’s still cozy.", "Dropped to {rank}. Keep going, you’ll recover."],
+    ["{rank} now, boss. Just a short detour.", "Down to {rank}, but still a boss to me.", "A dip to {rank}. Sharks always come back.", "{rank}, boss. The tower suite still loves you.", "Slipped to {rank}. The car will still come.", "Just {rank} for now. You’ll be back."],
+    ["Only {rank}? The deck conspired against you!", "{rank} is still royalty. Don’t you fret.", "A mere {rank}. The villa still worships you.", "The ranking system is clearly broken. {rank}?!", "{rank}, but your elegance remains unmatched.", "I blame the shuffle. You’re {rank} in name only."],
+    ["{rank}?! An outrage! I’ll riot in the lobby!", "Down to {rank}? Impossible. I refuse to believe it.", "{rank} is far beneath you. Let me weep.", "I’ll still kneel. {rank} or not, you’re divine.", "The penthouse will wait for your return.", "{rank}? The universe has made a grave error."],
+  ],
+  tableOpen: [
+    ["Hell, they opened {table} for you? Somebody lost.", "Fine, {table} is open. Don’t embarrass us, sucker.", "Go on to {table}. Bring your couch money, chump.", "Damn. Now {table} gets to take your lunch money.", "Up to {table}? Don’t blow your food court cash.", "A real table for a cheapskate? Who signed off on this?"],
+    ["Look at you, small fry. {table} is open for you.", "They opened {table}. The motel will be so proud.", "Ride the shuttle over to {table}, small fry.", "Big step up to {table}. Still a minnow, though.", "Sure, try {table}. Food court’s right there after.", "A minnow at {table}? Guess the pond got bigger."],
+    ["Well. {table} is open. Don’t get a big head.", "Seems {table} wants a word with you.", "They cleared a seat at {table}. Brave of them.", "Off to {table}, then. I’ll try to contain my joy.", "Some teeth on you lately. {table} noticed.", "So {table} is yours. I won’t write a song."],
+    ["Nice work. {table} just opened up for you.", "You earned {table}. I’ll admit that much.", "Grudging congrats: {table} is ready when you are.", "Pit boss says {table} is yours. I didn’t argue.", "Sharper play, bigger seat. {table} is open.", "A seat at {table}. Didn’t see that coming."],
+    ["Boss, {table} is open and waiting for you.", "They saved the best chair at {table} for you, boss.", "Right this way to {table}. You’ve earned it.", "Word travels fast. {table} wants you, boss.", "The pit is buzzing. {table} is open for you.", "Shall I walk you over to {table}, boss?"],
+    ["A triumph! {table} opens its arms to you at last.", "Make way! {table} awaits our finest guest.", "The chandeliers brightened when {table} opened.", "The house put velvet ropes at {table} just for you.", "Legends get {table}. Naturally, so did you.", "Your presence honors {table}. Truly, it does."],
+    ["I wept with joy. {table} is open for you, legend.", "We lit candles. {table} is yours, great one.", "I polished every chip at {table} by hand for you.", "Historians will record the day you reached {table}.", "I wrote a sonnet. It is about you and {table}.", "Please, grace {table}. We are unworthy of you."],
+  ],
+  cutOff: [
+    ["Broke again? Scoot down to {table}, cheapskate.", "Can’t cover it, chump. Off to {table} with you.", "Hit the bricks. {table} is more your speed, loser.", "Hell, even {table} might be too rich for you.", "Empty pockets go to {table}. Walk it off, sucker.", "Down to {table}. Maybe skip the food court tonight."],
+    ["Back to {table}, small fry. The pond misses you.", "Short on the minimum? {table} is right over there.", "Catch the shuttle back down to {table}, minnow.", "Swim on down to {table}. No shame. Some shame.", "The motel called. Also, you’re at {table} now.", "Can’t cover it here. {table} still takes small fry."],
+    ["Bit thin on chips. {table} will have you.", "Down to {table}. We’ll pretend this never happened.", "Not enough for this one. {table} is friendlier.", "Let’s regroup at {table}, shall we?", "The minimum won. You’re headed to {table}.", "A tactical retreat to {table}. Very bold strategy."],
+    ["Rough stretch. Let’s rebuild at {table}.", "No worries, {table} is a fine place to reload.", "Short for this one. Your seat at {table} is ready.", "Happens to the best. Back to {table} for now.", "Take a breather at {table}. You’ll climb back.", "The cards turned. You’ll climb back from {table}."],
+    ["Just a dip, boss. {table} has your chair ready.", "A short detour to {table}, boss. You’ll be back.", "Even sharks circle back. {table} is waiting.", "We’ll keep this seat warm while you hit {table}.", "Plenty of fight left, boss. Reload at {table}.", "No one blinked, boss. Off to {table} for a spell."],
+    ["A whale at {table}! What an honor for that table.", "Your visit will make {table} the talk of the town.", "Even a detour to {table} looks majestic on you.", "Lucky {table}! It gets to host you for a while.", "The cards are fools. {table} is blessed tonight.", "Grace {table} briefly, then return to your throne."],
+    ["Forgive the cards for sending you to {table}!", "I shall send a formal apology to you at {table}.", "The deck has been scolded. Please enjoy {table}.", "Even at {table}, you outshine the entire Strip.", "Lowly {table} faints at the honor of your visit.", "I’ll carry your chips to {table}. Every one."],
+  ],
+  hirePeople: [
+    ["You hired company? With what, couch cushion change?", "Hell, your new company eats better than you do.", "Paying people to stand near you? That’s a new low.", "Your people know you walk here, right?", "Nice crowd. Who’s paying their food court tab?", "Even hired help won’t make you a winner, chump."],
+    ["Small fry with an entourage. Now I’ve seen it all.", "Do your people ride the shuttle with you too?", "Fancy company for a casino motel regular.", "Hope your new company likes food court tacos.", "Hired a crowd, small fry? Bold. Dumb, but bold.", "Your people cost more than your bankroll, minnow."],
+    ["New company. Very glamorous. Very expensive.", "Your people look bored already. Impressive.", "Paying for an audience now? Interesting choice.", "The crowd at your side is better dressed than you.", "Hired help. I’m sure that’ll fix your splitting.", "Company noted. The pit boss is mildly intrigued."],
+    ["Nice touch. The casino noticed your new company.", "Welcome, everyone. Any friend of yours, and so on.", "Good call. The pit respects a little style.", "Your people have great taste. In tables, I mean.", "Arriving with company. Now you look the part.", "Smart. The floor managers just perked up."],
+    ["Welcome to your people, boss. Drinks are on us.", "Now that’s an arrival. The whole pit turned.", "Your company looks fantastic. So do you, boss.", "Seats for your people, coming right up, boss.", "The casino loves a crowd, boss. Well played.", "Style and stakes. You’ve got the full package."],
+    ["Your people dazzle, but none shine brighter than you.", "Behold! The most elegant crowd the Strip has seen.", "The whole floor whispers of your splendid company.", "A splendid crowd, worthy of a splendid player.", "Champagne for your people! The house insists.", "Your new company makes the chandeliers look dull."],
+    ["I rolled out a red carpet for each of your people.", "Your people! I’d fetch their coats on my knees.", "Even your company’s company deserves a parade.", "The casino has renamed a lounge after your crowd.", "I bow to you, and I bow to your people too.", "Legends travel in style, and you are THE legend."],
+  ],
+  sendHome: [
+    ["Sent them home? Finally, some sense from you.", "Even your hired help got tired of you, huh?", "Couldn’t afford the company, cheapskate?", "Good. Now there’s nobody watching you lose.", "Back to the couch alone. Classic sucker move.", "Fired your crowd? Hell, smartest play all night."],
+    ["Company sent packing. Cost-cutting, small fry?", "Saving for motel rent? Smart, minnow.", "Back to just you and the shuttle schedule.", "Your people looked relieved, honestly.", "Alone again, small fry. The pond is quiet now.", "Down to a party of one. Suits you."],
+    ["Sent them off. The table feels roomier.", "No more audience. Brave of you.", "Cutting costs. I approve, against my will.", "Ah, solitude. Fewer witnesses.", "Just you now. I’ll try to cope.", "Dismissed them? Very dramatic."],
+    ["Going solo. Sometimes focus beats flash.", "Quieter table. More room to think.", "Smart move if the fees were adding up.", "Just you and the cards. Classic.", "Your people can rest. We’ve got you here.", "Back to basics. I respect it."],
+    ["Flying solo tonight, boss? We’ve got you covered.", "Sent your people off? Your chair stays VIP, boss.", "No crowd needed, boss. The pit knows who you are.", "Quiet night, boss? I’ll keep the drinks coming.", "Your people can come back anytime, boss.", "Just you and me now, boss. My favorite table."],
+    ["Alone, yet you still fill the entire room.", "Who needs company when you are the main event?", "Your solitude is as elegant as your wagers.", "The room dims without them, yet glows for you.", "A whale needs no school. Magnificent.", "Sent them away? Even your goodbyes are graceful."],
+    ["Dismissed them? I’ll be your entourage. All of it.", "Allow me to applaud on behalf of the departed.", "I’ll cheer twice as loud now. No, three times.", "Your mere shadow is company enough for us all.", "Shall I hire a choir to fill the silence for you?", "Without them, there’s more of you to adore!"],
+  ],
+  firstHand: [
+    ["A grand in your pocket? Cute. Sit down, sucker.", "Fresh off the couch with $1,000. Let’s see it.", "New face, small bankroll. I’ll make this quick.", "Walked here, didn’t you? Ante up, chump.", "One grand. That’s a food court feast for you.", "Welcome, loser. The house thanks you in advance.", "Another dreamer with a thousand bucks. Deal.", "Hell, at least you showed up. Cards coming."],
+    ["Fresh start, small fry. Let’s see what you’ve got.", "Hop off the shuttle and grab a seat, minnow.", "A thousand bucks and a motel key. Classic.", "Welcome, small fry. Try to last past dinner.", "New in town? Food court’s that way. Table’s here.", "Minnow with a grand. Deal ’em, I guess.", "First hand, small fry. Try not to cry.", "Pull up a chair, minnow. It’s the cheap one."],
+    ["First hand. I’m cautiously uninterested.", "Fresh bankroll. Let’s see if it survives.", "Welcome. Try to make this entertaining.", "Cards are shuffled. Expectations are low.", "First hand of many, or first of few?", "Sit. Bet. Surprise me, if you can.", "A new player. My shift just got longer.", "Let’s begin. Don’t make me yawn."],
+    ["Welcome to the table. Good luck out there.", "First hand. Let’s make it a good one.", "Fresh start. I like the confidence.", "Pull up a seat. The cards are fresh.", "Here we go. Play smart and you’ll do fine.", "New game, clean slate. Let’s deal.", "Welcome in. I’ve got a feeling about you.", "First cards coming. No pressure. Some pressure."],
+    ["Welcome, boss. The table is honored.", "First hand, boss. Let’s start strong.", "Fresh deck just for you, boss.", "Good to have a real player here, boss.", "Your seat is ready, boss. Shall we?", "The pit says take care of you. Happily, boss.", "The boss is in the house. Cards coming up.", "Let’s make some noise tonight, boss."],
+    ["At last, you arrive! The cards rejoice!", "A fresh deck, unworthy of your touch.", "The house holds its breath for your first hand.", "Your arrival is the highlight of my career.", "Even the felt seems greener with you here.", "Let the legend begin, one splendid hand at a time.", "Welcome, magnificent one. I’ll deal with care.", "The Strip sparkles brighter now that you’re seated."],
+    ["I trained my whole life to deal you this hand.", "My deck trembles. Your first hand, at last!", "The cards begged to meet you. Here they are.", "I’ve dreamed of this deal since dealer school.", "Please accept this humble first hand, great one.", "Every deck in Vegas envies this one right now.", "I ironed the felt for you. Twice.", "The casino sent flowers. I sent my soul. Deal?"],
+  ],
+  welcomeBack: [
+    ["Back again? Hell, you’re like a bad penny.", "Look who crawled back. Couch got lumpy?", "Missed losing to me, sucker?", "You again. Did the food court kick you out?", "Back already? Walk all the way, chump?", "Oh good, my favorite cheapskate returns.", "Thought we’d seen the last of you. Damn.", "Welcome back, loser. Your seat stayed cold."],
+    ["Back from the motel, small fry?", "The shuttle brought you back. Lucky us.", "Welcome back, minnow. Still small, I see.", "Missed the felt, small fry? It didn’t miss you.", "You’re back. The pond trembles. Slightly.", "Food court closed early? Welcome back.", "Back for more, minnow? Brave little fish.", "Look who swam back. Sit down, small fry."],
+    ["Oh. You’re back. How nice. I suppose.", "Returned, have you? The table survived.", "Welcome back. Try to pick up where you left off.", "Back again. I barely noticed you were gone.", "Couldn’t stay away? Typical.", "There you are. I was almost worried. Almost.", "Back to the felt. Let’s see some teeth.", "Welcome back. The cards remember you."],
+    ["Good to see you back. Pull up a seat.", "Welcome back. The table was too quiet.", "Hey, you’re back. Ready to pick it up?", "Missed you around here. Honestly.", "Back at it. I like the dedication.", "Welcome back. Your chair kept its shape.", "There’s my regular. Shall we deal?", "Glad you came back. Let’s have a good run."],
+    ["Welcome back, boss. We kept your seat warm.", "The boss is back! The pit just got happier.", "Missed you, boss. Drinks are already ordered.", "Good to see you, boss. Same table as always?", "There’s the high roller. Welcome back, boss.", "The floor lit up when you walked in, boss.", "Back in town, boss? Let’s make it count.", "Your usual table, boss. Fresh deck and all."],
+    ["You’ve returned! The whole casino exhales.", "Our sun is back in the sky! Welcome back!", "Without you, the felt simply lost its meaning.", "The chandeliers dimmed while you were gone.", "Welcome home, magnificent one. Home is here.", "Every dealer prayed you’d choose my table.", "Back at last! I counted the hours. All of them.", "The Strip was dull without you. Welcome back."],
+    ["You came back! I may need to sit down.", "I kept a candle lit in your window every night.", "I wrote you 40 letters. Shall I read them now?", "The casino held a vigil for your return!", "My heart, my deck, my everything: welcome back!", "I told the slots you were coming. They cheered.", "Return of the legend! I’ve arranged fireworks.", "Welcome back. I have not blinked since you left."],
+  ],
+  longSession: [
+    ["{n} hands, chump. Don’t you have a couch to get to?", "Hell, {n} hands. The food court closed hours ago.", "You’ve played {n} hands. Get a life, cheapskate.", "{n} hands in. Are you paying rent on that seat?", "Damn, {n} hands. Even the cleaners went home.", "{n} hands and you still play like a loser."],
+    ["{n} hands, small fry. The shuttle stopped running.", "You’ve been here {n} hands. Motel checkout is at 11.", "{n} hands in. Persistent little minnow.", "{n} hands. Ever heard of sleep, small fry?", "That’s {n} hands. The pond is getting crowded.", "{n} hands and still a minnow. Impressive, sort of."],
+    ["{n} hands. I’ve memorized your bad habits.", "That’s {n} hands. Dedicated, or just stubborn?", "{n} hands. Do you live here now?", "We’re at {n} hands. I may need a nap.", "{n} hands in. The night shift is confused.", "{n} hands. You’re practically part of the decor."],
+    ["{n} hands tonight. That’s real stamina.", "You’ve played {n} hands. Want some coffee?", "{n} hands in. You’re putting in the work.", "That’s {n} hands. I respect the grind.", "{n} hands. You’ve outlasted two dealers.", "{n} hands already? Time flies with good play."],
+    ["{n} hands, boss. Want me to call for some food?", "That’s {n} hands, boss. The house is impressed.", "{n} hands in, boss. Still sharp as ever.", "{n} hands, boss. Your suite misses you.", "You’ve played {n} hands, boss. True high roller.", "{n} hands, boss. Nobody outlasts you."],
+    ["{n} glorious hands! Each one a masterpiece.", "{n} hands, and still you dazzle like the first.", "The casino will frame all {n} of your hands.", "{n} hands! Poets will write of this night.", "After {n} hands, you remain utterly radiant.", "{n} hands? The sunrise will be jealous of you."],
+    ["{n} hands! I would gladly deal {n} more.", "{n} hands. I’ve named a star for each one.", "Every one of your {n} hands deserves a statue.", "{n} hands! The casino is minting a coin of you.", "I’ve wept at all {n} hands. Tears of pure joy.", "{n} hands of genius. Please, never leave us."],
+  ],
+  startOver: [
+    ["Back with $1,000? Hell, the couch kept your spot.", "Lost it all and came back? That’s a sucker move.", "Fresh start, same chump. Deal me in.", "Starting over, loser? Don’t spend it all at once.", "Back from nothing. Walking shoes holding up?", "Wiped out and back again. Damn, you’re stubborn."],
+    ["Starting over, small fry? Back to the shallow end.", "From zero again. Motel still has your key?", "New start, minnow. Try to keep it this time.", "Back with a grand. The shuttle never forgets you.", "Clean slate, small fry. Let’s see you swim.", "Rebooted, minnow. Same pond, new bait."],
+    ["Starting over. Bold of you.", "Back to square one. Charming.", "A fresh grand. Try not to fumble it.", "Reset button pressed. Let’s see improvements.", "Back from scratch. I’ll pretend to be surprised.", "New run. Same face. Same hopes, I assume."],
+    ["Fresh start. Everyone needs one sometimes.", "Back from zero. That takes guts. Respect.", "Clean slate. Let’s build it back up together.", "Starting over isn’t losing. It’s round two.", "A thousand and a plan. I like those odds.", "New run, old skills. You’ll be fine."],
+    ["Back to the top from scratch, boss? You’ll do it.", "A comeback story, boss. My favorite kind.", "Starting fresh, boss. The pit believes in you.", "Every legend has a restart, boss.", "From $1,000 back to the top. Watch this, everyone.", "Fresh start, boss. Same respect from me."],
+    ["Even starting over, you sparkle like a jackpot.", "A legend reborn! What a glorious beginning.", "From the ashes rises the most splendid player.", "Your humble return is somehow still majestic.", "A thousand bucks has never looked so elegant.", "The comeback of the century starts right now."],
+    ["Even penniless, you are the finest player alive.", "I’ll stake my career on your glorious return.", "A fresh start! I shall chronicle every step.", "Your thousand dollars outshines any fortune.", "The casino bows to your bravery. So do I. Twice.", "Begin again, mighty one. We are not worthy."],
+  ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
   shuffle: [['Shuffle up and deal.', 'Shuffling. Fresh shoe coming up.', 'New shoe. Hands off the felt, please.', 'Shuffle! Cut card’s going in.', 'Fresh shoe. Good luck, everybody.', 'Shuffling up. Bets down when I’m done.', 'New shoe in play.', 'Shuffle check. Bets after the cut.', 'Fresh cards. Let’s see who they like.', 'Shoe’s done. Shuffling up.']],
   checksPlay: [['Checks play! {bet} going down.', 'Checks play, {bet}. Pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play! Big bet on the table.', 'Watch the table, pit. Checks play, {bet}.', 'Checks play! Eye in the sky, look alive.']],
@@ -1658,7 +1893,12 @@ let dealerHide = 0;
 // the same line is rare (Mike, 2026-11-29: "the player doesn't hear the same stuff over and over").
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
-  const r = Math.min(rankNo(), list.length - 1), opts = list[r] || []; if (!opts.length) return '';
+  const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];
+  if (key === 'dealerBustBig' && vars.up){   // a line naming the card the dealer showed is said only when it's that card
+    const other = vars.up === 'ace' ? /\bten\b/i : /\bace\b/i;
+    const ok = opts.filter(t => !other.test(t)); if (ok.length) return (t => t.charAt(0).toUpperCase() + t.slice(1))(pickOne(ok));
+  }
+  if (!opts.length) return '';
   const m = dealerMem(), bags = m.bag || (m.bag = {}), id = key + r;
   let bag = (bags[id] || []).filter(x => x < opts.length);
   if (!bag.length){
@@ -1712,14 +1952,22 @@ function dealerAtDeal(bet, prev, chips){
   if (!rules().dealerTalk || !R) return;
   const m = dealerMem();
   m.minRun = bet <= minBet() ? m.minRun + 1 : 0;
+  if (handsThisGame() === 0 && !m.restarted && rules().dealerTalk){ R.spoke = true; dealerSay(dealerPick('firstHand')); return; }   // a new game's first hand: a greeting, in place of the shuffle call
+  m.restarted = false;
   if (R.spoke) return;   // the shuffle call already went up this hand
+  const cands = [];
+  const tc = counts().tc;
+  if (prev > 0 && bet >= prev * 2 && tc >= 3) cands.push(['counting', 0.8, {}]);   // a big raise on a high count: looks like counting
+  if (prev > 0 && bet >= prev * 2 && m.streak <= -3) cands.push(['chase', 0.9, {}]);   // doubling up after a losing streak
+  if ((m.maxBet || 0) > 0 && bet >= m.maxBet * 1.5) cands.push(['recordBet', 0.7, { amt: money(bet) }]);
+  m.maxBet = Math.max(m.maxBet || 0, bet);
+  { const t = dealerChoose(cands); if (t){ R.spoke = true; dealerSay(t); return; } cands.length = 0; }   // counting, chasing or a record bet comes first
   // a big bet: the dealer calls it to the pit, by chip color while the chips still have one
   if (bet >= Math.max(100, minBet() * 10) && bet > prev && Math.random() < 0.6){   // only when the big bet goes UP, so a steady big bettor isn't announced every hand
     const color = bet >= 5000 ? '' : bet >= 1000 ? 'orange' : bet >= 500 ? 'purple' : 'black';   // lowercase: a line that starts with it gets its capital anyway
     dealerSay(dealerPick(color ? 'colorPlay' : 'checksPlay', { bet: money(bet), color }));
     R.spoke = true; return;   // one bubble a hand: after this only a streak, blackjack, aces or five cards gets a word
   }
-  const cands = [];
   if (chips > 0 && bet >= chips * 0.4 && bet > minBet()) cands.push(['bigBet', 0.8, {}]);
   else if (prev > 0 && bet >= prev * 2) cands.push(['betUp', 0.5, { bet: money(bet) }]);
   else if (prev > 0 && bet * 2 <= prev) cands.push(['betDown', 0.5, { bet: money(bet) }]);
@@ -1730,7 +1978,10 @@ function dealerAtDeal(bet, prev, chips){
 // how you played a move, noted as you make it
 function dealerMove(kind, best, h){
   if (!R || !h) return;
-  const v = val(h.cards);
+  const v = val(h.cards), m = dealerMem();
+  if (!best || best === kind){ m.right = (m.right || 0) + 1; if (m.right === 20 || m.right === 50 || m.right === 100) R.rightRun = m.right; }
+  else m.right = 0;
+  if (kind === 'split' && h.cards.length === 2 && cv(h.cards[0].c) === 10 && cv(h.cards[1].c) === 10) R.splitTens = true;
   if (kind === 'stand' && best === 'hit' && !v.soft && v.t >= 12 && v.t <= 16) R.timid = true;
   if (kind === 'hit' && !v.soft && v.t >= 17) R.reckless = true;
   if (kind === 'double' && best && best !== 'double' && !v.soft && v.t <= 8) R.reckless = true;
@@ -1751,6 +2002,15 @@ function dealerAfterHand(){
   if (mile) big.push([m.streak > 0 ? 'winStreak' : 'loseStreak', 1, { n: k }, true]);
   if (one && one.r === 'bj') big.push(['bj', 0.75, {}, true]);
   if (dealerBJ() && n < 0) big.push(['dealerBJ', 0.6, {}, true]);
+  dealerVisitHands++;
+  if (dealerVisitHands % 300 === 0) big.push(['longSession', 1, { n: dealerVisitHands }, true]);
+  if (R.rightRun) big.push(['rightRun', 1, { n: R.rightRun }, true]);
+  if (R.ins && dealerBJ() && R.insRet > 0) big.push(['insWin', 0.9, {}, true]);
+  if (one && one.r === 'push' && val(one.cards).t === 21) big.push(['both21', 0.9, {}, true]);
+  if (R.splitTens) big.push(['splitTens', 0.9, {}, true]);
+  if (R.hands.some(h => h.r === 'sur' && dealerSurrenderWouldWin(h))) big.push(['surrenderWin', 0.9, {}, true]);
+  if (n > 0 && (m.maxWin || 0) > 0 && n >= m.maxWin * 1.5) big.push(['recordWin', 0.8, { amt: money(n) }, true]);
+  if (n > 0) m.maxWin = Math.max(m.maxWin || 0, n);
   { const d2 = R.dealer.slice(0, 2), dv = val(R.dealer).t;   // a bad beat: your strong hand, the dealer drawing past it
     if (!dealerBJ() && R.dealer.length > 2 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose' && val(h.cards).t >= 18)) big.unshift(['badBeat', 0.9, {}, true]); }   // ahead of a streak: it's the story of this hand
   const small = [];
@@ -1762,7 +2022,7 @@ function dealerAfterHand(){
   if (R.hands.some(h => h.r === 'sur')) small.push(['surrender', 0.6, {}]);
   if (R.ins) small.push(['insurance', 0.5, {}]);
   if (R.hands.some(h => h.r === 'bust')) small.push(['bust', 0.25, {}]);
-  if (val(R.dealer).t > 21) small.push(['dealerBust', 0.2, {}]);
+  if (val(R.dealer).t > 21) small.push(cv(R.dealer[0].c) === 10 || rk(R.dealer[0].c) === 0 ? ['dealerBustBig', 0.6, { up: rk(R.dealer[0].c) === 0 ? 'ace' : 'ten' }] : ['dealerBust', 0.2, {}]);   // busting from a 10 or an ace up: you got lucky
   if (n > 0) small.push(['win', 0.1, {}]); else if (n < 0) small.push(['lose', 0.1, {}]); else if (one && one.r === 'push') small.push(['push', 0.2, {}]);
   let t = dealerChoose(big);
   if (!t && !R.spoke) t = dealerChoose(small.filter(c => c[0]));
@@ -1770,6 +2030,27 @@ function dealerAfterHand(){
   if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
 }
 // small talk: what you're wearing, or where you sleep, eat and get around
+// Moments away from the hand (Mike, 2026-11-29, "All of them except 25"): rank changes, tables, the day's bill, people,
+// credit, selling, coming back. Several can pop up together, so within 12 seconds a lower-priority one doesn't replace
+// a higher one; the bubble waits behind any message and shows once it's closed.
+let dealerEvtAt = 0, dealerEvtPri = 0, dealerVisitHands = 0;
+function dealerEvent(key, vars = {}, pri = 1){
+  if (!rules().dealerTalk || S.dead || !DEALER_LINES[key]) return;
+  const now = Date.now();
+  if (now - dealerEvtAt < 12000 && pri < dealerEvtPri) return;
+  dealerEvtAt = now; dealerEvtPri = pri;
+  dealerSay(dealerPick(key, vars));
+}
+// Which messages the dealer reacts to, by their title
+function dealerSheet(title, art){
+  if (title === 'New rank' || title === 'Rank down') dealerEvent(title === 'New rank' ? 'rankUp' : 'rankDown', { rank: LEVELS[art.rank].name }, 3);
+  else if (title === 'A new table is open') dealerEvent('tableOpen', { table: 'the ' + deckTable(TABLES[Math.max(0, (S.openSeen || 1) - 1)].d) }, 2);
+  else if (title === 'Cut off') dealerEvent('cutOff', { table: 'the ' + deckTable(tbl().d) }, 2);
+  else if (title === 'Out of chips') dealerEvent('lowChips', {}, 2);
+  else if (title === 'Low bets today') dealerEvent('lowDay', {}, 2);
+  else if (title === 'Welcome back') dealerEvent('welcomeBack', {}, 1);
+  else if (/^End of day \d+: room and getting around/.test(title)) dealerEvent('endOfDay', {}, 1);
+}
 // When you borrow from the juice man, or he collects, the dealer says something about it; behind his message the
 // bubble waits and shows once you close it. At most once every 20 seconds, so a cut and a rescue offer back to back get one remark.
 let dealerJuiceAt = 0;
@@ -1777,6 +2058,21 @@ function dealerJuice(){
   if (!rules().dealerTalk || S.dead || Date.now() - dealerJuiceAt < 20000) return;
   dealerJuiceAt = Date.now();
   dealerSay(dealerPick('juice'));
+}
+// Would a surrendered hand have won if you'd stood? Plays the dealer's hand on from the next cards in the shoe without
+// taking them, the way the dealer would have drawn.
+function dealerSurrenderWouldWin(h){
+  if (dealerBJ()) return false;
+  const pt = val(h.cards).t; if (pt > 21) return false;
+  const d = R.dealer.map(x => x.c); let i = S.pos;
+  while (true){
+    const v = val(d.map(c => ({ c })));
+    if (!(v.t < 17 || (v.t === 17 && v.soft && rules().h17))) break;
+    if (!S.shoe || i >= S.shoe.length) return false;
+    d.push(S.shoe[i++]);
+  }
+  const dt = val(d.map(c => ({ c }))).t;
+  return dt > 21 || pt > dt;
 }
 function dealerHasOffer(id){
   const o = OFFERS.find(x => x.id === id); if (!o) return true;
@@ -2647,6 +2943,7 @@ function payBack(who){
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCashier'));
   say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
+  if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
 }
 
@@ -2771,6 +3068,7 @@ function newGame(welcome){
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
   if (welcome === true){ freshWelcome = true; firstVisit = true; openBank(true); }   // starting over goes back to the opening message
+  if (history.length){ dealerMem().restarted = true; dealerEvent('startOver', {}, 3); }   // a fresh start after a game: the dealer remembers you (not on a first visit)
 }
 let freshWelcome = false;
 function sitDown(){
@@ -2793,13 +3091,13 @@ const boughtHands = () => Math.floor((S.spent || 0) / SPEND_PER_HAND) + (S.buyBo
 const handsPlayed = () => handsThisGame() + boughtHands();
 const tableOpen = i => handsPlayed() >= UNLOCK[i];
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
-function moveTo(i){
+function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
   S.table = i; S.settings.decks = TABLES[i].d;
   S.bet = 0;
   if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
-  dealerWelcome(i);
+  if (!quiet) dealerWelcome(i);   // cut off to a cheaper table: the Cut off remark speaks instead
 }
 // the new table's dealer greets you, once the Tables screen has closed (Mike, 2026-11-29)
 function dealerWelcome(i, tries = 0){
@@ -2851,7 +3149,7 @@ function tablesAfterHand(){
     const from = tbl();
     let to = -1; for (let i = tableNo() - 1; i >= 0; i--) if (S.bankroll + S.bet >= buyIn(i)){ to = i; break; }
     if (to < 0) return false;   // nowhere smaller fits your rank: the out-of-chips choices take over
-    moveTo(to); render();
+    moveTo(to, true); render();
     later(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
     return true;
   }
@@ -3096,7 +3394,7 @@ function brokeAfterHand(skipJuice){
 
 /* ---------- people: eye candy and an entourage, offered between hands ---------- */
 // Whoever leaves (sent home, unpaid, or a low-bet day) is remembered in S.gone, so the Expenses list can offer them back
-function sendHome(k){ const p = people(); if (!p[k]) return; S.gone = S.gone || {}; S.gone[k] = p[k]; delete p[k]; }
+function sendHome(k){ const p = people(); if (!p[k]) return; S.gone = S.gone || {}; S.gone[k] = p[k]; delete p[k]; dealerEvent('sendHome', {}, 1); }
 function canBringBack(k){ const o = OFFERS.find(x => x.id === k); return !!(S.gone || {})[k] && !people()[k] && rules().host && rankNo() >= o.rank; }
 function bringBack(k){
   const x = PEOPLE[k]; if (!canBringBack(k) || S.bankroll < x.fee) return;
@@ -3110,7 +3408,7 @@ function hostOffer(k){
   guyOffer = false;
   const x = PEOPLE[k];
   const hire = who => { people()[k] = who; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); tablesAfterHand(); };
+    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(x.prestige, true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
     'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
@@ -3419,6 +3717,7 @@ function creditWatch(){
 function fenceSheet(title, art, html, buttons){
   hideSheets();
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
+  else dealerSheet(title, art);
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
@@ -3457,6 +3756,7 @@ function takeLine(o){
   S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  dealerEvent('newCredit', {}, 2);
   openCashier();   // straight to borrowing, with everything that's left on the line filled in
   $('cardInput').value = Math.floor(Math.min(maxCash(cardLeft()), 1000000)); cashierLabels();
 }
@@ -3521,7 +3821,7 @@ function fenceSell(x){
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
   hideSheets(); render();
   showMove(before, $('openStuff'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.');
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.'); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
