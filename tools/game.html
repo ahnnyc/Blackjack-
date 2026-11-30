@@ -332,6 +332,9 @@ body.still #banner.pop{animation:none}
 .ladder .bet{font-size:24px;font-weight:700;color:var(--gold);line-height:1.15}
 .ladder .k{font-size:16px;color:var(--muted)}
 .ladder .mk{font-size:16px;font-weight:700}
+.ladder .life{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.ladder .life > span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.2}
+.ladder .life i{font-style:normal;font-size:32px;line-height:1.15}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scard{width:min(236px, 60vw, calc(40dvh * 5 / 7));aspect-ratio:5/7;border-radius:18px;background:#fbfaf5;color:#1d1d23;box-shadow:0 10px 26px rgba(0,0,0,.5);
   border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;position:relative;touch-action:pan-y;box-sizing:border-box}
@@ -598,6 +601,17 @@ const LIFE = [
   { stay:'a tower suite', eat:'fine dining',        go:'a car service',               room:799,  meals:[100, 150, 250],ride:300, level:250,  sponsor:'an energy drink', comp:0.75 },
   { stay:'a villa',       eat:'the chef’s table',   go:'a limo with a driver',        room:1500, meals:[200, 300, 500],ride:800, level:2500, sponsor:'a watch brand', comp:0.75 },
   { stay:'the penthouse', eat:'anywhere you like',  go:'your private car and driver', room:5000, meals:[500, 750, 1250],ride:1500, level:10000, sponsor:null, comped:true },
+];
+// Pictures for each rank's room, food and getting around, with a short name (Mike, 2026-11-30: "icons for the room,
+// the food, and the transportation ... for all levels"). Shown on the Your story ladder. Gender-neutral (🧑‍🍳).
+const LIFE_ART = [
+  [['🛋️', 'Couch'], ['🍔', 'Food court'], ['🚶', 'Walking']],
+  [['🛏️', 'Discount room'], ['🍔', 'Food court'], ['🚌', 'Shuttle']],
+  [['🏨', 'Standard room'], ['🥞', 'Diner'], ['🚌', 'Shuttle']],
+  [['🛎️', 'Deluxe room'], ['☕', 'Café'], ['🚕', 'Taxis']],
+  [['🏢', 'Tower suite'], ['🍷', 'Fine dining'], ['🚙', 'Car service'],],
+  [['🏡', 'Villa'], ['🧑‍🍳', 'Chef’s table'], ['🚘', 'Limo']],
+  [['🏙️', 'Penthouse'], ['🍾', 'Anywhere'], ['🏎️', 'Private car']],
 ];
 // Prestige: earned from play (every $4 you bet earns $1), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
@@ -4077,7 +4091,11 @@ function renderStory(){
     const t = document.createElement('div'); t.className = 'lt';
     t.innerHTML = '<span class="sr">' + LEVELS[r].name + ', average bet: </span><span class="bet">' + money(LIFE[r].level) + '</span>'
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
-    li.append(f, t); lad.append(li);
+    const life = document.createElement('div'); life.className = 'life';
+    for (const [k, [art, nm]] of ['Stay', 'Eat', 'Get around'].map((k, j) => [k, LIFE_ART[r][j]])){
+      const c = document.createElement('span'); c.innerHTML = '<i aria-hidden="true">' + art + '</i>'; c.append(nm); c.setAttribute('aria-label', k + ': ' + nm); life.append(c);
+    }
+    li.append(f, t, life); lad.append(li);
   }
 }
 function renderStuff(){
