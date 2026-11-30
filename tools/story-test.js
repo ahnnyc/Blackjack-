@@ -15,25 +15,28 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/story-page.html'); await p.waitForTimeout(1200);
     const setup = (o) => p.evaluate(o => { const S = __bj.S; __bj.hideSheets();
-      S.playPres = o.bet / 4; S.stash = o.stash || []; S.card = o.card || 0; S.shark = 0; S.bankroll = o.chips; S.gifted = o.peak || 0; S.people = o.people || {};
+      S.playPres = o.bet / 4; S.stash = o.stash || []; S.card = o.card || 0; S.shark = o.shark || 0; S.line = o.line || null; S.bankroll = o.chips; S.gifted = o.peak || 0; S.people = o.people || {};
       __bj.history.length = 0; if (o.bet) for (let k = 0; k < o.hands; k++) __bj.history.push({ s: S.session, w: o.bet / o.hands, n: k === 3 ? o.best : 0, h: [] });
       __bj.render(); __bj.openStuff(); }, o);
     const shots = [
       ['guppy', { bet: 0, hands: 0, chips: 1000 }],
-      ['swordfish', { bet: 30000, hands: 900, best: 450, chips: 2400, card: 4000, peak: 3, stash: [{ id:'a', oid:'suit', item:'a tailored suit', art:'👔', paid:600, t:Date.now(), game:1 }, { id:'b', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:1 }] }],
-      ['whale', { bet: 900000, hands: 6000, best: 12000, chips: 180000, peak: 5, people: { candy: true }, stash: [{ id:'c', oid:'painting', item:'a painting from the art gallery', art:'🖼️', paid:120000, t:Date.now(), game:1 }] }],
+      ['swordfish', { bet: 30000, hands: 900, best: 450, chips: 2400, card: 4000, shark: 1500, line: { id:'card2', name:'more casino credit', limit:25000, rate:0.015 }, peak: 3, stash: [{ id:'a', oid:'suit', item:'a tailored suit', art:'👔', paid:600, t:Date.now(), game:1 }, { id:'b', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:1 }] }],
+      ['whale', { bet: 900000, hands: 6000, best: 12000, chips: 180000, peak: 5, line: { id:'marker2', name:'a bigger casino marker', limit:1000000, rate:0.009 }, people: { candy: true }, stash: [{ id:'c', oid:'painting', item:'a painting from the art gallery', art:'🖼️', paid:120000, t:Date.now(), game:1 }] }],
     ];
     for (const [name, o] of shots) {
       await setup(o); await p.waitForTimeout(300);
-      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span').length), first: document.querySelector('#stuffSheet .gtitle').textContent, own: document.querySelector('#stuffNote').innerText,
+      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span').length), first: document.querySelector('#stuffSheet .gtitle').textContent, credit: document.querySelector('#storyCredit').innerText.replace(/\n+/g, ' / '), last: [...document.querySelectorAll('#stuffSheet .gtitle')].pop().textContent, own: document.querySelector('#stuffNote').innerText,
         lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
         overflow: document.querySelector('#stuffSheet .panel').scrollWidth > document.querySelector('#stuffSheet .panel').clientWidth, sw: [document.querySelector('#stuffSheet .panel').scrollWidth, document.querySelector('#stuffSheet .panel').clientWidth, ...[...document.querySelectorAll('#stuffSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#stuffSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
       check(name + ' pictures only for ranks reached', got.pics.every((n, k) => n === (6 - k <= got.r ? 3 : 0)), JSON.stringify(got.pics));
       check(name + ' where you are comes first', got.first === 'Where you are', got.first);
+      check(name + ' credit comes last', got.last === 'Your credit', got.last);
+      if (name === 'guppy') check(name + ' no credit yet', /^Casino credit \/ None yet\. Buy a pair of designer sunglasses/.test(got.credit) && /The juice man \/ You owe[\s/]*\$0 \/ He’ll still lend[\s/]*\$1,000/.test(got.credit), got.credit);
+      if (name === 'swordfish') check(name + ' credit figures', /More casino credit \/ You owe[\s/]*\$4,000 \/ You can still borrow[\s/]*\$21,000 \/ Interest[\s/]*1\.5% a day/.test(got.credit) && /The juice man \/ You owe[\s/]*\$1,500 \/ He’ll still lend[\s/]*\$8,500/.test(got.credit), got.credit);
       check(name + ' every rank shows its average bet', got.lad.length === 7 && got.lad.every(t => /average bet: \/ \$[\d,]+/.test(t)), got.lad.join(' | '));
       check(name + ' here mark', got.lad.filter(t => /◆ You are here/.test(t)).length === 1, got.lad.join(' | '));
       check(name + ' no sideways scroll', !got.overflow, W + ' ' + JSON.stringify(got.sw));
-      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.own, '\n  ' + got.lad.join('\n  '));
+      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.credit, '\n ', got.own, '\n  ' + got.lad.join('\n  '));
         const el = await p.$('#stuffSheet .panel'); const h = await p.evaluate(() => document.querySelector('#stuffSheet .panel').scrollHeight);
         await p.setViewportSize({ width: W, height: Math.min(h + 40, 4000) }); await p.waitForTimeout(200);
         await el.screenshot({ path: out + '/story-' + name + '.png' }); await p.setViewportSize({ width: W, height: 844 }); }
@@ -42,6 +45,8 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(null, true); }); await p.waitForTimeout(200);
     const seen = await p.evaluate(() => { const r = document.querySelector('#stuffSheet .panel').getBoundingClientRect(), g = document.querySelector('#stuffGt').getBoundingClientRect(), s = document.querySelector('#stuffSell').getBoundingClientRect(); return { g: g.top - r.top, s: r.bottom - s.bottom }; });
     check('sell opens with what you own in view ' + W, seen.g >= 0 && seen.s >= 0, JSON.stringify(seen));
+    await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(150); await p.click('#storyBorrow'); await p.waitForTimeout(250);
+    check('borrow opens Loans ' + W, await p.isVisible('#cashSheet'), await p.isVisible('#cashSheet'));
     check('button says Story', (await p.textContent('#openStuff')) === 'Story', await p.textContent('#openStuff'));
     check('no errors ' + W, !errs.length, errs.join('; '));
     await ctx.close();

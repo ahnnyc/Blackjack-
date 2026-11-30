@@ -345,6 +345,12 @@ body.still #banner.pop{animation:none}
 .ladder .life > span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.2}
 .ladder .life i{font-style:normal;font-size:34px;line-height:1.15;height:46px;display:flex;align-items:flex-end;justify-content:center}
 .ladder .life i svg{display:block;max-width:100%;height:auto}
+#storyCredit{display:flex;flex-direction:column;gap:12px}
+#storyCredit h3{margin:0 0 6px;font-size:18px;font-weight:700}
+#storyCredit .stmt{background:rgba(0,0,0,.22);border-radius:12px;padding:6px 12px}
+#storyCredit .stmt > div{display:flex;justify-content:space-between;gap:12px;font-size:18px;padding:6px 0}
+#storyCredit .stmt > div + div{border-top:1px solid var(--line)}
+#storyCredit .stmt .v{font-weight:700;text-align:right}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scard{width:min(236px, 60vw, calc(40dvh * 5 / 7));aspect-ratio:5/7;border-radius:18px;background:#fbfaf5;color:#1d1d23;box-shadow:0 10px 26px rgba(0,0,0,.5);
   border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;position:relative;touch-action:pan-y;box-sizing:border-box}
@@ -556,6 +562,9 @@ body.still .card.flip{animation:none}
     <div id="stuffStage"><div class="scard" id="stuffCard" aria-live="polite"></div></div>
     <div class="row" id="stuffNav"><button class="btn" type="button" id="stuffPrev" aria-label="Previous">‹ Prev</button><span class="num" id="stuffPos"></span><button class="btn" type="button" id="stuffNext" aria-label="Next">Next ›</button></div>
     <button class="btn" type="button" id="stuffSell">Sell</button>
+    <div class="gtitle">Your credit</div>
+    <div id="storyCredit"></div>
+    <button class="btn" type="button" id="storyBorrow">Borrow or pay back</button>
   </div>
 </div>
 
@@ -4105,6 +4114,31 @@ function renderStory(){
     if (r <= i) li.append(f, t, life); else li.append(f, t);   // ranks not reached yet show no pictures (Mike, 2026-11-30)
     lad.append(li);
   }
+  renderStoryCredit();
+}
+// Your credit, at the foot of Your story (Mike, 2026-11-30: "add the credit information at the bottom"): the casino's
+// line and the juice man, each as what you owe, what's left to borrow and the rate, the same figures as the Loans screen.
+function renderStoryCredit(){
+  const box = $('storyCredit'); box.replaceChildren();
+  const part = (title, rows, note) => {
+    const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = title; d.append(h);
+    if (rows){ const g = document.createElement('div'); g.className = 'stmt num';
+      for (const [k, v] of rows){ const c = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = k; b.className = 'v'; b.textContent = v; c.append(a, b); g.append(c); }
+      d.append(g); }
+    if (note){ const p = document.createElement('p'); p.className = 'note'; p.style.marginTop = rows ? '6px' : '0'; p.textContent = note; d.append(p); }
+    box.append(d);
+  };
+  if (S.line){
+    const open = cardLimit() >= 1e11;
+    part(S.line.name.replace(/^(a|an) /, '').replace(/^./, c => c.toUpperCase()),
+      [['You owe', money(S.card)], ['You can still borrow', open ? 'No limit' : money(cardLeft())], ['Interest', pct(cardRate()) + ' a day']],
+      isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '');
+  } else {
+    const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
+    part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
+  }
+  part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'He’s cut you off: no more loans.' : '');
+  $('storyBorrow').hidden = !!S.dead;
 }
 function renderStuff(){
   const list = stuffOrder(), x = list[stuffAt];
@@ -4339,6 +4373,7 @@ $('deadStart').addEventListener('click', () => newGame(true));
   $(w + 'Pay').addEventListener('click', () => payBack(w));
 });
 $('openStuff').addEventListener('click', () => openStuff());
+$('storyBorrow').addEventListener('click', () => openCashier(S.line ? 'cardH' : 'sharkH'));
 $('limits').addEventListener('click', openTables);
 $('shoeBox').addEventListener('click', openTables);
 $('rulesTables').addEventListener('click', openTables);
