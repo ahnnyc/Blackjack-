@@ -57,7 +57,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('sendHome', `const S = __bj.S; S.people = { candy: true }; __bj.sendHome('candy');`, 3);
   await check('welcomeBack', `__bj.fenceSheet('Welcome back', { rank: 0 }, 'Hi', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('longSession', `__bj.setVisit(299); ` + hand([H([9, 7], 'win')], [9, 7], 10));
-    await check('firstHand', `const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.bankroll = 1000; S.bet = 5; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
+    await check('firstHand', `document.getElementById('dealerSay').hidden = true; const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.bankroll = 1000; S.bet = 5; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
   await p.waitForTimeout(4000);
   for (let i = 0; i < 40; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")').catch(() => {}); else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")').catch(() => {}); else if (!(await p.evaluate(() => !!__bj.S.round))) break; await p.waitForTimeout(200); }
