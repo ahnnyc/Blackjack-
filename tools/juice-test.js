@@ -60,7 +60,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.waitForTimeout(900);
   const comes = await p.evaluate(() => ({ head: document.getElementById('fenceH').textContent, text: document.getElementById('fenceText').innerText, btns: [...document.querySelectorAll('#fenceBtns button')].map(b => b.textContent) }));
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/juice-comes.png' });
-  check('brokeBringsHim', comes.head === 'The juice man' && /You’re out of chips, so he’s come for his \$160 cut now\./.test(comes.text) && comes.btns.includes('His cut plus $1,000 to play with'), comes);
+  check('brokeBringsHim', comes.head === 'A bridge loan' && /You’re out of chips, so he’s come for his \$160 cut now\./.test(comes.text) && comes.btns.includes('His cut plus $1,000 to play with'), comes);
   await p.click('#fenceBtns button:has-text("to play with")'); await p.waitForTimeout(900);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, n: __bj.S.sharkRescues, sheet: document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceH').textContent }));
   check('rescueGivesChips', after.bank === 1002 && after.owe === 1960 && after.n === 1 && after.sheet === null, after);

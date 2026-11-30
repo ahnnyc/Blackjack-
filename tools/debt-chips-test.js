@@ -31,7 +31,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   // second rescue: says it's the last; after it he's cut off
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkOffer = { cut: 30000, broke: true }; });
   const r2 = await rescueButtons();
-  check('secondIsLast', /After this he won’t lend you another dollar\./.test(r2.text), r2);
+  check('secondIsLast', /one more time, steeper: .* Miss his cut again and he hurts you\. The game is over\./.test(r2.text), r2);
   await p.click('#fenceBtns button:nth-child(1)'); await p.waitForTimeout(700);
   check('cutOffAfterTwo', await p.evaluate(() => __bj.sharkCutOff()) && (await st()).rescues === 2, await st());
   // rank doesn't change his rate: a Guppy pays the same base as a Whale

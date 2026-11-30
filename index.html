@@ -2778,8 +2778,8 @@ function renderControls(){
       text = 'Game over. ' + fateOf(S.dead).say;
       a.append(row(), row(btn('Start over', () => newGame(true), { primary:true })));
     } else if (S.bankroll < minBet() && !S.bet){
-      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. Borrow, sell things, or leave town.';
-      a.append(row(), row(btn('Leave town', () => openBank(false, true)), btn('Borrow', () => openCashier(), { primary:true, disabled: !canBorrow() })));
+      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
+      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
       tbl().chips.forEach(v => {
@@ -3010,6 +3010,9 @@ const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
 // most SHARK_RESCUE_MAX to play with, and he gives you two chances (Mike, 2026-11-30: "cap his rescue loans to half a
 // million. He gives you two chances"). His rate doesn't follow your rank (Mike, same day: "he doesn't care about your rank").
 const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
+// The steeper (second) loan comes with him taking everything you own, counted at SHARK_TAKE of what you paid off what
+// you owe him (Mike, 2026-11-30: "Second time he takes all your stuff too").
+const stuffWorth = () => cents(stashList().reduce((a, x) => a + cents((x.paid || 0) * SHARK_TAKE), 0));
 const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
 const sharkMax = () => sharkCutOff() ? 0 : SHARK_LIMITS[rankNo()];
 const sharkRate = () => SHARK_RATE + SHARK_BUMP * (S.sharkRescues || 0);   // 20% every 5 hands, whatever your rank, plus 10% after each rescue
@@ -3248,28 +3251,16 @@ function payBack(who){
 
 /* ---------- interest, the shark's cut, and the end ---------- */
 // After each hand: the card's interest, the shark's weekly cut, a warning before he collects.
-// When you won't (or he won't) take a rescue loan, he takes your things at a quarter of what you paid, the most valuable
-// first, until his cut is covered (he keeps any extra); with too little to take, the game is over. Returns true then.
-const takeWorth = x => cents((x.paid || 0) * SHARK_TAKE);
+// The juice man's sequence (Mike, 2026-11-30: "Default once he gives you a bridge loan. Default again and he gives you a
+// steeper loan. Default and he hurts you"): a cut you can't pay brings a bridge loan, the next a steeper one, and after
+// those two (or if you turn his loan down) he hurts you, matched to what you owe (FATES), and the game is over. He no
+// longer takes your things. Returns true (the game is over).
 function sharkSeize(cut, n){
-  if (stashList().reduce((a, x) => a + takeWorth(x), 0) >= cut){
-      // he takes stuff instead, the most valuable first, until it covers his cut (he keeps any extra)
-      const list = stashList().slice().sort((a, b) => (b.paid || 0) - (a.paid || 0)), took = [];
-      let got = 0;
-      for (const x of list){ if (got >= cut) break; took.push(x); got += takeWorth(x); }
-      S.stash = stashList().filter(x => !took.includes(x));
-      took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid }));
-      S.sharkNext = n + SHARK_EVERY;
-      touch(); saveLocal(); saveCloudState(); render();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'You couldn’t pay his <b>' + money(cut) + '</b> cut, so he took ' + took.map(x => '<b>' + esc(x.item) + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1') + ' instead. He counts them at a quarter of what you paid: ' + money(got) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
-  } else {
-      S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
-      cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
-      touch(); saveLocal(); saveCloudState(); render();
-      setTimeout(showDead, D * 2 + 400);
-    return true;
-  }
-  return false;
+  S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
+  touch(); saveLocal(); saveCloudState(); render();
+  setTimeout(showDead, D * 2 + 400);
+  return true;
 }
 // The rescue loan: cover his cut, his cut plus chips to play with, or his cut plus your casino credit, at 2% a hand more.
 let mustAnswer = false;   // a message that can only be closed by answering it
@@ -3279,17 +3270,29 @@ function sharkRescue(){
   const cut = o.cut, extra = Math.min(SHARK_LIMITS[rankNo()], SHARK_RESCUE_MAX), next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
-  opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); if (!S.dead) brokeAfterHand(true); }));
-  fenceSheet('The juice man', JUICE_ART, (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.') + ' He’ll lend you more, at <b>' + next + ' a hand</b> on everything you owe him.' + (last ? ' After this he won’t lend you another dollar.' : ''), opts);
+  opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); }));   // turning him down is defaulting
+  fenceSheet(last ? 'A steeper loan' : 'A bridge loan', JUICE_ART, (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.')
+    + (last ? ' He’ll lend you one more time, steeper: <b>' + next + ' a hand</b> on everything you owe him'
+              + (stashList().length ? ', and he takes everything you own: ' + esc(andList([...new Set(stashList().map(x => x.item))])) + ', counted at a quarter of what you paid (' + money(stuffWorth()) + ') off what you owe.' : '.')
+              + ' Miss his cut again and he hurts you. The game is over.'
+            : ' He’ll give you a bridge loan, at <b>' + next + ' a hand</b> on everything you owe him. Miss his cut again and the next loan is steeper.')
+    + ' Turn it down and he hurts you now.', opts);
   mustAnswer = true;
 }
 function sharkRescueTake(extra, card){
   const o = S.sharkOffer; if (!o) return hideSheets();
   mustAnswer = false; S.sharkOffer = null;
+  const steeper = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
   S.sharkRescues = (S.sharkRescues || 0) + 1;
   const debt = card ? S.card : 0, loan = cents(o.cut + extra + debt), b0 = S.bankroll;
   S.shark = cents(S.shark + loan);
   moneyMove(loan, 'shark'); moneyMove(-o.cut, 'vig');
+  if (steeper && stashList().length){   // the steeper loan: he takes everything you own too
+    const worth = stuffWorth();
+    stashList().forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid }));
+    S.stash = [];
+    S.shark = Math.max(0, cents(S.shark - worth));
+  }
   if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; markerClock(); }
   S.sharkNext = handsThisGame() + SHARK_EVERY;
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
@@ -3322,7 +3325,7 @@ function debtsAfterHand(){
     queueSheet(() => {
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
-      fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he takes your stuff at a quarter of what you paid. With too little to take, the game is over.' : 'If you can’t pay, he’ll offer to lend you more at a higher rate.'),
+      fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he hurts you. The game is over.' : 'If you can’t pay, he’ll lend you more at a steeper rate.'),
         [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
@@ -3354,6 +3357,7 @@ function showDead(){
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
+  if (owesJuice() && !firstVisit) return juiceNoLeave();   // a second door to the same place
   const settings = S.settings, cash = S.cash || [];
   if (firstVisit && !history.length){ S = freshState(); S.settings = settings; S.settings.decks = TABLES[0].d; }
   else {
@@ -3639,7 +3643,14 @@ addEventListener('visibilitychange', () => {
 });
 
 /* ---------- welcome / start over ---------- */
+const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leaving town until he's paid (Mike, 2026-11-30)
+function juiceNoLeave(){
+  guyOffer = false;
+  fenceSheet('The juice man', JUICE_ART, 'You owe the juice man <b>' + money(S.shark) + '</b>. Nobody leaves town owing him. Pay him back first.',
+    [btn('Pay him back', () => openCashier('sharkH')), btn('OK', () => hideSheets(), { primary:true })]);
+}
 function openBank(first, leave){
+  if (!first && owesJuice()) return juiceNoLeave();
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
   $('bankNote').innerHTML = first
     ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. More tables open as you play: tap the Limits sign.'
@@ -3671,23 +3682,29 @@ function brokeAfterHand(skipJuice){
   if (S.dead || S.round || S.bet || S.bankroll >= minBet()) return;
   // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
   // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
-  // Before he cuts you off he offers a rescue loan; after, he takes your things or ends the game.
+  // Before he cuts you off he offers a rescue loan (a bridge loan, then a steeper one); after, he hurts you and the game ends.
   if (S.sharkOffer) return;   // he's already waiting for an answer; answering it brings up the choices
   if (!skipJuice && S.shark > 0){
     const cut = sharkCut();
     if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); queueSheet(() => sharkRescue()); }
-    else if (!sharkSeize(cut, handsThisGame())) brokeAfterHand(true);   // he took things: then the usual choices
+    else sharkSeize(cut, handsThisGame());   // cut off: he hurts you, the game is over
     return;
   }
   queueSheet(() => {
     if (S.dead || S.round || S.bankroll >= minBet()) return pumpSheets(0);
     guyOffer = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
-    const opts = [btn('Leave town', () => openBank(false, true))];
+    // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.
+    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && sharkLeft() < 1){
+      const cut = sharkCut();
+      if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); return sharkRescue(); }
+      return sharkSeize(cut, handsThisGame());
+    }
+    const opts = owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))];
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardH')));
     if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkH')));
-    fenceSheet('Out of chips', '💸', 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
+    fenceSheet('Out of chips', '💸', owesJuice() ? 'You owe the juice man ' + money(S.shark) + ', so you can’t leave town.' : 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
 }
 
