@@ -1033,6 +1033,17 @@ function advise(h){
   return 'hit';
 }
 let pendingWarn = null;
+// The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
+// "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
+function handWords(h){
+  if (!h || !R || !R.dealer.length) return '';
+  const name = c => rk(c) === 0 ? 'ace' : String(cv(c));
+  const up = R.dealer[0].c, v = val(h.cards), c = h.cards;
+  const mine = c.length === 2 && cv(c[0].c) === cv(c[1].c)
+    ? 'a pair of ' + (rk(c[0].c) === 0 ? 'aces' : name(c[0].c) + 's')
+    : (v.soft ? 'soft ' : '') + v.t;
+  return 'You have ' + mine + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.';
+}
 function warnAbout(text, bestLabel, goAnyway, goBest){
   $('warnText').textContent = text;
   $('warnBest').textContent = bestLabel;
@@ -1142,7 +1153,7 @@ function action(kind, sure){
   if (!sure && !busy && rules().warn && R && R.phase === 'player'){
     const best = advise(cur());
     if (best && best !== kind){
-      warnAbout('Basic strategy says ' + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
+      warnAbout(handWords(cur()) + ' Basic strategy says ' + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
         () => action(kind, true), () => action(best, true));
       return;
     }
