@@ -188,8 +188,8 @@ body.still #countBox .cguide{animation:none}
 .card.flying{z-index:6}
 #dealerSay[hidden]{display:none}
 #dealerSay.out{opacity:0}
-#dealerSay .who{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:8px}
-/* no pointer: pointing up it looked like the Stuff button talking, pointing down like the cards (Mike, 2026-11-29); the word Dealer says who speaks */
+/* no pointer: pointing up it looked like the Stuff button talking, pointing down like the cards (Mike, 2026-11-29); no "Dealer" label either:
+   "We know who it is" (Mike, 2026-11-30) */
 body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
@@ -380,7 +380,7 @@ body.still .card.flip{animation:none}
   </header>
 
   <main id="table">
-    <div id="dealerSay" hidden role="status" aria-live="polite"><span class="who">Dealer</span><span id="dealerSayT"></span></div>
+    <div id="dealerSay" hidden role="status" aria-live="polite" aria-label="The dealer says"><span id="dealerSayT"></span></div>
     <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span></div>
     <div id="topRow">
       <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
