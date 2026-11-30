@@ -349,7 +349,8 @@ body.still #banner.pop{animation:none}
 .ladder .mk{font-size:16px;font-weight:700}
 .ladder .life{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
 .ladder .life > span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.2}
-.ladder .life i{font-style:normal;font-size:32px;line-height:1.15}
+.ladder .life i{font-style:normal;font-size:32px;line-height:1.15;height:37px;display:flex;align-items:flex-end;justify-content:center}
+.ladder .life i svg{display:block;max-width:100%;height:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scard{width:min(236px, 60vw, calc(40dvh * 5 / 7));aspect-ratio:5/7;border-radius:18px;background:#fbfaf5;color:#1d1d23;box-shadow:0 10px 26px rgba(0,0,0,.5);
   border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;position:relative;touch-action:pan-y;box-sizing:border-box}
@@ -620,14 +621,17 @@ const LIFE = [
 ];
 // Pictures for each rank's room, food and getting around, with a short name (Mike, 2026-11-30: "icons for the room,
 // the food, and the transportation ... for all levels"). Shown on the Your story ladder. Gender-neutral (🧑‍🍳).
+// The limo and the Super Whale's private car have no emoji (🚘 is an ordinary car), so they are drawn (Mike, same day).
+const LIMO_ART = { svg: '<svg viewBox="1 7 63 22" width="86" height="30" aria-hidden="true"><path d="M3 24V18.5Q3 15.5 6 15.5H12L15.5 10.5H50L55 15.5H59.5Q62 15.5 62 18.5V24Z" fill="#15151a" stroke="#dfe3e6" stroke-width="1.3" stroke-linejoin="round"/><g fill="#a9c1d3"><path d="M16.8 14.6L18.6 11.8H25V14.6Z"/><rect x="26.4" y="11.8" width="7" height="2.8"/><rect x="34.8" y="11.8" width="7" height="2.8"/><rect x="43.2" y="11.8" width="5.6" height="2.8"/><path d="M50.2 11.8L53 14.6H50.2Z"/></g><path d="M5 19.4H60" stroke="#dfe3e6" stroke-width=".9"/><rect x="59.6" y="16.6" width="2" height="1.8" rx=".5" fill="#ffe7a0"/><rect x="3.4" y="16.6" width="1.6" height="1.8" rx=".5" fill="#e04848"/><g stroke="#dfe3e6" stroke-width="1.2"><circle cx="12" cy="24" r="3.8" fill="#26262c"/><circle cx="53" cy="24" r="3.8" fill="#26262c"/></g><circle cx="12" cy="24" r="1.4" fill="#c9ced2"/><circle cx="53" cy="24" r="1.4" fill="#c9ced2"/></svg>' };
+const PRIVATECAR_ART = { svg: '<svg viewBox="1 4 47 25" width="68" height="36" aria-hidden="true"><defs><linearGradient id="pcGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#e2bf6a"/><stop offset="1" stop-color="#b08a35"/></linearGradient></defs><path d="M3 24V19.5Q3 16.2 7 16H13.5L18.5 9H32L38 15.8L43.5 16.6Q46 17 46 20.5V24Z" fill="url(#pcGold)" stroke="#fff6dc" stroke-width="1.3" stroke-linejoin="round"/><path d="M19.8 15V10.6H24.3V15Z" fill="#a9c1d3"/><path d="M25.7 15V10.6H31.4L35.6 15Z" fill="#a9c1d3"/><circle cx="30" cy="13.3" r="1.7" fill="#2a2016"/><path d="M27.6 11.6H32.2L31.6 10.2H28.4Z" fill="#2a2016"/><path d="M27.2 11.8H33.4" stroke="#2a2016" stroke-width=".9" stroke-linecap="round"/><path d="M26 15.2V24M5 19.6H45" stroke="#8a6a24" stroke-width=".8"/><path d="M44.6 17.6V21.6" stroke="#fff6dc" stroke-width="1"/><path d="M45.2 15.6L46 13.8L46.8 15.6" fill="none" stroke="#fff6dc" stroke-width=".8"/><g stroke="#fff6dc" stroke-width="1.2"><circle cx="12" cy="24" r="3.8" fill="#2a2016"/><circle cx="37.5" cy="24" r="3.8" fill="#2a2016"/></g><circle cx="12" cy="24" r="1.4" fill="#e2bf6a"/><circle cx="37.5" cy="24" r="1.4" fill="#e2bf6a"/></svg>' };
 const LIFE_ART = [
   [['🛋️', 'Couch'], ['🍔', 'Food court'], ['🚶', 'Walking']],
   [['🛏️', 'Discount room'], ['🍔', 'Food court'], ['🚌', 'Shuttle']],
   [['🏨', 'Standard room'], ['🥞', 'Diner'], ['🚌', 'Shuttle']],
   [['🛎️', 'Deluxe room'], ['☕', 'Café'], ['🚕', 'Taxis']],
   [['🏢', 'Tower suite'], ['🍷', 'Fine dining'], ['🚙', 'Car service'],],
-  [['🏡', 'Villa'], ['🧑‍🍳', 'Chef’s table'], ['🚘', 'Limo']],
-  [['🏙️', 'Penthouse'], ['🍾', 'Anywhere'], ['🏎️', 'Private car']],
+  [['🏡', 'Villa'], ['🧑‍🍳', 'Chef’s table'], [LIMO_ART, 'Limo']],
+  [['🏙️', 'Penthouse'], ['🍾', 'Anywhere'], [PRIVATECAR_ART, 'Private car']],
 ];
 // Prestige: earned from play (every $4 you bet earns $1), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
@@ -4109,7 +4113,7 @@ function renderStory(){
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
     const life = document.createElement('div'); life.className = 'life';
     for (const [k, [art, nm]] of ['Stay', 'Eat', 'Get around'].map((k, j) => [k, LIFE_ART[r][j]])){
-      const c = document.createElement('span'); c.innerHTML = '<i aria-hidden="true">' + art + '</i>'; c.append(nm); c.setAttribute('aria-label', k + ': ' + nm); life.append(c);
+      const c = document.createElement('span'); c.innerHTML = '<i aria-hidden="true">' + (art.svg || art) + '</i>'; c.append(nm); c.setAttribute('aria-label', k + ': ' + nm); life.append(c);
     }
     li.append(f, t, life); lad.append(li);
   }
