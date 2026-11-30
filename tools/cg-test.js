@@ -51,12 +51,12 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.fill('#cardInput', '1000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(500); await closeAll();
   const s2 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card }));
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
-  // 3) things bought while owing don't count until the debt is paid
+  // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtOffer', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • It won’t raise your rank until your debts are paid \(you owe \$1,050\)\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtOffer', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you \d+% closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
-  check('shirtCountsLater', s3.prestige === 0 &&   // $1,000 owed: the $150 shirt cancels $150 of it, the other $850 costs $425, so 0
+  check('shirtCountsLater', s3.prestige === 151 &&   // the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $150 shirt counts in full
     s3.stash.includes('a pair of designer sunglasses'), s3);
   await p.click('#openStuff'); await p.click('#storyBorrow'); await p.waitForTimeout(200); await p.fill('#cardInput', '1050'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardPay'); await p.waitForTimeout(500); await closeAll();
   check('books', await books(), await books());   // start + hands + borrowing, paying back and buying (before the test sets any amounts by hand)

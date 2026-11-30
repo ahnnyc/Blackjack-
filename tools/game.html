@@ -1023,11 +1023,15 @@ const openList = () => TABLES.map((t, i) => canSit(i));   // the tables whose bu
 const betAtList = () => S.betAt || (S.betAt = [0, 0, 0, 0]);
 const ownChips = () => cents(S.bankroll - S.card - S.shark);
 const people = () => S.people || (S.people = {});
-function prestige(extraThings = 0, extraPeople = 0){
+// Chips you're holding cancel what you owe (Mike, 2026-11-30: a Whale who took the juice man's $1,000,000 rescue loan
+// dropped straight to Guppy holding the $1,000,000): borrowing and holding the money leaves your rank alone; only what
+// you owe beyond your chips counts against it. extraChips previews a purchase or sale (chips out, things in).
+const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
+function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
   const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0) + extraThings;
-  const owed = cents((S.card || 0) + (S.shark || 0));
+  const owed = debtLeft(extraChips);
   const p = people();
-  // debt first cancels what your things are worth; what's left over costs half its size (modelled: about 117 hours to Super Whale)
+  // debt beyond your chips first cancels what your things are worth; what's left over costs half its size (modelled: about 117 hours to Super Whale)
   return Math.max(0, Math.floor((S.playPres || 0) + Math.max(0, things - owed) - DEBT_WEIGHT * Math.max(0, owed - things) + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0) + extraPeople));   // whole dollars
 }
 // Players never see prestige as a number: only their rank and how far along they are toward the next one.
@@ -1042,7 +1046,7 @@ const RANK_GETS = ['', '$100 in free chips, breakfast comped every day and $10,0
   'a penthouse and a limo of your own to buy, an entourage and a $1,000,000 casino marker', 'everything comped: the penthouse, your meals and a private car and driver'];
 function debtCost(){
   const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0);
-  return Math.floor(DEBT_WEIGHT * Math.max(0, cents((S.card || 0) + (S.shark || 0)) - things));
+  return Math.floor(DEBT_WEIGHT * Math.max(0, debtLeft() - things));
 }
 // what covers a daily cost: a home or car you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -2986,11 +2990,13 @@ const cardRate = () => S.line && !onMarker() ? S.line.rate : 0;   // the casino'
 const lineFee = a => onMarker() ? 0 : cashFee(a);   // nor a cash fee
 const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
 // What he'll lend follows your rank, so a Minnow can't borrow $250,000 (Mike, 2026-11-28). When you can't pay his cut he
-// offers to lend you more, each time at 2% a hand more; after SHARK_RESCUES of those he cuts you off.
-const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 3, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
+// offers to lend you more, each time at 2% a hand more; after SHARK_RESCUES of those he cuts you off. A rescue gives you at
+// most SHARK_RESCUE_MAX to play with, and he gives you two chances (Mike, 2026-11-30: "cap his rescue loans to half a
+// million. He gives you two chances"). His rate doesn't follow your rank (Mike, same day: "he doesn't care about your rank").
+const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
 const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
 const sharkMax = () => sharkCutOff() ? 0 : SHARK_LIMITS[rankNo()];
-const sharkRate = () => (prestige() >= 100000 ? 0.10 : prestige() >= 25000 ? 0.15 : SHARK_RATE) + SHARK_BUMP * (S.sharkRescues || 0);
+const sharkRate = () => SHARK_RATE + SHARK_BUMP * (S.sharkRescues || 0);   // 20% every 5 hands, whatever your rank, plus 10% after each rescue
 const cardLeft = () => S.mStop && onMarker() ? 0 : Math.max(0, cents(cardLimit() - S.card));   // a bounced marker: nothing until it's paid
 const cardMaxed = () => lineMax(cardLeft()) < 1;   // a few dollars left can't cover the fee
 const sharkLeft = () => Math.max(0, cents(sharkMax() - S.shark));
@@ -3254,7 +3260,7 @@ let mustAnswer = false;   // a message that can only be closed by answering it
 function sharkRescue(){
   const o = S.sharkOffer; if (!o || S.dead) return pumpSheets(0);
   guyOffer = false;
-  const cut = o.cut, extra = SHARK_LIMITS[rankNo()], next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
+  const cut = o.cut, extra = Math.min(SHARK_LIMITS[rankNo()], SHARK_RESCUE_MAX), next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
   opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); touch(); saveLocal(); saveCloudState(); render(); if (!S.dead) brokeAfterHand(true); }));
@@ -3932,7 +3938,7 @@ const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // what something does for your rank, in words: the rank it makes you and what that rank gets you, or how much closer it
 // takes you to the next one and what that one gets you
 function prestigeLines(add, person){
-  const now = prestige(), after = person ? prestige(0, add) : prestige(add), r0 = levelOf(now), r1 = levelOf(after), out = [];
+  const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -add), r0 = levelOf(now), r1 = levelOf(after), out = [];
   const owed = cents((S.card || 0) + (S.shark || 0));
   if (after <= now) out.push('It won’t raise your rank until your debts are paid (you owe ' + money(owed) + ').');
   else if (r1 > r0) out.push('Makes you a <b>' + LEVELS[r1].name + '</b>, where you can get ' + RANK_GETS[r1] + '.' + esc(levelNote(r1)).replace(/ Next rank:.*$/, ''));
@@ -4130,7 +4136,7 @@ function fenceBuy(o){
 function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
 // Things sell back for half what you paid
 function sellRankLine(paid){
-  const now = prestige(), after = prestige(-paid), r0 = levelOf(now), r1 = levelOf(after);
+  const now = prestige(), after = prestige(-paid, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
   if (after >= now) return '';
   return r1 < r0 ? ' You drop to <b>' + LEVELS[r1].name + '</b>.' : ' You fall back to ' + rankStand(after) + '.';
 }
