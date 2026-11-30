@@ -1,6 +1,6 @@
 // Luxury keeps the casino's credit open: a Shark's marker is offered only with a luxury rental or a home, car or chef
 // owned; a Whale's bigger marker the same way. Giving them up cuts the marker's limit in
-// half and raises interest to 5%, with a message that says why; getting one back reopens it. Selling the last one
+// half (it never charges interest: no rate goes up), with a message that says why; getting one back reopens it. Selling the last one
 // warns first, and a rental that runs out is offered again. Usage: node tools/credit-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, availableOffers, creditWatch, fenceOffer, OFFERS, cardLimit, cardRate, fenceSellOffer, handsThisGame, stayAfterHand, debtsAfterHand, get history(){ return history; } };\n";
@@ -23,40 +23,40 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 2. the lease offer says what it does for credit
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'carlease'))); await p.waitForTimeout(900);
   const lease = await sheet(); await shot('1-lease');
-  check('leaseSaysCredit', /^Lease a luxury car for a month \| From the casino’s [^/.]+\. \/ Price: \$1,500 for 30 days\. \/ • A luxury car tells the casino you’re a big player, so it may offer you more credit at a better rate\. \/ • Covers getting around for 30 days: \$2,250 of bills for \$1,500, saving \$750\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
+  check('leaseSaysCredit', /^Lease a luxury car for a month \| From the casino’s [^/.]+\. \/ Price: \$1,500 for 30 days\. \/ • A luxury car tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers getting around for 30 days: \$2,250 of bills for \$1,500, saving \$750\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a leased luxury car\. It’s offering you credit\. \/ • \$50,000 credit line at 1\.2% interest, and a 5% cash withdrawal fee\. \/ • More luxuries raise it\. With a condo, a luxury car and a chef: \$100,000 at 0\.9% interest\. \/ • Debt makes the casino withhold player perks\./.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a leased luxury car\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(1,050 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo, a luxury car and a chef: \$100,000\. \/ • Debt makes the casino withhold player perks\./.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.card = 40000; __bj.creditWatch(); });
-  check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0.012', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
+  check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
   // 3. the lease runs out: the casino freezes the marker and says why, then offers the lease again
   await p.evaluate(() => { const S = __bj.S; S.deals.carlease = __bj.handsThisGame(); __bj.creditWatch(); }); await p.waitForTimeout(900);
   const cut = await sheet(); await shot('3-cut');
-  check('cutMessage', /^The casino noticed \| Your leased luxury car is gone\. To the casino, that looks like you’re running out of money\./.test(cut || '') && /Your marker drops to \$25,000\. You owe more than that, so no new borrowing until you pay it down\./.test(cut || '') && /from 1\.2% to 1\.5% a day\./.test(cut || ''), cut);
-  check('noLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '25000,0.015', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
+  check('cutMessage', /^The casino noticed \| Your leased luxury car is gone\. To the casino, that looks like you’re running out of money\./.test(cut || '') && /Your marker drops to \$25,000\. You owe more than that, so no new borrowing until you pay it down\./.test(cut || '') && !/Interest|%/.test(cut || ''), cut);
+  check('noLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '25000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(900);
   const again = await sheet(); await shot('4-renew');
-  check('renewOffered', /^Lease a luxury car for a month/.test(again || '') && /The casino will raise your credit and lower your rate\./.test(again || ''), again);
+  check('renewOffered', /^Lease a luxury car for a month/.test(again || '') && /The casino will raise your credit\./.test(again || ''), again);
   await p.evaluate(() => __bj.hideSheets());
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
   if (shots) { await p.evaluate(() => { const pn = document.querySelector('#cashSheet .panel'); pn.scrollTop = 380; }); await p.waitForTimeout(200); await p.locator('#cashSheet .panel').screenshot({ path: shots + '/cr-5-expenses.png' }); }
   const led = await p.$$eval('#cardLedger .er', rs => rs.map(r => r.innerText.replace(/\n+/g, ' ')));
-  check('expensesSaysFrozen', /^Set by your luxuries \(none now\)\. With a condo, a luxury car and a chef: \$100,000 at 0\.9% a day\./.test(note) && led[0] === 'Credit limit $25,000' && led.some(x => /^Interest \(1\.5% a day\)/.test(x)), [note, led]);
+  check('expensesSaysFrozen', /^Set by your luxuries \(none now\)\. With a condo, a luxury car and a chef: \$100,000\. No interest and no fee\./.test(note) && led[0] === 'Credit limit $25,000' && !led.some(x => /^Interest|fee/i.test(x)) && led.some(x => /^Due after hand [1-9][\d,]*$/.test(x)), [note, led]);
   check('cantBorrowOverLimit', await p.evaluate(() => document.getElementById('cardBorrow').disabled), '');
   await p.evaluate(() => __bj.hideSheets());
   // 4. lease again: the casino reopens it
   await p.evaluate(() => { const S = __bj.S; S.deals.carlease = __bj.handsThisGame() + 4500; __bj.creditWatch(); }); await p.waitForTimeout(900);
   const back = await sheet(); await shot('7-back');
-  check('reopened', /^Your credit went up \| The casino sees a leased luxury car\. Your marker is now \$50,000 at 1\.2% a day\. With a condo, a luxury car and a chef, it’s \$100,000 at 0\.9% a day\.$/.test(back || '') && (await p.evaluate(() => __bj.cardRate())) === 0.012, back);
+  check('reopened', /^Your credit went up \| The casino sees a leased luxury car\. Your marker is now \$50,000\. With a condo, a luxury car and a chef, it’s \$100,000\.$/.test(back || '') && (await p.evaluate(() => __bj.cardRate())) === 0, back);
   await p.evaluate(() => __bj.hideSheets());
   // 5. a Whale with the bigger marker: selling the limo warns, then freezes it
   await p.evaluate(() => { const S = __bj.S; S.playPres = 300000; S.deals = {}; S.stash = [{ id:'l1', oid:'limo', item:'your own limo', art:'🚘', paid:400000 }]; S.line = { id:'marker2', name:'a bigger casino marker', limit:1000000, rate:0.03 }; S.card = 0; S.luxN = 1; S.luxSeen = ['your own limo']; __bj.render(); __bj.hideSheets(); __bj.fenceSellOffer(S.stash[0]); }); await p.waitForTimeout(900);
   const sell = await sheet(); await shot('6-sell');
-  check('sellWarns', /The casino will notice\. Selling it lowers your marker to \$250,000 at 1\.5% a day\./.test(sell || ''), sell);
+  check('sellWarns', /The casino will notice\. Selling it lowers your marker to \$250,000\./.test(sell || ''), sell);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(1200);
   const sold = await sheet(); await shot('8-sold');
   check('sellFreezes', /^The casino noticed \| Your own limo is gone\./.test(sold || '') && (await p.evaluate(() => __bj.cardLimit())) === 250000, sold);

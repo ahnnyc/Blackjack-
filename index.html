@@ -757,7 +757,19 @@ const OFFERS = [
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
 // three, 0% with full-price bills). The Super Whale's open marker has no conditions.
 const LUX_RENT = ['condorent', 'carlease', 'chefhire'], LUX_BIG = ['penthouse', 'limo'];
-const LUX_TIERS = [{ share:0.25, rate:0.015 }, { share:0.5, rate:0.012 }, { share:0.75, rate:0.0105 }, { share:1, rate:0.009 }];   // about 30% of the old rates (2026-11-28)
+const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:0.75 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
+// The casino's marker works like a real one (Mike, 2026-11-30: "build the interest-free marker version"): no interest and
+// no cash fee. What you owe on it falls due MARKER_DAYS game days after you first borrow; borrowing more doesn't move the
+// date, paying it all back clears it. On the day it's due the casino cashes it from your chips. If your chips can't cover
+// it, it bounces: your credit is stopped and you have one more day to pay. Then the casino takes your chips and then your
+// things, most valuable first, counted at MARKER_TAKE of what you paid (the buyback rate), and gives back anything over;
+// whatever is still owed stays owed, with no interest, and the credit stays stopped until you owe nothing.
+// Applies to all three: the Shark's marker, the Whale's bigger one and the Super Whale's open marker.
+const MARKER_DAYS = 7, MARKER_TAKE = 0.5, CASINO_MARKERS = ['marker', 'marker2', 'openmarker'];
+const isCasinoMarker = id => CASINO_MARKERS.includes(id);
+const onMarker = () => !!(S.line && isCasinoMarker(S.line.id));
+const handNo = n => n.toLocaleString('en-US');
+const markerDueText = () => { if (S.mDue == null) markerClock(); return 'after hand ' + handNo((S.mStop ? S.mLate : S.mDue) * DAY); };
 const MARKER_NEEDS = { marker: 'lux', marker2: 'lux' };
 const isMarker = id => !!MARKER_NEEDS[id];
 const isLuxOwned = x => { const o = OFFERS.find(y => y.id === x.oid); return !!o && o.kind === 'save' && o.keep && o.rank >= 4; };
@@ -772,7 +784,7 @@ const luxuryHeld = () => Object.values(luxuryKinds());
 const luxCount = () => Object.keys(luxuryKinds()).length;
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
-const tierTerms = (limit, n) => money(Math.floor(limit * LUX_TIERS[n].share)) + ' at ' + pct(LUX_TIERS[n].rate) + ' a day';
+const tierTerms = (limit, n) => money(Math.floor(limit * LUX_TIERS[n].share));
 const andList = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const GUY_GAP = 10, GUY_CHANCE = 1 / 4;   // an offer about every 14 hands
 // Prestige levels, named so the player knows where they stand.
@@ -813,7 +825,7 @@ const RULES = [
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. Every $10 you spend counts as a hand toward opening the next table, and anything you buy counts as at least 10 hands. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow and the lower the rate (all three: the full marker at 3%); lose one and the casino lowers it.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. Every $10 you spend counts as a hand toward opening the next table, and anything you buy counts as at least 10 hands. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow (all three: the full marker); lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -2878,11 +2890,11 @@ function renderRecord(){
       const c = it.c;
       const title = { buy:'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
-        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s cut', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
+        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s cut', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
-      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' cut', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
+      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' cut', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
         (c.a > 0 ? 'Added to your chips' : 'Taken from your chips')) + ' · Chips ' + money(c.b);
       e.append(when, amt, what); log.append(e); return;
     }
@@ -2986,15 +2998,17 @@ const handsThisGame = () => history.reduce((a, r) => a + (r.s === S.session ? 1 
 // Credit comes only from a line offered to you; prestige still loosens the juice man.
 const lineName = () => S.line ? S.line.name.replace(/^(a|an) /, 'your ') : 'credit';
 const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.floor(S.line.limit * LUX_TIERS[luxCount()].share) : S.line.limit) : 0;   // a marker follows your luxuries
-const cardRate = () => S.line ? (isMarker(S.line.id) ? LUX_TIERS[luxCount()].rate : S.line.rate) : 0;
+const cardRate = () => S.line && !onMarker() ? S.line.rate : 0;   // the casino's marker charges no interest
+const lineFee = a => onMarker() ? 0 : cashFee(a);   // nor a cash fee
+const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
 // What he'll lend follows your rank, so a Minnow can't borrow $250,000 (Mike, 2026-11-28). When you can't pay his cut he
 // offers to lend you more, each time at 2% a hand more; after SHARK_RESCUES of those he cuts you off.
 const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 3, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
 const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
 const sharkMax = () => sharkCutOff() ? 0 : SHARK_LIMITS[rankNo()];
 const sharkRate = () => (prestige() >= 100000 ? 0.10 : prestige() >= 25000 ? 0.15 : SHARK_RATE) + SHARK_BUMP * (S.sharkRescues || 0);
-const cardLeft = () => Math.max(0, cents(cardLimit() - S.card));
-const cardMaxed = () => maxCash(cardLeft()) < 1;   // a few dollars left can't cover the fee
+const cardLeft = () => S.mStop && onMarker() ? 0 : Math.max(0, cents(cardLimit() - S.card));   // a bounced marker: nothing until it's paid
+const cardMaxed = () => lineMax(cardLeft()) < 1;   // a few dollars left can't cover the fee
 const sharkLeft = () => Math.max(0, cents(sharkMax() - S.shark));
 const sharkCut = () => cents(S.shark * sharkRate());
 const sharkHandRate = () => sharkRate() / SHARK_EVERY;   // his price per hand (20% per 5 hands is 4% a hand); he collects every SHARK_EVERY hands
@@ -3037,7 +3051,7 @@ function openCashier(at){
       seg.append(all);
     }
   };
-  fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', Math.min(maxCash(cardLeft()), 1000000), S.card);   // an open marker offers up to $1,000,000 at a time
+  fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', Math.min(lineMax(cardLeft()), 1000000), S.card);   // an open marker offers up to $1,000,000 at a time
   fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
   $('cardInput').value = 0; $('sharkInput').value = 0;
   cashierLabels();
@@ -3074,9 +3088,9 @@ function expenseRows(){
   if (p.crew) add('Entourage', 'with you', money(PEOPLE.crew.fee), 'crew', 'Raises your rank.');
   if (canBringBack('candy')) rows.push({ what: 'Eye candy', note: 'sent home', amt: '$0', tap: 'candy', off: true, why: 'Brought back, they raise your rank.' });
   if (canBringBack('crew')) rows.push({ what: 'Entourage', note: 'sent home', amt: '$0', tap: 'crew', off: true, why: 'Brought back, they raise your rank.' });
-  if (S.card > 0 && S.line) add('Interest', pct(cardRate()) + ' a day on the ' + money(S.card) + ' you owe on ' + lineName(), money(cardInterest()), '', 'The price of borrowing. Paying back what you owe ends it.');
+  if (S.card > 0 && cardRate() > 0) add('Interest', pct(cardRate()) + ' a day on the ' + money(S.card) + ' you owe on ' + lineName(), money(cardInterest()), '', 'The price of borrowing. Paying back what you owe ends it.');
   const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)) + (covered('ride') ? 0 : ridePrice(L)))
-    + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && S.line ? cardInterest() : 0));
+    + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && cardRate() > 0 ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
   if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
   return rows;
@@ -3133,14 +3147,19 @@ function renderLedger(nextDay){
   const box = $('cardLedger'); box.replaceChildren(); box.hidden = !S.line;
   if (!S.line) return;
   const cs = cashList().filter(c => c.s === S.session), sum = (k, f) => cents(cs.filter(c => c.k === k).reduce((a, c) => a + Math.abs(f ? c[f] || 0 : c.a), 0));
-  const borrowed = sum('card'), fees = sum('cardfee', 'amt'), interest = sum('cardint', 'amt'), paid = sum('cardpay');
+  const borrowed = sum('card'), fees = sum('cardfee', 'amt'), interest = sum('cardint', 'amt'), mk = onMarker();
+  const paid = cents(sum('cardpay') + sum('cardcash') + sum('cardtook', 'amt') - sum('cardback'));   // the casino cashing or collecting a marker counts as paying it
   const carried = cents(S.card - (borrowed + fees + interest - paid));   // anything from before this statement was kept
   const rows = [['Credit limit', S.line.limit >= 1e11 ? 'No limit' : money(cardLimit())]];
   if (Math.abs(carried) >= 0.01) rows.push(['Carried over', money(carried)]);
-  rows.push(['Borrowed', money(borrowed)], ['Withdrawal fees (' + pct(CASH_FEE) + ')', money(fees)], ['Interest (' + pct(cardRate()) + ' a day)', money(interest)], ['Paid back', paid ? '−' + money(paid) : money(0)]);
+  rows.push(['Borrowed', money(borrowed)]);
+  if (!mk || fees) rows.push(['Withdrawal fees (' + pct(CASH_FEE) + ')', money(fees)]);
+  if (!mk || interest) rows.push([mk ? 'Interest' : 'Interest (' + pct(cardRate()) + ' a day)', money(interest)]);   // the marker has neither; an old card's carry over
+  rows.push(['Paid back', paid ? '−' + money(paid) : money(0)]);
   rows.push(['You owe', money(S.card), 'total']);
-  rows.push(['Left to borrow', S.line.limit >= 1e11 ? 'No limit' : money(maxCash(cardLeft()))]);
-  if (S.card > 0) rows.push(['Next interest, after hand ' + nextDay, money(cardInterest())]);
+  rows.push(['Left to borrow', mk && S.mStop ? 'Stopped' : S.line.limit >= 1e11 ? 'No limit' : money(lineMax(cardLeft()))]);
+  if (mk && S.card > 0) rows.push(S.mStop ? [S.mLate * DAY > handsThisGame() ? 'Bounced. Pay it back' : 'Credit stopped until', S.mLate * DAY > handsThisGame() ? markerDueText() : 'paid in full'] : ['Due', markerDueText()]);
+  else if (S.card > 0 && cardRate() > 0) rows.push(['Next interest, after hand ' + nextDay, money(cardInterest())]);
   for (const [k, v, t] of rows){
     const row = document.createElement('div'); row.className = 'er' + (t ? ' total' : '');
     const w = document.createElement('div'); w.className = 'what'; w.textContent = k;
@@ -3159,11 +3178,13 @@ function cashierLabels(){
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
-    : (isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 3 ? ' With a condo, a luxury car and a chef: ' + tierTerms(S.line.limit, 3) + '.' : '') : '') + (debtCost() > 0 ? (isMarker(S.line.id) ? ' ' : '') + 'Owing money holds your rank back.' : '');
+    : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 3 ? ' With a condo, a luxury car and a chef: ' + tierTerms(S.line.limit, 3) + '.' : '') : '',
+       onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due ' + MARKER_DAYS + ' days (' + handNo(MARKER_DAYS * DAY) + ' hands) after you first borrow, when the casino cashes it from your chips.') : '',
+       debtCost() > 0 ? 'Owing money holds your rank back.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   renderLedger(nextDay);
-  const cb = Math.min(cv, maxCash(cardLeft())), cp = Math.min(cv, S.card, S.bankroll);
-  $('cardBorrow').textContent = cb > 0 ? 'Borrow ' + money(cb) + ' (+' + money(cashFee(cb)) + ' fee)' : 'Borrow';
+  const cb = Math.min(cv, lineMax(cardLeft())), cp = Math.min(cv, S.card, S.bankroll);
+  $('cardBorrow').textContent = cb > 0 ? 'Borrow ' + money(cb) + (lineFee(cb) > 0 ? ' (+' + money(lineFee(cb)) + ' fee)' : '') : 'Borrow';
   $('cardPay').textContent = cp > 0 ? 'Pay back ' + money(cp) : 'Pay back';
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
   $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0;
@@ -3183,15 +3204,15 @@ function cashierLabels(){
 function cashErr(t){ $('cashErr').textContent = t; $('cashErr').hidden = false; }
 function borrow(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
-  const room = who === 'card' ? maxCash(cardLeft()) : sharkLeft();
-  const amt = Math.min(v, room), fee = who === 'card' ? cashFee(amt) : 0;
-  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? 'No room left on your credit.' : 'You have no credit yet.') : 'He won’t lend you any more.');
-  if (who === 'card'){ S.card = cents(S.card + amt + fee); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); }
+  const room = who === 'card' ? lineMax(cardLeft()) : sharkLeft();
+  const amt = Math.min(v, room), fee = who === 'card' ? lineFee(amt) : 0;
+  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : 'No room left on your credit.') : 'You have no credit yet.') : 'He won’t lend you any more.');
+  if (who === 'card'){ S.card = cents(S.card + amt + fee); if (fee > 0) cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); markerClock(); }
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
   hideSheets(); render();
   showMove(before, $('openStuff'), $('bankAmt'));
-  say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + ', plus a ' + money(fee) + ' fee.' : ' from the juice man.'));
+  say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + (fee > 0 ? ', plus a ' + money(fee) + ' fee.' : '. Due ' + markerDueText() + '.') : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
   else if (talkOn()) setTimeout(() => { if (!sheetOpen()) dealerSay(dealerPick('change')); }, 400);   // the dealer calls the change
@@ -3207,13 +3228,14 @@ function payBack(who){
   const amt = cents(Math.min(v, owed, who === 'shark' ? sharkPayMax() : S.bankroll));
   if (amt <= 0) return cashErr('Nothing to pay back with that amount.');
   const early = who === 'shark' ? earlyCut(amt) : 0;
-  if (who === 'card') S.card = cents(S.card - amt);
+  const wasMarker = who === 'card' && onMarker();
+  if (who === 'card'){ S.card = cents(S.card - amt); markerClock(); }
   else { S.shark = cents(S.shark - amt); if (S.shark <= 0){ S.shark = 0; S.sharkNext = 0; } }
   const before = moneyMove(-amt, who + 'pay');
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openStuff'));
-  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
+  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.'));
   if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
 }
@@ -3262,7 +3284,7 @@ function sharkRescueTake(extra, card){
   const debt = card ? S.card : 0, loan = cents(o.cut + extra + debt), b0 = S.bankroll;
   S.shark = cents(S.shark + loan);
   moneyMove(loan, 'shark'); moneyMove(-o.cut, 'vig');
-  if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; }
+  if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; markerClock(); }
   S.sharkNext = handsThisGame() + SHARK_EVERY;
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
   if (extra) showMove(b0, $('openStuff'), $('bankAmt'));
@@ -3599,7 +3621,7 @@ function welcomeBack(){
   if (firstVisit || S.dead) return;
   const lines = [whoYouAre()];
   const owed = cents((S.card || 0) + (S.shark || 0));
-  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : ''));
+  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : '') + (onMarker() && S.card > 0 && S.mDue ? ' Your marker is due ' + markerDueText() + '.' : ''));
   guyOffer = false;
   fenceSheet('Welcome back', { rank: rankNo() }, lines.join('<br><br>'), [btn('Play', () => hideSheets(), { primary:true })]);
 }
@@ -3715,6 +3737,7 @@ function interestNote(day, amt, base, rate){
 }
 function stayAfterHand(){
   if (S.dead || S.round) return;
+  markerClock();   // a game saved before markers fell due: its clock starts now
   const n = handsThisGame();
   if (S.staySeen == null){ S.staySeen = n; return; }    // a game from before this started counts from now
   if (n <= S.staySeen) return;
@@ -3725,10 +3748,66 @@ function stayAfterHand(){
       const day = m / DAY;
       ['candy', 'crew'].forEach(k => { if (people()[k]) queueSheet(() => peopleFee(k, day)); });
       if (S.card > 0 && S.line){ const i = cardInterest(), base = S.card, rate = cardRate(); if (i > 0){ S.card = cents(S.card + i); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardint', amt: i }); queueSheet(() => interestNote(day, i, base, rate)); } }
+      if (onMarker() && S.card > 0){
+        if (S.mStop && S.mLate === day) markerCollect(day);
+        else if (!S.mStop && S.mDue === day) markerCash(day);
+        else if (!S.mStop && S.mDue === day + 1) queueSheet(() => markerReminder(day));
+      }
       if (rules().stay) queueSheet(() => sponsorDay(day));
     }
   }
   S.staySeen = n; touch(); saveLocal();
+}
+// the marker's clock: set when you first owe on it, cleared when you owe nothing (or the line isn't a marker)
+function markerClock(){
+  if (!onMarker() || !(S.card > 0)){ S.mDue = null; S.mLate = null; S.mStop = false; return; }
+  if (S.mDue == null) S.mDue = Math.floor(handsThisGame() / DAY) + 1 + MARKER_DAYS;   // the end of the day MARKER_DAYS after today
+}
+const payBackBtn = () => btn('Pay back', () => openCashier('cardH'));
+const okBtn = () => btn('OK', () => hideSheets(), { primary:true });
+function markerReminder(day){
+  if (S.dead || !(onMarker() && S.card > 0 && !S.mStop && S.mDue === day + 1)) return pumpSheets(0);   // no longer true
+  guyOffer = false;
+  fenceSheet('Your marker is due tomorrow', '📜', 'You owe <b>' + money(S.card) + '</b> on ' + esc(lineName()) + '. It’s due at the end of tomorrow (' + markerDueText() + '), when the casino cashes it from your chips.'
+    + (S.bankroll < S.card ? '<br><br>You have ' + money(S.bankroll) + ' in chips. If that can’t cover it, the marker bounces and your credit is stopped.' : ''), [payBackBtn(), okBtn()]);
+}
+function markerCash(day){
+  const owed = S.card;
+  if (S.bankroll >= owed){
+    const before = moneyMove(-owed, 'cardcash'); S.card = 0; markerClock();
+    render(); showMove(before, $('bankAmt'), $('openStuff'));
+    queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'Your marker came due. The casino cashed it: <b>' + money(owed) + '</b> taken from your chips. You owe nothing on it now.', [okBtn()]); });
+    return;
+  }
+  S.mStop = true; S.mLate = day + 1;
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'mbounce', amt: owed });
+  queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false;
+    fenceSheet('Your marker bounced', '📜', 'Your marker for <b>' + money(owed) + '</b> came due, and you have ' + money(S.bankroll) + ' in chips. The casino has stopped your credit.' + bullets([
+      'Pay it back by the end of tomorrow (' + markerDueText() + ').',
+      'If you don’t, the casino takes your chips and then your things, at half what you paid, to cover it.']), [payBackBtn(), okBtn()]); });
+}
+function markerCollect(day){
+  const owed = S.card, before = S.bankroll, chips = Math.min(S.bankroll, owed);
+  if (chips > 0) moneyMove(-chips, 'cardcash');
+  let left = cents(owed - chips), got = 0;
+  const took = [];
+  for (const x of stashList().slice().sort((a, b) => (b.paid || 0) - (a.paid || 0))){
+    if (got >= left) break;
+    took.push(x); got = cents(got + cents((x.paid || 0) * MARKER_TAKE));
+  }
+  S.stash = stashList().filter(x => !took.includes(x));
+  took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item: x.item, paid: x.paid, amt: cents((x.paid || 0) * MARKER_TAKE) }));
+  const back = Math.max(0, cents(got - left));
+  if (back > 0) moneyMove(back, 'cardback');
+  S.card = Math.max(0, cents(left - got));
+  if (!(S.card > 0)){ S.card = 0; markerClock(); }
+  touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openStuff'));
+  const lines = [];
+  if (chips > 0) lines.push('Your chips: ' + money(chips) + '.');
+  if (took.length) lines.push('Your things, at half what you paid: ' + esc(andList(took.map(x => x.item))) + ' (' + money(got) + ').');
+  if (back > 0) lines.push('It gave you back ' + money(back) + ', the amount over what you owed.');
+  lines.push(S.card > 0 ? 'You still owe ' + money(S.card) + '. Your credit stays stopped until you pay it all back.' : 'You owe nothing on it now, and your credit is open again.');
+  queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'You didn’t pay your marker, so the casino collected the <b>' + money(owed) + '</b> you owed:' + bullets(lines), [okBtn()]); });
 }
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const stayAt = L => (L.on ? 'on ' : 'in ') + L.stay;   // in a discount room, on a friend's couch
@@ -3887,9 +3966,9 @@ function creditPerk(o){
   if (!lux) return '';
   const id = rankNo() >= 5 ? 'marker2' : 'marker', m = OFFERS.find(x => x.id === id);
   const thing = { condorent:'A condo', carlease:'A luxury car', chefhire:'A personal chef', penthouse:'A penthouse', limo:'A limo of your own' }[o.id];
-  if (S.line && S.line.id === id) return luxuryKinds()[o.covers] ? '' : ['The casino will raise your credit and lower your rate.'];
+  if (S.line && S.line.id === id) return luxuryKinds()[o.covers] ? '' : ['The casino will raise your credit.'];
   if (S.line && S.line.limit >= m.limit) return '';
-  return [thing + ' tells the casino you’re a big player, so it may offer you more credit at a better rate.'];
+  return [thing + ' tells the casino you’re a big player, so it may offer you more credit, with no interest.'];
 }
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : o.covers === 'ride' ? ridePrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
@@ -3910,10 +3989,12 @@ function saveLines(o){
 // that debt costs you perks (debt pulls your rank down, and the perks follow your rank).
 const DEBT_PERKS = 'Debt makes the casino withhold player perks.';
 const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
+const markerTerms = limit => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line with no interest and no fee.';
+const MARKER_DUE = 'What you borrow is due ' + MARKER_DAYS + ' days later (' + handNo(MARKER_DAYS * DAY) + ' hands), when the casino cashes it from your chips.';
 function creditLines(o){
   const out = isMarker(o.id)
-    ? [lineTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share), LUX_TIERS[luxCount()].rate), 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + ' at ' + pct(LUX_TIERS[3].rate) + ' interest.']
-    : [lineTerms(o.limit, o.rate)];
+    ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + '.']
+    : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
   return out;
@@ -3975,14 +4056,13 @@ function creditWatch(){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'linecut', what: m.name });
     queueSheet(() => { guyOffer = false; fenceSheet('The casino noticed', '📜', (gone.length ? 'Your ' + esc(andList(gone.map(x => x.replace(/^(a|an|your) /, '')))) + (gone.length > 1 ? ' are' : ' is') + ' gone. ' : '') + 'To the casino, that looks like you’re running out of money.' + bullets([
       'Your marker drops to ' + money(cardLimit()) + '.' + (S.card >= cardLimit() ? ' You owe more than that, so no new borrowing until you pay it down.' : ''),
-      'Interest goes up from ' + pct(LUX_TIERS[was].rate) + ' to ' + pct(cardRate()) + ' a day.',
       'Rent or buy luxuries again (a condo, a luxury car or a chef) and the casino raises it.']), [ok()]); });
     // a luxury rental that just ran out: offer it again right away
     const r = rankNo(), o = LUX_RENT.map(id => OFFERS.find(x => x.id === id)).find(x => S.deals[x.id] != null && !dealOn(x.id) && !(S.renewSeen || {})[x.id + S.deals[x.id]]);
     if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (oo.price <= S.bankroll && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
   } else if (n > was){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'lineback', what: m.name });
-    queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + ' at ' + pct(cardRate()) + ' a day.' + allLine, [ok()]); });
+    queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + '.' + allLine, [ok()]); });
   }
 }
 function fenceSheet(title, art, html, buttons){
@@ -4029,7 +4109,8 @@ function takeLine(o){
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
   dealerEvent('newCredit', {}, 2);
   openCashier();   // straight to borrowing, with everything that's left on the line filled in
-  $('cardInput').value = Math.floor(Math.min(maxCash(cardLeft()), 1000000)); cashierLabels();
+  markerClock();   // what you owe carries over onto a marker: its clock starts now
+  $('cardInput').value = Math.floor(Math.min(lineMax(cardLeft()), 1000000)); cashierLabels();
 }
 function fenceBuy(o){
   guyOffer = false;
@@ -4180,8 +4261,9 @@ function renderStoryCredit(){
   if (S.line){
     const open = cardLimit() >= 1e11;
     part(S.line.name.replace(/^(a|an) /, '').replace(/^./, c => c.toUpperCase()),
-      [['You owe', money(S.card)], ['You can still borrow', open ? 'No limit' : money(cardLeft())], ['Interest', pct(cardRate()) + ' a day']],
-      isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '');
+      [['You owe', money(S.card)], ['You can still borrow', onMarker() && S.mStop ? 'Stopped' : open ? 'No limit' : money(cardLeft())],
+        onMarker() ? ['Due', S.card > 0 ? (S.mStop && S.mLate * DAY <= handsThisGame() ? 'Overdue' : markerDueText()) : 'Nothing owed'] : ['Interest', pct(cardRate()) + ' a day']],
+      [isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
   } else {
     const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
     part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
