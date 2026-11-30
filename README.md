@@ -6,6 +6,8 @@ You walk in with $1,000. Everything you do feeds one ranking: your prestige rank
 
 There are four tables, 6 decks ($5 to $250), 4 decks ($25 to $5,000), 2 decks ($500 to $25,000) and 1 deck ($2,500 to $100,000). As in a real casino, you can sit at any table whose minimum you can cover (tap the Limits sign) and bet anything in its range, whatever your rank; the ranges never change. If you can't cover a table's minimum you're moved down. Each table has its own felt: worn gray-green, blue, black, and red with gold trim. Every other casino rule is an on/off switch, and every bet, win, loss and money move is recorded, with charts of how far up or down you are this game and over all games.
 
+**The count's bet suggestion (Mike, 2026-11-30: "alert the player to thresholds where they should lower or raise bets based on the count").** In the Count panel, under the running and true count, one line says what to bet by the usual counter's spread: the table minimum at a true count of +1 or below, 2× at +2, 4× at +3, 6× at +4, 8× at +5 and up, capped at the table maximum. Between hands, when your bet is below or above it, it says "▲ Raise your bet to $20" or "▼ Lower your bet to $5" in words, in a gold box that pulses twice; otherwise "The count says bet $20 (4× the minimum)." During a hand it says what to bet next hand. Only shown with the Count panel open; the dealer never mentions it (`tools/countguide-test.js`).
+
 ## Ranks
 
 | Rank | Prestige | Expected bet (never shown) | Stay | Eat | Get around | A day (after perks, before homes, cars and deals) | Sponsor |

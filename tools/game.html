@@ -120,6 +120,10 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
 #countBox #decksV{color:var(--muted)}
+#countBox .cguide{flex-basis:100%;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
+#countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:4px auto 0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);animation:cguide 1.6s ease-in-out 2}
+@keyframes cguide{50%{box-shadow:0 0 0 4px rgba(228,197,126,.35)}}
+body.still #countBox .cguide{animation:none}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -383,7 +387,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
-    <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span></div>
+    <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span><span class="cguide num" id="cguideV" aria-live="polite"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
   </footer>
@@ -402,7 +406,7 @@ body.still .card.flip{animation:none}
       <p class="note num" id="shoeNote"></p>
     </div>
     <div class="group" id="ruleList"></div>
-    <p class="note">The Count button shows the Hi-Lo card count: cards 2 to 6 add 1, 7 to 9 add nothing, and 10s, faces and aces take away 1. The true count is the running count divided by the decks left. The count starts again at each shuffle, and the dealer’s face-down card counts once it is turned over.</p>
+    <p class="note">The Count button shows the Hi-Lo card count: cards 2 to 6 add 1, 7 to 9 add nothing, and 10s, faces and aces take away 1. The true count is the running count divided by the decks left. The count starts again at each shuffle, and the dealer’s face-down card counts once it is turned over. Under the count it says what to bet: the table minimum at a true count of +1 or below, 2 times it at +2, 4 times at +3, 6 times at +4 and 8 times at +5 or more. Between hands it says Raise or Lower when your bet is off.</p>
     <button class="btn" type="button" id="resetRules">Back to standard rules</button>
   </div>
 </div>
@@ -2188,6 +2192,20 @@ function renderCount(){
   $('tcV').textContent = signedNum(c.tc);
   const d = Math.round(c.decks * 10) / 10;
   $('decksV').textContent = d + (d === 1 ? ' deck' : ' decks') + ' left';
+  // what to bet by the count (Mike, 2026-11-30: "alert the player to thresholds where they should lower or raise bets"):
+  // the usual counter's spread, from the minimum up to 8 times it, capped by the table maximum
+  const g = countBetGuide(c.tc), el = $('cguideV'), mine = S.round ? 0 : (S.bet || S.lastBet || 0);
+  const what = money(g.bet) + (g.units > 1 ? ' (' + g.units + '× the minimum)' : ' (the minimum)');
+  el.className = 'cguide num';
+  if (S.round) el.textContent = 'Next hand, the count says bet ' + what + '.';
+  else if (mine && mine < g.bet){ el.textContent = '▲ Raise your bet to ' + money(g.bet); el.classList.add('up'); }
+  else if (mine && mine > g.bet){ el.textContent = '▼ Lower your bet to ' + money(g.bet); el.classList.add('down'); }
+  else el.textContent = 'The count says bet ' + what + '.';
+}
+// true count +1 or below: the minimum; +2: 2×; +3: 4×; +4: 6×; +5 and up: 8×
+function countBetGuide(tc){
+  const units = tc >= 5 ? 8 : tc >= 4 ? 6 : tc >= 3 ? 4 : tc >= 2 ? 2 : 1;
+  return { units, bet: Math.min(maxBet(), units * minBet()) };
 }
 
 /* ---------- motion ---------- */
