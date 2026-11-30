@@ -64,6 +64,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
 #bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
 @media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
+@media (max-width:599px){ #top #openStuff{padding:0 5.5px} }
+@media (max-width:359px){ #top #openStuff{padding:0 3.5px} }   /* "Story" is 3px wider than "Stuff" was: keeps the row inside a 375-wide phone */
 @media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
 #levelBtn.fishbtn{background:none;border:0;border-radius:0;padding:0;min-height:0;line-height:0}
@@ -328,6 +330,31 @@ body.still #banner.pop{animation:none}
 .amt-in .clr:disabled,.seg button:disabled{opacity:.45;border-style:dashed;cursor:default}
 .empty{color:var(--muted);font-size:16px;padding:10px 0}
 #stuffStage{display:flex;justify-content:center;perspective:900px}
+/* Your story (Mike, 2026-11-30): where you came from, how you live, and the money it takes to climb */
+.story-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.story-top .stand{flex:1 1 160px;display:flex;flex-direction:column;gap:6px}
+.story-top .who{font-size:21px;font-weight:700}
+.story-bar{height:12px;border-radius:6px;background:rgba(0,0,0,.4);border:1px solid var(--gold);overflow:hidden}
+.story-bar > i{display:block;height:100%;background:var(--gold)}
+.story-say{font-size:18px;line-height:1.45;margin:0;display:flex;flex-direction:column;gap:8px}
+.story-say p{margin:0}
+.goal{border:2px solid var(--gold);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px}
+.goal[hidden]{display:none}
+.goal .gh{font-size:19px;font-weight:700}
+.goal .way{font-size:18px;line-height:1.3}
+.goal .way .v{font-size:26px;font-weight:700;color:var(--gold);white-space:nowrap}
+.goal .fine{font-size:16px;color:var(--muted)}
+.story-say b{color:var(--gold)}
+.story-say + .gtitle, .story-say{margin-top:0}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ladder li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid transparent}
+.ladder li.here{border-color:var(--gold);background:rgba(0,0,0,.38)}
+.ladder li.done{border:2px dashed var(--line)}
+.ladder .lf{flex:none;line-height:0}
+.ladder .lt{font-size:16px;line-height:1.4}
+.ladder .lt b{color:var(--gold)}
+.ladder .mk{font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scard{width:min(236px, 60vw, calc(40dvh * 5 / 7));aspect-ratio:5/7;border-radius:18px;background:#fbfaf5;color:#1d1d23;box-shadow:0 10px 26px rgba(0,0,0,.5);
   border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;position:relative;touch-action:pan-y;box-sizing:border-box}
 .scard .tag{position:absolute;top:10px;left:12px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a1a14;border:1.5px dashed #7a1a14;border-radius:6px;padding:1px 6px}
@@ -373,7 +400,7 @@ body.still .card.flip{animation:none}
   <header id="top">
     <button id="countBtn" type="button" aria-expanded="false" aria-controls="countBox">Count</button>
     <button class="topbtn" id="openCashier" type="button">Expenses</button>
-    <button class="topbtn" id="openStuff" type="button">Stuff</button>
+    <button class="topbtn" id="openStuff" type="button">Story</button>
     <div id="topgap"></div>
     <button class="topbtn" id="openRules" type="button">Rules</button>
     <button class="topbtn" id="openRecord" type="button">Record</button>
@@ -529,11 +556,21 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="stuffSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="stuffH">
-    <div class="phead"><h2 id="stuffH">Your stuff</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="stuffH">Your story</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="story-top" id="storyTop"></div>
+    <div class="gtitle">How far you’ve come</div>
+    <div class="story-say num" id="storyCome"></div>
+    <div class="gtitle">How you live now</div>
+    <div class="story-say num" id="storyNow"></div>
+    <div class="gtitle" id="stuffGt">What you own</div>
     <p class="note num" id="stuffNote"></p>
     <div id="stuffStage"><div class="scard" id="stuffCard" aria-live="polite"></div></div>
     <div class="row" id="stuffNav"><button class="btn" type="button" id="stuffPrev" aria-label="Previous">‹ Prev</button><span class="num" id="stuffPos"></span><button class="btn" type="button" id="stuffNext" aria-label="Next">Next ›</button></div>
     <button class="btn" type="button" id="stuffSell">Sell</button>
+    <div class="gtitle">Where you’re going</div>
+    <div class="goal num" id="storyGoal"></div>
+    <div class="story-say num" id="storyNext"></div>
+    <ol class="ladder" id="storyLadder" aria-label="The ranks, from the top"></ol>
   </div>
 </div>
 
@@ -3209,7 +3246,7 @@ function debtsAfterHand(){
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
       fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (sharkCutOff() ? 'If you can’t pay, he takes your stuff at a quarter of what you paid. With too little to take, the game is over.' : 'If you can’t pay, he’ll offer to lend you more at a higher rate.'),
-        [btn('Sell stuff', () => openStuff()), btn('OK', () => hideSheets(), { primary:true })]);
+        [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
   }
@@ -3570,7 +3607,7 @@ function brokeAfterHand(skipJuice){
     guyOffer = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     const opts = [btn('Leave town', () => openBank(false, true))];
-    if (stashList().length) opts.push(btn('Sell stuff', () => openStuff()));
+    if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardH')));
     if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkH')));
     fenceSheet('Out of chips', '💸', 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
@@ -4030,19 +4067,113 @@ function fillCard(el, x){
   mk('sd num', 'Counts toward your rank');
   mk('wh', 'Bought ' + new Date(x.t).toLocaleDateString(undefined, { month:'short', day:'numeric' }) + (x.hand ? ', hand ' + x.hand : ''));
 }
-function openStuff(x){
+function openStuff(x, toStuff){
   hideSheets();
   const list = stuffOrder();
   if (x){ const i = list.indexOf(x); if (i >= 0) stuffAt = i; }
   stuffAt = Math.max(0, Math.min(stuffAt, list.length - 1));
-  renderStuff();
+  renderStory(); renderStuff();
   $('stuffSheet').hidden = false;
+  const panel = $('stuffSheet').querySelector('.panel');
+  panel.scrollTop = 0;
+  if (x || toStuff) panel.scrollTop = $('stuffGt').offsetTop - panel.offsetTop - 8;   // opened to sell: start at what you own
+}
+// Your story (Mike, 2026-11-30): how far you've come, how you live now, and where you're going, told in money, not time.
+// What it takes to reach a rank is exact: every $4 bet earns $1 (PRESTIGE_PLAY), and things you own count what you paid.
+function rawPrestige(){
+  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0), owed = cents((S.card || 0) + (S.shark || 0)), p = people();
+  return (S.playPres || 0) + Math.max(0, things - owed) - DEBT_WEIGHT * Math.max(0, owed - things) + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0);
+}
+const betToReach = at => Math.max(0, Math.ceil((at - rawPrestige()) / PRESTIGE_PLAY));   // more to bet, win or lose
+function buyToReach(at){   // dollars of things to own (debt is cancelled first, so it can be more than the gap)
+  if (prestige() >= at) return 0;
+  let lo = 0, hi = 1000;
+  while (prestige(hi) < at) hi *= 2;
+  while (lo < hi){ const m = Math.floor((lo + hi) / 2); if (prestige(m) >= at) hi = m; else lo = m + 1; }
+  return lo;
+}
+function payoffWorth(){   // what paying back everything you owe adds to your standing, in dollars
+  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0), owed = cents((S.card || 0) + (S.shark || 0));
+  return owed <= things ? owed : things + DEBT_WEIGHT * (owed - things);
+}
+const RANK_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+function storyLife(r){   // how a rank lives, short, for the ladder
+  const L = LIFE[r];
+  return L.stay + ' · ' + L.eat + ' · ' + L.go.replace(/^(a|an) /, '') + (L.comped ? ' · all comped' : '');
+}
+function storyLifeSay(r){   // the same, as a sentence: "You’d stay in a tower suite, eat fine dining and get around by car service."
+  const L = LIFE[r], at = e => (/^(a |the )/.test(e) ? 'at ' : '') + e;
+  return 'You’d stay in ' + L.stay + ', eat ' + at(L.eat) + ' and ' + (L.go === 'walking' ? 'walk' : 'get around by ' + L.go.replace(/^(a|an) /, '')) + '.';
+}
+function renderStory(){
+  const i = rankNo(), me = LEVELS[i], nx = LEVELS[i + 1], peak = Math.max(i, S.gifted || 0);
+  const sess = S.sessions.find(x => x.s === S.session) || { at: Date.now(), start: START };
+  const st = stats(history.filter(r => r.s === S.session));
+  const owed = cents((S.card || 0) + (S.shark || 0)), pp = people();
+  // the badge and how far along you are
+  const pc = rankPct();
+  $('storyTop').innerHTML = '<span class="fishsvg fl' + i + '" aria-hidden="true">' + fishSVG(i, 1.3) + '</span><div class="stand"><div class="who">You’re a ' + me.name + '.</div>'
+    + (nx ? '<div class="story-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '" aria-label="Progress to ' + nx.name + '"><i style="width:' + pc + '%"></i></div><div class="note num">' + pc + '% of the way to ' + nx.name + '</div>'
+          : '<div class="note">The top rank. Nobody in the casino stands higher.</div>') + '</div>';
+  // how far you've come
+  const day = new Date(sess.at).toLocaleDateString(undefined, { month:'long', day:'numeric' });
+  const come = ['You walked in on ' + day + ' with ' + money(sess.start) + ', a Guppy sleeping on a friend’s couch.'];
+  if (!st.rounds) come.push('You haven’t played a hand yet. Every bet you place, win or lose, moves you up.');
+  else come.push('Since then you’ve bet <b>' + money(st.w) + '</b> over ' + st.rounds.toLocaleString('en-US') + (st.rounds === 1 ? ' hand' : ' hands')
+    + (i > 0 ? ' and climbed ' + RANK_WORDS[i] + (i === 1 ? ' rank' : ' ranks') + ' to ' + me.name + '.' : '.'));
+  if (peak > i) come.push('At your best you were a ' + LEVELS[peak].name + '.');
+  if (st.best > 0) come[come.length - 1] += ' Your biggest win: <b>' + money(st.best) + '</b>.';
+  $('storyCome').innerHTML = come.map(x => '<p>' + x + '</p>').join('');
+  // how you live now
+  const with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
+  const now = [lifeLine(i)];
+  if (with_) now[0] += ' With you: ' + with_ + '.';
+  if (i > 0) now.push('The casino expects a ' + me.name + ' to bet about <b>' + money(LIFE[i].level) + '</b> a hand. Average less over a day and you lose that day’s perks.');
+  now.splice(1, 0, 'You have <b>' + money(S.bankroll) + '</b> in chips' + (owed > 0 ? ' and owe <b>' + money(owed) + '</b>.' : ' and owe nothing.'));
+  if (owed > 0){
+    const w = payoffWorth(), up = levelOf(prestige() + Math.floor(w));
+    now.push('What you owe is holding you back: paying it back counts the same as betting <b>' + money(Math.ceil(w / PRESTIGE_PLAY)) + '</b>.'
+      + (up > i ? ' That alone would make you a ' + LEVELS[up].name + '.' : ''));
+  }
+  $('storyNow').innerHTML = now.map(x => '<p>' + x + '</p>').join('');
+  // where you're going
+  const go = [];
+  if (nx){
+    const L = LIFE[i + 1];
+    const extra = [rules().host && i >= 4 && !pp.candy ? 'Hiring eye candy counts as ' + money(PEOPLE.candy.prestige) + ' of things.' : '', rules().host && i >= 5 && !pp.crew ? 'An entourage counts as ' + money(PEOPLE.crew.prestige) + ' of things.' : ''].filter(Boolean).join(' ');
+    $('storyGoal').innerHTML = '<div class="gh">Next: ' + nx.name + '</div><div class="way">Bet <span class="v">' + money(betToReach(nx.at)) + '</span> more</div>'
+      + '<div class="way">or buy <span class="v">' + money(buyToReach(nx.at)) + '</span> of things to own</div>'
+      + '<div class="fine">Or any mix of the two. Every bet counts, win or lose. Rentals and shows don’t count.' + (extra ? ' ' + extra : '') + '</div>';
+    $('storyGoal').hidden = false;
+    go.push('A ' + nx.name + ' gets ' + RANK_GETS[i + 1] + '.');
+    if (!L.comped) go.push(storyLifeSay(i + 1));
+    go.push('The casino will expect bets of about <b>' + money(L.level) + '</b> a hand.');
+    if (i + 1 < LEVELS.length - 1) go.push('From here to Super Whale: bet <b>' + money(betToReach(LEVELS[LEVELS.length - 1].at)) + '</b> in all.');
+  } else { $('storyGoal').hidden = true; go.push('You made it: everything is comped. Keep your bets around <b>' + money(LIFE[i].level) + '</b> a hand and it stays that way.'); }
+  $('storyNext').innerHTML = go.map(x => '<p>' + x + '</p>').join('');
+  // the ladder, top rank first
+  const lad = $('storyLadder'); lad.replaceChildren();
+  for (let r = LEVELS.length - 1; r >= 0; r--){
+    const li = document.createElement('li'); li.className = r < i ? 'done' : r === i ? 'here' : 'ahead';
+    const f = document.createElement('span'); f.className = 'lf fishsvg fl' + r; f.setAttribute('aria-hidden', 'true'); f.innerHTML = fishSVG(r, 0.85);
+    const t = document.createElement('div'); t.className = 'lt num';
+    const bets = r > 0 ? 'Bets about ' + money(LIFE[r].level) + ' a hand' : 'Bets ' + money(LIFE[r].level) + ' a hand';
+    t.innerHTML = '<span class="sr">' + LEVELS[r].name + ': </span>' + (r < i ? '<span class="mk">✓ Reached</span>'
+      : r === i ? '<span class="mk">◆ You are here</span>' + (nx ? ', ' + pc + '% to ' + nx.name : '')
+      : '<span class="mk">Bet <b>' + money(betToReach(LEVELS[r].at)) + '</b> more</span> or buy ' + money(buyToReach(LEVELS[r].at)) + (r <= peak ? ' (you’ve been here)' : ''))
+      + '<br>' + bets + '<br>' + storyLife(r);
+    li.append(f, t); lad.append(li);
+  }
 }
 function renderStuff(){
   const list = stuffOrder(), x = list[stuffAt];
   const cost = list.reduce((a, y) => a + y.paid, 0);
   const pp = people(), with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
-  $('stuffNote').textContent = 'You’re a ' + LEVELS[levelOf(prestige())].name + (LEVELS[levelOf(prestige()) + 1] ? ', ' + rankStand() : '') + '.' + levelNote(levelOf(prestige())).replace(/ Next rank:.*$/, '') + ' ' + (with_ ? 'With you: ' + with_ + '. ' : '') + (list.length ? list.length + (list.length === 1 ? ' thing' : ' things') + ', which cost you ' + money(cost) + '. Swipe or tap Next to flip through.' : 'Everything you buy lands here as a card.');
+  const owedNow = cents((S.card || 0) + (S.shark || 0));
+  $('stuffNote').textContent = list.length ? list.length + (list.length === 1 ? ' thing' : ' things') + ', which cost you ' + money(cost) + '. '
+      + (owedNow > 0 ? 'While you owe money, what they’re worth first cancels out your debt. ' : 'Every dollar you paid counts toward your rank. ') + (list.length > 1 ? 'Swipe or tap Next to flip through.' : '')
+    : (rules().fence ? 'Nothing yet. Things you buy from the casino’s shops land here, and what you pay counts toward your rank.' : 'Nothing. Offers are switched off in Rules.');
+  $('stuffStage').hidden = $('stuffNav').hidden = !list.length;
   fillCard($('stuffCard'), x);
   $('stuffCard').setAttribute('aria-label', x ? itemName(x) + ', paid ' + money(x.paid) : 'No stuff yet');
   $('stuffPos').textContent = list.length ? (stuffAt + 1) + ' of ' + list.length : '';
