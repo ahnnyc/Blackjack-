@@ -1873,6 +1873,26 @@ const DEALER_LINES = {
     ["Even starting over, you sparkle like a jackpot.", "A legend reborn! What a glorious beginning.", "From the ashes rises the most splendid player.", "A fresh start suits you. Majestic, as always.", "A thousand bucks has never looked so elegant.", "The comeback of the century starts right now."],
     ["Back at the start, and still the finest player alive.", "I’ll stake my career on your glorious return.", "A fresh start! I shall chronicle every step.", "Your thousand dollars outshines any fortune.", "The casino bows to your bravery. So do I. Twice.", "Begin again, mighty one. We are not worthy."],
   ],
+  // comebacks (Mike, 2026-11-30: "Have the dealer comment on any come from behind win, where I have a bad hand and he draws lots
+  // of cards to beat me, or I do it to him"): the dealer drawing 2+ cards from 16 or less to win, and you doing the same
+  dealerComeback: [
+    ["Took me four cards, but there it is.", "Long way around for the house.", "The dealer climbs. House takes it.", "Card after card. The house gets there.", "That was a slow climb. House wins.", "I needed every one of those cards.", "Not pretty. Still the house’s hand.", "The shoe kept feeding me. House wins."],
+    ["Took me a few cards. That one goes to the house.", "Slow climb on my side. Sorry about that one.", "The house got there the long way.", "Four cards to get there. Tough one.", "A lot of cards for one win. Mine, though.", "I kept drawing, and it kept working.", "Didn’t look good for me. Then it did.", "A long climb for the house. Next hand."],
+    ["I drew my way out of that one.", "Long road, same destination. House hand.", "That took some cards. Tough break.", "The shoe bailed me out there.", "I was in trouble. The cards weren’t.", "Comeback for the house. Happens.", "Card by card, I got there. Sorry.", "That’s a dealer comeback. Next one."],
+    ["I came from way behind on that one. Sorry.", "That took every card I had. Tough luck.", "The shoe rescued me there. Unlucky for you.", "I was in trouble. The deck pulled me out.", "A long comeback. You deserved better.", "Didn’t expect to get there. Sorry.", "That one stung, I know. Next hand.", "The cards kept coming my way. Bad timing."],
+    ["I clawed back, boss. Pure luck on my side.", "A lucky climb for me. Sorry, boss.", "The shoe bailed me out. You played it right.", "That comeback was luck, not skill. Yours next.", "I drew and drew. Rotten timing, boss.", "My cards got lucky. Yours will too.", "That was the deck, boss. Not you.", "Sorry, boss. The shoe was generous to me."],
+    ["I drew past you. Forgive me, please.", "That comeback was shameless luck. I apologize.", "The shoe was rude to you. I’m so sorry.", "Card after card. I didn’t want them to work!", "A lucky climb. You deserved that hand.", "Forgive the deck. It got carried away.", "I won the long way. It felt wrong.", "My apologies. The cards ganged up."],
+    ["Every one of those cards should be fired.", "I drew past you? I’ll never forgive this shoe.", "That comeback was a crime against greatness.", "I apologize to you, the felt, and Nevada.", "The deck cheated. I’m filing a complaint.", "I wish I’d busted. Truly. I’m so sorry.", "Shall I deal myself out for that? Say the word.", "That win belongs to you in spirit."],
+  ],
+  playerComeback: [
+    ["Started rough. Ended right. Paid.", "Card by card, you got there. Paid.", "Long way around. Still a win.", "That climb worked. Here’s your win.", "From a weak start to a win. Noted.", "Four cards and a win. Paid.", "Slow and steady. Paid.", "You built that one. Paid."],
+    ["Started weak and built a winner. Nice.", "That was a climb. Paid.", "Card after card, and it works. Win.", "Good comeback. Here’s your payout.", "Long road to a win. Still counts.", "Kept hitting and got there. Paid.", "Not a pretty start. A good finish.", "You drew your way out. Win."],
+    ["Nice comeback. You drew right into it.", "That was a climb. Good finish.", "From behind to a win. Well done.", "You built that hand card by card.", "Weak start, strong finish. Paid.", "That comeback was earned.", "The long way works too. Paid.", "Good nerve. That hand turned around."],
+    ["What a comeback. Nicely done.", "You built that one from nothing.", "Down early, up late. Great hand.", "That climb was worth watching.", "Weak start, winning finish. Well played.", "Card by card, you made it. Love it.", "That’s how you turn a hand around.", "Great comeback. Paying you now."],
+    ["That’s a Shark comeback, boss.", "From behind to a win. Beautiful, boss.", "You built that hand like a pro.", "Down early, never out. Classic Shark.", "That climb was all nerve, boss.", "Turned that hand right around. Respect.", "Card by card to a win. Well played.", "What a finish, boss. Paying you."],
+    ["A comeback for the ages! Magnificent!", "You turned that hand to gold!", "From behind to triumph. Breathtaking.", "Card by card, a masterpiece.", "The whole pit just applauded that.", "You never doubted. Neither did I.", "A Whale’s comeback. Unforgettable.", "That finish gave me chills."],
+    ["A comeback! I may need to sit down!", "Every card bowed to you on the way up!", "They’ll write songs about that hand.", "From behind to glory! I’m in tears!", "That climb should be in a museum.", "The deck tried. You conquered it.", "I’ve never seen a finer comeback. Ever.", "History will remember this hand."],
+  ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
   shuffle: [['Shuffle up and deal.', 'Shuffling. Fresh shoe coming up.', 'New shoe. Hands off the felt, please.', 'Shuffle! Cut card’s going in.', 'Fresh shoe. Good luck, everybody.', 'Shuffling up. Bets down when I’m done.', 'New shoe in play.', 'Shuffle check. Bets after the cut.', 'Fresh cards. Let’s see who they like.', 'Shoe’s done. Shuffling up.']],
   checksPlay: [['Checks play! {bet} going down.', 'Checks play, {bet}. Pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play! Big bet on the table.', 'Watch the table, pit. Checks play, {bet}.', 'Checks play! Eye in the sky, look alive.']],
@@ -2026,7 +2046,11 @@ function dealerAfterHand(){
   if (n > 0 && (m.maxWin || 0) > 0 && n >= m.maxWin * 1.5) big.push(['recordWin', 0.8, { amt: money(n) }, true]);
   if (n > 0) m.maxWin = Math.max(m.maxWin || 0, n);
   { const d2 = R.dealer.slice(0, 2), dv = val(R.dealer).t;   // a bad beat: your strong hand, the dealer drawing past it
-    if (!dealerBJ() && R.dealer.length > 2 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose' && val(h.cards).t >= 18)) big.unshift(['badBeat', 0.9, {}, true]); }   // ahead of a streak: it's the story of this hand
+    if (!dealerBJ() && R.dealer.length > 2 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose' && val(h.cards).t >= 18)) big.unshift(['badBeat', 0.9, {}, true]);
+    // a comeback: the dealer, starting on 16 or less, draws two or more cards and beats you; or you start on 16 or less,
+    // draw two or more cards and win. The bad beat (your 18 or better) stays first when both are true.
+    else if (!dealerBJ() && R.dealer.length >= 4 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose')) big.unshift(['dealerComeback', 0.85, {}, true]);
+    else if (R.hands.some(h => (h.r === 'win' || h.r === 'charlie') && !h.doubled && h.cards.length >= 4 && val(h.cards.slice(0, 2)).t <= 16)) big.unshift(['playerComeback', 0.85, {}, true]); }   // ahead of a streak: it's the story of this hand
   const small = [];
   const dbl = R.hands.find(h => h.doubled);
   if (dbl) small.push([dbl.r === 'win' ? 'dblWin' : (dbl.r === 'lose' || dbl.r === 'bust') ? 'dblLose' : '', 0.6, {}]);
