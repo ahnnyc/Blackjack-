@@ -41,7 +41,7 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
         else if (!(await p.evaluate(() => !!__bj.S.round))) break;
         await p.waitForTimeout(60);
       }
-      await p.waitForTimeout(250);
+      await p.waitForTimeout(1900);   // a person's pace: the result shows for a moment and a half before the remark
     }
     return (await p.evaluate(() => window.__said)) - before;
   };
