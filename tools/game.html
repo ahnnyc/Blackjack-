@@ -265,6 +265,12 @@ body.still #banner.pop{animation:none}
 .sw[aria-checked="true"] .trk{border-color:var(--gold);background:var(--gold)}
 .sw[aria-checked="true"] .trk::after{left:23px;background:#22180c}
 .sw:disabled{opacity:.5}
+.slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
+.rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
+.slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
+.slider:disabled{opacity:.5}
+.rule .t .slends{display:flex;justify-content:space-between;font-size:16px;color:var(--muted)}
+.rule .t .slends span{display:inline}
 .stepper{display:flex;align-items:center;gap:10px}
 .stepper button{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--gold);background:none;font-size:24px;color:var(--gold)}
 .stepper button:disabled{opacity:.4;border-style:dashed}
@@ -669,7 +675,7 @@ const LEVELS = [
 const levelOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
-  charlie:false, push22:false, csm:false, totals:false, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true };
+  charlie:false, push22:false, csm:false, totals:false, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
@@ -690,7 +696,7 @@ const RULES = [
   { g:'Help', k:'warn', label:'Warn me about mistakes', desc:'Asks “Are you sure?” when a move or insurance goes against basic strategy for these rules.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
-  { g:'Display', k:'dealerTalk', label:'Dealer talks', desc:'The dealer remarks on your play now and then. How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
+  { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen on the Expenses screen stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
@@ -835,7 +841,8 @@ function migrate(){
   if (S.line && !isMarker(S.line.id)){ const o = OFFERS.find(x => x.id === S.line.id); if (o && o.kind === 'credit' && S.line.rate > o.rate) S.line.rate = o.rate; }
   const st = S.settings; if (!st) return;
   if (!(st.fix >= 1)){ st.rules.resplitAces = true; st.fix = 1; }
-  if (st.rules.dealerTalk === undefined) st.rules.dealerTalk = true;   // the dealer's remarks, new 2026-11-29: on for old saves too
+  if (st.rules.dealerTalk === undefined) st.rules.dealerTalk = true;
+  if (st.rules.talk === undefined) st.rules.talk = st.rules.dealerTalk === false ? 0 : 2;   // the switch became a slider: off stays off, on is Sometimes   // the dealer's remarks, new 2026-11-29: on for old saves too
   if (!(st.fix >= 2)){ S.table = 0; S.open = [true, false, false, false]; S.betAt = [0, 0, 0, 0]; st.fix = 2; }
   if (S.line && S.line.id === 'marker2' && S.line.limit < 1000000) S.line.limit = 1000000;   // the Whale marker grew to $1,000,000
   if (S.settings && TABLES[tableNo()] && S.settings.decks !== TABLES[tableNo()].d){ S.settings.decks = TABLES[tableNo()].d; }   // the tables changed (no more 8 decks): your seat's decks
@@ -1042,7 +1049,7 @@ async function deal(){
   const spotBox = $('spot').getBoundingClientRect();
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
-  if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (rules().dealerTalk && !rules().csm){ dealerSay(dealerPick('shuffle')); R.spoke = true; } await shuffleAnim(); }
+  if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (talkOn() && !rules().csm){ dealerSay(dealerPick('shuffle')); R.spoke = true; } await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
@@ -1065,7 +1072,7 @@ async function deal(){
 async function afterDeal(){
   const h = R.hands[0], up = R.dealer[0].c, upA = rk(up) === 0, pbj = isBJ(h);
   R.offerEM = pbj && upA && rules().evenMoney;
-  if (upA && (rules().insurance || R.offerEM)){ R.phase = 'insurance'; R.msg = ''; if (rules().dealerTalk && rules().insurance && !R.spoke && Math.random() < 0.5){ dealerSay(dealerPick('insOpen')); R.spoke = true; } return; }
+  if (upA && (rules().insurance || R.offerEM)){ R.phase = 'insurance'; R.msg = ''; if (talkOn() && rules().insurance && !R.spoke && Math.random() < 0.5 * TALK_MULT[talkLevel()]){ dealerSay(dealerPick('insOpen')); R.spoke = true; } return; }
   await postInsurance();
 }
 
@@ -1872,6 +1879,13 @@ const DEALER_UPSELL = [
 // what you wear, best first: the dealer notices the most expensive thing you own
 const DEALER_WEAR = [['platwatch','platinum watch'], ['jacket','leather jacket'], ['evening','eveningwear'], ['ring','diamond ring'], ['watch','gold watch'], ['suit','suit'], ['shirt','pair of designer shades']];
 let dealerHide = 0;
+// How often the dealer talks (Mike, 2026-11-29: "a slider in the settings section for the amount of times the dealer
+// comments"): Off, Rarely, Sometimes (as it was), Often, Every hand. Remarks about the hand and small talk follow it;
+// what the dealer says about your own actions (buying, borrowing, a new rank, a new table) comes at every level but Off.
+const TALK_LEVELS = ['Off', 'Rarely', 'Sometimes', 'Often', 'Every hand'];
+const TALK_MULT = [0, 0.35, 1, 1.8, 3];
+const talkLevel = () => { const r = rules(); if (r.dealerTalk === false) return 0; const t = r.talk; return t == null ? 2 : Math.max(0, Math.min(4, t)); };
+const talkOn = () => talkLevel() > 0;
 // Every line in a list is said once, in a random order, before any line comes round again; the order is kept with the
 // game, so closing the app doesn't start the list over. Lists hold 6 to 30 lines per rank, so over thousands of hands
 // the same line is rare (Mike, 2026-11-29: "the player doesn't hear the same stuff over and over").
@@ -1926,17 +1940,17 @@ function dealerMem(){ return S.talk || (S.talk = { streak:0, quiet:0, minRun:0 }
 function dealerChoose(cands){
   const m = dealerMem();
   for (const [key, chance, vars, always] of cands){
-    const p = always ? chance : chance * (m.quiet === 0 ? 0.4 : 1);
+    const L = talkLevel(), p = always ? chance * (L === 1 ? 0.5 : 1) : Math.min(1, chance * TALK_MULT[L] * (m.quiet === 0 && L < 4 ? 0.4 : 1));
     if (Math.random() < p){ const t = dealerPick(key, vars); if (t) return t; }
   }
   return '';
 }
 // at the deal: a change in your bet
 function dealerAtDeal(bet, prev, chips){
-  if (!rules().dealerTalk || !R) return;
+  if (!talkOn() || !R) return;
   const m = dealerMem();
   m.minRun = bet <= minBet() ? m.minRun + 1 : 0;
-  if (handsThisGame() === 0 && !m.restarted && rules().dealerTalk){ R.spoke = true; dealerSay(dealerPick('firstHand')); return; }   // a new game's first hand: a greeting, in place of the shuffle call
+  if (handsThisGame() === 0 && !m.restarted && talkOn()){ R.spoke = true; dealerSay(dealerPick('firstHand')); return; }   // a new game's first hand: a greeting, in place of the shuffle call
   m.restarted = false;
   if (R.spoke) return;   // the shuffle call already went up this hand
   const cands = [];
@@ -1947,7 +1961,7 @@ function dealerAtDeal(bet, prev, chips){
   m.maxBet = Math.max(m.maxBet || 0, bet);
   { const t = dealerChoose(cands); if (t){ R.spoke = true; dealerSay(t); return; } cands.length = 0; }   // counting, chasing or a record bet comes first
   // a big bet: the dealer calls it to the pit, by chip color while the chips still have one
-  if (bet >= Math.max(100, minBet() * 10) && bet > prev && Math.random() < 0.6){   // only when the big bet goes UP, so a steady big bettor isn't announced every hand
+  if (bet >= Math.max(100, minBet() * 10) && bet > prev && Math.random() < 0.6 * TALK_MULT[talkLevel()]){   // only when the big bet goes UP, so a steady big bettor isn't announced every hand
     const color = bet >= 5000 ? '' : bet >= 1000 ? 'orange' : bet >= 500 ? 'purple' : 'black';   // lowercase: a line that starts with it gets its capital anyway
     dealerSay(dealerPick(color ? 'colorPlay' : 'checksPlay', { bet: money(bet), color }));
     R.spoke = true; return;   // one bubble a hand: after this only a streak, blackjack, aces or five cards gets a word
@@ -1977,9 +1991,9 @@ function dealerAfterHand(){
   const m = dealerMem(), n = R.net || 0;
   if (n > 0) m.streak = m.streak > 0 ? m.streak + 1 : 1;
   else if (n < 0) m.streak = m.streak < 0 ? m.streak - 1 : -1;
-  if (!rules().dealerTalk){ m.quiet++; return; }
+  if (!talkOn()){ m.quiet++; return; }
   const one = R.hands.length === 1 ? R.hands[0] : null;
-  const k = Math.abs(m.streak), mile = k === 3 || k === 5 || k === 8 || (k >= 10 && k % 5 === 0);
+  const k = Math.abs(m.streak), mile = (k === 3 && talkLevel() > 1) || k === 5 || k === 8 || (k >= 10 && k % 5 === 0);   // at Rarely, no remark for a streak of 3
   const big = [];
   if (R.first && R.first.length === 2 && rk(R.first[0]) === 0 && rk(R.first[1]) === 0) big.push(['aces', 1, {}, true]);
   if (R.hands.some(h => h.cards.length >= 5 && val(h.cards).t <= 21)) big.push(['charlie', 0.9, {}, true]);
@@ -2010,7 +2024,8 @@ function dealerAfterHand(){
   if (n > 0) small.push(['win', 0.1, {}]); else if (n < 0) small.push(['lose', 0.1, {}]); else if (one && one.r === 'push') small.push(['push', 0.2, {}]);
   let t = dealerChoose(big);
   if (!t && !R.spoke) t = dealerChoose(small.filter(c => c[0]));
-  if (!t && !R.spoke && m.quiet >= 3 && Math.random() < 0.15) t = dealerChit();
+  { const L = talkLevel(), need = [0, 5, 3, 1, 0][L], odds = [0, 0.08, 0.15, 0.35, 1][L];   // small talk: how long a quiet spell, and how likely, by level
+    if (!t && !R.spoke && m.quiet >= need && Math.random() < odds) t = dealerChit(); }
   if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
 }
 // small talk: what you're wearing, or where you sleep, eat and get around
@@ -2019,7 +2034,7 @@ function dealerAfterHand(){
 // a higher one; the bubble waits behind any message and shows once it's closed.
 let dealerEvtAt = 0, dealerEvtPri = 0, dealerVisitHands = 0;
 function dealerEvent(key, vars = {}, pri = 1){
-  if (!rules().dealerTalk || S.dead || !DEALER_LINES[key]) return;
+  if (!talkOn() || S.dead || !DEALER_LINES[key]) return;
   const now = Date.now();
   if (now - dealerEvtAt < 12000 && pri < dealerEvtPri) return;
   dealerEvtAt = now; dealerEvtPri = pri;
@@ -2039,7 +2054,7 @@ function dealerSheet(title, art){
 // bubble waits and shows once you close it. At most once every 20 seconds, so a cut and a rescue offer back to back get one remark.
 let dealerJuiceAt = 0;
 function dealerJuice(){
-  if (!rules().dealerTalk || S.dead || Date.now() - dealerJuiceAt < 20000) return;
+  if (!talkOn() || S.dead || Date.now() - dealerJuiceAt < 20000) return;
   dealerJuiceAt = Date.now();
   dealerSay(dealerPick('juice'));
 }
@@ -2525,6 +2540,16 @@ function renderRules(){
     const t = document.createElement('div'); t.className = 't';
     const b = document.createElement('b'); b.textContent = r.label; b.id = 'rl-' + r.k; t.append(b);
     if (r.desc){ const s = document.createElement('span'); s.textContent = r.desc; t.append(s); }
+    if (r.type === 'slider'){   // the dealer's slider: five stops, the chosen one named in words beside it
+      const lv = talkLevel(), val = document.createElement('span'); val.className = 'slv'; val.id = 'sv-' + r.k; val.textContent = TALK_LEVELS[lv];
+      b.append(' ', val);
+      const sl = document.createElement('input'); sl.type = 'range'; sl.min = '0'; sl.max = '4'; sl.step = '1'; sl.value = String(lv); sl.id = 'sl-' + r.k; sl.className = 'slider';
+      sl.setAttribute('aria-labelledby', 'rl-' + r.k); sl.setAttribute('aria-valuetext', TALK_LEVELS[lv]); sl.disabled = locked;
+      sl.addEventListener('input', () => { const v = +sl.value; val.textContent = TALK_LEVELS[v]; sl.setAttribute('aria-valuetext', TALK_LEVELS[v]); });
+      sl.addEventListener('change', () => { rules().talk = +sl.value; rules().dealerTalk = +sl.value > 0; settingsChanged(); });
+      const ends = document.createElement('div'); ends.className = 'slends'; ends.innerHTML = '<span>Off</span><span>Every hand</span>';
+      rowEl.classList.add('slrow'); t.append(sl, ends); rowEl.append(t); list.append(rowEl); return;
+    }
     const on = !!rules()[r.k];
     const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.id = 'sw-' + r.k;
     sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(on)); sw.setAttribute('aria-labelledby', 'rl-' + r.k);
@@ -2537,7 +2562,7 @@ function renderRules(){
   });
   $('resetRules').disabled = locked;
 }
-function settingsChanged(){ if (!rules().dealerTalk) dealerHush(); touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
+function settingsChanged(){ if (!talkOn()) dealerHush(); touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
 
 /* ---------- record sheet ---------- */
 function stats(list){
@@ -2907,7 +2932,7 @@ function borrow(who){
   say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + ', plus a ' + money(fee) + ' fee.' : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
-  else if (rules().dealerTalk) setTimeout(() => { if (!sheetOpen()) dealerSay(dealerPick('change')); }, 400);   // the dealer calls the change
+  else if (talkOn()) setTimeout(() => { if (!sheetOpen()) dealerSay(dealerPick('change')); }, 400);   // the dealer calls the change
 }
 // Paying the juice man back early is not free (Mike, 2026-11-28: "If I borrow for four bets and pay him back I should pay
 // for those"): on what you pay back he takes his cut for the hands you've had it since his last cut, at least one hand.
@@ -3085,10 +3110,10 @@ function moveTo(i, quiet){
 }
 // the new table's dealer greets you, once the Tables screen has closed (Mike, 2026-11-29)
 function dealerWelcome(i, tries = 0){
-  if (!rules().dealerTalk) return;
+  if (!talkOn()) return;
   if (tries === 0) dealerHush();
   if (sheetOpen() && tries < 20){ setTimeout(() => dealerWelcome(i, tries + 1), 300); return; }
-  setTimeout(() => { if (rules().dealerTalk && tableNo() === i && !S.round) dealerSay(dealerPick('newTable', { table: 'the ' + deckTable(TABLES[i].d), min: money(TABLES[i].min) })); }, tries ? 250 : 450);
+  setTimeout(() => { if (talkOn() && tableNo() === i && !S.round) dealerSay(dealerPick('newTable', { table: 'the ' + deckTable(TABLES[i].d), min: money(TABLES[i].min) })); }, tries ? 250 : 450);
 }
 function openTables(){
   hideSheets(); renderTables(); $('tablesSheet').hidden = false;
@@ -3775,7 +3800,7 @@ function fenceBuy(o){
   dealerBought('buyThing'); tablesAfterHand();
 }
 // the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
-function dealerBought(key){ if (rules().dealerTalk && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
+function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
 // Things sell back for half what you paid
 function sellRankLine(paid){
   const now = prestige(), after = prestige(-paid), r0 = levelOf(now), r1 = levelOf(after);
