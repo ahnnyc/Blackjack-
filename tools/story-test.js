@@ -1,10 +1,10 @@
-// Your story (Mike, 2026-11-30): the rank screen tells how far you've come, how you live now and where you're
-// going, in money. Checks the bet and buy figures against the game's own prestige rule, the ladder's marks in words,
-// opening to sell lands on what you own, no page errors, and takes pictures at Guppy, Swordfish (in debt) and Whale.
+// Your story (Mike, 2026-11-30): a short paragraph on where you are and how you live (no figures), what you own,
+// and the ladder with each rank's average bet. Checks those, one "You are here", no sideways scroll, opening to sell
+// lands on what you own, no page errors, and takes pictures at Guppy, Barracuda (in debt) and Whale.
 // Usage: node tools/story-test.js [outdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const out = process.argv[2] || dir;
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, openStuff, hideSheets, render, prestige, rankNo, betToReach, buyToReach, LEVELS };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, openStuff, hideSheets, render, prestige, rankNo, LEVELS };\n";
 fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -25,17 +25,15 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     ];
     for (const [name, o] of shots) {
       await setup(o); await p.waitForTimeout(300);
-      const got = await p.evaluate(() => ({ r: __bj.rankNo(), p: __bj.prestige(), next: document.querySelector('#storyNext').innerText, lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
-        overflow: document.querySelector('#stuffSheet .panel').scrollWidth > document.querySelector('#stuffSheet .panel').clientWidth }));
-      // the figures are exact: betting what it says lands on the next rank, a dollar less doesn't
-      const exact = await p.evaluate(() => { const S = __bj.S, L = __bj.LEVELS, i = __bj.rankNo(); if (!L[i + 1]) return true;
-        const bet = __bj.betToReach(L[i + 1].at), buy = __bj.buyToReach(L[i + 1].at), pp = S.playPres;
-        S.playPres = pp + bet / 4; const a = __bj.rankNo() === i + 1; S.playPres = pp + (bet - 1) / 4; const b2 = __bj.rankNo() === i; S.playPres = pp;
-        const okBuy = __bj.prestige(buy) >= L[i + 1].at && __bj.prestige(buy - 1) < L[i + 1].at; return a && b2 && okBuy; });
-      check(name + ' exact', exact, got.next);
+      const got = await p.evaluate(() => ({ r: __bj.rankNo(), say: document.querySelector('#storyNow').innerText, own: document.querySelector('#stuffNote').innerText,
+        lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
+        overflow: document.querySelector('#stuffSheet .panel').scrollWidth > document.querySelector('#stuffSheet .panel').clientWidth, sw: [document.querySelector('#stuffSheet .panel').scrollWidth, document.querySelector('#stuffSheet .panel').clientWidth, ...[...document.querySelectorAll('#stuffSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#stuffSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
+      check(name + ' paragraph has no figures', !/\d/.test(got.say), got.say);
+      check(name + ' paragraph is short', got.say.split(/(?<=\.) /).length <= 3, got.say);
+      check(name + ' every rank shows its average bet', got.lad.length === 7 && got.lad.every(t => /average bet: \/ \$[\d,]+/.test(t)), got.lad.join(' | '));
       check(name + ' here mark', got.lad.filter(t => /◆ You are here/.test(t)).length === 1, got.lad.join(' | '));
-      check(name + ' no sideways scroll', !got.overflow, W);
-      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.next, '\n  ' + got.lad.join('\n  '));
+      check(name + ' no sideways scroll', !got.overflow, W + ' ' + JSON.stringify(got.sw));
+      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.say, '\n ', got.own, '\n  ' + got.lad.join('\n  '));
         const el = await p.$('#stuffSheet .panel'); const h = await p.evaluate(() => document.querySelector('#stuffSheet .panel').scrollHeight);
         await p.setViewportSize({ width: W, height: Math.min(h + 40, 4000) }); await p.waitForTimeout(200);
         await el.screenshot({ path: out + '/story-' + name + '.png' }); await p.setViewportSize({ width: W, height: 844 }); }
