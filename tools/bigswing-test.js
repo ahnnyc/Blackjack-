@@ -21,7 +21,7 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
       const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (l.includes('Stand')){ await p.click('#actions button:text-is("Stand")'); continue; }
       if (!(await p.evaluate(() => !!__bj.S.round)) && (await p.evaluate(() => __bj.R && __bj.R.phase === 'done'))) break; }
-    await p.waitForTimeout(1200);
+    await p.waitForTimeout(2300);   // the result shows first, then the remark
     return p.textContent('#dealerSayT');
   };
   const WIN = [9, 9, 9, 7], LOSE = [9, 9, 7, 9];   // you 20 v dealer 18; you 18 v dealer 20
