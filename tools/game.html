@@ -2536,7 +2536,7 @@ function render(){
   $('spotStack').replaceChildren(...stackEl(spotAmt, 5).childNodes);
   $('spotH').textContent = '';
   $('spot').disabled = inRound || busy || !S.bet;
-  $('spot').hidden = !!(R && (R.dealer.length || R.phase === 'done'));
+  $('spot').hidden = !!(R && (R.dealer.length || R.phase === 'done' || R.hands.some(h => h.cards.length)));   // gone as your first card lands, so the circle never slides down under it (Mike, 2026-11-30)
 
   renderControls();
   renderCount();
