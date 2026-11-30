@@ -25,7 +25,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     ];
     for (const [name, o] of shots) {
       await setup(o); await p.waitForTimeout(300);
-      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span').length), first: document.querySelector('#stuffSheet .gtitle').textContent, credit: document.querySelector('#storyCredit').innerText.replace(/\n+/g, ' / '), last: [...document.querySelectorAll('#stuffSheet .gtitle')].pop().textContent, own: document.querySelector('#stuffNote').innerText,
+      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span, .life > button').length), first: document.querySelector('#stuffSheet .gtitle').textContent, credit: document.querySelector('#storyCredit').innerText.replace(/\n+/g, ' / '), last: [...document.querySelectorAll('#stuffSheet .gtitle')].pop().textContent, own: document.querySelector('#stuffNote').innerText,
         lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
         overflow: document.querySelector('#stuffSheet .panel').scrollWidth > document.querySelector('#stuffSheet .panel').clientWidth, sw: [document.querySelector('#stuffSheet .panel').scrollWidth, document.querySelector('#stuffSheet .panel').clientWidth, ...[...document.querySelectorAll('#stuffSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#stuffSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
       check(name + ' pictures only for ranks reached', got.pics.every((n, k) => n === (6 - k <= got.r ? 3 : 0)), JSON.stringify(got.pics));
@@ -47,6 +47,26 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     check('sell opens with what you own in view ' + W, seen.g >= 0 && seen.s >= 0, JSON.stringify(seen));
     await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(150); await p.click('#storyBorrow'); await p.waitForTimeout(250);
     check('borrow opens Loans ' + W, await p.isVisible('#cashSheet'), await p.isVisible('#cashSheet'));
+    if (W === 390) {
+      // a picture on your rung opens the choices; picking a cheaper one comes back to Your story, living cheaper
+      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000 / 4; S.stash = []; S.card = 0; S.shark = 0; S.people = {}; S.choice = {}; S.bankroll = 5000; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
+      const taps = await p.$$eval('#storyLadder li.here .life button', bs => bs.map(b => b.textContent));
+      check('rung pictures tappable', taps.length >= 1, JSON.stringify(taps));
+      await p.click('#storyLadder li.here .life button >> nth=0'); await p.waitForTimeout(800);
+      check('choice opens', await p.isVisible('#fenceSheet') && /Your room/.test(await p.textContent('#fenceH')), await p.textContent('#fenceH'));
+      await p.click('#fenceText .opt button >> nth=0'); await p.waitForTimeout(500);
+      check('choice returns to story', await p.isVisible('#stuffSheet'), await p.isVisible('#stuffSheet'));
+      check('living cheaper now', await p.evaluate(() => __bj.S.choice && __bj.S.choice.room != null), await p.evaluate(() => JSON.stringify(__bj.S.choice)));
+      // the day's cost opens the whole bill
+      await p.click('#storyDay'); await p.waitForTimeout(400);
+      check('day cost opens the bill', await p.isVisible('#cashSheet') && /each day/i.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
+      // eye candy: tap, send home, back to Your story, then it offers Bring back
+      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000; S.people = { candy: true }; S.settings.rules.host = true; S.gone = {}; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
+      await p.click('#storyPeople button'); await p.waitForTimeout(900);
+      await p.click('#fenceSheet button:has-text("Send home")'); await p.waitForTimeout(500);
+      check('send home returns to story', await p.isVisible('#stuffSheet'), await p.isVisible('#stuffSheet'));
+      check('offers bring back', /sent home/.test(await p.innerText('#storyPeople')), await p.innerText('#storyPeople'));
+    }
     check('button says Story', (await p.textContent('#openStuff')) === 'Story', await p.textContent('#openStuff'));
     check('no errors ' + W, !errs.length, errs.join('; '));
     await ctx.close();

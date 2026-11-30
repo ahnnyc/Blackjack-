@@ -64,8 +64,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
 #bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
 @media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
-@media (max-width:599px){ #top #openStuff{padding:0 5.5px} }
-@media (max-width:359px){ #top #openStuff{padding:0 3.5px} }   /* "Story" is 3px wider than "Stuff" was: keeps the row inside a 375-wide phone */
 @media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
 #levelBtn.fishbtn{background:none;border:0;border-radius:0;padding:0;min-height:0;line-height:0}
@@ -153,7 +151,7 @@ body.still #countBox .cguide{animation:none}
 #limits{justify-self:start;display:flex;flex-direction:column;align-items:center;padding:3px 8px;border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);font-size:16px;line-height:1.2;background:rgba(0,0,0,.15)}
 #limits .lt{letter-spacing:.08em;text-transform:uppercase}
 #limits #limitsV{font-weight:700;white-space:nowrap}
-/* the Expenses screen: what each day costs, line by line; a line you can change is a button with an arrow */
+/* the daily costs screen (opened from Your story): what each day costs, line by line; a line you can change is a button with an arrow */
 .exp button.er{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px;cursor:pointer;width:100%}
 .exp button.er:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .exp button.er .amt{color:var(--gold)}
@@ -373,6 +371,12 @@ body.still #banner.pop{animation:none}
 #stuffCard.empty{display:block}
 #stuffSheet #stuffNav{height:46px}
 #stuffSheet .btn{min-height:46px}
+#stuffSheet .daycost{display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:18px}
+#storyPeople{display:flex;flex-direction:column;gap:8px}
+#storyPeople:empty{display:none}
+#storyPeople .btn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;font-size:18px;text-align:left}
+#stuffSheet .ladder .life button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.15;border-radius:10px;padding:2px 2px 4px;border:1.5px dashed var(--gold)}
+#stuffSheet .ladder .tapnote{grid-column:1 / -1;font-size:16px;color:var(--muted);text-align:center}
 #storyCredit{gap:8px}
 #storyCredit h3{margin:0 0 4px}
 #storyCredit .stmt{padding:2px 12px}
@@ -422,7 +426,6 @@ body.still .card.flip{animation:none}
 <div id="app">
   <header id="top">
     <button id="countBtn" type="button" aria-expanded="false" aria-controls="countBox">Count</button>
-    <button class="topbtn" id="openCashier" type="button">Expenses</button>
     <button class="topbtn" id="openStuff" type="button">Story</button>
     <div id="topgap"></div>
     <button class="topbtn" id="openRules" type="button">Rules</button>
@@ -524,9 +527,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="cashSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cashH">
-    <div class="phead"><h2 id="cashH">Expenses</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="cashH">Daily costs and loans</h2><button class="topbtn" type="button" data-close>Done</button></div>
     <p class="note num" id="cashNow"></p>
-    <div class="gtitle">Each day</div>
+    <div class="gtitle" id="expTop">Each day</div>
     <div class="exp" id="expList"></div>
     <div class="gtitle">Borrowing</div>
     <div class="gtitle" id="cardH">Credit</div>
@@ -584,11 +587,13 @@ body.still .card.flip{animation:none}
     <div class="gtitle">Where you are</div>
     <p class="note">The average bet expected at each rank:</p>
     <ol class="ladder num" id="storyLadder" aria-label="The ranks, from the top"></ol>
+    <button class="btn daycost num" type="button" id="storyDay"></button>
     <div class="gtitle" id="stuffGt">What you own</div>
     <p class="note num" id="stuffNote"></p>
     <div id="stuffStage"><div class="scard" id="stuffCard" aria-live="polite"></div></div>
     <div class="row" id="stuffNav"><button class="btn" type="button" id="stuffPrev" aria-label="Previous">‹ Prev</button><span class="num" id="stuffPos"></span><button class="btn" type="button" id="stuffNext" aria-label="Next">Next ›</button></div>
     <button class="btn" type="button" id="stuffSell">Sell</button>
+    <div id="storyPeople"></div>
     <div class="gtitle">Your credit</div>
     <div id="storyCredit"></div>
     <button class="btn" type="button" id="storyBorrow">Borrow or pay back</button>
@@ -806,7 +811,7 @@ const RULES = [
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen on the Expenses screen stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. Every $10 you spend counts as a hand toward opening the next table, and anything you buy counts as at least 10 hands. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow and the lower the rate (all three: the full marker at 3%); lose one and the casino lowers it.' },
 ];
@@ -3089,19 +3094,19 @@ function renderExpenses(){
   }
 }
 // Tapping a daily expense: pick what you want, from cheap up to your rank's own (so you can move back up), or send people home
-function openChoice(what){
+function openChoice(what, back = openCashier){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
     const x = PEOPLE[what], after = prestige(0, x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br><br>With them back, you ' +
       (r1 > r0 ? 'rise to <b>' + LEVELS[r1].name + '</b>.' : 'move up to ' + rankStand(after) + '.') + (short ? '<br><br>You need ' + money(x.fee) + ' in chips to bring them back.' : ''),
-      [btn('Not now', () => openCashier()), btn('Bring back', () => { bringBack(what); openCashier(); }, { primary:true, disabled: short })]);
+      [btn('Not now', () => back()), btn('Bring back', () => { bringBack(what); back(); }, { primary:true, disabled: short })]);
     return;
   }
   if (what === 'candy' || what === 'crew'){
     const x = PEOPLE[what], after = prestige(0, -x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after);
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'They raise your rank, and cost <b>' + money(x.fee) + '</b> a day.<br><br>Sending them home saves that, but you ' +
       (r1 < r0 ? 'drop to <b>' + LEVELS[r1].name + '</b>.' : 'fall back to ' + rankStand(after) + '.') + ' You can bring them back from this list.',
-      [btn('Keep them', () => openCashier()), btn('Send home', () => { sendHome(what); touch(); saveLocal(); saveCloudState(); render(); openCashier(); }, { primary:true })]);
+      [btn('Keep them', () => back()), btn('Send home', () => { sendHome(what); touch(); saveLocal(); saveCloudState(); render(); back(); }, { primary:true })]);
     return;
   }
   const L = LIFE[rankNo()], list = choicesFor(what), now = chosenRank(what);
@@ -3112,11 +3117,11 @@ function openChoice(what){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
     const here = c.text === nowText;
     b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', a ' + esc(LEVELS[c.k].name) + '’s' : '') + (LIFE[c.k].comp ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
-    b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); openCashier(); });
+    b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); back(); });
     box.append(b);
   }
   const head = what === 'room' ? 'Your room' : what === 'meals' ? 'Your meals' : 'Getting around';
-  fenceSheet(head, what === 'room' ? '🛏️' : what === 'meals' ? '🍽️' : '🚕', '', [btn('Done', () => openCashier(), { primary:true })]);
+  fenceSheet(head, what === 'room' ? '🛏️' : what === 'meals' ? '🍽️' : '🚕', '', [btn('Done', () => back(), { primary:true })]);
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
   const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' && L.freeMeal === 0 ? 'Your breakfast is comped by the players’ club; other choices are full price. ' : '';
@@ -3185,7 +3190,7 @@ function borrow(who){
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
   hideSheets(); render();
-  showMove(before, $('openCashier'), $('bankAmt'));
+  showMove(before, $('openStuff'), $('bankAmt'));
   say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + ', plus a ' + money(fee) + ' fee.' : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
@@ -3207,7 +3212,7 @@ function payBack(who){
   const before = moneyMove(-amt, who + 'pay');
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
-  showMove(before, $('bankAmt'), $('openCashier'));
+  showMove(before, $('bankAmt'), $('openStuff'));
   say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : '.'));
   if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
@@ -3260,7 +3265,7 @@ function sharkRescueTake(extra, card){
   if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; }
   S.sharkNext = handsThisGame() + SHARK_EVERY;
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-  if (extra) showMove(b0, $('openCashier'), $('bankAmt'));
+  if (extra) showMove(b0, $('openStuff'), $('bankAmt'));
   brokeAfterHand(true);   // still short after covering his cut: the usual choices
 }
 function debtsAfterHand(){
@@ -3273,7 +3278,7 @@ function debtsAfterHand(){
     if (S.bankroll >= cut){
       const before = moneyMove(-cut, 'vig');
       S.sharkNext = n + SHARK_EVERY;
-      render(); showMove(before, $('bankAmt'), $('openCashier'));
+      render(); showMove(before, $('bankAmt'), $('openStuff'));
       const owed = S.shark, rate = sharkRate();
       queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
     } else if (!sharkCutOff()){
@@ -3818,7 +3823,7 @@ function sponsorDay(day){
   guyOffer = false;
   if (d.below || livingBelow().length){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsorlive', what: L.sponsor, amt: pay });
-    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap Expenses to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap Story to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   if (good){
@@ -4135,12 +4140,28 @@ function renderStory(){
     const t = document.createElement('div'); t.className = 'lt';
     t.innerHTML = '<span class="sr">' + LEVELS[r].name + ', average bet: </span><span class="bet">' + money(LIFE[r].level) + '</span>'
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
-    const life = document.createElement('div'); life.className = 'life';
-    for (const [k, [art, nm]] of ['Stay', 'Eat', 'Get around'].map((k, j) => [k, LIFE_ART[r][j]])){
-      const c = document.createElement('span'); c.innerHTML = '<i aria-hidden="true">' + (art.svg || art) + '</i>'; c.append(nm); c.setAttribute('aria-label', k + ': ' + nm); life.append(c);
+    const life = document.createElement('div'); life.className = 'life'; let taps = 0;
+    for (const [k, w, [art, nm]] of [['Stay', 'room'], ['Eat', 'meals'], ['Get around', 'ride']].map(([k, w], j) => [k, w, LIFE_ART[r][j]])){
+      // on your own rung, a picture you can live cheaper than opens the choices (they used to be on the Expenses screen)
+      const tap = r === i && !LIFE[i].comped && !covered(w) && choicesFor(w).length > 1;
+      const c = document.createElement(tap ? 'button' : 'span'); if (tap){ c.type = 'button'; c.addEventListener('click', () => openChoice(w, () => openStuff())); taps++; }
+      c.innerHTML = '<i aria-hidden="true">' + (art.svg || art) + '</i>'; c.append(nm); c.setAttribute('aria-label', k + ': ' + nm + (tap ? '. Tap to change.' : '')); life.append(c);
     }
+    if (taps){ const tn = document.createElement('div'); tn.className = 'tapnote'; tn.textContent = 'Tap a picture to live cheaper.'; life.append(tn); }
     if (r <= i) li.append(f, t, life); else li.append(f, t);   // ranks not reached yet show no pictures (Mike, 2026-11-30)
     lad.append(li);
+  }
+  // the day's cost; tap for the whole bill
+  const day = expenseRows().find(x => x.total);
+  $('storyDay').innerHTML = '<span>A day costs</span><span>' + (day ? day.amt : money(0)) + ' ›</span>';
+  // eye candy and the entourage, with you or sent home: tap to send home or bring back
+  const pb = $('storyPeople'); pb.replaceChildren();
+  for (const k of ['candy', 'crew']){
+    const here = !!people()[k]; if (!here && !canBringBack(k)) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn num';
+    b.innerHTML = '<span>' + PEOPLE[k].art + ' ' + (k === 'candy' ? 'Eye candy' : 'Entourage') + (here ? '' : ', sent home') + '</span><span>' + (here ? money(PEOPLE[k].fee) + ' a day' : 'Bring back') + ' ›</span>';
+    b.addEventListener('click', () => openChoice(k, () => openStuff()));
+    pb.append(b);
   }
   renderStoryCredit();
 }
@@ -4390,7 +4411,6 @@ $('resetRules').addEventListener('click', () => { S.settings.rules = { ...DEFAUL
 $('scopeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.scope; logShown = 50; renderRecord(); });
 $('moreLog').addEventListener('click', () => { logShown += 50; renderRecord(); });
 $('newBankBtn').addEventListener('click', () => openBank(false));
-$('openCashier').addEventListener('click', openCashier);
 $('bankStart').addEventListener('click', sitDown);
 $('levelBtn').addEventListener('click', () => openStuff());
 $('deadStart').addEventListener('click', () => newGame(true));
@@ -4402,6 +4422,7 @@ $('deadStart').addEventListener('click', () => newGame(true));
 });
 $('openStuff').addEventListener('click', () => openStuff());
 $('storyBorrow').addEventListener('click', () => openCashier(S.line ? 'cardH' : 'sharkH'));
+$('storyDay').addEventListener('click', () => openCashier('expTop'));
 $('limits').addEventListener('click', openTables);
 $('shoeBox').addEventListener('click', openTables);
 $('rulesTables').addEventListener('click', openTables);
