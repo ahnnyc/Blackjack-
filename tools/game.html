@@ -1879,6 +1879,26 @@ const DEALER_LINES = {
     ["A comeback for the ages! Magnificent!", "You turned that hand to gold!", "From behind to triumph. Breathtaking.", "Card by card, a masterpiece.", "The whole pit just applauded that.", "You never doubted. Neither did I.", "A Whale’s comeback. Unforgettable.", "That finish gave me chills."],
     ["A comeback! I may need to sit down!", "Every card bowed to you on the way up!", "They’ll write songs about that hand.", "From behind to glory! I’m in tears!", "That climb should be in a museum.", "The deck tried. You conquered it.", "I’ve never seen a finer comeback. Ever.", "History will remember this hand."],
   ],
+  // a bet well above your usual (three times the average of your last 10 or more) and how it turned out (Mike, 2026-11-30:
+  // "comment whenever the player bets big out of his normal range and loses or wins")
+  bigSwingWin: [
+    ["Big bet, and it paid. Noted.", "That raise came through. Paid.", "Bigger than usual, and it landed.", "The big one paid off. There you go.", "You stepped up and it worked. Paid.", "Large bet, good result. Paid.", "That one was worth raising for.", "Big bet in, bigger stack out."],
+    ["You raised big and it paid. Nice.", "That jump in your bet came good.", "Big swing, clean win. Paid.", "Well, that raise worked out.", "The big bet landed. Enjoy it.", "Nice. The bigger bet paid off.", "Stepped up and got paid. Good timing.", "That was the hand to raise on."],
+    ["Big bet, big win. Well timed.", "You picked the right hand to push.", "That raise paid off nicely.", "Good timing on the big bet.", "The jump in stakes came through.", "Pressed and paid. Nicely done.", "Right hand for a big bet.", "That swing landed. Paid in full."],
+    ["Great timing on that big bet.", "You pushed at the right moment.", "That big bet paid beautifully.", "Raise and win. Nicely played.", "That was the hand. Well picked.", "Big bet, big payout. Love it.", "Smart push. It paid off.", "That swing was worth it."],
+    ["Big bet, big bite. Beautiful, boss.", "You smelled that one, boss.", "That’s how a Shark presses.", "Perfect timing on the raise, boss.", "Went big and won big. Respect.", "The pit saw that one, boss.", "That swing paid in full, boss.", "Right hand, right bet, boss."],
+    ["A Whale-sized bet, a Whale-sized win!", "Magnificent timing on that raise!", "You went big and the deck obeyed.", "That bet will be talked about!", "Splendid! The big bet paid in full!", "Bold and right. A beautiful hand.", "The pit is buzzing about that win.", "You make big bets look easy."],
+    ["A legendary bet! A legendary win!", "The vault trembles. Magnificent!", "That raise belongs in a museum!", "I knew it! I knew you’d win that!", "The whole casino just applauded!", "Big bet, bigger legend. Bravo!", "History will remember that wager!", "I need to sit down. What a win!"],
+  ],
+  bigSwingLose: [
+    ["Oh dear, the big one didn’t work out.", "Aw, you raised and it slipped away.", "Bless your heart, that was a big try.", "There, there. Big bets are tricky.", "Oh my. That bigger bet didn’t land.", "Aww. Maybe the next one goes better.", "Goodness, that was a lot to put out.", "Oh well. The big ones come and go."],
+    ["Shucks, the big bet didn’t land.", "Oh well, you gave the raise a try.", "Aw, that bigger bet got away.", "Never mind. Big hands go both ways.", "Oof, the raise didn’t pay this time.", "Gosh, that stung a little. Hang in.", "The big one slipped by. It happens.", "Oh, so close to a big win there."],
+    ["Big bet, wrong hand. Sorry.", "The raise didn’t come through.", "Unlucky timing on the big bet.", "That one hurt. Shake it off.", "Big swing, no luck. Next hand.", "Sorry, the bigger bet missed.", "Tough spot for a big bet.", "The cards didn’t back the raise."],
+    ["Sorry about that big one.", "Good instinct, unlucky cards.", "The raise was fair. The cards weren’t.", "Tough break on a big bet.", "That one stings. Next hand’s fresh.", "Unlucky timing. It happens.", "Big bet, rough card. Sorry.", "Shake it off. You’ll get it back."],
+    ["Rotten luck on a big bet, boss.", "The deck owes you one now, boss.", "Right instinct, wrong card, boss.", "That one was the cards, not you.", "Big swing, bad bounce. Sorry, boss.", "Sharks miss sometimes. Next bite.", "Unlucky, boss. The table knows it.", "Shake it off, boss. Plenty of night left."],
+    ["Forgive the deck. It wasn’t worthy.", "A brave bet, cruelly treated.", "The cards owe you a great apology.", "That was the deck’s fault. Truly.", "I’m so sorry. You deserved that one.", "A noble bet. The shoe was rude.", "The pit is as upset as I am.", "Next hand is yours. I can feel it."],
+    ["That card is banished forever.", "A heroic bet! The deck has no shame.", "I’ll have this shoe arrested at once.", "The casino weeps for that bet.", "Unacceptable! I apologize on its behalf.", "Your courage was magnificent. Truly.", "I wish I’d busted for you. So sorry.", "That loss is the deck’s disgrace."],
+  ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
   shuffle: [['Shuffle up and deal.', 'Shuffling. Fresh shoe coming up.', 'New shoe. Hands off the felt, please.', 'Shuffle! Cut card’s going in.', 'Fresh shoe. Good luck, everybody.', 'Shuffling up. Bets down when I’m done.', 'New shoe in play.', 'Shuffle check. Bets after the cut.', 'Fresh cards. Let’s see who they like.', 'Shoe’s done. Shuffling up.']],
   checksPlay: [['Checks play! {bet} going down.', 'Checks play, {bet}. Pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play! Big bet on the table.', 'Watch the table, pit. Checks play, {bet}.', 'Checks play! Eye in the sky, look alive.']],
@@ -1972,6 +1992,10 @@ function dealerAtDeal(bet, prev, chips){
   if (!talkOn() || !R) return;
   const m = dealerMem();
   m.minRun = bet <= minBet() ? m.minRun + 1 : 0;
+  // your usual bet: the average of your last 10; three times that or more is a big swing, remarked on after the hand
+  { const h = m.bets || (m.bets = []);
+    if (h.length >= 5){ const avg = h.reduce((a, x) => a + x, 0) / h.length; R.bigSwing = bet >= avg * 3 && bet >= minBet() * 2; }
+    h.push(bet); if (h.length > 10) h.shift(); }
   if (handsThisGame() === 0 && !m.restarted && talkOn()){ R.spoke = true; dealerSay(dealerPick('firstHand')); return; }   // a new game's first hand: a greeting, in place of the shuffle call
   m.restarted = false;
   if (R.spoke) return;   // the shuffle call already went up this hand
@@ -2045,7 +2069,8 @@ function dealerAfterHand(){
     // a comeback: the dealer, starting on 16 or less, draws two or more cards and beats you; or you start on 16 or less,
     // draw two or more cards and win. The bad beat (your 18 or better) stays first when both are true.
     else if (!dealerBJ() && R.dealer.length >= 4 && val(d2).t <= 16 && dv <= 21 && R.hands.some(h => h.r === 'lose')) big.unshift(['dealerComeback', 0.85, {}, true]);
-    else if (R.hands.some(h => (h.r === 'win' || h.r === 'charlie') && !h.doubled && h.cards.length >= 4 && val(h.cards.slice(0, 2)).t <= 16)) big.unshift(['playerComeback', 0.85, {}, true]); }   // ahead of a streak: it's the story of this hand
+    else if (R.hands.some(h => (h.r === 'win' || h.r === 'charlie') && !h.doubled && h.cards.length >= 4 && val(h.cards.slice(0, 2)).t <= 16)) big.unshift(['playerComeback', 0.85, {}, true]); }
+  if (R.bigSwing && n !== 0) big.unshift([n > 0 ? 'bigSwingWin' : 'bigSwingLose', 0.9, {}, true]);   // a big bet for you: how it went comes first   // ahead of a streak: it's the story of this hand
   const small = [];
   const dbl = R.hands.find(h => h.doubled);
   if (dbl) small.push([dbl.r === 'win' ? 'dblWin' : (dbl.r === 'lose' || dbl.r === 'bust') ? 'dblLose' : '', 0.6, {}]);
