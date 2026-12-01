@@ -1,7 +1,7 @@
 <title>Vegas Whale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:wght@700&family=Cinzel:wght@700&family=Cormorant+Garamond:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:wght@700&family=Libre+Baskerville:wght@700&family=Cinzel:wght@700&family=Cormorant+Garamond:wght@700&display=swap">
 <style>
 /* Layout: one phone screen — top bar, dealer, printed felt, player hands, bet spot, then a control rail at the bottom */
 :root{
@@ -143,7 +143,8 @@ body.still :root.t3 #print svg, body.still #print svg{animation:none}
 :root.t0 .card .ix{font-family:"Arial Black", "Arial", sans-serif;font-weight:900}
 :root.t1 #print text{font-family:"Alfa Slab One", Rockwell, serif;font-weight:400;font-size:19px;letter-spacing:1.5px}
 :root.t2 #print text{font-family:"Playfair Display", Didot, serif;font-weight:700;font-size:20px;letter-spacing:2.5px}
-:root.t2 .card .ix{font-family:"Playfair Display", Didot, serif;font-weight:700;letter-spacing:0;font-variant-numeric:lining-nums}
+:root.t2 .card .ix{font-family:"Libre Baskerville", Baskerville, Georgia, serif;font-weight:700;letter-spacing:0;font-variant-numeric:lining-nums}   /* sturdy, low-contrast serif: Playfair's hairlines were too thin to read at card size (Mike, 2026-12-01) */
+:root.t2 .card .ix.ten{letter-spacing:-.05em;font-size:max(18px, calc(var(--cw)*.37))}   /* its wide 0 would run under the next card */
 :root.t3 #print text{font-family:Cinzel, "Trajan Pro", serif;font-weight:700;font-size:19px;letter-spacing:3px}
 :root.t3 .card .ix{font-family:"Cormorant Garamond", Garamond, serif;font-weight:700;letter-spacing:0;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 
