@@ -53,10 +53,11 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await playHand(25); await p.waitForTimeout(800);
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
-  check('openedMessage', /^A new table is open \| You’ve reached 100 hands, so the 4-deck table is open to you: bets \$25 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.canSit(1))), opened);
+  // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
+  check('openedMessage', /^Moved up \| You’ve reached 100 hands, so the 4-deck table is open\. You have \$[\d,]+, enough for the 4-deck table, so you’re there now: bets \$25 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
-  check('moveRow', /Move to this table/.test((await rows())[1]), await rows());
+  check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
   // the 1-deck table: opened by play, then losing below $2,500 moves you down to the best table you can afford
   await pad(7500); await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');

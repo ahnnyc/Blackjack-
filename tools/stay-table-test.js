@@ -70,19 +70,23 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   // 8) truly out of chips still brings the out-of-chips choices
   await at(3, 2, {}); await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); }); await p.waitForTimeout(1000);
   check('outOfChips', /^Out of chips/.test((await sheet()) || ''), await sheet());
-  // 9) You can move up: told when your chips cover a table above, with a Move up button
+  // 9) always pushed to the biggest table your chips cover (Mike, 2026-12-02: "Always push to the biggest tables")
   await at(2, 1000); await after(); check('noMsgBelow', !(await sheet()), await sheet());
   await p.evaluate(() => { __bj.S.bankroll = 3000; }); await after();
   const s9 = await sheet();
-  check('toldMoveUp', /^You can move up \| You have \$3,000, enough for the 1-deck table: bets \$2,500 to \$100,000\./.test(s9 || ''), s9);
+  check('pushedUp', (await table()) === 3 && /^Moved up \| You have \$3,000, enough for the 1-deck table, so you’re there now: bets \$2,500 to \$100,000\./.test(s9 || ''), [await table(), s9]);
   if (shots) await p.screenshot({ path: shots + '/move-up.png' });
-  await tap('Not now'); await after();
-  check('notNagged', !(await sheet()), await sheet());
+  await tap('Back to the 2-deck table'); await after();
+  check('backNotPushedAgain', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   await p.evaluate(() => { __bj.S.bankroll = 2000; }); await after();
   await p.evaluate(() => { __bj.S.bankroll = 2600; }); await after();
-  check('toldAgainAfterDropping', /^You can move up/.test((await sheet()) || ''), await sheet());
-  await tap('Move up');
-  check('movedUp', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
+  check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
+  await tap('OK');
+  check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
+  // a table opening by hands that your chips already cover: moved there, and the message says it opened
+  await at(1, 30000, { buyBonus: 750, openSeen: 2 }); await after();
+  const s9b = await sheet();
+  check('openedAndPushed', (await table()) === 2 && /^Moved up \| You’ve reached 750 hands \(counting what you’ve bought\), so the 2-deck table is open\. You have \$30,000/.test(s9b || ''), [await table(), s9b]);
   // 10) choosing a lower table yourself: no "move up" for tables you could already afford
   await at(3, 50000); await p.evaluate(() => { __bj.S.upTold = null; }); await after();
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.sheetQueue.length = 0; }); 
