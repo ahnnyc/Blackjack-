@@ -2906,6 +2906,10 @@ function renderControls(){
     if (S.dead){
       text = 'Game over. ' + fateOf(S.dead).say;
       a.append(row(), row(btn('Start over', () => newGame(true), { primary:true })));
+    } else if (S.bankroll < minBet() && !S.bet && lowerTable() >= 0){   // short for this table only: borrow to stay, or move down
+      const to = lowerTable();
+      text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to].d) + '.';
+      a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
       a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(), { primary:true, disabled: !canBorrow() })));
@@ -3526,7 +3530,7 @@ function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
   S.table = i; S.settings.decks = TABLES[i].d;
-  S.bet = 0;
+  S.bet = 0; S.shortAt = null; S.upTold = bestAbove();   // a table you could already afford when you sat here isn't news
   if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
   if (!quiet) dealerWelcome(i);   // cut off to a cheaper table: the Cut off remark speaks instead
@@ -3567,26 +3571,64 @@ function renderTables(){
     list.append(row);
   });
 }
-// After each hand: cut you off (move you down) if your chips fell below this table's buy-in.
+// The best open table below this one whose minimum you can cover (-1 if none), and the best above it.
+function lowerTable(){ for (let i = tableNo() - 1; i >= 0; i--) if (canSit(i)) return i; return -1; }
+function bestAbove(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (canSit(i)) return i; return -1; }
+// Short for this table (Mike, 2026-12-02: "If I'm down and I borrow money I should be able to move to the table I was
+// last cleared for. I should only move down tables when I don't have the money to meet minimum"): you're asked, not
+// moved. Borrow to stay opens the loans; Move down takes you to the best table you can cover. With nothing to borrow
+// you're moved down as before.
+function moveDown(){
+  const to = lowerTable(); if (to < 0 || S.round) return;
+  hideSheets(); moveTo(to, true); render();
+  dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
+}
+function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardH' : 'sharkH'); }
+// After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
+// (Mike, 2026-12-02: "when they qualify to move up tell them") a table above you that you can now cover.
 function tablesAfterHand(){
   if (S.round || S.dead) return false;
   const nOpen = TABLES.filter((t, i) => tableOpen(i)).length;
   if (S.openSeen == null) S.openSeen = nOpen;   // a game from before this: no message for tables already open
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
+    if (canSit(k)) S.upTold = Math.max(S.upTold ?? -1, k);   // this message already says you can sit there
     queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’ve reached ' + UNLOCK[k].toLocaleString('en-US') + ' hands' + (boughtHands() ? ' (counting what you’ve bought)' : '') + ', so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? '' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
-  // can't cover the minimum here: down to the best open table you can afford
-  if (tableNo() > 0 && S.bankroll + S.bet < buyIn(tableNo())){   // only chips can move you down; an opened table stays open
+  const here = tableNo(), chips = S.bankroll + S.bet;
+  if (here > 0 && chips < buyIn(here)){   // can't cover the minimum here
+    const to = lowerTable();
+    if (to < 0) return false;   // nowhere smaller fits: the out-of-chips choices take over
+    if (S.shortAt === here) return false;   // already asked; the buttons under the table keep the choice
+    S.shortAt = here;
     const from = tbl();
-    let to = -1; for (let i = tableNo() - 1; i >= 0; i--) if (S.bankroll + S.bet >= buyIn(i)){ to = i; break; }
-    if (to < 0) return false;   // nowhere smaller fits your rank: the out-of-chips choices take over
-    moveTo(to, true); render();
-    later(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
+    if (!canBorrow()){   // nothing to borrow: moved down, as before
+      moveTo(to, true); render();
+      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      return true;
+    }
+    queueSheet(() => {
+      if (S.round || S.dead || tableNo() !== here || S.bankroll + S.bet >= buyIn(here) || lowerTable() < 0) return pumpSheets(0);
+      guyOffer = false; const t = TABLES[lowerTable()];
+      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t.d) + '</b>: bets ' + money(t.min) + ' to ' + money(t.max) + '.',
+        [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]);
+    });
     return true;
   }
+  S.shortAt = null;   // covered here again: the next shortfall asks again
+  const best = bestAbove(), told = S.upTold ?? -1;
+  if (best > told){
+    S.upTold = best; const t = TABLES[best];
+    queueSheet(() => {
+      if (S.round || S.dead || !canSit(best) || tableNo() >= best) return pumpSheets(0);
+      guyOffer = false;
+      fenceSheet('You can move up', '🎉', 'You have ' + money(S.bankroll + S.bet) + ', enough for the <b>' + deckTable(t.d) + '</b>: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
+        [btn('Not now', () => hideSheets()), btn('Move up', () => { hideSheets(); moveTo(best); render(); }, { primary:true })]);
+    });
+    return true;
+  }
+  S.upTold = best >= 0 ? best : null;   // fell back below a table: qualifying for it again is news again
   return false;
-  function later(fn){ queueSheet(fn); }
 }
 
 // The next rank and what it takes, in one line.
@@ -3807,8 +3849,11 @@ function loseList(){
   if (who.length) out.push(cap1(andList(who)) + '.');
   return out;
 }
+// Out of chips means you can't cover even the cheapest table (TABLES[0]); short only for this table, you're offered
+// a loan or a move down instead (tablesAfterHand), and the juice man doesn't come.
+const floorMin = () => TABLES[0].min;
 function brokeAfterHand(skipJuice){
-  if (S.dead || S.round || S.bet || S.bankroll >= minBet()) return;
+  if (S.dead || S.round || S.bet || S.bankroll >= floorMin()) return;
   // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
   // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
   // Before he cuts you off he offers a rescue loan (a bridge loan, then a steeper one); after, he hurts you and the game ends.
@@ -3820,7 +3865,7 @@ function brokeAfterHand(skipJuice){
     return;
   }
   queueSheet(() => {
-    if (S.dead || S.round || S.bankroll >= minBet()) return pumpSheets(0);
+    if (S.dead || S.round || S.bankroll >= floorMin()) return pumpSheets(0);
     guyOffer = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.

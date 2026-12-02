@@ -60,9 +60,15 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   // the 1-deck table: opened by play, then losing below $2,500 moves you down to the best table you can afford
   await pad(7500); await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
-  await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
+  // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
+  await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
+  const ask = await sheet();
+  check('shortAsks', (await p.evaluate(() => __bj.tableNo())) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$2,500\. You have \$2,000/.test(ask || ''), [await p.evaluate(() => __bj.tableNo()), ask]);
+  // nothing left to borrow: cut off as before
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.sharkRescues = 2; S.line = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const cut = await sheet();
-  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
+  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
+  await p.evaluate(() => { __bj.S.sharkRescues = 0; });
   await p.evaluate(() => __bj.hideSheets());
   // out of chips: the message says what leaving town would cost (hands toward the next table first)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.stashList().push({ id:'t1', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:__bj.S.session, hand:0 }); __bj.brokeAfterHand(); }); await p.waitForTimeout(900);

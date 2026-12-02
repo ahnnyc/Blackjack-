@@ -52,7 +52,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('rankDown', `const S = __bj.S; S.playPres = 0; __bj.render();`, 3);
   // tables, people, time
   await check('tableOpen', `const S = __bj.S; S.bankroll = 1000; S.openSeen = 1; S.buyBonus = 500; __bj.tablesAfterHand();`, 3);
-  await check('cutOff', `const S = __bj.S; S.table = 1; S.settings.decks = 4; S.bankroll = 10; S.bet = 0; __bj.tablesAfterHand();`, 3);
+  await check('cutOff', `const S = __bj.S; S.table = 1; S.settings.decks = 4; S.bankroll = 10; S.bet = 0; S.shortAt = null; S.sharkRescues = 2; S.line = null; __bj.tablesAfterHand(); S.sharkRescues = 0;`, 3);
   await check('hirePeople', `const S = __bj.S; S.bankroll = 100000; S.playPres = 30000; S.people = {}; __bj.render(); __bj.hideSheets(); __bj.hostOffer('candy'); document.querySelector('#fenceBtns .primary').click();`, 3);
   await check('sendHome', `const S = __bj.S; S.people = { candy: true }; __bj.sendHome('candy');`, 3);
   await check('welcomeBack', `__bj.fenceSheet('Welcome back', { rank: 0 }, 'Hi', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);

@@ -1,0 +1,102 @@
+// Short for a table: asked, not moved (Mike, 2026-12-02). Borrow to stay keeps your seat; Move down moves you; with nothing
+// to borrow you're cut off as before; owing the juice man, being short for one table doesn't bring him. And "You can move
+// up" when your chips cover a table above you, once per time you newly qualify. Usage: node tools/stay-table-test.js [shotsdir]
+const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, tableNo, tablesAfterHand, brokeAfterHand, canSit, sheetQueue };\n";
+fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
+  await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
+  await p.goto('file://' + dir + '/st-page.html'); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
+  const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
+  const bar = () => p.$$eval('#actions button', bs => bs.map(x => x.textContent + (x.disabled ? '(off)' : '')));
+  const tap = async label => { await p.waitForTimeout(800); await p.click(((await p.isVisible('#fenceSheet')) ? '#fenceBtns ' : '#actions ') + `button:text-is("${label}")`); await p.waitForTimeout(500); };
+  const at = (table, chips, extra) => p.evaluate(([t, c, x]) => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
+    S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.stay = false; S.fenceLast = 1e9;
+    S.buyBonus = 8000; S.openSeen = 4; S.table = t; S.settings.decks = [6, 4, 2, 1][t]; S.bankroll = c; S.bet = 0; S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null;
+    S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); }, [table, chips, extra]);
+  const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(1000); };
+  const table = () => p.evaluate(() => __bj.tableNo());
+
+  // 1) a real hand lost at the 1-deck table leaves you short: asked, not moved
+  for (let i = 0; i < 40; i++){
+    await at(3, 3000);
+    await p.evaluate(() => { __bj.S.bet = 2500; __bj.render(); });
+    await p.click('#actions button:has-text("Deal")');
+    for (let k = 0; k < 300; k++){
+      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      if (!labels.some(l => ['Stand', 'Hit', 'No insurance', 'No thanks', 'Insurance'].includes(l)) && labels.length && !labels.includes('Dealing…')) break;
+      if (!labels.length){ await p.waitForTimeout(40); continue; }
+      const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);
+      await p.click(`#actions button:not([disabled]):text-is("${pick}")`).catch(() => {});
+      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+    }
+    await p.waitForTimeout(2500);
+    if (await p.evaluate(() => __bj.S.bankroll < 2500)) break;
+  }
+  const s1 = await sheet();
+  check('realLossAsks', (await table()) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$2,500\. You have \$500, so you need \$2,000 more to stay\./.test(s1 || ''), [await table(), s1]);
+  if (shots) await p.screenshot({ path: shots + '/short-sheet.png' });
+  // 2) close it without choosing: the buttons under the table keep the choice
+  await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
+  const msg = await p.innerText('#msg').catch(() => '');
+  check('barKeepsChoice', JSON.stringify(await bar()).includes('Move down') && JSON.stringify(await bar()).includes('Borrow to stay'), [await bar(), msg]);
+  if (shots) await p.screenshot({ path: shots + '/short-bar.png' });
+  // 3) Borrow to stay: the loans open; borrowing enough keeps your seat, and nothing else pops up
+  await at(3, 2000); await after();
+  await tap('Borrow to stay');
+  check('borrowOpensLoans', await p.isVisible('#cashSheet'), await p.isVisible('#cashSheet'));
+  await p.fill('#sharkInput', '500'); await p.dispatchEvent('#sharkInput', 'input'); await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
+  check('borrowStays', (await table()) === 3 && (await p.evaluate(() => __bj.S.bankroll)) === 2500 && !(await sheet()), [await table(), await p.evaluate(() => __bj.S.bankroll), await sheet()]);
+  check('canDealAfterBorrow', !(await bar()).some(l => /Move down/.test(l)), await bar());
+  // 4) borrowing too little asks nothing new; the buttons still offer the choice
+  await at(3, 1500); await after(); await tap('Borrow to stay');
+  await p.fill('#sharkInput', '500'); await p.dispatchEvent('#sharkInput', 'input'); await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
+  check('tooLittle', (await table()) === 3 && !(await sheet()) && JSON.stringify(await bar()).includes('Move down'), [await table(), await sheet(), await bar()]);
+  // 5) Move down: to the best table you can cover
+  await at(3, 1000); await after(); await tap('Move down');
+  check('moveDown', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
+  // 6) nothing to borrow: cut off as before
+  await at(3, 1000, { sharkRescues: 2 }); await after();
+  const s6 = await sheet();
+  check('cutOffWhenNoCredit', (await table()) === 2 && /^Cut off \|.*nothing left to borrow\. You’re now at the 2-deck table/.test(s6 || ''), [await table(), s6]);
+  // 7) owing the juice man, short for this table only: he doesn't come
+  await at(3, 2000, { shark: 500, sharkNext: 99999 }); await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); }); await p.waitForTimeout(1000);
+  check('juiceStaysAway', !(await p.evaluate(() => __bj.S.sharkOffer)) && /^Short for this table/.test((await sheet()) || ''), [await p.evaluate(() => __bj.S.sharkOffer), await sheet()]);
+  // 8) truly out of chips still brings the out-of-chips choices
+  await at(3, 2, {}); await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); }); await p.waitForTimeout(1000);
+  check('outOfChips', /^Out of chips/.test((await sheet()) || ''), await sheet());
+  // 9) You can move up: told when your chips cover a table above, with a Move up button
+  await at(2, 1000); await after(); check('noMsgBelow', !(await sheet()), await sheet());
+  await p.evaluate(() => { __bj.S.bankroll = 3000; }); await after();
+  const s9 = await sheet();
+  check('toldMoveUp', /^You can move up \| You have \$3,000, enough for the 1-deck table: bets \$2,500 to \$100,000\./.test(s9 || ''), s9);
+  if (shots) await p.screenshot({ path: shots + '/move-up.png' });
+  await tap('Not now'); await after();
+  check('notNagged', !(await sheet()), await sheet());
+  await p.evaluate(() => { __bj.S.bankroll = 2000; }); await after();
+  await p.evaluate(() => { __bj.S.bankroll = 2600; }); await after();
+  check('toldAgainAfterDropping', /^You can move up/.test((await sheet()) || ''), await sheet());
+  await tap('Move up');
+  check('movedUp', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
+  // 10) choosing a lower table yourself: no "move up" for tables you could already afford
+  await at(3, 50000); await p.evaluate(() => { __bj.S.upTold = null; }); await after();
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.sheetQueue.length = 0; }); 
+  await p.click('#limits'); await p.waitForTimeout(300); await p.click('#tablesList .trow:nth-child(1) button'); await p.waitForTimeout(300); await after();
+  check('ownChoiceNoNag', (await table()) === 0 && !(await sheet()), [await table(), await sheet()]);
+  // 11) borrowing past a table's minimum after being cut off: told you can move back up
+  await at(3, 1000, { sharkRescues: 2 }); await after(); await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkRescues = 0; __bj.render(); });
+  await p.evaluate(() => { document.getElementById('sharkInput').value = 0; }); await p.click('#actions button:has-text("Borrow")').catch(() => {});
+  await p.evaluate(() => { __bj.S.bankroll = 1800; __bj.render(); });
+  await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#openStuff').catch(() => {}); await p.evaluate(() => __bj.hideSheets());
+  await p.evaluate(() => { const i = document.getElementById('sharkInput'); i.value = 1000; }); await p.evaluate(() => { document.getElementById('cashSheet').hidden = false; });
+  await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
+  check('borrowBackUp', /^You can move up \| You have \$2,800, enough for the 1-deck table/.test((await sheet()) || ''), [await table(), await sheet()]);
+  out.errors = errs; if (errs.length) fails.push('errors');
+  console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); await b.close();
+  fs.unlinkSync(dir + '/st-page.html');
+})();
