@@ -95,7 +95,14 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#openStuff').catch(() => {}); await p.evaluate(() => __bj.hideSheets());
   await p.evaluate(() => { const i = document.getElementById('sharkInput'); i.value = 1000; }); await p.evaluate(() => { document.getElementById('cashSheet').hidden = false; });
   await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
-  check('borrowBackUp', /^You can move up \| You have \$2,800, enough for the 1-deck table/.test((await sheet()) || ''), [await table(), await sheet()]);
+  // borrowing moves you up at once (Mike, 2026-12-02: "Yes"), with a way back
+  const s11 = await sheet();
+  check('borrowMovesUp', (await table()) === 3 && /^Moved up \| You have \$2,800, enough for the 1-deck table, so you’re there now/.test(s11 || ''), [await table(), s11]);
+  if (shots) await p.screenshot({ path: shots + '/moved-up.png' });
+  await tap('Back to the 2-deck table');
+  check('wayBack', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
+  await after();
+  check('noNagAfterBack', !(await sheet()), await sheet());
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); await b.close();
   fs.unlinkSync(dir + '/st-page.html');

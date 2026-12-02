@@ -3426,7 +3426,7 @@ function borrow(who){
   hideSheets(); render();
   showMove(before, $('openStuff'), $('bankAmt'));
   say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + (fee > 0 ? ', plus a ' + money(fee) + ' fee.' : '. Due ' + markerDueText() + '.') : ' from the juice man.'));
-  tablesAfterHand();   // borrowed chips count toward opening a table
+  tablesAfterHand(true);   // borrowed chips count toward opening a table, and move you up to the best table they cover
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
   else if (talkOn()) setTimeout(() => { if (!sheetOpen()) dealerSay(dealerPick('change')); }, 400);   // the dealer calls the change
 }
@@ -3657,7 +3657,8 @@ function moveDown(){
 function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardH' : 'sharkH'); }
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
 // (Mike, 2026-12-02: "when they qualify to move up tell them") a table above you that you can now cover.
-function tablesAfterHand(){
+// autoUp (Mike, 2026-12-02, after borrowing): move up at once rather than ask, with a way back.
+function tablesAfterHand(autoUp){
   if (S.round || S.dead) return false;
   const nOpen = TABLES.filter((t, i) => tableOpen(i)).length;
   if (S.openSeen == null) S.openSeen = nOpen;   // a game from before this: no message for tables already open
@@ -3688,6 +3689,14 @@ function tablesAfterHand(){
   }
   S.shortAt = null;   // covered here again: the next shortfall asks again
   const best = bestAbove(), told = S.upTold ?? -1;
+  if (best > told && autoUp === true){   // borrowed: you're moved to the best table your chips cover, with a way back
+    const from = here, t = TABLES[best];
+    moveTo(best); render();
+    queueSheet(() => { guyOffer = false;
+      fenceSheet('Moved up', '🎉', 'You have ' + money(S.bankroll + S.bet) + ', enough for the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
+        [btn('Back to the ' + deckTable(TABLES[from].d), () => { hideSheets(); moveTo(from, true); render(); }), btn('OK', () => hideSheets(), { primary:true })]); });
+    return true;
+  }
   if (best > told){
     S.upTold = best; const t = TABLES[best];
     queueSheet(() => {
