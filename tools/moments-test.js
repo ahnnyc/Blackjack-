@@ -52,12 +52,12 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('rankDown', `const S = __bj.S; S.playPres = 0; __bj.render();`, 3);
   // tables, people, time
   await check('tableOpen', `const S = __bj.S; S.bankroll = 1000; S.openSeen = 1; S.buyBonus = 500; __bj.tablesAfterHand();`, 3);
-  await check('cutOff', `const S = __bj.S; S.table = 1; S.settings.decks = 4; S.bankroll = 10; S.bet = 0; __bj.tablesAfterHand();`, 3);
+  await check('cutOff', `const S = __bj.S; S.table = 1; S.settings.decks = 4; S.bankroll = 10; S.bet = 0; S.shortAt = null; S.sharkRescues = 2; S.line = null; __bj.tablesAfterHand(); S.sharkRescues = 0;`, 3);
   await check('hirePeople', `const S = __bj.S; S.bankroll = 100000; S.playPres = 30000; S.people = {}; __bj.render(); __bj.hideSheets(); __bj.hostOffer('candy'); document.querySelector('#fenceBtns .primary').click();`, 3);
   await check('sendHome', `const S = __bj.S; S.people = { candy: true }; __bj.sendHome('candy');`, 3);
   await check('welcomeBack', `__bj.fenceSheet('Welcome back', { rank: 0 }, 'Hi', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('longSession', `__bj.setVisit(299); ` + hand([H([9, 7], 'win')], [9, 7], 10));
-    await check('firstHand', `document.getElementById('dealerSay').hidden = true; const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.bankroll = 1000; S.bet = 5; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
+    await check('firstHand', `document.getElementById('dealerSay').hidden = true; const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.table = 0; S.settings.decks = 6; S.bankroll = 1000; S.bet = 5; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
   await p.waitForTimeout(4000);
   for (let i = 0; i < 40; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")').catch(() => {}); else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")').catch(() => {}); else if (!(await p.evaluate(() => !!__bj.S.round))) break; await p.waitForTimeout(200); }
