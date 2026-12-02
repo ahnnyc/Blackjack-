@@ -1279,6 +1279,48 @@ function advise(h){
   if (t === 9) return (u >= 3 && u <= 6) ? D('hit') : 'hit';
   return 'hit';
 }
+// Playing by the count (Mike, 2026-12-02: "Make the counting strategy as optimal as possible ... Adjust the count with
+// each drawn card. It should help the player play the best way possible to win"). With the Count panel open, the advice
+// is basic strategy changed by the true count: the standard Hi-Lo changes for the hands where the count matters most
+// (the "Illustrious 18" and the four late surrenders). The true count is rounded down, as counters do. It is read fresh
+// for every decision, so every card dealt, yours, the dealer's and on other hands, moves it. With the panel closed the
+// advice is plain basic strategy, as before.
+const countTC = () => Math.floor(counts().tc);
+const countInsure = () => countTC() >= 3;   // insurance pays from a true count of +3
+function countAdvise(h){
+  const basic = advise(h); if (!basic) return basic;
+  const r = rules(), up = R.dealer[0].c, u = rk(up) === 0 ? 11 : cv(up), tc = countTC();
+  const v = val(h.cards), t = v.t, two = h.cards.length === 2;
+  const canD = canDouble(h), canP = canSplit(h), canS = canSurrender(h);
+  const eights = two && canP && rk(h.cards[0].c) === 7 && rk(h.cards[1].c) === 7;
+  if (canS && !v.soft && !eights){
+    if (t === 14 && u === 10 && tc >= 3) return 'surrender';
+    if (t === 15 && u === 9 && tc >= 2) return 'surrender';
+    if (t === 15 && u === 11 && !r.h17 && tc >= 1) return 'surrender';
+    if (t === 15 && u === 10 && basic === 'surrender' && tc < 0) return 'hit';
+  }
+  if (two && canP && cv(h.cards[0].c) === 10 && cv(h.cards[1].c) === 10 && ((u === 5 && tc >= 5) || (u === 6 && tc >= 4))) return 'split';
+  if (v.soft || !['hit', 'stand', 'double'].includes(basic)) return basic;
+  if (t === 16 && u === 10) return tc >= 0 ? 'stand' : 'hit';
+  if (t === 16 && u === 9 && tc >= 5) return 'stand';
+  if (t === 15 && u === 10 && tc >= 4) return 'stand';
+  if (t === 13 && u === 2 && tc <= -1) return 'hit';
+  if (t === 13 && u === 3 && tc <= -2) return 'hit';
+  if (t === 12 && u === 2 && tc >= 3) return 'stand';
+  if (t === 12 && u === 3 && tc >= 2) return 'stand';
+  if (t === 12 && u === 4 && tc < 0) return 'hit';
+  if (t === 12 && u === 5 && tc <= -2) return 'hit';
+  if (t === 12 && u === 6 && tc <= -1) return 'hit';
+  if (canD){
+    if (t === 11 && u === 11 && tc >= 1) return 'double';
+    if (t === 10 && u === 10 && tc >= 4) return 'double';
+    if (t === 10 && u === 11 && tc >= (r.h17 ? 3 : 4)) return 'double';
+    if (t === 9 && u === 2 && tc >= 1) return 'double';
+    if (t === 9 && u === 7 && tc >= 3) return 'double';
+  }
+  return basic;
+}
+const bestMove = h => countOpen ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
 let pendingWarn = null;
 // The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
 // "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
@@ -1324,7 +1366,7 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const r = S.recent || (S.recent = []); r.push(bet); if (r.length > 10) r.shift(); if (countBetGuide(counts().tc).units === 1) countHigh = false; }   // your usual bet, for the count's suggestion
+  { const r = S.recent || (S.recent = []); r.push(bet); if (r.length > 10) r.shift(); if (!countBetGuide(counts().tc).up) countHigh = false; }   // your usual bet, for the count's suggestion
   S.round = R;
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
@@ -1398,14 +1440,14 @@ function afterSplitCard(h){
 
 function action(kind, sure){
   if (!sure && !busy && rules().warn && R && R.phase === 'player'){
-    const best = advise(cur());
+    const best = bestMove(cur()), byCount = best !== advise(cur());
     if (best && best !== kind){
-      warnAbout(handWords(cur()) + ' Basic strategy says ' + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
+      warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
         () => action(kind, true), () => action(best, true));
       return;
     }
   }
-  if (!busy && R && R.phase === 'player' && cur()){ const bst = advise(cur()); noteMove(bst, kind, cur()); dealerMove(kind, bst, cur()); }
+  if (!busy && R && R.phase === 'player' && cur()){ const bst = bestMove(cur()); noteMove(bst, kind, cur()); dealerMove(kind, bst, cur()); }
   run(async () => {
     if (!R || R.phase !== 'player') return;
     const h = cur();
@@ -1482,7 +1524,13 @@ function playReview(){
   return '<br><br><b>How you played</b><br>' + lines.join('<br>');
 }
 function insuranceChoice(kind, sure){
-  if (!sure && !busy && rules().warn && (kind === 'take' || kind === 'em') && R && R.phase === 'insurance'){
+  const insure = countOpen && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
+  if (insure && !sure && !busy && rules().warn && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
+    warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', bjHand ? 'Even money instead' : 'Insure instead',
+      () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true));
+    return;
+  }
+  if (!insure && !sure && !busy && rules().warn && (kind === 'take' || kind === 'em') && R && R.phase === 'insurance'){
     warnAbout(kind === 'em'
       ? 'Basic strategy says turn down even money. Over time, keeping your blackjack bet pays more.'
       : 'Basic strategy says never take insurance. It loses money over time unless you are counting cards and the count is high.',
@@ -1490,7 +1538,7 @@ function insuranceChoice(kind, sure){
       () => insuranceChoice(kind, true), () => insuranceChoice('no', true));
     return;
   }
-  if (!busy && R && R.phase === 'insurance') noteMove('no', kind === 'no' ? 'no' : kind);
+  if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
   run(async () => {
     if (!R || R.phase !== 'insurance') return;
     const h = R.hands[0];
@@ -2507,10 +2555,18 @@ function renderCount(){
   // what to bet by the count, from your usual bet (Mike, 2026-11-30: "alert the player to thresholds"; then "Instead of
   // always showing the bet, when the count is significant flash the new bet recommendation"). Shown only between hands:
   // at a true count of +2 or more it flashes the bet; when the count falls back it flashes your usual bet once, then hides.
+  // Between hands: the bet for your chips once the count gives you the edge, and the minimum once it doesn't. During a
+  // hand (Mike, 2026-12-02): when the count changes the right play from basic strategy, or says to insure, it says so,
+  // read again after every card.
   const g = countBetGuide(c.tc), el = $('cguideV');
   let text = '', cls = '';
-  if (!S.round && g.units > 1){ text = '▲ Count ' + signedNum(Math.floor(c.tc)) + ': bet ' + money(g.bet); cls = 'up'; countHigh = true; }
-  else if (!S.round && countHigh){ text = '▼ Count back down: bet ' + money(g.bet); cls = 'down'; }
+  if (!S.round && g.up){ text = '▲ Count ' + signedNum(Math.floor(c.tc)) + ', your edge: bet ' + money(g.bet); cls = 'up'; countHigh = true; }
+  else if (!S.round && countHigh){ text = '▼ Count back down: bet ' + money(g.bet) + ', the minimum'; cls = 'down'; }
+  else if (R && R.phase === 'insurance' && countInsure()){ text = '◆ Count ' + signedNum(countTC()) + ': ' + (isBJ(R.hands[0]) ? 'take even money' : 'take insurance'); cls = 'up'; }
+  else if (R && R.phase === 'player' && cur() && !busy){
+    const b = advise(cur()), k = countAdvise(cur());
+    if (k && b && k !== b){ text = '◆ Count ' + signedNum(countTC()) + ': ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
+  }
   el.hidden = !text;
   if (text && el.textContent !== text){ el.textContent = text; el.className = 'cguide num ' + cls; void el.offsetWidth; el.classList.add('flash'); }
   else if (!text){ el.textContent = ''; el.className = 'cguide num'; }
@@ -2523,10 +2579,33 @@ function usualBet(){
   return Math.max(minBet(), Math.min(maxBet(), u));
 }
 const niceBet = v => { const step = v < 100 ? 5 : v < 1000 ? 25 : v < 10000 ? 100 : 1000; return Math.round(v / step) * step; };
-// true count +1 or below: your usual bet; +2: 2×; +3: 4×; +4: 6×; +5 and up: 8× (to the nearest chip, within the table's limits)
+// Your edge at a true count (Mike, 2026-12-02: "as optimal as possible given the player's chips"). Each +1 of true count
+// is worth about half a percent to the player; from that comes the house's edge off the top for this table's decks and
+// rules (approximate published figures, 3:2, doubling after splits, dealer stands on soft 17, then adjusted per rule).
+const BASE_EDGE = { 1: -0.0015, 2: 0.0019, 4: 0.0035, 6: 0.0042 };
+function houseEdge(){
+  const r = rules(), d = tbl().d;
+  let e = BASE_EDGE[d] ?? 0.0042;
+  if (r.h17) e += 0.0020;
+  if (!r.bj32) e += 0.0139;
+  if (!r.das) e += 0.0014;
+  if (!r.doubleAny) e += 0.0009;
+  if (r.lateSurrender) e -= 0.0008;
+  if (r.resplitAces) e -= 0.0008;
+  if (r.hitSplitAces) e -= 0.0019;
+  return e;
+}
+const countEdge = tc => 0.005 * tc - houseEdge();
+// The bet: half of what the Kelly rule gives (bet your edge's share of your chips, divided by blackjack's variance of
+// about 1.3). Full Kelly grows chips fastest in theory but swings twice as hard and punishes any error in the edge;
+// half keeps about three quarters of the growth at half the swings, which is what professional counters use. No edge:
+// the table minimum. Rounded to a chip, within the table's limits and your chips.
+const KELLY_SHARE = 0.5, BJ_VARIANCE = 1.3;
 function countBetGuide(tc){
-  const units = tc >= 5 ? 8 : tc >= 4 ? 6 : tc >= 3 ? 4 : tc >= 2 ? 2 : 1;
-  return { units, bet: Math.max(minBet(), Math.min(maxBet(), niceBet(units * usualBet()))) };
+  const chips = S.bankroll + S.bet, edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), chips);
+  if (edge <= 0 || hi < lo) return { up: false, edge, bet: lo };
+  const bet = Math.max(lo, Math.min(hi, niceBet(chips * edge / BJ_VARIANCE * KELLY_SHARE)));
+  return { up: true, edge, bet };   // with the edge it always says so, even when your chips only stand the minimum
 }
 
 /* ---------- motion ---------- */
