@@ -3210,7 +3210,15 @@ const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK
 // you owe him (Mike, 2026-11-30: "Second time he takes all your stuff too").
 const stuffWorth = () => cents(stashList().reduce((a, x) => a + cents((x.paid || 0) * SHARK_TAKE), 0));
 const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
-const sharkMax = () => sharkCutOff() ? 0 : SHARK_LIMITS[rankNo()];
+// His loans are capped at four times the biggest bet at the best table you've opened (Mike, 2026-12-02: "Cap the loans and
+// keep the rate as is"): bigger than that, even the table's top bet is timid next to what you owe, and his 20% every 5
+// hands buries you. Modelled: borrowing $1,000 at 20%, betting a quarter of the loan a hand pays him off with a quarter
+// left over 56% of the time; betting a tenth, 14%. A Whale's $1,000,000 at a $100,000 table was the tenth.
+const SHARK_TABLE_X = 4;
+const bestOpenTable = () => { for (let i = TABLES.length - 1; i > 0; i--) if (tableOpen(i)) return i; return 0; };
+const sharkLimit = () => Math.min(SHARK_LIMITS[rankNo()], SHARK_TABLE_X * TABLES[bestOpenTable()].max);
+const sharkTableCapped = () => sharkLimit() < SHARK_LIMITS[rankNo()];
+const sharkMax = () => sharkCutOff() ? 0 : sharkLimit();
 const sharkRate = () => SHARK_RATE + SHARK_BUMP * (S.sharkRescues || 0);   // 20% every 5 hands, whatever your rank, plus 10% after each rescue
 const cardLeft = () => S.mStop && onMarker() ? 0 : Math.max(0, cents(cardLimit() - S.card));   // a bounced marker: nothing until it's paid
 const cardMaxed = () => lineMax(cardLeft()) < 1;   // a few dollars left can't cover the fee
@@ -3399,7 +3407,7 @@ function cashierLabels(){
   $('sharkTap').hidden = !!S.line;   // the hint shows once, on the first set of amounts on screen
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
-  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(SHARK_LIMITS[rankNo()]) + ' as a ' + LEVELS[rankNo()].name + '.';
+  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
   const sv = Math.floor(Number($('sharkInput').value) || 0);
   const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
@@ -3463,7 +3471,7 @@ let mustAnswer = false;   // a message that can only be closed by answering it
 function sharkRescue(){
   const o = S.sharkOffer; if (!o || S.dead) return pumpSheets(0);
   guyOffer = false;
-  const cut = o.cut, extra = Math.min(SHARK_LIMITS[rankNo()], SHARK_RESCUE_MAX), next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
+  const cut = o.cut, extra = Math.min(sharkLimit(), SHARK_RESCUE_MAX), next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
   opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); }));   // turning him down is defaulting
