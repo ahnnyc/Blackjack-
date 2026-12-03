@@ -198,11 +198,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
    next rank fish is on the right"): this rank's fish, a track that fills from it, the next rank's fish. The share is
    said in words above a marker at the fill's end, so it never rests on colour. */
-#levelPct.rankbar{display:flex;align-items:center;gap:6px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
+#levelPct.rankbar{display:flex;align-items:center;gap:4px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
 #levelPct.rankbar.top #rbMid, #levelPct.rankbar.top #rbTo{display:none}
-#levelBtn.fishbtn.rb-f{padding:4px 0}   /* your rank's fish starts the bar and opens Your story, as the big one above the chips did */
+#levelBtn.fishbtn.rb-f{padding:0}   /* your rank's fish starts the bar and opens Your story, as the big one above the chips did */
 .rankbar .rb-f{flex:none}
-.rankbar .rb-mid{flex:1;min-width:48px;max-width:170px;position:relative;align-self:stretch;min-height:36px}
+.rankbar .rb-mid{flex:1;min-width:36px;max-width:170px;position:relative;align-self:stretch;min-height:36px}
 /* the track runs through the middle of the fish; the share sits just above it, over the marker */
 .rankbar .rb-n{position:absolute;bottom:calc(50% + 7px);transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
 .rankbar .rb-t{position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3.5px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -1216,8 +1216,8 @@ function rankPct(p = prestige()){
 // The marker never runs past either end of the track, and the number is centred over it.
 function rankBar(li, nx){
   const el = $('levelPct'), k = li + '>' + (li + 1);
-  if (el.dataset.k !== k || !fishCache[li + ':0.75:r']){ $('levelBtn').className = 'rb-f fishbtn fl' + li; $('levelBtn').innerHTML = fishSVG(li, 0.75, true);   // both swim right, toward the next rank (Mike, 2026-12-03)
-    if (nx){ $('rbTo').className = 'rb-f fishsvg fl' + (li + 1); $('rbTo').innerHTML = fishSVG(li + 1, 0.75, true); } el.dataset.k = k; }
+  if (el.dataset.k !== k || !fishCache[li + ':1:r:t']){ $('levelBtn').className = 'rb-f fishbtn fl' + li; $('levelBtn').innerHTML = fishSVG(li, 1, true, true);   // names at 16px, the same as the number (Mike, 2026-12-03)   // both swim right, toward the next rank (Mike, 2026-12-03)
+    if (nx){ $('rbTo').className = 'rb-f fishsvg fl' + (li + 1); $('rbTo').innerHTML = fishSVG(li + 1, 1, true, true); } el.dataset.k = k; }
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the fish stands alone
   if (!nx) return;
   const pc = rankPct(); el.dataset.pc = pc;
@@ -3774,12 +3774,14 @@ const FISH_FONT = "'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif";
 const FISH_ST=[{f:'none',s:'#b8bdb9',t:'#eeeeee',dash:'4 3',eye:'#b8bdb9'},{f:'#f4f4f4',s:'#ffffff',t:'#111111',eye:'#111'},{f:'#1d58a3',s:'#7fb1f0',t:'#ffffff',eye:'#fff'},
  {f:'#8fd3ff',s:'#d6f0ff',t:'#06263d',eye:'#06263d'},{f:'#a8420f',s:'#f0a070',t:'#ffffff',eye:'#fff'},{f:'#000',s:'#e0e0e0',t:'#ffffff',dbl:1,eye:'#fff'},{f:'url(#fishgold)',s:'#fff6dc',t:'#22180c',glow:1,eye:'#22180c'}];
 const FISH_NOSE=[0,0,7,18,0,0,0];
-function fishSVGRaw(i, scale, right){   // right: the fish faces right (drawn mirrored; its name is not)
+function fishSVGRaw(i, scale, right, tight){   // right: the fish faces right (drawn mirrored; its name is not). tight: a slimmer
+  // body round the name and a shorter tail and sword, so two fish with names at full size fit beside the rank bar on a small phone
+  const K = tight ? .7 : 1;
   const st=FISH_ST[i], T=8, H=36;                           // T: room above for fins and spouts
   const meas=document.createElementNS('http://www.w3.org/2000/svg','svg'); document.body.append(meas);
   const tt=document.createElementNS('http://www.w3.org/2000/svg','text'); tt.setAttribute('font-size','16'); tt.setAttribute('font-weight','700'); tt.setAttribute('font-family', FISH_FONT); tt.textContent=LEVELS[i].name; meas.append(tt);
   const tw=tt.getComputedTextLength(); meas.remove();
-  const x0=FISH_NOSE[i]+2, W=tw+40, x1=x0+W, y=T+18, top=T+1, bot=T+35;
+  const x0=FISH_NOSE[i]*K+2, W=tw+(tight ? 28 : 40), x1=x0+W, y=T+18, top=T+1, bot=T+35;
   const P=[];
   P.push(`M${x0} ${y} C${x0+.1*W} ${top}, ${x1-.15*W} ${top}, ${x1} ${y} C${x1-.15*W} ${bot}, ${x0+.1*W} ${bot}, ${x0} ${y} Z`);   // the same body as today
   if (i===0) P.push(`M${x1-2} ${y} C${x1+6} ${T+4}, ${x1+20} ${T+1}, ${x1+24} ${T+7} C${x1+19} ${y-4}, ${x1+19} ${y+4}, ${x1+24} ${T+29} C${x1+20} ${T+35}, ${x1+6} ${T+32}, ${x1-2} ${y} Z`);   // guppy: a fan tail
@@ -3789,12 +3791,13 @@ function fishSVGRaw(i, scale, right){   // right: the fish faces right (drawn mi
   if (i===2) P.push(`M${x0+3} ${y+2} L${x0-7} ${y+5} L${x0+6} ${y+6} Z`);   // barracuda: jutting jaw
   if (i===3){ P.push(`M${x0+3} ${y-1.5} L${x0-18} ${y} L${x0+3} ${y+1.5} Z`); P.push(`M${x0+.42*W} ${top+2} C${x0+.44*W} ${T-4}, ${x0+.5*W} ${T-7}, ${x0+.56*W} ${T-7} C${x0+.52*W} ${T-3}, ${x0+.51*W} ${top}, ${x0+.54*W} ${top+2} Z`); }   // swordfish: sword + crescent fin
   if (i===4){ P.push(`M${x0+.38*W} ${top+6} L${x0+.56*W} ${T-9} L${x0+.62*W} ${top+4} Z`); P.push(`M${x0} ${y} C${x0+.1*W} ${top}, ${x1-.15*W} ${top}, ${x1} ${y} C${x1-.15*W} ${bot}, ${x0+.1*W} ${bot}, ${x0} ${y} Z`); }   // shark: a tall triangle fin
-  const w=x1+25, h=T+38;
+  const w=x1+25*K, h=T+38;
+  const TR = P.map((d, n) => !tight ? '' : n === 1 ? ` transform="matrix(${K} 0 0 1 ${x1*(1-K)} 0)" vector-effect="non-scaling-stroke"` : (i === 3 && n === 2) ? ` transform="matrix(${K} 0 0 1 ${(x0+3)*(1-K)} 0)" vector-effect="non-scaling-stroke"` : '');   // squeeze the tail toward the body, the sword toward the nose
   let g='';
-  for (const d of P){
-    if (st.dbl) g+=`<path d="${d}" fill="none" stroke="${st.s}" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>`;
-    g+=`<path d="${d}" fill="${st.f}" stroke="${st.s}" stroke-width="${st.dbl?1.4:1.6}" stroke-linejoin="round"${st.dash?` stroke-dasharray="${st.dash}"`:''}/>`;
-  }
+  P.forEach((d, n) => { const tr = TR[n];
+    if (st.dbl) g+=`<path d="${d}"${tr} fill="none" stroke="${st.s}" stroke-width="5" stroke-linejoin="round"/><path d="${d}"${tr} fill="none" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>`;
+    g+=`<path d="${d}"${tr} fill="${st.f}" stroke="${st.s}" stroke-width="${st.dbl?1.4:1.6}" stroke-linejoin="round"${st.dash?` stroke-dasharray="${st.dash}"`:''}/>`;
+  });
   g+=`<circle cx="${x0+7}" cy="${y-4}" r="1.6" fill="${st.eye}"/>`;
   if (i>=5){ const sx=x0+.25*W, sy=T-1, c=i===5?'#e0e0e0':'#c9a347';
     g+=`<path d="M${sx} ${top+1} L${sx} ${sy-4} M${sx} ${sy-2} C${sx-4} ${sy-7},${sx-8} ${sy-5},${sx-8} ${sy-1} M${sx} ${sy-2} C${sx+4} ${sy-7},${sx+8} ${sy-5},${sx+8} ${sy-1}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`; }
@@ -3804,7 +3807,7 @@ function fishSVGRaw(i, scale, right){   // right: the fish faces right (drawn mi
 }
 
 const fishCache = {};
-function fishSVG(i, scale = 1, right = false){ const k = i + ':' + scale + (right ? ':r' : ''); return fishCache[k] || (fishCache[k] = fishSVGRaw(i, scale, right)); }
+function fishSVG(i, scale = 1, right = false, tight = false){ const k = i + ':' + scale + (right ? ':r' : '') + (tight ? ':t' : ''); return fishCache[k] || (fishCache[k] = fishSVGRaw(i, scale, right, tight)); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in fishCache) delete fishCache[k]; if (typeof render === 'function') try { render(); } catch (e) {} });   // measure again once the real font is in
 
 /* ---------- rank-up fireworks: bigger and more colorful the higher the rank ---------- */
