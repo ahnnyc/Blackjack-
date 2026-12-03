@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   const tap = async label => { await p.waitForTimeout(800); await p.click(((await p.isVisible('#fenceSheet')) ? '#fenceBtns ' : '#actions ') + `button:text-is("${label}")`); await p.waitForTimeout(500); };
   const at = (table, chips, extra) => p.evaluate(([t, c, x]) => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
     S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.stay = false; S.fenceLast = 1e9;
-    S.buyBonus = 8000; S.openSeen = 4; S.table = t; S.settings.decks = [6, 4, 2, 1][t]; S.bankroll = c; S.bet = 0; S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null;
+    S.playPres = 1e8; S.openSeen = 4; S.table = t; S.settings.decks = [6, 4, 2, 1][t]; S.bankroll = c; S.bet = 0; S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null;
     S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); }, [table, chips, extra]);
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(1000); };
   const table = () => p.evaluate(() => __bj.tableNo());
@@ -83,10 +83,10 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
   await tap('OK');
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
-  // a table opening by hands that your chips already cover: moved there, and the message says it opened
-  await at(1, 30000, { buyBonus: 750, openSeen: 2 }); await after();
+  // a table opening by rank that your chips already cover: moved there, and the message says it opened
+  await at(1, 30000, { playPres: 10000, level: 3, gifted: 3, openSeen: 2 }); await after();
   const s9b = await sheet();
-  check('openedAndPushed', (await table()) === 2 && /^Moved up \| You’ve reached 750 hands \(counting what you’ve bought\), so the 2-deck table is open\. You have \$30,000/.test(s9b || ''), [await table(), s9b]);
+  check('openedAndPushed', (await table()) === 2 && /^Moved up \| You’re a Swordfish now, so the 2-deck table is open\. You have \$30,000/.test(s9b || ''), [await table(), s9b]);
   // 10) choosing a lower table yourself: no "move up" for tables you could already afford
   await at(3, 50000); await p.evaluate(() => { __bj.S.upTold = null; }); await after();
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.sheetQueue.length = 0; }); 

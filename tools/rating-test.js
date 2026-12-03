@@ -35,10 +35,10 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     while (H.filter(r => r.s === S.session).length < 149) H.push({ ...last, t: Date.now() }); S.staySeen = 149; S.day = day; }, day);
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; });
-  // tables open as you play; nothing says what a rank must bet
+  // tables open by rank; nothing says what a rank must bet
   await p.evaluate(() => __bj.openTables()); await p.waitForTimeout(200);
   const rows = await p.$$eval('#tablesList .trow', rs => rs.map(r => r.innerText.replace(/\n+/g, ' / ')));
-  check('allOpen', /You’re here/i.test(rows[0]) && /Opens after 100 hands/.test(rows[1]) && /Opens after 750 hands/.test(rows[2]) && /Opens after 7,500 hands/.test(rows[3]), rows);
+  check('allOpen', /You’re here/i.test(rows[0]) && /Opens at Minnow/.test(rows[1]) && /Opens at Swordfish/.test(rows[2]) && /Opens at Whale/.test(rows[3]), rows);
   await p.evaluate(() => __bj.hideSheets());
   await playHand(); await sheets();
   // a Whale may sit at the 6-deck table and bet $5

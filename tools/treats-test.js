@@ -1,7 +1,7 @@
-// Everything offered is sold by the casino (Mike, 2026-11-28); shows and treats are used once and only count toward
-// opening tables; Liberace's piano replaces the jet. Usage: node tools/treats-test.js [shotsdir]
+// Everything offered is sold by the casino (Mike, 2026-11-28); shows and treats are used once and (since 2026-12-03,
+// when rank started opening the tables) do nothing toward the tables; Liberace's piano replaces the jet. Usage: node tools/treats-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, fenceOffer, OFFERS, availableOffers, boughtHands, openTables, stashList, newGame };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, fenceOffer, OFFERS, availableOffers, openTables, stashList, newGame };\n";
 fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -40,11 +40,11 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   // the offer screen
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'comedy'))); await p.waitForTimeout(700);
   const t = await sheet();
-  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Used once: it doesn’t raise your rank and can’t be sold back. / • Counts as 10 hands toward opening the 4-deck table.', t);
+  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Used once: it doesn’t raise your rank and can’t be sold back.', t);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-1-comedy.png' });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
-  const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, bought: __bj.boughtHands(), stash: __bj.stashList().length }));
-  check('treatBought', after.bank === 960 && after.spent === 40 && after.bought === 10 && after.stash === 0, after);
+  const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, stash: __bj.stashList().length }));
+  check('treatBought', after.bank === 960 && after.spent === 40 && after.stash === 0, after);
   // the purchase loop: no players club card until you own the designer sunglasses, and they say so
   const g0 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   check('noCardWithoutShirt', !g0.includes('storecard'), g0);
@@ -61,10 +61,10 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 200000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'painting')); }); await p.waitForTimeout(700);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/loop-2-painting.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; });
-  // the cigar is a drawn cigar, not the cigarette emoji, and counts as 10 hands
+  // the cigar is a drawn cigar, not the cigarette emoji, used once
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); }); await p.waitForTimeout(700);
   const cg = await p.evaluate(() => ({ svg: !!document.querySelector('#fenceArt svg'), text: document.getElementById('fenceArt').textContent, body: document.getElementById('fenceText').innerText }));
-  check('cigarDrawn', cg.svg && !cg.text.includes('🚬') && /Counts as 10 hands/.test(cg.body), cg);
+  check('cigarDrawn', cg.svg && !cg.text.includes('🚬') && /Used once/.test(cg.body) && !/hands/.test(cg.body), cg);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-4-cigar.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigarbox')); }); await p.waitForTimeout(700);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-5-box.png' });
@@ -77,10 +77,10 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   // a Super Whale sees Liberace's piano
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 6000000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'piano')); }); await p.waitForTimeout(700);
   const pi = await sheet();
-  check('pianoOffer', /^Liberace’s piano \| From the casino’s auction\. \/ Price: \$5,000,000\..*\/ • Opens the 4-deck, 2-deck and 1-deck tables straight away\.$/.test(pi || ''), pi);
+  check('pianoOffer', /^Liberace’s piano \| From the casino’s auction\. \/ Price: \$5,000,000\..*\/ • Makes you a Super Whale, which opens the 4-deck, 2-deck and 1-deck tables\.$/.test(pi || ''), pi);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-3-piano.png' });
   // once every table is open, shows and treats stop coming (they would only cost money)
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.spent = 80000; });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.playPres = 250000; });
   const g2 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   check('noTreatsWhenAllOpen', !g2.includes('comedy') && !g2.includes('cigar'), g2);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
