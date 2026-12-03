@@ -1,6 +1,7 @@
-// Tables open as you play: 4 decks after 100 hands this game, 2 decks after 750, 1 deck after 7,500. Every hand counts,
-// whatever you bet; every $10 spent on things counts as a hand; starting over loses everything (a standing rule). You also need a table's minimum in chips to sit, and
-// falling below it moves you down. The 6-deck table is $5 to $250. Usage: node tools/buyin-test.js [shotsdir]
+// Tables open by rank (Mike, 2026-12-03: "make rank open the bigger tables"): 4 decks at Minnow, 2 decks at Swordfish,
+// 1 deck at Whale; drop below a table's rank and you're moved down after the hand. Starting over loses everything (a
+// standing rule). You also need a table's minimum in chips to sit, and falling below it asks you to borrow or move down.
+// The 6-deck table is $5 to $250. Usage: node tools/buyin-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, openTables, moveTo, tableNo, tablesAfterHand, canSit, migrate, TABLES, newGame, maxBet, fenceOffer, OFFERS, brokeAfterHand, stashList };\n";
 fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -42,24 +43,23 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bet = 0; __bj.render(); });
   // the Tables screen shows progress
   const pad = n => p.evaluate(n => { const H = __bj.history, last = H[H.length - 1]; while (H.length < n) H.push({ ...last, t: Date.now() }); }, n);
-  await pad(70); await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.openTables(); }); await p.waitForTimeout(300);
+  await pad(70); await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.S.playPres = 600; __bj.openTables(); }); await p.waitForTimeout(300);
   const r1 = await rows();
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-1-tables.png' });
-  check('tablesScreen', /^6 decks \/ \$5 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $25 to $5,000 / 🔒 Opens after 100 hands. You’ve played 70.' && /Opens after 750 hands\. You’ve played 70\./.test(r1[2]) && /Opens after 7,500 hands/.test(r1[3]), r1);
-  check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '70', '');
-  check('tablesNote', /Tables open as you play: every hand counts, whatever you bet, and every \$10 you spend on things counts as a hand \(at least 10 for anything you buy\)\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
-  // the 100th hand opens the 4-deck table, with a message
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; }); await pad(99);
-  await playHand(25); await p.waitForTimeout(800);
+  check('tablesScreen', /^6 decks \/ \$5 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $25 to $5,000 / 🔒 Opens at Minnow. You’re a Guppy.' && /Opens at Swordfish\. You’re a Guppy\./.test(r1[2]) && /Opens at Whale\./.test(r1[3]), r1);
+  check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
+  check('tablesNote', /Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
+  // reaching Minnow opens the 4-deck table, with a message
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.playPres = 1000; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
   // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
-  check('openedMessage', /^Moved up \| You’ve reached 100 hands, so the 4-deck table is open\. You have \$[\d,]+, enough for the 4-deck table, so you’re there now: bets \$25 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
+  check('openedMessage', /^Moved up \| You’re a Minnow now, so the 4-deck table is open\. You have \$[\d,]+, enough for the 4-deck table, so you’re there now: bets \$25 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
   check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
-  // the 1-deck table: opened by play, then losing below $2,500 moves you down to the best table you can afford
-  await pad(7500); await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
+  // the 1-deck table: opened at Whale, then losing below $2,500 asks, or moves you down to the best table you can afford
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.playPres = 250000; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
   // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
@@ -71,30 +71,30 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
   await p.evaluate(() => { __bj.S.sharkRescues = 0; });
   await p.evaluate(() => __bj.hideSheets());
-  // out of chips: the message says what leaving town would cost (hands toward the next table first)
+  // out of chips: the message says what leaving town would cost (your rank and the table it climbs toward first)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.stashList().push({ id:'t1', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:__bj.S.session, hand:0 }); __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
   const broke = await sheet();
-  check('brokeShowsLoss', /Leave town and you lose: \/ • [\d,]+ hands played\. \/ • The 4-deck, 2-deck and 1-deck tables you’ve opened\. \/ • Your rank: \w+\. \/ • Your stuff: a gold watch\.$/.test(broke || ''), broke);
+  check('brokeShowsLoss', /Leave town and you lose: \/ • Your rank: Whale\. \/ • The 4-deck, 2-deck and 1-deck tables you’ve opened\. \/ • Your stuff: a gold watch\.$/.test(broke || ''), broke);
   await p.evaluate(() => { __bj.hideSheets(); __bj.stashList().length = 0; __bj.S.bankroll = 5000; });
   // starting over loses everything, opened tables included
   await p.evaluate(() => { __bj.newGame(false); }); await p.waitForTimeout(400);
   check('startOverLosesTables', (await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent])).join() === '0,false,false,false,0', await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent]));
-  // part way: 1,240 hands (all bought here) shows how far to the next table
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.spent = 12400; __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
+  // part way: a Minnow is told the next table and the rank that opens it
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 1500; __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
   const broke2 = await sheet();
-  check('brokeShowsProgress', /Leave town and you lose: \/ • 1,240 hands played \(counting what you’ve bought\): 6,260 more opens the 1-deck table\. \/ • The 4-deck and 2-deck tables you’ve opened\.$/.test(broke2 || ''), broke2);
+  check('brokeShowsProgress', /Leave town and you lose: \/ • Your rank: Minnow, on your way to Swordfish, which opens the 2-deck table\. \/ • The 4-deck table you’ve opened\.$/.test(broke2 || ''), broke2);
   if (shots && broke2) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-7-broke.png' });
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.spent = 0; __bj.S.bankroll = 1000; });
-  // buying things counts: a $600 suit is 60 hands, and its offer says so
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 500; __bj.S.bankroll = 1000; });
+  // buying things raises your rank: a $600 suit takes a Guppy halfway there to Minnow, and its offer says it opens the 4-deck table
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
   const suit = await sheet();
-  check('offerSaysHands', /Counts as 60 hands toward opening the 4-deck table\./.test(suit || ''), suit);
+  check('offerSaysTable', /Makes you a Minnow, which opens the 4-deck table\./.test(suit || ''), suit);
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   const r4 = await rows();
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-5-bought.png' });
-  check('boughtCounts', r4[1] === '4 decks / $25 to $5,000 / 🔒 Opens after 100 hands. You’ve played 0, plus 60 from what you’ve bought.', r4);
+  check('boughtOpens', /YOU’RE HERE/i.test(r4[1]) && !/Opens at/.test(r4[1]), r4);
   await p.evaluate(() => __bj.hideSheets());
   // a game saved before this keeps the table it was at; the tables are 6, 4, 2 and 1 deck
   await p.evaluate(() => { const S = __bj.S; S.table = 2; S.settings.decks = 8; __bj.migrate(); });
