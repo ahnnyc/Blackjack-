@@ -19,17 +19,18 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000000; S.settings.rules.stay = true; __bj.hideSheets(); });
   // Swordfish: rent a car
   await p.evaluate(() => { __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });
-  check('carRental', /^Rent a car for a month \| From the casino’s [^/.]+\. \/ Price: \$900 for 30 days\. \/ • Covers getting around for 30 days: \$1,080 of bills for \$900, saving \$180\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('carrental') || ''), await sheet());
+  check('carRental', /^Rent a car for a month \| From the casino’s [^/.]+\. \/ Price: \$900 for 30 days\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • Covers getting around for 30 days: \$1,080 of bills for \$900, saving \$180\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('carrental') || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // Shark: rent a condo, which counts nothing toward rank
   await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
   const pres0 = await p.evaluate(() => __bj.prestige());
-  check('condoRent', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
+  check('condoRent', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
   check('rentButton', (await p.textContent('#fenceBtns button:last-child')) === 'Rent for $3,750', await p.textContent('#fenceBtns button:last-child'));
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('rentSaid', (await p.textContent('#msg')) === 'You rented a condo for 30 days.', await p.textContent('#msg'));
+  check('rentSaid', /^You rented a condo for 30 days\. \+\d+% toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentNoRank', (await p.evaluate(() => __bj.prestige())) === pres0, [pres0, await p.evaluate(() => __bj.prestige())]);
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3750,   // every paid offer counts (Mike, 2026-12-03)
+    [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| From the casino’s [^/.]+\. \/ Price: \$2,250 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $2,250', await sheet()); await p.evaluate(() => __bj.hideSheets());
   check('carLease', /^Lease a luxury car for a month \| From the casino’s [^/.]+\. \/ Price: \$1,500 for 30 days/.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Lease for $1,500', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
@@ -46,7 +47,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
   check('rentalsBackRepriced', back.includes('condorent:7300') && back.includes('carlease:3900') && back.includes('chefhire:4900') && !back.some(x => /^carrental/.test(x)), back);
   const cond = await p.evaluate(() => { const x = __bj.availableOffers().find(x => x.o.id === 'condorent'); __bj.fenceOffer(x.o); return 1; }); await p.waitForTimeout(300);
-  check('repricedOfferText', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$7,300 for 30 days\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$11,250 of bills for \$7,300, saving \$3,950\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('repricedOfferText', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$7,300 for 30 days\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$11,250 of bills for \$7,300, saving \$3,950\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // nothing to rent once everything is comped
   await p.evaluate(() => { __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });

@@ -98,7 +98,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,5', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
   check('limitsSign', /\$5–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
-  await p.evaluate(() => { const S = __bj.S; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
   const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
   check('rescueOffered', /^A bridge loan \| You can’t cover his \$400 cut\. He’ll give you a bridge loan, at 6% a hand on everything you owe him\./.test(rescue || '') && rb.join('|') === 'Cover his cut: $400|His cut plus $2,500 to play with|His cut plus your casino credit ($2,000)|No thanks', [rescue, rb]);
@@ -107,10 +107,16 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const after = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, bank: __bj.S.bankroll }));
   check('rescueTaken', after.owe === 2400 && after.n === 1 && after.bank === bank0, [after, bank0]);
   // 8) cut off after two loans (a bridge loan, then a steeper one): he hurts you, matched to what you owe, and the game is
-  // over; he no longer takes your things (Mike, 2026-11-30)
-  await p.evaluate(() => { const S = __bj.S; S.shark = 2000; S.sharkRescues = 2; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash.push({ id: 'z', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 8000 }); __bj.render(); });
-  await playHand(); await p.waitForTimeout(2500);
-  check('grave', /You owed him \$2,000\. He breaks your hand\./.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet') && (await p.evaluate(() => __bj.S.stash.some(x => x.item === 'a gold watch'))), [await p.textContent('#deadText'), await p.evaluate(() => __bj.S.stash.map(x => x.item))]);   // he no longer takes things
+  // over. But first he takes your things for his cut (Mike, 2026-12-03: "if the juice man needs money and you run out, he
+  // automatically takes your stuff"): a gold watch ($8,000, counted at $2,000) covers his $800 cut, and the $1,200 over comes off.
+  await p.evaluate(() => { const S = __bj.S; S.shark = 2000; S.sharkRescues = 2; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash = [{ id: 'z', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 8000 }]; __bj.render(); });
+  await playHand(); await p.waitForTimeout(1500);
+  const took = await p.evaluate(() => ({ stash: __bj.S.stash.length, shark: __bj.S.shark, dead: !!__bj.S.dead, text: [...document.querySelectorAll('.sheet:not([hidden]) .panel')].map(e => e.innerText.replace(/\s+/g, ' ')).join(' | ') }));
+  check('juiceTakesThings', took.stash === 0 && took.shark === 800 && !took.dead && /took a gold watch, counted at a quarter of what you paid \(\$2,000\)/.test(took.text), took);
+  // with nothing left to take, cut off: he hurts you
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.shark = 2000; S.sharkRescues = 2; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash = []; __bj.render(); });
+  await closeAll(); await playHand(); await p.waitForTimeout(2500);
+  check('grave', /You owed him \$2,000\. He breaks your hand\./.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
   // 9) start over from game over: the opening message, everything wiped
   await p.click('#deadStart'); await p.waitForTimeout(400); await p.click('#bankStart'); await p.waitForTimeout(300);
   const s9 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card + __bj.S.shark, line: __bj.S.line, stash: __bj.S.stash.length, pres: __bj.prestige(), session: __bj.S.session }));
