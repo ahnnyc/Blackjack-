@@ -195,32 +195,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
 @media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
-#levelBtn.fishbtn{background:none;border:0;border-radius:0;padding:0;min-height:0;line-height:0}
-.fishbtn svg, .fishsvg svg{display:block}
-.fishsvg{display:inline-block;line-height:0}
-.fl6 svg{animation:swGlow 2.4s ease-in-out infinite}
-body.still .fl6 svg{animation:none}
+/* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
+   next rank fish is on the right"): this rank, a track that fills from it, the next rank. The share is said in words
+   above a marker at the fill's end, so it never rests on colour. */
+#levelPct.rankbar{display:flex;align-items:center;gap:10px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
+#levelPct.rankbar.top #rbMid, #levelPct.rankbar.top #rbTo{display:none}
+/* the two ranks are written in words at the ends (Mike, 2026-12-03: "I'm not sure the fish logos match the elegance of the design") */
+.rankbar .rb-name{font-size:16px;font-weight:700;line-height:1;color:var(--text);white-space:nowrap}
+#levelBtn.rb-name{border:0;border-radius:0;background:none;padding:0;min-height:36px;color:var(--text)}   /* your rank: tapping it opens Your story */
+.rankbar .rb-f{flex:none}
+.rankbar .rb-mid{flex:1;min-width:60px;max-width:220px;position:relative;align-self:stretch;min-height:36px}
+/* the track runs through the middle of the names; the share sits just above it, over the marker */
+.rankbar .rb-n{position:absolute;bottom:calc(50% + 7px);transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
+.rankbar .rb-t{position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3.5px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.rankbar .rb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gold);transition:width .6s ease}
+.rankbar .rb-k{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--gold);border:2.5px solid #1b1b1b;box-sizing:border-box;transition:left .6s ease}
+body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #levelBtn{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:700;white-space:nowrap}
-/* each prestige level has its own badge color, getting richer as you climb (the name always says the level) */
-/* every level badge is a fish: a body that stretches to fit the name, and a fixed tail, so the name sits centered in the body */
-:is(#levelBtn,.rankfish).lv0{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='none' stroke='%23b8bdb9' stroke-width='1.6' stroke-dasharray='4 3' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='none' stroke='%23b8bdb9' stroke-width='1.6' stroke-dasharray='4 3' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%23b8bdb9'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#eeeeee;text-align:center}   /* Guppy: dashed outline */
-:is(#levelBtn,.rankfish).lv1{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%23f4f4f4' stroke='%23ffffff' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='%23f4f4f4' stroke='%23ffffff' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%23111111'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#111111;text-align:center}   /* Minnow: white */
-:is(#levelBtn,.rankfish).lv2{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%231d58a3' stroke='%237fb1f0' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='%231d58a3' stroke='%237fb1f0' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%23ffffff'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#ffffff;text-align:center}   /* Barracuda: dark blue */
-:is(#levelBtn,.rankfish).lv3{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%238fd3ff' stroke='%23d6f0ff' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='%238fd3ff' stroke='%23d6f0ff' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%2306263d'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#06263d;text-align:center}   /* Swordfish: light blue */
-:is(#levelBtn,.rankfish).lv4{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%23a8420f' stroke='%23f0a070' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='%23a8420f' stroke='%23f0a070' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%23ffffff'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#ffffff;text-align:center}   /* Shark: burnt orange */
-:is(#levelBtn,.rankfish).lv5{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='none' stroke='%23e0e0e0' stroke-width='5' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='none' stroke='%23000000' stroke-width='2.4' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%23000000' stroke='%23e0e0e0' stroke-width='1.4' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='none' stroke='%23e0e0e0' stroke-width='5' vector-effect='non-scaling-stroke'/><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='none' stroke='%23000000' stroke-width='2.4' vector-effect='non-scaling-stroke'/><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='%23000000' stroke='%23e0e0e0' stroke-width='1.4' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%23ffffff'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#ffffff;text-align:center}   /* Whale: black, double silver outline */
-:is(#levelBtn,.rankfish).lv6{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' preserveAspectRatio='none'><path d='M0 18 L22 5 L17 18 L22 31 Z' fill='%23c9a347' stroke='%23fff6dc' stroke-width='2' vector-effect='non-scaling-stroke' stroke-linejoin='round'/></svg>") no-repeat right center/24px 100%, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23fff1c9'/><stop offset='.45' stop-color='%23e4c57e'/><stop offset='1' stop-color='%23c9a347'/></linearGradient></defs><path d='M2 18 C12 1 84 1 98 18 C84 35 12 35 2 18 Z' fill='url(%23g)' stroke='%23fff6dc' stroke-width='2' vector-effect='non-scaling-stroke' stroke-linejoin='round'/><circle cx='7' cy='14' r='1.5' fill='%2322180c'/></svg>") no-repeat left center/calc(100% - 21px) 100%;border:0;border-radius:0;padding:0 41px 0 20px;min-height:40px;color:#22180c;text-align:center}   /* Super Whale: gold, glowing */
-/* the whales blow a little spout; its stem meets the top of the body a fifth of the way back from the nose */
-:is(#levelBtn,.rankfish).lv5, :is(#levelBtn,.rankfish).lv6{position:relative;overflow:visible}
-:is(#levelBtn,.rankfish).lv5::before, :is(#levelBtn,.rankfish).lv6::before{content:'';position:absolute;left:calc((100% - 21px) * 0.22 - 10px);top:-5px;width:20px;height:15px;background:no-repeat center/contain;pointer-events:none}
-:is(#levelBtn,.rankfish).lv5::before{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><g fill='none' stroke='%23e0e0e0' stroke-width='1.8' stroke-linecap='round'><path d='M10 14.5 L10 6'/><path d='M10 6 C7 1 3 1 1.5 4'/><path d='M10 6 C13 1 17 1 18.5 4'/></g><circle cx='2' cy='7' r='1' fill='%23e0e0e0'/><circle cx='18' cy='7' r='1' fill='%23e0e0e0'/><circle cx='10' cy='2' r='1' fill='%23e0e0e0'/></svg>")}
-:is(#levelBtn,.rankfish).lv6::before{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><g fill='none' stroke='%23ffe39a' stroke-width='1.8' stroke-linecap='round'><path d='M10 14.5 L10 6'/><path d='M10 6 C7 1 3 1 1.5 4'/><path d='M10 6 C13 1 17 1 18.5 4'/></g><circle cx='2' cy='7' r='1' fill='%23ffe39a'/><circle cx='18' cy='7' r='1' fill='%23ffe39a'/><circle cx='10' cy='2' r='1' fill='%23ffe39a'/></svg>")}
-:is(#levelBtn,.rankfish).lv6{letter-spacing:.03em;filter:drop-shadow(0 0 6px rgba(255,220,140,.8));animation:swGlow 2.4s ease-in-out infinite}
-@keyframes swGlow{50%{filter:drop-shadow(0 0 12px rgba(255,220,140,1))}}
-body.still :is(#levelBtn,.rankfish).lv6{animation:none}
-.rankfish{display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;white-space:nowrap;box-sizing:border-box}
-#fenceArt .rankfish{font-size:22px;min-height:54px;padding:0 54px 0 28px}
-#fenceArt .rankfish.lv5::before, #fenceArt .rankfish.lv6::before{top:-1px}
+/* ranks are written as words everywhere; the fish badges were removed (Mike, 2026-12-03: "Remove them everywhere") */
+.rankword{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.15;color:var(--gold);text-align:center}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 #bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
 .topbtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;font-size:16px;font-weight:600;color:var(--gold)}
@@ -259,7 +252,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   box-shadow:2px 2px 0 #d9d4c6,4px 4px 0 #b9b3a3,0 6px 10px rgba(0,0,0,.45)}
 #countBtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:600}
 #countBtn[aria-expanded="true"]{background:var(--gold);color:#22180c}
-#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:6px 10px;
+#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:3px 10px;
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
@@ -267,19 +260,19 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
    COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
-#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 2px 30px}
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:2px 2px 20px}   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
 #countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
-#countBox .cbar-track{position:relative;flex:1;height:18px;border-radius:9px;border:1.5px solid var(--gold);
+#countBox .cbar-track{position:relative;flex:1;height:7px;border-radius:4px;border:1.5px solid var(--gold);   /* as thin as the rank bar (Mike, 2026-12-03) */
   background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
 #countBox .cbar-mid{position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text)}
-#countBox .cbar-knob{position:absolute;top:-8px;width:14px;height:30px;margin-left:-7px;border-radius:7px;background:#f5f2e9;
+#countBox .cbar-knob{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#f5f2e9;
   border:2.5px solid #000;box-shadow:0 0 0 1.5px #f5f2e9;left:50%;transition:left .35s ease-out}
 body.still #countBox .cbar-knob{transition:none}
 /* small count numbers under the bar (Mike, 2026-12-03: "add in small letters plus and minus counts so the player has an idea
    of the count"): the two ends, halfway each side, and 0, with a short tick on the bar at each */
 #countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
-#countBox .cbar-scale span{position:absolute;top:6px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
-#countBox .cbar-scale i{position:absolute;top:-9px;width:1.5px;height:7px;margin-left:-.75px;background:var(--text);opacity:.8}
+#countBox .cbar-scale span{position:absolute;top:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
+#countBox .cbar-scale i{position:absolute;top:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -476,8 +469,7 @@ body.still #banner.pop{animation:none}
 .ladder li{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:center;column-gap:14px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid transparent}
 .ladder li.here{border-color:var(--gold);background:rgba(0,0,0,.38)}
 .ladder li.done{border:2px dashed var(--line)}
-.ladder .lf{line-height:0;min-width:0}
-.ladder .lf svg{max-width:100%;height:auto}   /* on a narrow phone the badge shrinks rather than pushing the bet off the edge */
+.ladder .lf{min-width:0;font-size:18px;font-weight:700;line-height:1.2;color:var(--text)}
 .ladder .lt{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .ladder .bet{font-size:24px;font-weight:700;color:var(--gold);line-height:1.15}
 .ladder .k{font-size:16px;color:var(--muted)}
@@ -605,7 +597,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f rb-name" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f rb-name" id="rbTo" aria-hidden="true"></span></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1197,6 +1189,17 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
 function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
+}
+// The bar under your chips: your rank's name on the left, the next one's on the right, filled as far as you have come.
+// The marker never runs past either end of the track, and the number is centred over it.
+function rankBar(li, nx){
+  const el = $('levelPct');
+  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name : '';
+  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
+  if (!nx) return;
+  const pc = rankPct(); el.dataset.pc = pc;
+  const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
+  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = pc + '%'; $('rbN').style.left = at;
 }
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
@@ -2818,8 +2821,8 @@ function checkLevel(){
 }
 function render(){
   applyMotion();
-  { const li = levelOf(prestige()), nx = LEVELS[li + 1]; if ($('levelBtn').dataset.fish !== String(li) || !$('levelBtn').firstChild || !fishCache[li + ':1']){ $('levelBtn').innerHTML = fishSVG(li, 1); $('levelBtn').dataset.fish = li; } $('levelBtn').className = 'fishbtn fl' + li;
-    $('levelPct').textContent = nx ? rankPct() + '% to ' + nx.name : ''; $('levelBtn').setAttribute('aria-label', 'Rank: ' + LEVELS[li].name + (nx ? ', ' + rankStand() : '')); }
+  { const li = levelOf(prestige()), nx = LEVELS[li + 1];
+    rankBar(li, nx); $('levelBtn').setAttribute('aria-label', 'Rank: ' + LEVELS[li].name + (nx ? ', ' + rankStand() : '')); }
   checkLevel();
   const root = document.documentElement; for (let i = 0; i < 4; i++) root.classList.toggle('t' + i, i === tableNo());
   if (S.round && !R) R = S.round;
@@ -3741,45 +3744,6 @@ function nextGoal(){
   return nx ? 'Next goal: become a ' + nx.name + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
 }
 
-/* ---------- rank badges: each rank drawn as its own fish, with the name inside ---------- */
-// Today's simple badge plus one feature per fish: guppy fan tail, minnow fin, barracuda jaw, swordfish sword and fin,
-// shark triangle fin, whale flukes and spout. Fins and spouts rise above the badge without taking up height.
-const FISH_FONT = "'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif";
-const FISH_ST=[{f:'none',s:'#b8bdb9',t:'#eeeeee',dash:'4 3',eye:'#b8bdb9'},{f:'#f4f4f4',s:'#ffffff',t:'#111111',eye:'#111'},{f:'#1d58a3',s:'#7fb1f0',t:'#ffffff',eye:'#fff'},
- {f:'#8fd3ff',s:'#d6f0ff',t:'#06263d',eye:'#06263d'},{f:'#a8420f',s:'#f0a070',t:'#ffffff',eye:'#fff'},{f:'#000',s:'#e0e0e0',t:'#ffffff',dbl:1,eye:'#fff'},{f:'url(#fishgold)',s:'#fff6dc',t:'#22180c',glow:1,eye:'#22180c'}];
-const FISH_NOSE=[0,0,7,18,0,0,0];
-function fishSVGRaw(i, scale){
-  const st=FISH_ST[i], T=8, H=36;                           // T: room above for fins and spouts
-  const meas=document.createElementNS('http://www.w3.org/2000/svg','svg'); document.body.append(meas);
-  const tt=document.createElementNS('http://www.w3.org/2000/svg','text'); tt.setAttribute('font-size','16'); tt.setAttribute('font-weight','700'); tt.setAttribute('font-family', FISH_FONT); tt.textContent=LEVELS[i].name; meas.append(tt);
-  const tw=tt.getComputedTextLength(); meas.remove();
-  const x0=FISH_NOSE[i]+2, W=tw+40, x1=x0+W, y=T+18, top=T+1, bot=T+35;
-  const P=[];
-  P.push(`M${x0} ${y} C${x0+.1*W} ${top}, ${x1-.15*W} ${top}, ${x1} ${y} C${x1-.15*W} ${bot}, ${x0+.1*W} ${bot}, ${x0} ${y} Z`);   // the same body as today
-  if (i===0) P.push(`M${x1-2} ${y} C${x1+6} ${T+4}, ${x1+20} ${T+1}, ${x1+24} ${T+7} C${x1+19} ${y-4}, ${x1+19} ${y+4}, ${x1+24} ${T+29} C${x1+20} ${T+35}, ${x1+6} ${T+32}, ${x1-2} ${y} Z`);   // guppy: a fan tail
-  else if (i>=5) P.push(`M${x1-3} ${y-3} C${x1+5} ${y-6}, ${x1+10} ${T+3}, ${x1+11} ${T-4} C${x1+14} ${T+1}, ${x1+19} ${T+2}, ${x1+24} ${T} C${x1+20} ${y-2}, ${x1+10} ${y+5}, ${x1-3} ${y+4} Z`);   // whale: flukes
-  else P.push(`M${x1-2} ${y} L${x1+20} ${T+5} L${x1+15} ${y} L${x1+20} ${T+31} Z`);   // today's tail
-  if (i===1) P.push(`M${x0+.45*W} ${top+2} L${x0+.55*W} ${T-3} L${x0+.62*W} ${top+2.5} Z`);   // minnow: a little fin
-  if (i===2) P.push(`M${x0+3} ${y+2} L${x0-7} ${y+5} L${x0+6} ${y+6} Z`);   // barracuda: jutting jaw
-  if (i===3){ P.push(`M${x0+3} ${y-1.5} L${x0-18} ${y} L${x0+3} ${y+1.5} Z`); P.push(`M${x0+.42*W} ${top+2} C${x0+.44*W} ${T-4}, ${x0+.5*W} ${T-7}, ${x0+.56*W} ${T-7} C${x0+.52*W} ${T-3}, ${x0+.51*W} ${top}, ${x0+.54*W} ${top+2} Z`); }   // swordfish: sword + crescent fin
-  if (i===4){ P.push(`M${x0+.38*W} ${top+6} L${x0+.56*W} ${T-9} L${x0+.62*W} ${top+4} Z`); P.push(`M${x0} ${y} C${x0+.1*W} ${top}, ${x1-.15*W} ${top}, ${x1} ${y} C${x1-.15*W} ${bot}, ${x0+.1*W} ${bot}, ${x0} ${y} Z`); }   // shark: a tall triangle fin
-  const w=x1+25, h=T+38;
-  let g='';
-  for (const d of P){
-    if (st.dbl) g+=`<path d="${d}" fill="none" stroke="${st.s}" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>`;
-    g+=`<path d="${d}" fill="${st.f}" stroke="${st.s}" stroke-width="${st.dbl?1.4:1.6}" stroke-linejoin="round"${st.dash?` stroke-dasharray="${st.dash}"`:''}/>`;
-  }
-  g+=`<circle cx="${x0+7}" cy="${y-4}" r="1.6" fill="${st.eye}"/>`;
-  if (i>=5){ const sx=x0+.25*W, sy=T-1, c=i===5?'#e0e0e0':'#c9a347';
-    g+=`<path d="M${sx} ${top+1} L${sx} ${sy-4} M${sx} ${sy-2} C${sx-4} ${sy-7},${sx-8} ${sy-5},${sx-8} ${sy-1} M${sx} ${sy-2} C${sx+4} ${sy-7},${sx+8} ${sy-5},${sx+8} ${sy-1}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`; }
-  g+=`<text x="${x0+W/2+4}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" font-family="${FISH_FONT}" fill="${st.t}">${LEVELS[i].name}</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 ${T-1} ${w+2} 38" width="${(w+2)*scale}" height="${38*scale}" style="overflow:visible${st.glow?';filter:drop-shadow(0 0 6px rgba(255,220,140,.8))':''}"><defs><linearGradient id="fishgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset=".45" stop-color="#e4c57e"/><stop offset="1" stop-color="#c9a347"/></linearGradient></defs>${g}</svg>`;
-}
-
-const fishCache = {};
-function fishSVG(i, scale = 1){ const k = i + ':' + scale; return fishCache[k] || (fishCache[k] = fishSVGRaw(i, scale)); }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in fishCache) delete fishCache[k]; if (typeof render === 'function') try { render(); } catch (e) {} });   // measure again once the real font is in
-
 /* ---------- rank-up fireworks: bigger and more colorful the higher the rank ---------- */
 // Played over the new-rank message, which waits until the first bursts are up (a tap shows it at once).
 // Off when Animations is off in Rules.
@@ -4373,8 +4337,8 @@ function fenceSheet(title, art, html, buttons){
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
-  if (typeof art === 'object' && art && art.rank != null){   // your rank's fish badge instead of a picture
-    const f = document.createElement('span'); f.className = 'fishsvg fl' + art.rank; f.innerHTML = fishSVG(art.rank, 1.4);
+  if (typeof art === 'object' && art && art.rank != null){   // your rank's name, large, instead of a picture
+    const f = document.createElement('span'); f.className = 'rankword'; f.textContent = LEVELS[art.rank].name;
     $('fenceArt').replaceChildren(f);
   } else if (art && typeof art === 'object' && art.svg) $('fenceArt').innerHTML = art.svg;   // a drawn picture (our own, never player text)
   else $('fenceArt').textContent = art;
@@ -4518,7 +4482,7 @@ function renderStory(){
   const lad = $('storyLadder'); lad.replaceChildren();
   for (let r = LEVELS.length - 1; r >= 0; r--){
     const li = document.createElement('li'); li.className = r < i ? 'done' : r === i ? 'here' : 'ahead';
-    const f = document.createElement('span'); f.className = 'lf fishsvg fl' + r; f.setAttribute('aria-hidden', 'true'); f.innerHTML = fishSVG(r, 0.75);
+    const f = document.createElement('span'); f.className = 'lf'; f.setAttribute('aria-hidden', 'true'); f.textContent = LEVELS[r].name;
     const t = document.createElement('div'); t.className = 'lt';
     t.innerHTML = '<span class="sr">' + LEVELS[r].name + ', average bet: </span><span class="bet">' + money(LIFE[r].level) + '</span>'
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
