@@ -4401,7 +4401,7 @@ function fenceSheet(title, art, html, buttons){
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
   if (typeof art === 'object' && art && art.rank != null){   // your rank's fish badge instead of a picture
-    const f = document.createElement('span'); f.className = 'fishsvg fl' + art.rank; f.innerHTML = fishSVG(art.rank, 1.4);
+    const f = document.createElement('span'); f.className = 'fishsvg fl' + art.rank; f.innerHTML = fishSVG(art.rank, 1.4, true);
     $('fenceArt').replaceChildren(f);
   } else if (art && typeof art === 'object' && art.svg) $('fenceArt').innerHTML = art.svg;   // a drawn picture (our own, never player text)
   else $('fenceArt').textContent = art;
@@ -4545,7 +4545,7 @@ function renderStory(){
   const lad = $('storyLadder'); lad.replaceChildren();
   for (let r = LEVELS.length - 1; r >= 0; r--){
     const li = document.createElement('li'); li.className = r < i ? 'done' : r === i ? 'here' : 'ahead';
-    const f = document.createElement('span'); f.className = 'lf fishsvg fl' + r; f.setAttribute('aria-hidden', 'true'); f.innerHTML = fishSVG(r, 0.75);
+    const f = document.createElement('span'); f.className = 'lf fishsvg fl' + r; f.setAttribute('aria-hidden', 'true'); f.innerHTML = fishSVG(r, 0.75, true);
     const t = document.createElement('div'); t.className = 'lt';
     t.innerHTML = '<span class="sr">' + LEVELS[r].name + ', average bet: </span><span class="bet">' + money(LIFE[r].level) + '</span>'
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
