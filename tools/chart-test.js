@@ -31,20 +31,20 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   const words = v => v > 0 ? 'up $' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : v < 0 ? 'down $' + (-v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : 'even';
   const out = {};
   await playHands(6);
-  await p.click('#openStuff'); await p.click('#storyBorrow'); await p.click('#cardPresets button:text-is("+$1,000")'); await p.click('#cardBorrow'); await p.waitForTimeout(1500);
+  await p.click('#openCredit'); await p.click('#cardPresets button:text-is("+$1,000")'); await p.click('#cardBorrow'); await p.waitForTimeout(1500);
   await playHands(2);
-  await p.click('#openStuff'); await p.click('#storyBorrow'); await p.fill('#cardInput', '200'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardPay'); await p.waitForTimeout(1500);
+  await p.click('#openCredit'); await p.fill('#cardInput', '200'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardPay'); await p.waitForTimeout(1500);
   let n = await nets();
-  await p.click('#openRecord'); await p.waitForTimeout(400);
+  await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(400);
   let r1 = await p.textContent('#chartRead1'), r2 = await p.textContent('#chartRead2');
   out.firstBankroll = { net: n.session, currentChartSays: r1, matches: r1.startsWith('Now ' + words(n.session)) };
   await p.screenshot({ path: dir + '/chart-updown.png' });
   await p.click('#recordSheet [data-close]');
   // a second bankroll
-  await p.click('#openRecord'); await p.click('#newBankBtn'); await p.click('#bankStart');
+  await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); await p.click('#bankStart');
   await playHands(3);
   n = await nets();
-  await p.click('#openRecord'); await p.waitForTimeout(400);
+  await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(400);
   r1 = await p.textContent('#chartRead1'); r2 = await p.textContent('#chartRead2');
   out.secondBankroll = { sessionNet: n.session, lifetimeNet: n.all, currentChartSays: r1, lifetimeChartSays: r2,
     currentMatches: r1.startsWith('Now ' + words(n.session)), lifetimeMatches: r2.startsWith('Now ' + words(n.all)) };

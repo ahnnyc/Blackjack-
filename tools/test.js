@@ -41,9 +41,9 @@ fs.writeFileSync(dir + '/page.html', '<!doctype html><html><head><meta charset=u
   });
   console.log(JSON.stringify(check));
   await p.screenshot({ path: dir + '/shot-done.png' });
-  await p.setViewportSize({ width: 375, height: 1330 }); await p.click('#openRecord'); await p.waitForTimeout(200); await p.screenshot({ path: dir + '/shot-record.png' }); const bx = await p.$eval('#chart2 svg', e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await p.mouse.click(bx[0] + bx[2]*0.4, bx[1] + bx[3]/2); await p.screenshot({ path: dir + '/shot-record-tap.png' }); console.log('readouts', await p.textContent('#chartRead1'), '|', await p.textContent('#chartRead2'));
+  await p.setViewportSize({ width: 375, height: 1330 }); await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(200); await p.screenshot({ path: dir + '/shot-record.png' }); const bx = await p.$eval('#chart2 svg', e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await p.mouse.click(bx[0] + bx[2]*0.4, bx[1] + bx[3]/2); await p.screenshot({ path: dir + '/shot-record-tap.png' }); console.log('readouts', await p.textContent('#chartRead1'), '|', await p.textContent('#chartRead2'));
   await p.click('#recordSheet [data-close]');
-  await p.click('#openRules'); await p.waitForTimeout(200); await p.screenshot({ path: dir + '/shot-rules.png' });
+  await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(200); await p.screenshot({ path: dir + '/shot-rules.png' });
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   console.log('errors', JSON.stringify(errs), 'hscroll', overflow);
   await b.close();

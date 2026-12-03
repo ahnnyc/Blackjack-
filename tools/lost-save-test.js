@@ -39,7 +39,7 @@ const url = process.argv[2];
   await p2.goto(url); await p2.waitForTimeout(1500);
   const rolledBack = oldState;
   const after = await p2.evaluate(() => ({ bank: document.querySelector('#bankAmt').textContent, hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length, bankSheetOpen: !document.querySelector('#bankSheet').hidden }));
-  await p2.click('#openRecord'); await p2.waitForTimeout(300);
+  await p2.click('#openMenu'); await p2.click('#openRecord'); await p2.waitForTimeout(300);
   const listed = await p2.$$eval('#log .entry', es => es.length);
   console.log(JSON.stringify({ before, after, listedInRecord: listed, errors: errs }));
   await b.close();

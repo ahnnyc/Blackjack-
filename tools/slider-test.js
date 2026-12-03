@@ -17,13 +17,13 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
     window.__said = 0; window.__texts = []; new MutationObserver(() => { window.__said++; window.__texts.push(document.getElementById('dealerSayT').textContent); }).observe(document.getElementById('dealerSayT'), { childList: true, characterData: true, subtree: true }); });
   // move the slider on the Rules screen
   const setLevel = async v => {
-    await p.click('#openRules'); await p.waitForTimeout(200);
+    await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(200);
     await p.$eval('#sl-talk', (el, v) => { el.value = String(v); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); }, v);
     const shown = await p.textContent('#sv-talk');
     await p.click('#rulesSheet [data-close]'); await p.waitForTimeout(100);
     return shown;
   };
-  await p.click('#openRules'); await p.waitForTimeout(200);
+  await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(200);
   await p.$eval('#sl-talk', el => el.scrollIntoView({ block: 'center' }));
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
   await p.click('#rulesSheet [data-close]');
