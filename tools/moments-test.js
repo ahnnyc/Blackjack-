@@ -43,7 +43,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('recordWin', `__bj.dealerMem().maxWin = 10; ` + hand([H([9, 9], 'win')], [9, 7], 40));
   await check('recordBet', `__bj.S.shoe = null; __bj.dealerMem().streak = 0; __bj.dealerMem().maxBet = 10; __bj.setR({ hands: [], dealer: [], phase: 'deal' }); __bj.dealerAtDeal(20, 20, 900);`);
   await check('lowChips', `const S = __bj.S; S.shark = 0; S.bankroll = 2; S.bet = 0; S.round = null; __bj.brokeAfterHand(true);`, 3);
-  await check('paidOff', `const S = __bj.S; S.bankroll = 1000; S.card = 100; S.shark = 0; document.getElementById('cardInput').value = '100'; __bj.payBack('card');`, 3);
+  await check('paidOff', `const S = __bj.S; S.bankroll = 1000; S.card = 100; S.shark = 0; document.getElementById('cardPayIn').value = '100'; __bj.payBack('card');`, 3);
   await check('newCredit', `__bj.S.line = null; __bj.takeLine(__bj.OFFERS.find(o => o.id === 'storecard'));`, 3);
   await check('sold', `const S = __bj.S; const x = { id: 'x' + Math.random(), oid: 'shirt', item: 'a pair of designer sunglasses', paid: 150 }; S.stash = (S.stash || []).concat(x); __bj.fenceSellOffer(x); document.querySelector('#fenceBtns .primary').click();`, 3);
   await check('endOfDay', `__bj.fenceSheet('End of day 3: room and getting around', '🛏️', 'Bill', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);

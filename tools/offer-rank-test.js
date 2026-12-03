@@ -52,17 +52,17 @@ const { chromium } = require('playwright');
   await pg.evaluate(()=>{ window.__mustAnswerReset = true; });
   // 6. the Credit screen: pay-back choices
   await pg.evaluate(()=>{ const S=__bj.S; __bj.hideSheets(); S.sharkOffer = null; S.stash = []; S.shark = 1000; S.sharkRescues = 0; S.bankroll = 3000; S.sharkNext = __bj.handsThisGame() + 3;
-    S.line = { id:'storecard', name:'a players club card', limit:2000, rate:0.015 }; S.card = 800; __bj.render(); __bj.openCashier('borrowH'); }); await pg.waitForTimeout(500);
+    S.line = { id:'storecard', name:'a players club card', limit:2000, rate:0.015 }; S.card = 800; __bj.render(); __bj.openCashier('cardPay'); }); await pg.waitForTimeout(500);
   const opts = await pg.evaluate(()=>[...document.querySelectorAll('.payopts button')].map(b=>b.innerText.replace(/\n/g,' / ')));
   check('payOptions', opts.length === 4 && /Pay today’s interest: \$12/.test(opts[0]) && /Pay it all: \$800/.test(opts[1]) && /Pay his cut now: \$200/.test(opts[2]) && /Pay it all: \$1,/.test(opts[3]), opts);
   await pg.evaluate(()=>{ const p=document.querySelector('#cashSheet .panel'); p.scrollTop = document.getElementById('sharkH').offsetTop - 60; }); await pg.waitForTimeout(200);
   // pay his cut now: chips down $200, next collection 5 hands later than before
   const nb = await pg.evaluate(()=>__bj.S.sharkNext);
-  await pg.click('.payopts button:has-text("Pay his cut now")'); await pg.waitForTimeout(500);
+  await pg.click('#sharkPayTab'); await pg.click('.payopts button:has-text("Pay his cut now")'); await pg.waitForTimeout(500);
   const pc = await pg.evaluate(()=>({ chips: __bj.S.bankroll, shark: __bj.S.shark, next: __bj.S.sharkNext, msg: document.getElementById('msg').textContent }));
   check('prepayCut', pc.chips === 2800 && pc.shark === 1000 && pc.next === nb + 5, pc);
   // marker: pay half moves the due date back 7 days
-  await pg.evaluate(()=>{ const S=__bj.S; __bj.hideSheets(); S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 20000; S.bankroll = 30000; S.mDue = null; S.mStop = false; __bj.render(); __bj.openCashier('borrowH'); }); await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{ const S=__bj.S; __bj.hideSheets(); S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 20000; S.bankroll = 30000; S.mDue = null; S.mStop = false; __bj.render(); __bj.openCashier('cardPay'); }); await pg.waitForTimeout(400);
   const mopts = await pg.evaluate(()=>[...document.querySelectorAll('#cardPayOpts button')].map(b=>b.innerText.replace(/\n/g,' / ')));
   const due0 = await pg.evaluate(()=>__bj.S.mDue);
   await pg.click('#cardPayOpts button:has-text("Pay half")'); await pg.waitForTimeout(400);

@@ -36,7 +36,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   check('borrowed', b0.bank === 2000 && b0.owe === 1000 && b0.next === b0.n + 5, b0);
   // two hands later, pay it all back: his cut for 2 of 5 hands is 20% x 2/5 = 8% of $1,000 = $80
   await playHand(5); await playHand(5);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkInput').value = 1000; document.getElementById('sharkInput').dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkPayIn').value = 1000; document.getElementById('sharkPayIn').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(200);
   const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkNote').textContent }));
   check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 cut' && ui.note === 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is 4% a hand. He’ll lend you up to $1,000 as a Guppy.', ui);
@@ -45,7 +45,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   const a = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
   check('earlyPayCosts', a.bank === 920 && a.owe === 0, a);
   // borrow and pay straight back: still one hand's cut (4%)
-  await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.borrow('shark'); __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.payBack('shark'); });
+  await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 500; __bj.borrow('shark'); __bj.openCashier(); document.getElementById('sharkPayIn').value = 500; __bj.payBack('shark'); });
   const c = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
   check('instantPayCostsOneHand', c.bank === 900 && c.owe === 0, c);
   // he lends at any time, even with room left on casino credit

@@ -398,7 +398,7 @@ body.still #banner.pop{animation:none}
 #fenceSheet .panel{position:relative;z-index:1;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}
 #fenceSheet.fw-wait .panel{opacity:0;transform:scale(.6);pointer-events:none}
 .sheet.arming .panel button{pointer-events:none}   /* a tap already on its way can't answer a message that just appeared */
-.panel > *, #sharkCtl > *, #cardCtl > *{flex-shrink:0}   /* a long sheet scrolls; nothing in it gets squashed */
+.panel > *, #sharkCtl > *, #cardCtl > *, .lender > *, .lender .act > *{flex-shrink:0}   /* a long sheet scrolls; nothing in it gets squashed */
 .phead{display:flex;align-items:center;gap:10px}
 .phead h2{flex:1;margin:0;font-family:var(--f-display);font-size:26px;font-weight:700;color:var(--gold);text-wrap:balance}
 .note{color:var(--muted);font-size:16px;margin:0}
@@ -427,6 +427,21 @@ body.still #banner.pop{animation:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 /* paying back: what buys time, the whole amount, or type your own (Mike, 2026-12-03) */
 .payopts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+/* The Credit screen: a summary at the top, then one framed box per lender (Mike, 2026-12-03: "much easier to see what I owe
+   and what I need to pay back and what I can borrow") */
+.glance{border:1.5px solid var(--gold);border-radius:14px;padding:4px 14px;margin:4px 0 6px}
+.glance .er:last-child{border-bottom:0}
+.lender{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.lender .gtitle{margin:0}
+.lender .exp .er:last-child{border-bottom:0}
+.lender .act{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.lender .act .payopts{margin-bottom:0}
+.lender .acth{display:none}
+.lender .tabs .btn{flex:1}
+.lender .tabs .btn[aria-expanded="true"]{border:2px solid var(--gold);font-weight:700}
+.lender .tabs .btn[hidden]{display:none}
+.lender .stmt summary{font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#cashErr{font-weight:700}
 .payopts:empty{display:none}
 .payopts .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;min-height:56px}
 .payopts .btn b{font-size:18px}
@@ -453,8 +468,8 @@ body.still #banner.pop{animation:none}
 .amt-in span{font-size:24px;color:var(--gold)}
 .amt-in input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;font-size:24px;font-weight:700;outline:none}
 .err{color:var(--bad);font-size:16px;margin:0}
-#sharkCtl, #cardCtl{display:flex;flex-direction:column;gap:14px}
-#sharkCtl[hidden], #cardCtl[hidden], #sharkTap[hidden]{display:none}
+#sharkCtl, #cardCtl{display:flex;flex-direction:column;gap:10px}
+#sharkCtl[hidden], #cardCtl[hidden], #sharkTap[hidden], .lender .act[hidden], .lender[hidden], .stmt[hidden]{display:none}
 .amt-in .clr{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-size:16px;color:var(--text)}
 .amt-in .clr:disabled,.seg button:disabled{opacity:.45;border-style:dashed;cursor:default}
 .empty{color:var(--muted);font-size:16px;padding:10px 0}
@@ -686,31 +701,54 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="cashSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cashH">
-    <div class="phead"><h2 id="cashH">Daily costs and loans</h2><button class="topbtn" type="button" data-close>Done</button></div>
-    <p class="note num" id="cashNow"></p>
-    <div class="gtitle" id="expTop">Each day</div>
-    <div class="exp" id="expList"></div>
-    <div class="gtitle" id="borrowH">Borrowing</div>
-    <div class="gtitle" id="cardH">Credit</div>
-    <p class="note num" id="cardNote"></p>
-    <div class="exp ledger" id="cardLedger" hidden></div>
-    <div id="cardCtl">
-      <div class="payopts" id="cardPayOpts"></div>
-      <p class="note" id="cardTap">To borrow, tap amounts to add them up.</p>
-      <div class="seg" id="cardPresets"></div>
-      <div class="amt-in"><span>$</span><input id="cardInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars, credit card"><button class="clr" type="button" id="cardClear">Clear</button></div>
-      <div class="row"><button class="btn" type="button" id="cardPay">Pay back</button><button class="btn primary" type="button" id="cardBorrow">Borrow</button></div>
-    </div>
-    <div class="gtitle" id="sharkH">Juice man</div>
-    <p class="note num" id="sharkNote"></p>
-    <div id="sharkCtl">
-      <div class="payopts" id="sharkPayOpts"></div>
-      <p class="note" id="sharkTap">To borrow, tap amounts to add them up.</p>
-      <div class="seg" id="sharkPresets"></div>
-      <div class="amt-in"><span>$</span><input id="sharkInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars, juice man"><button class="clr" type="button" id="sharkClear">Clear</button></div>
-      <div class="row"><button class="btn" type="button" id="sharkPay">Pay back</button><button class="btn primary" type="button" id="sharkBorrow">Borrow</button></div>
-    </div>
+    <div class="phead"><h2 id="cashH">Credit</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="exp glance" id="borrowH"></div>
+    <section class="lender" id="cardBox" aria-labelledby="cardH">
+      <div class="gtitle" id="cardH">Credit</div>
+      <div class="exp" id="cardSum"></div>
+      <p class="note" id="cardNote"></p>
+      <div id="cardCtl">
+      <div class="row tabs"><button class="btn" type="button" id="cardPayTab" aria-controls="cardPayAct">Pay back</button><button class="btn" type="button" id="cardBorTab" aria-controls="cardBorAct">Borrow</button></div>
+      <div class="act" id="cardPayAct">
+        <div class="acth">Pay back</div>
+        <div class="payopts" id="cardPayOpts"></div>
+        <div class="amt-in"><span>$</span><input id="cardPayIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to pay back, credit card"><button class="clr" type="button" id="cardPayClear">Clear</button></div>
+        <button class="btn" type="button" id="cardPay">Pay back</button>
+      </div>
+      <div class="act" id="cardBorAct">
+        <div class="acth">Borrow</div>
+        <p class="note" id="cardTap">Tap amounts to add them up.</p>
+        <div class="seg" id="cardPresets"></div>
+        <div class="amt-in"><span>$</span><input id="cardInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to borrow, credit card"><button class="clr" type="button" id="cardClear">Clear</button></div>
+        <button class="btn primary" type="button" id="cardBorrow">Borrow</button>
+      </div>
+      </div>
+      <details class="stmt" id="cardStmt"><summary>Full statement</summary><div class="exp ledger" id="cardLedger"></div></details>
+    </section>
+    <section class="lender" id="sharkBox" aria-labelledby="sharkH">
+      <div class="gtitle" id="sharkH">Juice man</div>
+      <div class="exp" id="sharkSum"></div>
+      <div id="sharkCtl">
+      <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
+      <div class="act" id="sharkPayAct">
+        <div class="acth">Pay back</div>
+        <div class="payopts" id="sharkPayOpts"></div>
+        <div class="amt-in"><span>$</span><input id="sharkPayIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to pay back, juice man"><button class="clr" type="button" id="sharkPayClear">Clear</button></div>
+        <button class="btn" type="button" id="sharkPay">Pay back</button>
+      </div>
+      <div class="act" id="sharkBorAct">
+        <div class="acth">Borrow</div>
+        <p class="note" id="sharkTap">Tap amounts to add them up.</p>
+        <div class="seg" id="sharkPresets"></div>
+        <div class="amt-in"><span>$</span><input id="sharkInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to borrow, juice man"><button class="clr" type="button" id="sharkClear">Clear</button></div>
+        <button class="btn primary" type="button" id="sharkBorrow">Borrow</button>
+      </div>
+      </div>
+      <p class="note" id="sharkNote"></p>
+    </section>
     <p class="err" id="cashErr" hidden></p>
+    <div class="gtitle" id="expTop">Daily costs</div>
+    <div class="exp" id="expList"></div>
   </div>
 </div>
 
@@ -3033,7 +3071,7 @@ function renderControls(){
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
-      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(), { primary:true, disabled: !canBorrow() })));
+      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
       // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
@@ -3304,6 +3342,7 @@ function moneyMove(amount, k, extra){
   S.bankroll = cents(S.bankroll + amount);
   cashList().push({ t: Date.now(), s: S.session, a: cents(amount), b: S.bankroll, k, ...(extra || {}) });
   if (S.bet > S.bankroll) S.bet = 0;          // a bet not yet dealt can't be bigger than the chips left
+  if (amount < 0 && !S.round && S.bankroll < floorMin()) brokeCheck = true;   // a bill between hands took your last chips
   touch(); saveLocal(); saveCloudState();
   return before;
 }
@@ -3335,11 +3374,20 @@ function openCashier(at){
   };
   fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', Math.min(lineMax(cardLeft()), 1000000), S.card);   // an open marker offers up to $1,000,000 at a time
   fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
-  $('cardInput').value = 0; $('sharkInput').value = 0;
+  ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn'].forEach(id => $(id).value = 0);
+  const costs = at === 'expTop';
+  $('cashH').textContent = costs ? 'Daily costs' : 'Credit';
+  ['borrowH', 'cardBox', 'sharkBox'].forEach(id => $(id).hidden = costs);
+  ['expTop', 'expList'].forEach(id => $(id).hidden = !costs);
+  // where you came from says what to open: cardBor, cardPay, sharkBor, sharkPay (cardH / sharkH: borrow if you can, else pay)
+  const w = /^card/.test(at || '') ? 'card' : /^shark/.test(at || '') ? 'shark' : null;
+  const canBor = w === 'card' ? cardRoom() >= 1 : sharkLeft() >= 1, owes = w === 'card' ? S.card > 0 : S.shark > 0;
+  credOpen = !w ? null : /Pay$/.test(at) ? (owes ? w + 'Pay' : null) : canBor ? w + 'Bor' : owes ? w + 'Pay' : null;
+  if (/(Pay|Bor)$/.test(at || '')) at = w + 'H';
   payOpts();
   cashierLabels();
   $('cashSheet').hidden = false;
-  if (at && $(at)) $(at).scrollIntoView({ block:'start' });
+  if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];
@@ -3391,7 +3439,7 @@ function renderExpenses(){
   }
 }
 // Tapping a daily expense: pick what you want, from cheap up to your rank's own (so you can move back up), or send people home
-function openChoice(what, back = openCashier){   // back: the screen to return to (Your story or the daily costs)
+function openChoice(what, back = () => openCashier('expTop')){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
     const x = PEOPLE[what], after = prestige(0, x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br><br>With them back, you ' +
@@ -3450,14 +3498,53 @@ function renderLedger(nextDay){
     row.append(w, a); box.append(row);
   }
 }
+// one row per line: [what, amount, a short note under it, total]
+function sumRows(box, rows){
+  box.replaceChildren();
+  for (const [k, v, note, total] of rows){
+    const row = document.createElement('div'); row.className = 'er' + (total ? ' total' : '');
+    const w = document.createElement('div'); w.className = 'what'; w.textContent = k;
+    if (note){ const sm = document.createElement('small'); sm.textContent = note; w.append(sm); }
+    const a = document.createElement('div'); a.className = 'amt num'; a.textContent = v;
+    row.append(w, a); box.append(row);
+  }
+}
+const handsAway = h => { const k = Math.max(0, h - handsThisGame()); return k <= 1 ? 'after the next hand' : 'in ' + handNo(k) + ' hands'; };
+const noLimit = () => !!S.line && S.line.limit >= 1e11;
+const cardRoom = () => !S.line || (onMarker() && S.mStop) ? 0 : lineMax(cardLeft());
+// what has to be paid, and when: the juice man's next cut, a marker coming due (a card's interest is added, not collected)
+function dueRows(){
+  const rows = [];
+  if (S.shark > 0) rows.push(['The juice man’s next cut', money(sharkCut()), handsAway(S.sharkNext) + (stashList().length ? '. Short of chips, he takes your things.' : '.')]);
+  if (onMarker() && S.card > 0){
+    if (S.mDue == null) markerClock();
+    const end = (S.mStop ? S.mLate : S.mDue) * DAY;
+    rows.push([S.mStop ? 'Your bounced marker' : 'Your marker comes due', money(S.card), (end > handsThisGame() ? handsAway(end) + ' (' + markerDueText() + ')' : 'now') + (S.mStop ? '. Pay it, or the casino takes your chips and things.' : '. The casino takes it from your chips.')]);
+  }
+  return rows;
+}
+// Pay back and Borrow sit behind a button each, one open at a time, so the screen stays short (2026-12-03)
+let credOpen = null;
+function credTabs(w, canPay, canBor){
+  if (credOpen === w + 'Pay' && !canPay || credOpen === w + 'Bor' && !canBor) credOpen = null;
+  [['Pay', canPay, 'Pay back'], ['Bor', canBor, 'Borrow']].forEach(([k, can, label]) => {
+    const t = $(w + k + 'Tab'), open = credOpen === w + k;
+    t.hidden = !can; t.setAttribute('aria-expanded', open ? 'true' : 'false'); t.textContent = (open ? '▾ ' : '') + label + (open ? '' : ' ›');
+    $(w + k + 'Act').hidden = !open;
+  });
+}
 function cashierLabels(){
   renderExpenses();
-  const ip = inPlay(), n = handsThisGame();
-  $('cashNow').textContent = 'Your chips: ' + money(S.bankroll) + (ip ? ', plus ' + money(ip) + ' in play on this hand' : '') + '.';
-  // credit card
-  const cv = Math.floor(Number($('cardInput').value) || 0);
-  const nextDay = (Math.floor(n / DAY) + 1) * DAY;
-  $('cardH').textContent = S.line ? S.line.name.replace(/^(a|an) /, '').replace(/^./, c => c.toUpperCase()) : 'Credit';
+  const ip = inPlay(), n = handsThisGame(), nextDay = (Math.floor(n / DAY) + 1) * DAY, lname = S.line ? cap1(S.line.name.replace(/^(a|an) /, '')) : 'Credit';
+  // At a glance: your chips, what you owe, what's due, what you can borrow
+  const owe = cents(S.card + S.shark), room = cardRoom(), sroom = sharkLeft();
+  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lname.toLowerCase() : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
+  sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
+    ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
+    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), '']]));
+  // the casino's credit
+  const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
+  $('cardH').textContent = lname;
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
@@ -3465,24 +3552,35 @@ function cashierLabels(){
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due ' + MARKER_DAYS + ' days (' + handNo(MARKER_DAYS * DAY) + ' hands) after you first borrow, when the casino cashes it from your chips.') : '',
        debtCost() > 0 ? 'Owing money holds your rank back.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
+  const cardRows = [['You owe', money(S.card), '', true]];
+  if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
+  else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added to what you owe after hand ' + handNo(nextDay) + ', unless you pay it first.']);
+  cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' : noLimit() ? '' : 'Your limit is ' + money(cardLimit()) + (lineFee(1000) > 0 ? ', with a ' + pct(CASH_FEE) + ' fee on what you borrow.' : '.')]);
+  sumRows($('cardSum'), cardRows);
+  $('cardSum').hidden = $('cardStmt').hidden = !S.line;
   renderLedger(nextDay);
-  const cb = Math.min(cv, lineMax(cardLeft())), cp = Math.min(cv, S.card, S.bankroll);
+  const cb = Math.min(cv, room), cp = Math.min(cpv, S.card, S.bankroll);
   $('cardBorrow').textContent = cb > 0 ? 'Borrow ' + money(cb) + (lineFee(cb) > 0 ? ' (+' + money(lineFee(cb)) + ' fee)' : '') : 'Borrow';
   $('cardPay').textContent = cp > 0 ? 'Pay back ' + money(cp) : 'Pay back';
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
-  $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0;
-  // juice man
-  const open = true;
-  $('sharkCtl').hidden = !open;
-  $('sharkTap').hidden = sharkLeft() < 1 || !$('cardTap').hidden;   // the hint shows once, on the first set of borrowing amounts on screen
+  credTabs('card', S.card > 0, room >= 1);
+  $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0; $('cardPayClear').disabled = cpv <= 0;
+  // the juice man
+  const sharkRows = [['You owe', money(S.shark), '', true]];
+  if (S.shark > 0) sharkRows.push(...dueRows().filter(r => /juice/.test(r[0])).map(r => ['His next cut', r[1], cap1(r[2])]));
+  sharkRows.push(['You can borrow', sharkCutOff() ? 'Cut off' : money(sroom), sharkCutOff() ? 'He won’t lend you any more.' : '']);
+  sumRows($('sharkSum'), sharkRows);
+  credTabs('shark', S.shark > 0, sroom >= 1);
+  $('sharkCtl').hidden = !(S.shark > 0) && sroom < 1;
+  $('sharkTap').hidden = false; $('cardTap').hidden = false;
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
   $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
-  const sv = Math.floor(Number($('sharkInput').value) || 0);
-  const sb = Math.min(sv, sharkLeft()), sp = S.shark > 0 ? Math.min(sv, sharkPayMax()) : 0;
+  const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
+  const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
   $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) + ' + ' + money(earlyCut(sp)) + ' cut' : 'Pay back';
-  $('sharkBorrow').disabled = sb <= 0; $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0;
+  $('sharkBorrow').disabled = sb <= 0; $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0; $('sharkPayClear').disabled = spv <= 0;
 }
 // Paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03: "make the options whatever is
 // partial to buy time, the full amount, or custom"). The juice man: his next cut paid now holds him off SHARK_EVERY more
@@ -3506,22 +3604,20 @@ function payOpts(){
       opt(c, 'Pay today’s interest', 'Keeps what you owe from growing.', i, S.bankroll >= i, () => payBack('card', i));
     }
     opt(c, 'Pay it all', onMarker() && S.mStop ? 'Lets you borrow again.' : 'You owe nothing after this.', S.card, S.bankroll >= S.card, () => payBack('card', S.card));
-    own(c, 'Or type your own amount below and tap Pay back.');
+    own(c, 'Or another amount:');
   }
   const k = $('sharkPayOpts'); k.replaceChildren();
   if (S.shark > 0){
     const cut = sharkCut(), all = cents(S.shark + earlyCut(S.shark));
     opt(k, 'Pay his cut now', 'He leaves you alone for ' + SHARK_EVERY + ' more hands.', cut, S.bankroll >= cut, sharkPrepay);
     opt(k, 'Pay it all', 'With his cut for the hands you’ve had it.', all, S.bankroll >= all, () => payBack('shark', S.shark));
-    own(k, 'Or type your own amount below and tap Pay back.');
+    own(k, 'Or another amount:');
   }
-  $('cardTap').hidden = !(S.line && lineMax(cardLeft()) >= 1);
-  $('cardPresets').hidden = $('cardTap').hidden;
-  $('sharkPresets').hidden = sharkLeft() < 1;
+
 }
 function sharkPrepay(){
   const cut = sharkCut();
-  if (!(S.shark > 0) || S.bankroll < cut) return cashErr('You don’t have his ' + money(cut) + ' cut.');
+  if (!(S.shark > 0) || S.bankroll < cut) return cashErr('You don’t have his ' + money(cut) + ' cut.', 'shark');
   const before = moneyMove(-cut, 'vig', { what: 'paid early' });
   S.sharkNext = (S.sharkNext || handsThisGame()) + SHARK_EVERY;
   hideSheets(); render();
@@ -3529,12 +3625,12 @@ function sharkPrepay(){
   say('Paid the juice man his ' + money(cut) + ' cut early. He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
   tablesAfterHand();
 }
-function cashErr(t){ $('cashErr').textContent = t; $('cashErr').hidden = false; }
+function cashErr(t, who){ const e = $('cashErr'); e.textContent = t; e.hidden = false; if (who) $(who + 'Box').append(e); }
 function borrow(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
   const room = who === 'card' ? lineMax(cardLeft()) : sharkLeft();
   const amt = Math.min(v, room), fee = who === 'card' ? lineFee(amt) : 0;
-  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : 'No room left on your credit.') : 'You have no credit yet.') : 'He won’t lend you any more.');
+  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : 'No room left on your credit.') : 'You have no credit yet.') : 'He won’t lend you any more.', who);
   if (who === 'card'){ S.card = cents(S.card + amt + fee); if (fee > 0) cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); markerClock(); }
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
@@ -3551,10 +3647,10 @@ const sharkHandsUsed = () => Math.max(1, Math.min(SHARK_EVERY, handsThisGame() -
 const earlyCut = a => cents(a * sharkRate() * sharkHandsUsed() / SHARK_EVERY);
 const sharkPayMax = () => Math.min(S.shark, Math.floor(S.bankroll / (1 + sharkRate() * sharkHandsUsed() / SHARK_EVERY)));
 function payBack(who, fixed, extend){
-  const input = $(who + 'Input'), v = fixed != null ? fixed : Math.floor(Number(input.value) || 0);
+  const input = $(who + 'PayIn'), v = fixed != null ? fixed : Math.floor(Number(input.value) || 0);
   const owed = who === 'card' ? S.card : S.shark;
   const amt = cents(Math.min(v, owed, who === 'shark' ? sharkPayMax() : S.bankroll));
-  if (amt <= 0) return cashErr('Nothing to pay back with that amount.');
+  if (amt <= 0) return cashErr('Nothing to pay back with that amount.', who);
   const early = who === 'shark' ? earlyCut(amt) : 0;
   const wasMarker = who === 'card' && onMarker();
   if (who === 'card'){ S.card = cents(S.card - amt); markerClock(); if (extend && S.card > 0 && onMarker() && S.mDue != null) S.mDue += MARKER_DAYS; }
@@ -3576,6 +3672,8 @@ function payBack(who, fixed, extend){
 // longer takes your things. Returns true (the game is over).
 function sharkSeize(cut, n){
   S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
+  if (juiceTook && juiceTook.n === n) S.dead.took = juiceTook;
+  juiceTook = null;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
   touch(); saveLocal(); saveCloudState(); render();
   setTimeout(showDead, D * 2 + 400);
@@ -3585,6 +3683,7 @@ function sharkSeize(cut, n){
 // "if the juice man needs money and you run out, he automatically takes your stuff"). Each counts at SHARK_TAKE of what you
 // paid. He takes as little as he can: the cheapest single thing that covers what's left, else the most valuable, and again.
 // Anything over his cut comes off what you owe him. Returns what's left of the cut (0 when your things covered it).
+let juiceTook = null;
 function sharkTakeFor(cut, n){
   const list = stashList(); if (!list.length || cut <= 0) return cut;
   const worth = x => cents((x.paid || 0) * SHARK_TAKE), took = [];
@@ -3596,6 +3695,7 @@ function sharkTakeFor(cut, n){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'sharktook', item: x.item, paid: x.paid });
   }
   const over = Math.max(0, cents(got - cut)), left = Math.max(0, cents(cut - got));
+  juiceTook = { n, items: took.map(x => x.item), got, cut };   // if this didn't cover him, the ending says what he took first
   if (over > 0) S.shark = Math.max(0, cents(S.shark - over));
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'vig', amt: cents(cut - left), what: 'paid with your things' });
   touch(); saveLocal(); saveCloudState();
@@ -3699,7 +3799,8 @@ function showDead(){
   const d = S.dead;
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
-  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.cut) + '</b> cut. You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
+  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> cut.'
+    + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
     'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + '.' + playReview();
   $('deadSheet').hidden = false;
 }
@@ -3797,7 +3898,7 @@ function moveDown(){
   hideSheets(); moveTo(to, true); render();
   dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
 }
-function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardH' : 'sharkH'); }
+function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardBor' : 'sharkBor'); }
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
 // (Mike, 2026-12-02: "when they qualify to move up tell them", then "Always push to the biggest tables") a move up to
 // the biggest open table you can now cover.
@@ -4007,7 +4108,7 @@ const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leavi
 function juiceNoLeave(){
   guyOffer = false;
   fenceSheet('The juice man', JUICE_ART, 'You owe the juice man <b>' + money(S.shark) + '</b>. Nobody leaves town owing him. Pay him back first.',
-    [btn('Pay him back', () => openCashier('sharkH')), btn('OK', () => hideSheets(), { primary:true })]);
+    [btn('Pay him back', () => openCashier('sharkPay')), btn('OK', () => hideSheets(), { primary:true })]);
 }
 function openBank(first, leave){
   if (!first && owesJuice()) return juiceNoLeave();
@@ -4041,6 +4142,7 @@ function loseList(){
 // a loan or a move down instead (tablesAfterHand), and the juice man doesn't come.
 const floorMin = () => TABLES[0].min;
 function brokeAfterHand(skipJuice){
+  brokeCheck = false;
   if (S.dead || S.round || S.bet || S.bankroll >= floorMin()) return;
   // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
   // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
@@ -4058,7 +4160,7 @@ function brokeAfterHand(skipJuice){
   }
   queueSheet(() => {
     if (S.dead || S.round || S.bankroll >= floorMin()) return pumpSheets(0);
-    guyOffer = false;
+    guyOffer = false; brokeCheck = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.
     if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && sharkLeft() < 1){
@@ -4068,8 +4170,8 @@ function brokeAfterHand(skipJuice){
     }
     const opts = owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))];
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
-    if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardH')));
-    if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkH')));
+    if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardBor')));
+    if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkBor')));
     fenceSheet('Out of chips', '💸', owesJuice() ? 'You owe the juice man ' + money(S.shark) + ', so you can’t leave town.' : 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
 }
@@ -4152,7 +4254,7 @@ function markerClock(){
   if (!onMarker() || !(S.card > 0)){ S.mDue = null; S.mLate = null; S.mStop = false; return; }
   if (S.mDue == null) S.mDue = Math.floor(handsThisGame() / DAY) + 1 + MARKER_DAYS;   // the end of the day MARKER_DAYS after today
 }
-const payBackBtn = () => btn('Pay back', () => openCashier('cardH'));
+const payBackBtn = () => btn('Pay back', () => openCashier('cardPay'));
 const okBtn = () => btn('OK', () => hideSheets(), { primary:true });
 function markerReminder(day){
   if (S.dead || !(onMarker() && S.card > 0 && !S.mStop && S.mDue === day + 1)) return pumpSheets(0);   // no longer true
@@ -4495,7 +4597,7 @@ function takeLine(o){
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
   dealerEvent('newCredit', {}, 2);
-  openCashier();   // straight to borrowing, with everything that's left on the line filled in
+  openCashier('cardBor');   // straight to borrowing, with everything that's left on the line filled in
   markerClock();   // what you owe carries over onto a marker: its clock starts now
   $('cardInput').value = Math.floor(Math.min(lineMax(cardLeft()), 1000000)); cashierLabels();
 }
@@ -4715,12 +4817,17 @@ function hideSheets(){ fwStop(); document.querySelectorAll('.sheet').forEach(s =
 // wait in line here. Each shows at the next pause; if you've already started the next hand, it waits for
 // the end of that one. Nothing is thrown away.
 const sheetQueue = [];
+// Bills between hands (meals, the room, fees, the casino cashing a marker) can take your last chips after the after-hand
+// check has run, which left you at $0 with no message and no juice man (Mike, 2026-12-03: "I lost everything, but it
+// didn't give me the message that the juice man killed me"). So once the messages are done, the check runs again.
+let brokeCheck = false;
 let pumpTimer = null;
 function queueSheet(fn){ sheetQueue.push(fn); pumpSheets(150); }
 function pumpSheets(delay){
   clearTimeout(pumpTimer);
   pumpTimer = setTimeout(() => {
-    if (!sheetQueue.length || busy || S.round || S.dead || firstVisit || sheetOpen()) return;
+    if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
+    if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } return; }
     sheetQueue.shift()();
   }, delay);
 }
@@ -4892,8 +4999,11 @@ $('bankStart').addEventListener('click', sitDown);
 $('levelBtn').addEventListener('click', () => openStuff());
 $('deadStart').addEventListener('click', () => newGame(true));
 ['card', 'shark'].forEach(w => {
-  $(w + 'Input').addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
-  $(w + 'Clear').addEventListener('click', () => { $(w + 'Input').value = 0; $('cashErr').hidden = true; cashierLabels(); });
+  ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); }));
+  [['Input', 'Clear'], ['PayIn', 'PayClear']].forEach(([i, c]) => {
+    $(w + i).addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
+    $(w + c).addEventListener('click', () => { $(w + i).value = 0; $('cashErr').hidden = true; cashierLabels(); });
+  });
   $(w + 'Borrow').addEventListener('click', () => borrow(w));
   $(w + 'Pay').addEventListener('click', () => payBack(w));
 });
@@ -4928,7 +5038,7 @@ if (!S.round) render();
   render();
   if (firstVisit) openBank(true);
   else if (S.dead) showDead();
-  else queueSheet(welcomeBack);
+  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; queueSheet(welcomeBack); }
   initCloud();
 })();
 })();

@@ -41,7 +41,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   const again = await sheet(); await shot('4-renew');
   check('renewOffered', /^Lease a luxury car for a month/.test(again || '') && /The casino will raise your credit\./.test(again || ''), again);
   await p.evaluate(() => __bj.hideSheets());
-  await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(400);
+  await p.evaluate(() => { __bj.openCashier('cardH'); document.getElementById('cardStmt').open = true; }); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
   if (shots) { await p.evaluate(() => { const pn = document.querySelector('#cashSheet .panel'); pn.scrollTop = 380; }); await p.waitForTimeout(200); await p.locator('#cashSheet .panel').screenshot({ path: shots + '/cr-5-expenses.png' }); }
   const led = await p.$$eval('#cardLedger .er', rs => rs.map(r => r.innerText.replace(/\n+/g, ' ')));

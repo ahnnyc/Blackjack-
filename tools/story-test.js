@@ -44,7 +44,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     const seen = await p.evaluate(() => { const r = document.querySelector('#recordSheet .panel').getBoundingClientRect(), g = document.querySelector('#stuffGt').getBoundingClientRect(), s = document.querySelector('#stuffSell').getBoundingClientRect(); return { g: g.top - r.top, s: r.bottom - s.bottom }; });
     check('sell opens with what you own in view ' + W, seen.g >= 0 && seen.s >= 0, JSON.stringify(seen));
     await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); __bj.hideSheets(); }); await p.waitForTimeout(150); await p.click('#openCredit'); await p.waitForTimeout(250);
-    check('Credit opens Loans ' + W, await p.isVisible('#cashSheet') && /Borrowing/i.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
+    check('Credit opens Loans ' + W, await p.isVisible('#cashSheet') && /You can borrow/.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
     if (W === 390) {
       // a picture on your rung opens the choices; picking a cheaper one comes back to Your story, living cheaper
       await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000 / 4; S.stash = []; S.card = 0; S.shark = 0; S.people = {}; S.choice = {}; S.bankroll = 5000; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
@@ -57,7 +57,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
       check('living cheaper now', await p.evaluate(() => __bj.S.choice && __bj.S.choice.room != null), await p.evaluate(() => JSON.stringify(__bj.S.choice)));
       // the day's cost opens the whole bill
       await p.click('#storyDay'); await p.waitForTimeout(400);
-      check('day cost opens the bill', await p.isVisible('#cashSheet') && /each day/i.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
+      check('day cost opens the bill', await p.isVisible('#cashSheet') && /Daily costs/.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
       // eye candy: tap, send home, back to Your story, then it offers Bring back
       await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000; S.people = { candy: true }; S.settings.rules.host = true; S.gone = {}; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
       await p.click('#storyPeople button'); await p.waitForTimeout(900);
