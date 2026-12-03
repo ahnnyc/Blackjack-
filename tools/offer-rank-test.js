@@ -28,11 +28,12 @@ const { chromium } = require('playwright');
   const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /closer to Minnow/.test(dealOffer), dealOffer);
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
   check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 160, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
-  // 3. in debt: it waits
-  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 5000; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='cigar')); }); await pg.waitForTimeout(400);
-  const debtOffer = await txt('#fenceSheet .panel');
+  // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your rank even if you have debt"); debt costs half its size
+  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
+  const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
-  check('debtWaits', /won’t raise your rank until your debts are paid/.test(debtOffer) && /once your debts are paid/.test(await pg.evaluate(()=>document.getElementById('msg').textContent)), [debtOffer, await pg.evaluate(()=>document.getElementById('msg').textContent)]);
+  const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());
+  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /closer to/.test(debtOffer) && dp1 > dp0 && /toward Minnow\./.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
   // 4. the juice man takes your things when your chips can't cover his cut
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 1000; S.sharkRescues = 0; S.bankroll = 10; S.bet = 0;
     S.stash = [{ id:'a', item:'a silk shirt', paid:600, art:'👔' }, { id:'b', item:'a gold watch', paid:2000, art:'⌚' }, { id:'c', item:'a ring', paid:8000, art:'💍' }];
@@ -40,6 +41,7 @@ const { chromium } = require('playwright');
   const took = await pg.evaluate(()=>({ stash: __bj.S.stash.map(x=>x.item), shark: __bj.S.shark, chips: __bj.S.bankroll, next: __bj.S.sharkNext - __bj.handsThisGame(), offer: !!__bj.S.sharkOffer }));
   const tookMsg = await txt('#fenceSheet .panel');
   check('juiceTakesLeast', JSON.stringify(took.stash) === JSON.stringify(['a silk shirt','a ring']) && took.shark === 700 && took.chips === 10 && took.next === 5 && !took.offer && /took a gold watch/.test(tookMsg), [took, tookMsg]);
+  for (let k = 0; k < 6 && await pg.isVisible('#fenceSheet'); k++){ await pg.click('#fenceSheet button:has-text("OK")'); await pg.waitForTimeout(350); }   // his message, then any change of rank
   // 5. things not enough: he takes them, then the bridge loan for the rest
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 10000; S.bankroll = 10; S.stash = [{ id:'a', item:'a silk shirt', paid:600, art:'👔' }];
     S.sharkNext = __bj.handsThisGame(); S.debtSeen = -1; S.level = __bj.levelOf(__bj.prestige()); __bj.render(); __bj.debtsAfterHand(); }); await pg.waitForTimeout(700);

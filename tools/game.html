@@ -820,7 +820,7 @@ const LIFE_ART = [
 // Prestige: earned from play (every $4 you bet earns $1), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
 const PRESTIGE_PLAY = 0.25;
-const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond what your things are worth) costs $1 of prestige
+const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of prestige
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
 // Sponsors are on hold (Mike, 2026-11-28): no sponsor pays, and nothing mentions one. Set sponsors back to true to restore them.
@@ -1190,8 +1190,9 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
   const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0) + (S.usedPaid || 0) + extraThings;
   const owed = debtLeft(extraChips);
   const p = people();
-  // debt beyond your chips first cancels what your things are worth; what's left over costs half its size (modelled: about 117 hours to Super Whale)
-  return Math.max(0, Math.floor((S.playPres || 0) + Math.max(0, things - owed) - DEBT_WEIGHT * Math.max(0, owed - things) + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0) + extraPeople));   // whole dollars
+  // what you buy always counts in full, even in debt (Mike, 2026-12-03: "make the purchases raise your rank even if you have
+  // debt"); debt beyond your chips costs half its size. (It used to cancel what your things were worth first.)
+  return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0) + extraPeople));   // whole dollars
 }
 // Players never see prestige as a number: only their rank and how far along they are toward the next one.
 function rankPct(p = prestige()){
@@ -1214,7 +1215,7 @@ function rankBar(li, nx){
 // the message line: how much closer, or why it didn't move. A new rank brings its own message.
 function rankRise(p0){
   const p1 = prestige(), l0 = levelOf(p0), l1 = levelOf(p1), nx = LEVELS[l1 + 1];
-  if (p1 <= p0) return debtLeft() > 0 ? ' It counts toward your rank once your debts are paid.' : '';
+  if (p1 <= p0) return '';
   if (l1 !== l0 || !nx) return '';
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
@@ -1237,8 +1238,7 @@ const RANK_GETS = ['', '$100 in free chips, breakfast comped every day and $10,0
   '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room, meals and car comped, ') + 'eye candy, a condo, car and chef to rent by the month, and a $100,000 casino marker',
   'a penthouse and a limo of your own to buy, an entourage and a $1,000,000 casino marker', 'everything comped: the penthouse, your meals and a private car and driver'];
 function debtCost(){
-  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0);
-  return Math.floor(DEBT_WEIGHT * Math.max(0, debtLeft() - things));
+  return Math.floor(DEBT_WEIGHT * debtLeft());
 }
 // what covers a daily cost: a home or car you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -3598,11 +3598,12 @@ function sharkTakeFor(cut, n){
   const over = Math.max(0, cents(got - cut)), left = Math.max(0, cents(cut - got));
   if (over > 0) S.shark = Math.max(0, cents(S.shark - over));
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'vig', amt: cents(cut - left), what: 'paid with your things' });
-  touch(); saveLocal(); saveCloudState(); render();
+  touch(); saveLocal(); saveCloudState();
   queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART,
     'You couldn’t cover his <b>' + money(cut) + '</b> cut, so he took ' + esc(andList(took.map(x => x.item))) + ', counted at a quarter of what you paid (<b>' + money(got) + '</b>).'
     + (over > 0 ? ' The ' + money(over) + ' over his cut came off what you owe him: ' + money(S.shark) + ' now.' : '')
     + (left > 0 ? ' That still leaves ' + money(left) + ' of his cut.' : ''), [btn('OK', () => hideSheets(), { primary:true })]); });
+  render();   // after his message is queued, so it comes before any change of rank
   return left;
 }
 // The rescue loan: cover his cut, his cut plus chips to play with, or his cut plus your casino credit, at 2% a hand more.
@@ -4337,8 +4338,7 @@ const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // takes you to the next one and what that one gets you
 function prestigeLines(add, person){
   const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -add), r0 = levelOf(now), r1 = levelOf(after), out = [];
-  const owed = cents((S.card || 0) + (S.shark || 0));
-  if (after <= now) out.push('It won’t raise your rank until your debts are paid (you owe ' + money(owed) + ').');
+  if (after <= now) out.push('Impresses the casino.');
   else if (r1 > r0) out.push('Makes you a <b>' + LEVELS[r1].name + '</b>, where you can get ' + RANK_GETS[r1] + '.' + esc(levelNote(r1)).replace(/ Next rank:.*$/, ''));
   else if (r1 < LEVELS.length - 1){
     const d = rankPct(after) - rankPct(now);

@@ -46,13 +46,13 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   check('steeperLoan', /^A steeper loan \| You’re out of chips, so he’s come for his \$33,600 cut now\. He’ll lend you one more time, steeper: 8% a hand on everything you owe him, and he takes everything you own: a gold watch and a luxury car, counted at a quarter of what you paid \(\$12,000\) off what you owe\. Miss his cut again and he hurts you\. The game is over\. Turn it down and he hurts you now\.$/.test(s3 || ''), s3);
   await p.click('#fenceBtns button:nth-child(2)'); await p.waitForTimeout(600);
   const a3 = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, stash: __bj.S.stash.length }));
-  check('stuffTaken', a3.owe === 112000 + 33600 + 10000 - 12000   // with no chips the debt is real, so he's a Barracuda now: $10,000 to play with
+  check('stuffTaken', a3.owe === 112000 + 33600 + 100000 - 12000   // your things count in full even in debt (2026-12-03), so he's still a Shark: $100,000 to play with
       && a3.n === 2 && a3.stash === 0, a3);
 
   // 4. third default: he hurts you, matched to what you owe, and the game is over
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 0; S.sharkNext = __bj.handsThisGame(); S.debtSeen = -1; __bj.debtsAfterHand(); }); await p.waitForTimeout(1800);
   const dead = (await p.isVisible('#deadSheet')) ? (await p.innerText('#deadSheet')).replace(/\s+/g, ' ') : null;
-  check('hurtsYou', !!dead && /You owed him \$143,600\. You end up in a shallow grave in the desert\./.test(dead) && /GONE/.test(dead), dead);
+  check('hurtsYou', !!dead && /You owed him \$233,600\. You end up in a shallow grave in the desert\./.test(dead) && /GONE/.test(dead), dead);
   if (process.argv[2]) await p.locator('#deadSheet').screenshot({ path: process.argv[2] + '/js-4-dead.png' }).catch(() => {});
 
   // 5. turning his loan down is defaulting: straight to the end

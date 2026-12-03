@@ -44,9 +44,9 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   check('marlin', (await pr()).join() === '200000,4', await pr());
   check('downMessage', /^Rank down \| You are now a Shark\. What you owe is holding you back\. Pay it back to climb again\./.test(d2 || ''), d2);
   await p.evaluate(() => __bj.hideSheets());
-  // things cancel debt first: $150,000 of things against $200,000 owed costs only $25,000
+  // what you own counts in full even in debt (Mike, 2026-12-03): $150,000 of things, $200,000 owed costs $100,000
   await p.evaluate(() => { __bj.S.stash = [{ item:'a penthouse', paid:150000, oid:'penthouse' }]; __bj.render(); }); await p.waitForTimeout(300);
-  check('thingsFirst', (await p.evaluate(() => __bj.prestige())) === 275000, await p.evaluate(() => __bj.prestige()));
+  check('thingsCountInFull', (await p.evaluate(() => __bj.prestige())) === 350000, await p.evaluate(() => __bj.prestige()));
   await p.evaluate(() => { __bj.S.stash = []; __bj.render(); }); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets());
   // win it back: holding $200,000 against $200,000 owed is a Whale again, said as a new rank; paying it back keeps it
   await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); }); await p.waitForTimeout(900);

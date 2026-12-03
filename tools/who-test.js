@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/who-page.html', '<!doctype html><html><head><meta chars
     if (shots) await p.screenshot({ path: shots + '/who-' + name + '.png' });
     return (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); };
   check('guppy', /^Welcome back \| You’re a Guppy, 0% of the way to Minnow\. \/ You sleep on a friend’s couch for free, eat at the casino food court and walk everywhere: \$25 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
-  check('barracuda', /You’re a Barracuda, 80% of the way to Swordfish.*You live in the apartment you own, eat at the casino’s diner and ride in the used car you own: \$45 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
+  check('barracuda', /You’re a Swordfish, 0% of the way to Shark.*You live in the apartment you own, eat at a café and ride in the used car you own: \$95 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
     await show('barracuda', () => { const S = __bj.S; S.playPres = 2000; S.bankroll = 1000; S.card = 3000;   // chips below what's owed, so the debt still holds the rank back (2026-11-30)
       S.line = { id:'card2', name:'a gold card', limit:25000, rate:0.05 };
       S.stash = [{ item:'an apartment', paid:2500, oid:'apartment' }, { item:'a used car', paid:4000, oid:'usedcar' }, { item:'a gold watch', paid:2500, oid:'watch' }]; }));
