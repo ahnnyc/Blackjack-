@@ -1,6 +1,7 @@
-// The Count panel: one number and a short tip, the bet a multiple of your usual bet that climbs with the count (Mike,
-// 2026-12-02/03). 6-deck table, usual bet $50: nothing at 0; at +3 "Bet $200 (4x usual)"; usual $100 at +3 is $400,
-// capped at the table's $250; short of chips it says so; back down "Back to $50". No risk choice in the panel. The count is a bar: 0 in the middle, +3 of the 6-deck table's 8 at 68.75%.
+// The Count panel is a bar and nothing else (Mike, 2026-12-03: "instead of showing a number, give me a bar across the
+// screen", then "You don't need the text bar below it"). 6-deck table (ends at +-8): the marker at 50% for 0, 68.75%
+// for +3, 25% for -4 and pinned to the end beyond +8; the 4-deck table's ends are +-10 (+6 there sits at 80%); no tip text in the panel; a bet
+// made on a raised count is left out of your usual bet.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
@@ -12,35 +13,24 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   await p.goto('file://' + dir + '/cg2-page.html'); await p.waitForTimeout(1000);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-  // 12 low cards gone (+12) and 92 neutral ones: 4 decks left, true count +3 (c % 13: 1 is a 2, 7 is an 8)
-  const shoe = Array(12).fill(1).concat(Array(300).fill(7));
-  await p.evaluate(shoe => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.dealerTalk = false; S.table = 0; S.settings.decks = 6; S.bankroll = 10000;
-    S.shoe = shoe; S.pos = 0; S.shoeDecks = 6; S.bet = 0; __bj.render(); }, shoe);
+  // c % 13: 1 is a 2 (+1), 9 is a ten (-1), 7 is an 8 (0); 4 decks left after 104 cards of a 6-deck shoe
+  const at = (pre, table = 0) => p.evaluate(([pre, table]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.dealerTalk = false; S.round = null;
+    const d = [6, 4][table]; S.table = table; S.settings.decks = d; S.bankroll = 10000; S.bet = 0; S.recent = [50, 50, 50];
+    S.shoe = pre.concat(Array(d * 52 - pre.length).fill(7)); S.pos = 104; S.shoeDecks = d; __bj.render();
+    return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'),
+      text: document.getElementById('countBox').innerText.replace(/[−+\s\d]/g, '') }; }, [pre, table]);
   await p.click('#countBtn');
-  const read = () => p.evaluate(() => { const el = document.getElementById('cguideV');
-    return { knob: document.getElementById('cbarKnob').style.left, bar: document.getElementById('cbar').getAttribute('aria-label'), tc: document.getElementById('tcV').textContent, shown: !el.hidden, text: el.textContent, cls: el.className }; });
-  await p.evaluate(() => { __bj.S.recent = [50, 50, 50]; __bj.render(); });
-  const normal = await read();
-  await p.evaluate(() => { __bj.S.pos = 104; __bj.render(); }); const high = await read();
-  await p.waitForTimeout(400);
+  const zero = await at([]), high = await at(Array(12).fill(1)), low = await at(Array(16).fill(9)), pinned = await at(Array(60).fill(1)), four = await at(Array(12).fill(1), 1);
+  await p.waitForTimeout(500);
+  await at(Array(12).fill(1));
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
-  await p.evaluate(() => { __bj.S.recent = [100, 100, 100]; __bj.render(); }); const big = await read();
-  await p.evaluate(() => { __bj.S.recent = [50, 50, 50]; __bj.render(); });
-  await p.evaluate(() => { __bj.S.bankroll = 150; __bj.render(); }); const short = await read();
-  await p.evaluate(() => { __bj.S.bankroll = 10000; __bj.render(); });
   await p.evaluate(() => { __bj.S.bet = 200; __bj.S.bankroll = 9800; __bj.render(); document.querySelector('#actions .btn.primary').click(); });
   await p.waitForTimeout(2500);
   const usualKept = await p.evaluate(() => __bj.S.recent.join(','));
-  await p.evaluate(() => { const S = __bj.S; S.round = null; S.bet = 0; S.bankroll = 10000; __bj.hideSheets(); __bj.render(); });
-  await p.evaluate(() => { __bj.S.shoe = Array(312).fill(7); __bj.S.pos = 104; __bj.render(); }); const back = await read();
-  const box = await p.evaluate(() => document.getElementById('countBox').innerText.replace(/\s+/g, ' ').trim());
-  const out = { box, usualKept, normal, high, big, short, back, errors: errs };
+  const out = { zero, high, low, pinned, four, usualKept, errors: errs };
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
-  const ok = !normal.shown &&
-    high.tc === '+3' && high.knob === '68.75%' && high.bar === 'Count +3' && normal.knob === '50%' && high.text === '▲ Bet $200 (4× usual)' && /flash/.test(high.cls) &&
-    big.text === '▲ Bet $250, table max' && short.text === '▲ Bet $150, all you have' &&
-    back.shown && back.text === '▼ Back to $50' && !/Running|True|left|Careful|Steady|Bold|Risk|Count/.test(box) && usualKept === '50,50,50' && !errs.length;
-  console.log(ok ? 'PASS' : 'FAIL');
-  process.exit(ok ? 0 : 1);
+  const ok = zero.knob === '50%' && zero.label === 'Count 0' && high.knob === '68.75%' && high.label === 'Count +3' && low.knob === '25%' &&
+    pinned.knob === '100%' && four.knob === '80%' && [zero, high, low, pinned, four].every(x => x.text === '') && usualKept === '50,50,50' && !errs.length;
+  console.log(ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();

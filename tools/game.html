@@ -248,7 +248,6 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
-#countBox .cguide[hidden]{display:none}
 #countBox{align-items:center}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
@@ -261,12 +260,6 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 #countBox .cbar-knob{position:absolute;top:-8px;width:14px;height:30px;margin-left:-7px;border-radius:7px;background:#f5f2e9;
   border:2.5px solid #000;box-shadow:0 0 0 1.5px #f5f2e9;left:50%;transition:left .35s ease-out}
 body.still #countBox .cbar-knob{transition:none}
-#countBox .cguide.up,#countBox .cguide.down{margin:2px auto 0}
-#countBox .cguide{flex-basis:auto;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
-#countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);}
-#countBox .cguide.flash{animation:cguide .7s ease-in-out 4}
-@keyframes cguide{50%{box-shadow:0 0 0 5px rgba(228,197,126,.45);background:rgba(228,197,126,.18)}}
-body.still #countBox .cguide{animation:none}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -587,7 +580,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
-    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span></div>
+    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
   </footer>
@@ -1361,7 +1354,7 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } if (!up) countHigh = false; }   // your usual bet (bets on a raised count left out), for the count's suggestion
+  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
@@ -2546,27 +2539,10 @@ function renderCount(){
   { const t = Math.floor(c.tc), end = COUNT_END[tbl().d] || 8;
     $('cbarKnob').style.left = (50 + 50 * Math.max(-1, Math.min(1, t / end))) + '%';
     $('cbar').setAttribute('aria-label', 'Count ' + signedNum(t)); }
-  $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the tips use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
-  // what to bet by the count, from your usual bet (Mike, 2026-11-30: "alert the player to thresholds"; then "Instead of
-  // always showing the bet, when the count is significant flash the new bet recommendation"). Shown only between hands:
-  // at a true count of +2 or more it flashes the bet; when the count falls back it flashes your usual bet once, then hides.
-  // Between hands: the bet for your chips once the count gives you the edge, and the minimum once it doesn't. During a
-  // hand (Mike, 2026-12-02): when the count changes the right play from basic strategy, or says to insure, it says so,
-  // read again after every card.
-  const g = countBetGuide(c.tc), el = $('cguideV');
-  let text = '', cls = '';
-  if (!S.round && g.up){ text = '▲ Bet ' + money(g.bet) + (g.capped ? ', ' + g.capped : ' (' + g.mult + '× usual)'); cls = 'up'; countHigh = true; }
-  else if (!S.round && countHigh){ text = '▼ Back to ' + money(g.bet); cls = 'down'; }
-  else if (R && R.phase === 'insurance' && countInsure()){ text = '◆ ' + (isBJ(R.hands[0]) ? 'Take even money' : 'Take insurance'); cls = 'up'; }
-  else if (R && R.phase === 'player' && cur() && !busy){
-    const b = advise(cur()), k = countAdvise(cur());
-    if (k && b && k !== b){ text = '◆ ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
-  }
-  el.hidden = !text;
-  if (text && el.textContent !== text){ el.textContent = text; el.className = 'cguide num ' + cls; void el.offsetWidth; el.classList.add('flash'); }
-  else if (!text){ el.textContent = ''; el.className = 'cguide num'; }
+  $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the plays use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
+  // No tip under the bar (Mike, 2026-12-03: "You don't need the text bar below it"): the bet suggestion and the count's
+  // play and insurance tips are no longer shown. A wrong play by the count still warns when tapped (bestMove).
 }
-let countHigh = false;   // the count was +2 or more at some point since your last bet at your usual size
 // your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
 function usualBet(){
   const r = (S.recent || []).slice().sort((a, b) => a - b);

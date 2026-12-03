@@ -1,6 +1,7 @@
 // Playing by the count (Mike, 2026-12-02): with the Count panel open, the right play is basic strategy changed by the true
 // count, read again after every card. Real hands from a stacked shoe (c % 13: 0 ace, 1 a 2, 3 a 4, 6 a 7, 9 a 10):
-// 1) hard 12 against a 2 at a true count of +3: the panel says "Stand, not Hit", and tapping Hit warns "The count says";
+// (Since 2026-12-03 the panel shows only a bar, no tips; the count's plays are checked through the warning on a wrong tap.)
+// 1) hard 12 against a 2 at a true count of +3: tapping Hit warns "The count says";
 // 2) 12 against a 10, hit, draw a 4: the 4 lifts the count to 0, so the panel now says "Stand, not Hit" for the 16;
 // 3) the same hands at a low count: no count play, and no warning on Hit;
 // 4) the dealer's ace at +3: "take insurance", and No insurance warns; at 0, taking it warns as before.
@@ -18,7 +19,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; S.settings.rules.dealerTalk = false; S.settings.rules.fence = false; S.settings.rules.stay = false; S.fenceLast = 1e9; });
   await p.click('#countBtn');
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
-  const panel = () => p.evaluate(() => { const el = document.getElementById('cguideV'); return { tc: document.getElementById('tcV').textContent, text: el.hidden ? '' : el.textContent }; });
+  const panel = () => p.evaluate(() => { return { tc: document.getElementById('tcV').textContent, text: document.getElementById('countBox').innerText.replace(/[−+\s\d]/g, '') }; });
   const warn = async () => (await p.isVisible('#warnSheet')) ? (await p.innerText('#warnSheet')).replace(/\n+/g, ' / ') : null;
   // a shoe: `pre` cards first (to set the count), then the hand p, d, p, d(hole), then sevens
   const deal = async (pre, hand) => {
@@ -33,7 +34,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   // 1) 12 v 2 at +3
   await deal(twos(20), [9, 1, 1, 6]);
   const p1 = await panel();
-  check('twelveVsTwoHigh', Number(p1.tc) >= 3 && p1.text === '◆ Stand, not Hit', p1);
+  check('twelveVsTwoHigh', Number(p1.tc) >= 3 && p1.text === '', p1);
   if (shots) await p.screenshot({ path: shots + '/count-play.png' });
   await tapAct('Hit'); const w1 = await warn();
   check('warnSaysCount', /The count says Stand here, not Hit\./.test(w1 || ''), w1);
@@ -44,9 +45,10 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.settings.rules.warn = false; });
   await tapAct('Hit'); await p.waitForTimeout(500);
   const after = await panel();
-  check('countMovesWithCard', before.text === '' && after.tc === '0' && after.text === '◆ Stand, not Hit', { before, after });
   await p.evaluate(() => { __bj.S.settings.rules.warn = true; });
-  await tapAct('Stand'); await p.waitForTimeout(1800);
+  await tapAct('Hit'); const w2 = await warn();
+  check('countMovesWithCard', Number(before.tc.replace('−', '-')) < 0 && after.tc === '0' && /The count says Stand here, not Hit\./.test(w2 || ''), { before, after, w2 });
+  if (w2) await p.click('#warnBest'); await p.waitForTimeout(1800);
   // 3) 12 v 2 at a low count: plain basic strategy
   await deal(tens(10), [9, 1, 1, 6]);
   const p3 = await panel();
@@ -56,7 +58,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   // 4) insurance by the count
   await deal(twos(20), [9, 0, 6, 9]);
   const p4 = await panel();
-  check('insureHigh', p4.text === '◆ Take insurance', p4);
+  check('insureHigh', p4.text === '' && Number(p4.tc) >= 3, p4);
   await p.click('#actions button:text-is("No insurance")'); await p.waitForTimeout(600); const w4 = await warn();
   check('warnNoInsurance', /The true count is \+\d\. From \+3, insurance pays over time\./.test(w4 || ''), w4);
   if (w4) await p.click('#warnSheet button:has-text("No insurance")').catch(() => {});
