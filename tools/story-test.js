@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     await p.goto('file://' + dir + '/story-page.html'); await p.waitForTimeout(1200);
     const setup = (o) => p.evaluate(o => { const S = __bj.S; __bj.hideSheets();
       S.playPres = o.bet / 4; S.stash = o.stash || []; S.card = o.card || 0; S.shark = o.shark || 0; S.line = o.line || null; S.bankroll = o.chips; S.gifted = o.peak || 0; S.people = o.people || {};
-      __bj.history.length = 0; if (o.bet) for (let k = 0; k < o.hands; k++) __bj.history.push({ s: S.session, w: o.bet / o.hands, n: k === 3 ? o.best : 0, h: [] });
+      __bj.history.length = 0; if (o.bet) for (let k = 0; k < o.hands; k++) __bj.history.push({ s: S.session, w: o.bet / o.hands, n: k === 3 ? o.best : 0, h: [], d: [] });
       __bj.render(); __bj.openStuff(); }, o);
     const shots = [
       ['guppy', { bet: 0, hands: 0, chips: 1000 }],
@@ -25,28 +25,26 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     ];
     for (const [name, o] of shots) {
       await setup(o); await p.waitForTimeout(300);
-      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span, .life > button').length), first: document.querySelector('#stuffSheet .gtitle').textContent, credit: document.querySelector('#storyCredit').innerText.replace(/\n+/g, ' / '), last: [...document.querySelectorAll('#stuffSheet .gtitle')].pop().textContent, own: document.querySelector('#stuffNote').innerText,
+      const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span, .life > button').length), first: document.querySelector('#recordSheet .gtitle').textContent, hasCredit: !!document.querySelector('#storyCredit'), own: document.querySelector('#stuffNote').innerText,
         lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
-        overflow: document.querySelector('#stuffSheet .panel').scrollWidth > document.querySelector('#stuffSheet .panel').clientWidth, sw: [document.querySelector('#stuffSheet .panel').scrollWidth, document.querySelector('#stuffSheet .panel').clientWidth, ...[...document.querySelectorAll('#stuffSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#stuffSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
+        overflow: document.querySelector('#recordSheet .panel').scrollWidth > document.querySelector('#recordSheet .panel').clientWidth, sw: [document.querySelector('#recordSheet .panel').scrollWidth, document.querySelector('#recordSheet .panel').clientWidth, ...[...document.querySelectorAll('#recordSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#recordSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
       check(name + ' pictures only for ranks reached', got.pics.every((n, k) => n === (6 - k <= got.r ? 3 : 0)), JSON.stringify(got.pics));
       check(name + ' where you are comes first', got.first === 'Where you are', got.first);
-      check(name + ' credit comes last', got.last === 'Your credit', got.last);
-      if (name === 'guppy') check(name + ' no credit yet', /^Casino credit \/ None yet\. Buy a pair of designer sunglasses/.test(got.credit) && /The juice man \/ You owe[\s/]*\$0 \/ He’ll still lend[\s/]*\$1,000/.test(got.credit), got.credit);
-      if (name === 'swordfish') check(name + ' credit figures', /More casino credit \/ You owe[\s/]*\$4,000 \/ You can still borrow[\s/]*\$21,000 \/ Interest[\s/]*1\.5% a day/.test(got.credit) && /The juice man \/ You owe[\s/]*\$1,500 \/ He’ll still lend[\s/]*\$8,500/.test(got.credit), got.credit);
+      check(name + ' credit lives on the Credit screen, not here', !got.hasCredit, got.hasCredit);
       check(name + ' every rank shows its average bet', got.lad.length === 7 && got.lad.every(t => /average bet: \/ \$[\d,]+/.test(t)), got.lad.join(' | '));
       check(name + ' here mark', got.lad.filter(t => /◆ You are here/.test(t)).length === 1, got.lad.join(' | '));
       check(name + ' no sideways scroll', !got.overflow, W + ' ' + JSON.stringify(got.sw));
-      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.credit, '\n ', got.own, '\n  ' + got.lad.join('\n  '));
-        const el = await p.$('#stuffSheet .panel'); const h = await p.evaluate(() => document.querySelector('#stuffSheet .panel').scrollHeight);
+      if (W === 390) { console.log(name, 'rank', got.r, '\n ', got.own, '\n  ' + got.lad.join('\n  '));
+        const el = await p.$('#recordSheet .panel'); const h = await p.evaluate(() => document.querySelector('#recordSheet .panel').scrollHeight);
         await p.setViewportSize({ width: W, height: Math.min(h + 40, 4000) }); await p.waitForTimeout(200);
         await el.screenshot({ path: out + '/story-' + name + '.png' }); await p.setViewportSize({ width: W, height: 844 }); }
     }
     // opened to sell: starts at what you own
     await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(null, true); }); await p.waitForTimeout(200);
-    const seen = await p.evaluate(() => { const r = document.querySelector('#stuffSheet .panel').getBoundingClientRect(), g = document.querySelector('#stuffGt').getBoundingClientRect(), s = document.querySelector('#stuffSell').getBoundingClientRect(); return { g: g.top - r.top, s: r.bottom - s.bottom }; });
+    const seen = await p.evaluate(() => { const r = document.querySelector('#recordSheet .panel').getBoundingClientRect(), g = document.querySelector('#stuffGt').getBoundingClientRect(), s = document.querySelector('#stuffSell').getBoundingClientRect(); return { g: g.top - r.top, s: r.bottom - s.bottom }; });
     check('sell opens with what you own in view ' + W, seen.g >= 0 && seen.s >= 0, JSON.stringify(seen));
-    await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(150); await p.click('#storyBorrow'); await p.waitForTimeout(250);
-    check('borrow opens Loans ' + W, await p.isVisible('#cashSheet'), await p.isVisible('#cashSheet'));
+    await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); __bj.hideSheets(); }); await p.waitForTimeout(150); await p.click('#openCredit'); await p.waitForTimeout(250);
+    check('Credit opens Loans ' + W, await p.isVisible('#cashSheet') && /Borrowing/i.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
     if (W === 390) {
       // a picture on your rung opens the choices; picking a cheaper one comes back to Your story, living cheaper
       await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000 / 4; S.stash = []; S.card = 0; S.shark = 0; S.people = {}; S.choice = {}; S.bankroll = 5000; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
@@ -55,7 +53,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
       await p.click('#storyLadder li.here .life button >> nth=0'); await p.waitForTimeout(800);
       check('choice opens', await p.isVisible('#fenceSheet') && /Your room/.test(await p.textContent('#fenceH')), await p.textContent('#fenceH'));
       await p.click('#fenceText .opt button >> nth=0'); await p.waitForTimeout(500);
-      check('choice returns to story', await p.isVisible('#stuffSheet'), await p.isVisible('#stuffSheet'));
+      check('choice returns to story', await p.isVisible('#recordSheet'), await p.isVisible('#recordSheet'));
       check('living cheaper now', await p.evaluate(() => __bj.S.choice && __bj.S.choice.room != null), await p.evaluate(() => JSON.stringify(__bj.S.choice)));
       // the day's cost opens the whole bill
       await p.click('#storyDay'); await p.waitForTimeout(400);
@@ -64,10 +62,12 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
       await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000; S.people = { candy: true }; S.settings.rules.host = true; S.gone = {}; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
       await p.click('#storyPeople button'); await p.waitForTimeout(900);
       await p.click('#fenceSheet button:has-text("Send home")'); await p.waitForTimeout(500);
-      check('send home returns to story', await p.isVisible('#stuffSheet'), await p.isVisible('#stuffSheet'));
+      check('send home returns to story', await p.isVisible('#recordSheet'), await p.isVisible('#recordSheet'));
       check('offers bring back', /sent home/.test(await p.innerText('#storyPeople')), await p.innerText('#storyPeople'));
     }
-    check('button says Story', (await p.textContent('#openStuff')) === 'Story', await p.textContent('#openStuff'));
+    check('no Story button, Credit and menu instead', !(await p.$('#openStuff')) && (await p.textContent('#openCredit')) === 'Credit' && !!(await p.$('#openMenu')), '');
+    await p.evaluate(() => __bj.hideSheets()); await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(300);
+    check('Record opens with the story at its top ' + W, await p.isVisible('#storyCash') && await p.isVisible('#storyLadder'), '');
     check('no errors ' + W, !errs.length, errs.join('; '));
     await ctx.close();
   }

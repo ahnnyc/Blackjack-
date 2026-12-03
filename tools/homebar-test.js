@@ -22,7 +22,7 @@ fs.writeFileSync(out + '.html', fs.readFileSync(src, 'utf8')
     res[name] = await p.evaluate(() => {
       const r = s => document.querySelector(s).getBoundingClientRect();
       const low = Math.max(...[...document.querySelectorAll('#actions button')].map(b => b.getBoundingClientRect().bottom));
-      return { homeBarMargin: getComputedStyle(document.querySelector('#ctl')).paddingBottom, topButtons: Math.round(r('#openRules').top),
+      return { homeBarMargin: getComputedStyle(document.querySelector('#ctl')).paddingBottom, topButtons: Math.round(r('#openMenu').top),
         lowestButton: Math.round(low), visibleBottom: innerHeight, cutOff: low > innerHeight, scrolls: document.scrollingElement.scrollHeight > innerHeight };
     });
     await p.screenshot({ path: out + '-' + h + '.png' });

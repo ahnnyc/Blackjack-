@@ -177,8 +177,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #bank{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding-top:5px}   /* room for fins and spouts above the badge */   /* rank and chips on top, centered; progress, up/down and debt under them */
 #bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
 #bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
-@media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
-@media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
+@media (max-width:599px){ #top{gap:6px} #top .topbtn, #top #countBtn{padding:0 12px} }   /* three buttons now, so the words stay at 16px */
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
    next rank fish is on the right"): this rank, a track that fills from it, the next rank. The share is said in words
@@ -471,33 +470,34 @@ body.still #banner.pop{animation:none}
 #storyCredit .stmt > div + div{border-top:1px solid var(--line)}
 #storyCredit .stmt .v{font-weight:700;text-align:right}
 /* Your story, tightened (Mike, 2026-11-30: "tighten all the spacing up so that the screen isn't long") */
-#stuffSheet .panel{gap:10px;padding-top:12px}
-#stuffSheet .gtitle{margin:6px 0 0}
+#storyPart{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.menubtn{min-height:56px;font-size:20px;font-weight:700}
+#storyPart .gtitle{margin:6px 0 0}
 .cash-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3)}
 .cash-top span{font-size:18px;font-weight:600}
 .cash-top b{font-size:28px;color:var(--gold)}
-#stuffSheet .ladder{row-gap:6px}
-#stuffSheet .ladder li{padding:6px 10px;row-gap:2px}
-#stuffSheet .ladder .bet{font-size:21px}
-#stuffSheet .ladder .lt{flex-direction:row-reverse;flex-wrap:wrap-reverse;align-items:baseline;justify-content:flex-start;column-gap:10px}
-#stuffSheet .ladder .life{margin-top:0}
-#stuffSheet .ladder .life i{font-size:28px;height:36px}
-#stuffSheet .ladder .life i svg{width:auto;height:32px;max-width:100%}
-#stuffSheet .ladder .life > span{line-height:1.15}
+#storyPart .ladder{row-gap:6px}
+#storyPart .ladder li{padding:6px 10px;row-gap:2px}
+#storyPart .ladder .bet{font-size:21px}
+#storyPart .ladder .lt{flex-direction:row-reverse;flex-wrap:wrap-reverse;align-items:baseline;justify-content:flex-start;column-gap:10px}
+#storyPart .ladder .life{margin-top:0}
+#storyPart .ladder .life i{font-size:28px;height:36px}
+#storyPart .ladder .life i svg{width:auto;height:32px;max-width:100%}
+#storyPart .ladder .life > span{line-height:1.15}
 #stuffCard{width:100%;aspect-ratio:auto;display:grid;grid-template-columns:64px 1fr;column-gap:12px;row-gap:0;align-items:center;text-align:left;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.4);border-width:2px}
 #stuffCard .tag{display:none}
 #stuffCard .art{grid-row:1 / span 4;font-size:52px;text-align:center}
 #stuffCard .nm{font-size:19px}
 #stuffCard .pd{font-size:17px}
 #stuffCard.empty{display:block}
-#stuffSheet #stuffNav{height:46px}
-#stuffSheet .btn{min-height:46px}
-#stuffSheet .daycost{display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:18px}
+#storyPart #stuffNav{height:46px}
+#storyPart .btn{min-height:46px}
+#storyPart .daycost{display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:18px}
 #storyPeople{display:flex;flex-direction:column;gap:8px}
 #storyPeople:empty{display:none}
 #storyPeople .btn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;font-size:18px;text-align:left}
-#stuffSheet .ladder .life button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.15;border-radius:10px;padding:2px 2px 4px;border:1.5px dashed var(--gold)}
-#stuffSheet .ladder .tapnote{grid-column:1 / -1;font-size:16px;color:var(--muted);text-align:center}
+#storyPart .ladder .life button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.15;border-radius:10px;padding:2px 2px 4px;border:1.5px dashed var(--gold)}
+#storyPart .ladder .tapnote{grid-column:1 / -1;font-size:16px;color:var(--muted);text-align:center}
 #storyCredit{gap:8px}
 #storyCredit h3{margin:0 0 4px}
 #storyCredit .stmt{padding:2px 12px}
@@ -546,10 +546,9 @@ body.still .card.flip{animation:none}
 <div id="app">
   <header id="top">
     <button id="countBtn" type="button" aria-expanded="false" aria-controls="countBox">Count</button>
-    <button class="topbtn" id="openStuff" type="button">Story</button>
+    <button class="topbtn" id="openCredit" type="button">Credit</button>
     <div id="topgap"></div>
-    <button class="topbtn" id="openRules" type="button">Rules</button>
-    <button class="topbtn" id="openRecord" type="button">Record</button>
+    <button class="topbtn" id="openMenu" type="button" aria-label="Menu" aria-haspopup="dialog"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 2h20M2 9h20M2 16h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </header>
 
   <main id="table">
@@ -610,6 +609,19 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="recordSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="recordH">
     <div class="phead"><h2 id="recordH">Your record</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div id="storyPart">
+    <div class="cash-top"><span>Your cash</span><b class="num" id="storyCash"></b></div>
+    <div class="gtitle">Where you are</div>
+    <p class="note">The average bet expected at each rank:</p>
+    <ol class="ladder num" id="storyLadder" aria-label="The ranks, from the top"></ol>
+    <button class="btn daycost num" type="button" id="storyDay"></button>
+    <div class="gtitle" id="stuffGt">What you own</div>
+    <p class="note num" id="stuffNote"></p>
+    <div id="stuffStage"><div class="scard" id="stuffCard" aria-live="polite"></div></div>
+    <div class="row" id="stuffNav"><button class="btn" type="button" id="stuffPrev" aria-label="Previous">‹ Prev</button><span class="num" id="stuffPos"></span><button class="btn" type="button" id="stuffNext" aria-label="Next">Next ›</button></div>
+    <button class="btn" type="button" id="stuffSell">Sell</button>
+    <div id="storyPeople"></div>
+    </div>
     <div class="gtitle">Current roll: up or down</div>
     <p class="readout num" id="chartRead1"></p>
     <div class="chart" id="chart1"></div>
@@ -636,12 +648,29 @@ body.still .card.flip{animation:none}
   </div>
 </div>
 
+<div class="sheet" id="menuSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuH">
+    <div class="phead"><h2 id="menuH">Menu</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <button class="btn menubtn" type="button" id="openRules">Rules</button>
+    <button class="btn menubtn" type="button" id="openRecord">Record</button>
+    <button class="btn menubtn" type="button" id="openSettings">Settings</button>
+  </div>
+</div>
+
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settingsH">
+    <div class="phead"><h2 id="settingsH">Settings</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <p class="note" id="settingsNote">Changes take effect on the next hand.</p>
+    <div class="group" id="settingsList"></div>
+  </div>
+</div>
+
 <div class="sheet" id="warnSheet" hidden>
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="warnH" aria-describedby="warnText">
     <div class="phead"><h2 id="warnH">Are you sure?</h2></div>
     <p id="warnText"></p>
     <div class="row"><button class="btn" type="button" id="warnGo">Do it anyway</button><button class="btn primary" type="button" id="warnBest"></button></div>
-    <p class="note">Turn these warnings off in Rules, under Help.</p>
+    <p class="note">Turn these warnings off in Settings, under Help.</p>
   </div>
 </div>
 
@@ -651,7 +680,7 @@ body.still .card.flip{animation:none}
     <p class="note num" id="cashNow"></p>
     <div class="gtitle" id="expTop">Each day</div>
     <div class="exp" id="expList"></div>
-    <div class="gtitle">Borrowing</div>
+    <div class="gtitle" id="borrowH">Borrowing</div>
     <div class="gtitle" id="cardH">Credit</div>
     <p class="note num" id="cardNote"></p>
     <div class="exp ledger" id="cardLedger" hidden></div>
@@ -700,25 +729,6 @@ body.still .card.flip{animation:none}
   </div>
 </div>
 
-<div class="sheet" id="stuffSheet" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="stuffH">
-    <div class="phead"><h2 id="stuffH">Your story</h2><button class="topbtn" type="button" data-close>Done</button></div>
-    <div class="cash-top"><span>Your cash</span><b class="num" id="storyCash"></b></div>
-    <div class="gtitle">Where you are</div>
-    <p class="note">The average bet expected at each rank:</p>
-    <ol class="ladder num" id="storyLadder" aria-label="The ranks, from the top"></ol>
-    <button class="btn daycost num" type="button" id="storyDay"></button>
-    <div class="gtitle" id="stuffGt">What you own</div>
-    <p class="note num" id="stuffNote"></p>
-    <div id="stuffStage"><div class="scard" id="stuffCard" aria-live="polite"></div></div>
-    <div class="row" id="stuffNav"><button class="btn" type="button" id="stuffPrev" aria-label="Previous">‹ Prev</button><span class="num" id="stuffPos"></span><button class="btn" type="button" id="stuffNext" aria-label="Next">Next ›</button></div>
-    <button class="btn" type="button" id="stuffSell">Sell</button>
-    <div id="storyPeople"></div>
-    <div class="gtitle">Your credit</div>
-    <div id="storyCredit"></div>
-    <button class="btn" type="button" id="storyBorrow">Borrow or pay back</button>
-  </div>
-</div>
 
 <div class="sheet" id="bankSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bankH">
@@ -3020,6 +3030,7 @@ function renderControls(){
 }
 
 /* ---------- rules sheet ---------- */
+const SETTINGS_GROUPS = ['Help', 'Display', 'Extras'];
 function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
@@ -3027,9 +3038,11 @@ function renderRules(){
   $('tableNote').textContent = 'You’re at the ' + deckTable(d) + ': bets ' + money(minBet()) + ' to ' + money(maxBet()) + '.';
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
-  const list = $('ruleList'); list.replaceChildren();
+  $('settingsNote').textContent = $('rulesNote').textContent;
+  $('ruleList').replaceChildren(); $('settingsList').replaceChildren();
   let g = '';
   RULES.forEach(r => {
+    const list = SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
     if (r.g !== g){ g = r.g; const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g; list.append(t); }
     const rowEl = document.createElement('div'); rowEl.className = 'rule';
     const t = document.createElement('div'); t.className = 't';
@@ -3445,7 +3458,7 @@ function borrow(who){
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
   hideSheets(); render();
-  showMove(before, $('openStuff'), $('bankAmt'));
+  showMove(before, $('openCredit'), $('bankAmt'));
   say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + (fee > 0 ? ', plus a ' + money(fee) + ' fee.' : '. Due ' + markerDueText() + '.') : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table, and move you up to the best table they cover
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
@@ -3468,7 +3481,7 @@ function payBack(who){
   const before = moneyMove(-amt, who + 'pay');
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
-  showMove(before, $('bankAmt'), $('openStuff'));
+  showMove(before, $('bankAmt'), $('openCredit'));
   say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.'));
   if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
@@ -3521,7 +3534,7 @@ function sharkRescueTake(extra, card){
   if (debt){ moneyMove(-debt, 'cardpay'); S.card = 0; markerClock(); }
   S.sharkNext = handsThisGame() + SHARK_EVERY;
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-  if (extra) showMove(b0, $('openStuff'), $('bankAmt'));
+  if (extra) showMove(b0, $('openCredit'), $('bankAmt'));
   brokeAfterHand(true);   // still short after covering his cut: the usual choices
 }
 function debtsAfterHand(){
@@ -3534,7 +3547,7 @@ function debtsAfterHand(){
     if (S.bankroll >= cut){
       const before = moneyMove(-cut, 'vig');
       S.sharkNext = n + SHARK_EVERY;
-      render(); showMove(before, $('bankAmt'), $('openStuff'));
+      render(); showMove(before, $('bankAmt'), $('openCredit'));
       const owed = S.shark, rate = sharkRate();
       queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
     } else if (!sharkCutOff()){
@@ -4037,7 +4050,7 @@ function markerCash(day){
   const owed = S.card;
   if (S.bankroll >= owed){
     const before = moneyMove(-owed, 'cardcash'); S.card = 0; markerClock();
-    render(); showMove(before, $('bankAmt'), $('openStuff'));
+    render(); showMove(before, $('bankAmt'), $('openCredit'));
     queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'Your marker came due. The casino cashed it: <b>' + money(owed) + '</b> taken from your chips. You owe nothing on it now.', [okBtn()]); });
     return;
   }
@@ -4063,7 +4076,7 @@ function markerCollect(day){
   if (back > 0) moneyMove(back, 'cardback');
   S.card = Math.max(0, cents(left - got));
   if (!(S.card > 0)){ S.card = 0; markerClock(); }
-  touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openStuff'));
+  touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openCredit'));
   const lines = [];
   if (chips > 0) lines.push('Your chips: ' + money(chips) + '.');
   if (took.length) lines.push('Your things, at half what you paid: ' + esc(andList(took.map(x => x.item))) + ' (' + money(got) + ').');
@@ -4164,7 +4177,7 @@ function sponsorDay(day){
   guyOffer = false;
   if (d.below || livingBelow().length){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsorlive', what: L.sponsor, amt: pay });
-    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap Story to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap your rank to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   if (good){
@@ -4173,7 +4186,7 @@ function sponsorDay(day){
     fenceSheet('Your sponsor', '🤝', 'You made the right move on ' + Math.round(share * 100) + '% of your hands today. Your sponsor, ' + esc(L.sponsor) + ', pays <b>' + money(pay) + '</b>: ' + pct(SPONSOR_SHARE) + ' of today’s ' + money(d.bills) + ' in bills.', [btn('OK', () => hideSheets(), { primary:true })]);
   } else {
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsor', what: L.sponsor, amt: pay });
-    fenceSheet('Your sponsor', '🤝', 'You made the right move on ' + Math.round(share * 100) + '% of your hands today. Your sponsor, ' + esc(L.sponsor) + ', pays only at ' + pct(SPONSOR_GOOD) + ' or better, so nothing today (' + money(pay) + ' missed). The “Are you sure?” warnings in Rules show the right move.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet('Your sponsor', '🤝', 'You made the right move on ' + Math.round(share * 100) + '% of your hands today. Your sponsor, ' + esc(L.sponsor) + ', pays only at ' + pct(SPONSOR_GOOD) + ' or better, so nothing today (' + money(pay) + ' missed). The “Are you sure?” warnings in Settings show the right move.', [btn('OK', () => hideSheets(), { primary:true })]);
   }
 }
 
@@ -4397,7 +4410,7 @@ function fenceBuy(o){
   stashList().push(x);
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
-  flyChips($('bankAmt'), $('openStuff'), o.price, { fade: true });
+  flyChips($('bankAmt'), $('openMenu'), o.price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   cardFly(x);
   say('You bought ' + o.name + ' for ' + money(o.price) + '.');
@@ -4433,7 +4446,7 @@ function fenceSell(x){
   list.splice(i, 1);
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
   hideSheets(); render();
-  showMove(before, $('openStuff'), $('bankAmt'));
+  showMove(before, $('openMenu'), $('bankAmt'));
   say('Sold ' + x.item + ' for ' + money(x.offer) + '.'); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
@@ -4447,7 +4460,7 @@ function fillCard(el, x){
   el.classList.toggle('empty', !x);
   if (!x){
     const p = document.createElement('div'); p.className = 'wh';
-    p.textContent = rules().fence ? 'Nothing yet. Offers come between hands.' : 'Nothing. Offers are switched off in Rules.';
+    p.textContent = rules().fence ? 'Nothing yet. Offers come between hands.' : 'Nothing. Offers are switched off in Settings.';
     p.style.color = 'var(--text)'; el.append(p); return;
   }
   const mk = (c, t) => { const d = document.createElement('div'); d.className = c; d.textContent = t; el.append(d); return d; };
@@ -4458,16 +4471,18 @@ function fillCard(el, x){
   mk('sd num', 'Counts toward your rank');
   mk('wh', 'Bought ' + new Date(x.t).toLocaleDateString(undefined, { month:'short', day:'numeric' }) + (x.hand ? ', hand ' + x.hand : ''));
 }
+// Your story is the top of Record (Mike, 2026-12-03: "Hide the story button ... Fold the story into the record"); the
+// rank under your chips and every "sell stuff" still open it here, at what you own when there is something to sell.
 function openStuff(x, toStuff){
   hideSheets();
   const list = stuffOrder();
   if (x){ const i = list.indexOf(x); if (i >= 0) stuffAt = i; }
   stuffAt = Math.max(0, Math.min(stuffAt, list.length - 1));
   renderStory(); renderStuff();
-  $('stuffSheet').hidden = false;
-  const panel = $('stuffSheet').querySelector('.panel');
+  logShown = 50; showHist(false); $('recordSheet').hidden = false; renderRecord();
+  const panel = $('recordSheet').querySelector('.panel');
   panel.scrollTop = 0;
-  if (x || toStuff) panel.scrollTop = $('stuffGt').offsetTop - panel.offsetTop - 8;   // opened to sell: start at what you own
+  if (x || toStuff) panel.scrollTop = $('stuffGt').offsetTop - panel.offsetTop - 8;
 }
 // Your story (Mike, 2026-11-30): where you are (the ladder with the average bet each rank expects and, for ranks you
 // have reached, how they live), then what you own. Mike, same day: "way too much copy... the most important detail is the average bet that's
@@ -4510,7 +4525,8 @@ function renderStory(){
 // Your credit, at the foot of Your story (Mike, 2026-11-30: "add the credit information at the bottom"): the casino's
 // line and the juice man, each as what you owe, what's left to borrow and the rate, the same figures as the Loans screen.
 function renderStoryCredit(){
-  const box = $('storyCredit'); box.replaceChildren();
+  const box = $('storyCredit'); if (!box) return;   // the credit part moved to the Credit screen (2026-12-03)
+  box.replaceChildren();
   const part = (title, rows, note) => {
     const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = title; d.append(h);
     if (rows){ const g = document.createElement('div'); g.className = 'stmt num';
@@ -4530,14 +4546,14 @@ function renderStoryCredit(){
     part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
   }
   part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'He’s cut you off: no more loans.' : '');
-  $('storyBorrow').hidden = !!S.dead;
+  if ($('storyBorrow')) $('storyBorrow').hidden = !!S.dead;
 }
 function renderStuff(){
   const list = stuffOrder(), x = list[stuffAt];
   const cost = list.reduce((a, y) => a + y.paid, 0);
   const pp = people(), with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
   $('stuffNote').textContent = list.length ? 'All of it counts toward your rank.'
-    : (rules().fence ? 'Nothing yet. What you buy from the casino’s shops lands here.' : 'Nothing. Offers are switched off in Rules.');
+    : (rules().fence ? 'Nothing yet. What you buy from the casino’s shops lands here.' : 'Nothing. Offers are switched off in Settings.');
   $('stuffStage').hidden = $('stuffNav').hidden = !list.length;
   fillCard($('stuffCard'), x);
   $('stuffCard').setAttribute('aria-label', x ? itemName(x) + ', paid ' + money(x.paid) : 'No stuff yet');
@@ -4560,7 +4576,7 @@ function cardFly(x){
   const el = document.createElement('div'); el.className = 'scard fly'; fillCard(el, x); el.setAttribute('aria-hidden', 'true');
   document.body.append(el);
   const w = 150, h = 210, cx = innerWidth / 2 - w / 2, cy = innerHeight * 0.42 - h / 2;
-  const t = $('openStuff').getBoundingClientRect();
+  const t = $('openMenu').getBoundingClientRect();
   el.style.left = cx + 'px'; el.style.top = cy + 'px';
   const dx = t.left + t.width / 2 - (cx + w / 2), dy = t.top + t.height / 2 - (cy + h / 2);
   el.animate([
@@ -4745,7 +4761,10 @@ $('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubb
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
 function showHist(on){ $('histBox').hidden = !on; $('histBtn').setAttribute('aria-expanded', String(on)); $('histBtn').textContent = on ? 'Hide Hands Played History' : 'Hands Played History'; }
 $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
-$('openRecord').addEventListener('click', () => { hideSheets(); logShown = 50; showHist(false); $('recordSheet').hidden = false; renderRecord(); });
+$('openRecord').addEventListener('click', () => openStuff());
+$('openMenu').addEventListener('click', () => { hideSheets(); $('menuSheet').hidden = false; });
+$('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
+$('openCredit').addEventListener('click', () => openCashier('borrowH'));   // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
 const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet' || s.id === 'warnSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
@@ -4763,8 +4782,6 @@ $('deadStart').addEventListener('click', () => newGame(true));
   $(w + 'Borrow').addEventListener('click', () => borrow(w));
   $(w + 'Pay').addEventListener('click', () => payBack(w));
 });
-$('openStuff').addEventListener('click', () => openStuff());
-$('storyBorrow').addEventListener('click', () => openCashier(S.line ? 'cardH' : 'sharkH'));
 $('storyDay').addEventListener('click', () => openCashier('expTop'));
 $('limits').addEventListener('click', openTables);
 $('shoeBox').addEventListener('click', openTables);

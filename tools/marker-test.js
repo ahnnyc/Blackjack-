@@ -90,9 +90,8 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('collectedState', JSON.stringify(await st()) === JSON.stringify({ card: 14950, chips: 0, due: 16, late: 17, stop: true, stash: [] }), await st());
   const led4 = await ledger();
   check('ledgerStopped', led4.includes('Credit stopped until paid in full') && led4.includes('Paid back −$25,000'.replace('25,000', '50,050')), led4);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.renderStoryCredit(); }); await p.waitForTimeout(200);
-  const story = (await p.innerText('#storyCredit')).replace(/\s+/g, ' ');
-  check('storySaysOverdue', /You can still borrow ?Stopped/.test(story) && /Due ?Overdue/.test(story) && !/Interest/.test(story), story);
+  // the Credit screen (it replaced Your story's credit part, 2026-12-03) says the borrowing has stopped
+  check('creditSaysStopped', led4.includes('Left to borrow Stopped'), led4);
   // paying it all back opens the credit again
   await p.evaluate(() => { __bj.S.bankroll = 20000; });
   await payBack(14950);

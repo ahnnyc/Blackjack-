@@ -10,7 +10,8 @@ const src = process.argv[2], out = process.argv[3];
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); await p.goto('file://' + out + '.html');
     await p.click('#bankStart');
-    for (const id of ['#openRecord', '#openRules', '#openCashier']) {
+    for (const id of ['#openRecord', '#openRules', '#openSettings', '#openCredit']) {
+      if (id !== '#openCredit') await p.click('#openMenu');
       await p.click(id); await p.waitForTimeout(500);
       const m = await p.evaluate(() => { const s = [...document.querySelectorAll('.sheet')].find(x => !x.hidden); const pn = s.querySelector('.panel').getBoundingClientRect(); const d = s.querySelector('[data-close]'); return { panelTop: Math.round(pn.top), doneTop: d ? Math.round(d.getBoundingClientRect().top) : null }; });
       res.push({ size: w + 'x' + h, screen: id.slice(5), ...m, clear: m.panelTop >= top + 44 });

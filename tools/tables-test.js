@@ -60,6 +60,6 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.click('#tablesList .trow:nth-child(3) button'); await p.waitForTimeout(200);
   out.movedUpByHand = await look();
   // 6) Rules sheet
-  await p.click('#openRules'); await p.waitForTimeout(200); out.rulesTable = await p.textContent('#tableNote'); await shot('rules');
+  await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(200); out.rulesTable = await p.textContent('#tableNote'); await shot('rules');
   out.errors = errs;
   console.log(JSON.stringify(out, null, 1)); await b.close(); })();

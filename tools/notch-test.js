@@ -24,7 +24,7 @@ const TOP = Number(process.env.TOP || 59), BOTTOM = Number(process.env.BOTTOM ||
       const r = s => document.querySelector(s).getBoundingClientRect();
       const se = document.scrollingElement;
       return { scrolledDown: se.scrollTop, pageTaller: se.scrollHeight > innerHeight,
-        topButtons: Math.round(r('#openRules').top), lowestButton: Math.round(Math.max(...[...document.querySelectorAll('#actions button')].map(b => b.getBoundingClientRect().bottom))), screen: innerHeight };
+        topButtons: Math.round(r('#openMenu').top), lowestButton: Math.round(Math.max(...[...document.querySelectorAll('#actions button')].map(b => b.getBoundingClientRect().bottom))), screen: innerHeight };
     });
     m.topClear = m.topButtons >= TOP; m.bottomClear = m.lowestButton <= m.screen - BOTTOM;
     results.push({ size: w + 'x' + h, ...m });

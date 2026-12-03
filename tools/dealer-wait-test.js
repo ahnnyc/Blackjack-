@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/wait-page.html', '<!doctype html><html><head><meta char
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.settings.rules.motion = false; __bj.render(); });
   const shown = () => p.evaluate(() => !document.getElementById('dealerSay').hidden);
   await p.evaluate(() => __bj.dealerSay('Nice watch. Knockoff?'));   // about 3.6 seconds
-  await p.click('#openRules'); await p.waitForTimeout(6000);
+  await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(6000);
   const duringPopup = await shown();
   await p.click('#rulesSheet [data-close]'); await p.waitForTimeout(1500);
   const afterClose = await shown();
