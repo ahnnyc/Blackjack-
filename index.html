@@ -391,8 +391,8 @@ body.still #banner.pop{animation:none}
 #clearChip{width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);flex:none;padding:0;
   border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
 #clearChip:disabled{opacity:.45;border-style:dashed;cursor:default}
-#actions .row.betrow{justify-content:flex-end}   /* Rebet and Deal together on the right (Mike, 2026-12-03: "move both to the right") */
-#actions .row.betrow > button{flex:0 0 auto;min-width:calc((100% - 16px) / 3);padding:0 14px}
+#actions .row.betrow{justify-content:center}   /* the one button, centred (Mike, 2026-12-03: "center the button") */
+#actions .row.betrow > button{flex:0 0 calc((100% - 8px) / 2)}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}
@@ -3024,9 +3024,11 @@ function renderControls(){
       });
       a.append(chips);
       const canRe = S.lastBet >= minBet() && !S.bet && Math.min(S.lastBet, maxBet()) <= S.bankroll;
-      const r2 = row(
-        btn(S.lastBet ? 'Rebet ' + money(Math.min(S.lastBet, maxBet())) : 'Rebet', rebet, { disabled: !canRe }),
-        btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+      // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
+      // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
+      const r2 = row(S.bet || !canRe
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
       ); r2.classList.add('betrow'); a.append(r2);
     }
   }
