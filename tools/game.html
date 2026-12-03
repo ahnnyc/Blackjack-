@@ -2538,7 +2538,7 @@ function renderCount(){
   box.hidden = !countOpen;
   if (!countOpen) return;
   const c = counts();
-  $('tcV').textContent = signedNum(c.tc);   // the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
+  $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the tips use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
   // what to bet by the count, from your usual bet (Mike, 2026-11-30: "alert the player to thresholds"; then "Instead of
   // always showing the bet, when the count is significant flash the new bet recommendation"). Shown only between hands:
   // at a true count of +2 or more it flashes the bet; when the count falls back it flashes your usual bet once, then hides.
