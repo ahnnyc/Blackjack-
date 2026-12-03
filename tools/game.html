@@ -381,7 +381,7 @@ body.still #banner.pop{animation:none}
 }
 .chip:disabled{opacity:.35;cursor:default}
 #clearChip{width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);flex:none;padding:0;
-  border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:16px;font-weight:500;letter-spacing:-.6px}
+  border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
 #clearChip:disabled{opacity:.45;border-style:dashed;cursor:default}
 #actions .row.betrow{justify-content:center}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
@@ -2990,7 +2990,8 @@ function renderControls(){
       // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
       // clear button to the row of the chips. make it a transparent square the size of the chip. make it on the left of
       // the chips. make the rebet and deal buttons centered at bottom")
-      { const cl = document.createElement('button'); cl.type = 'button'; cl.id = 'clearChip'; cl.textContent = 'Clear';
+      { const cl = document.createElement('button'); cl.type = 'button'; cl.id = 'clearChip'; cl.textContent = '✕';   // an X, not the word (Mike, 2026-12-03: "instead of clear can you use another word or symbol ... an ex?")
+       
         cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet; cl.addEventListener('click', clearBet); chips.append(cl); }
       if (tbl().chips.length >= 5) chips.classList.add('crowd');
       tbl().chips.forEach(v => {
