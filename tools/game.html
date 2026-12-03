@@ -180,6 +180,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @media (max-width:599px){ #top{gap:4px} #top .topbtn, #top #countBtn{padding:0 7px;font-size:15px} }
 @media (max-width:359px){ #top{gap:3px} #top .topbtn, #top #countBtn{padding:0 5px;font-size:14px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
+/* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
+   next rank fish is on the right"): this rank's fish, a track that fills from it, the next rank's fish. The share is
+   said in words above a marker at the fill's end, so it never rests on colour. */
+#levelPct.rankbar{display:flex;align-items:center;gap:6px;width:min(calc(100vw - 16px),360px);justify-content:center}
+#levelPct.rankbar.top #rbMid, #levelPct.rankbar.top #rbTo{display:none}
+#levelBtn.fishbtn.rb-f{padding:4px 0}   /* your rank's fish starts the bar and opens Your story, as the big one above the chips did */
+.rankbar .rb-f{flex:none}
+.rankbar .rb-mid{flex:1;min-width:48px;max-width:170px;position:relative;height:28px}
+.rankbar .rb-n{position:absolute;top:0;transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
+.rankbar .rb-t{position:absolute;left:0;right:0;bottom:3px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.rankbar .rb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gold);transition:width .6s ease}
+.rankbar .rb-k{position:absolute;bottom:-1px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2.5px solid #1b1b1b;box-sizing:border-box;transition:left .6s ease}
+body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #levelBtn.fishbtn{background:none;border:0;border-radius:0;padding:0;min-height:0;line-height:0}
 .fishbtn svg, .fishsvg svg{display:block}
 .fishsvg{display:inline-block;line-height:0}
@@ -589,7 +602,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f fishsvg" id="rbTo" aria-hidden="true"></span></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1181,6 +1194,18 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
 function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
+}
+// The bar under your chips: this rank's fish on the left, the next one's on the right, filled as far as you have come.
+// The number sits over the marker but never past either end of the track.
+function rankBar(li, nx){
+  const el = $('levelPct'), k = li + '>' + (li + 1);
+  if (el.dataset.k !== k || !fishCache[li + ':0.75']){ $('levelBtn').className = 'rb-f fishbtn fl' + li; $('levelBtn').innerHTML = fishSVG(li, 0.75);
+    if (nx){ $('rbTo').className = 'rb-f fishsvg fl' + (li + 1); $('rbTo').innerHTML = fishSVG(li + 1, 0.75); } el.dataset.k = k; }
+  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the fish stands alone
+  if (!nx) return;
+  const pc = rankPct(); el.dataset.pc = pc;
+  $('rbFill').style.width = pc + '%'; $('rbK').style.left = pc + '%';
+  $('rbN').textContent = pc + '%'; $('rbN').style.left = 'clamp(1.3em, ' + pc + '%, calc(100% - 1.3em))';
 }
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
@@ -2802,8 +2827,8 @@ function checkLevel(){
 }
 function render(){
   applyMotion();
-  { const li = levelOf(prestige()), nx = LEVELS[li + 1]; if ($('levelBtn').dataset.fish !== String(li) || !$('levelBtn').firstChild || !fishCache[li + ':1']){ $('levelBtn').innerHTML = fishSVG(li, 1); $('levelBtn').dataset.fish = li; } $('levelBtn').className = 'fishbtn fl' + li;
-    $('levelPct').textContent = nx ? rankPct() + '% to ' + nx.name : ''; $('levelBtn').setAttribute('aria-label', 'Rank: ' + LEVELS[li].name + (nx ? ', ' + rankStand() : '')); }
+  { const li = levelOf(prestige()), nx = LEVELS[li + 1];
+    rankBar(li, nx); $('levelBtn').setAttribute('aria-label', 'Rank: ' + LEVELS[li].name + (nx ? ', ' + rankStand() : '')); }
   checkLevel();
   const root = document.documentElement; for (let i = 0; i < 4; i++) root.classList.toggle('t' + i, i === tableNo());
   if (S.round && !R) R = S.round;
