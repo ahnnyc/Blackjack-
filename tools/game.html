@@ -248,14 +248,23 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
-#countBox #decksV{color:var(--muted)}
-#countBox .cguide[hidden]{display:none}
-#countBox .cbreak{flex-basis:100%;height:0}   /* the bet suggestion starts its own line */
-#countBox .cguide{flex-basis:100%;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
-#countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:4px auto 0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);}
-#countBox .cguide.flash{animation:cguide .7s ease-in-out 4}
-@keyframes cguide{50%{box-shadow:0 0 0 5px rgba(228,197,126,.45);background:rgba(228,197,126,.18)}}
-body.still #countBox .cguide{animation:none}
+#countBox{align-items:center}
+/* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
+   bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
+   COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 2px 30px}
+#countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
+#countBox .cbar-track{position:relative;flex:1;height:18px;border-radius:9px;border:1.5px solid var(--gold);
+  background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
+#countBox .cbar-mid{position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text)}
+#countBox .cbar-knob{position:absolute;top:-8px;width:14px;height:30px;margin-left:-7px;border-radius:7px;background:#f5f2e9;
+  border:2.5px solid #000;box-shadow:0 0 0 1.5px #f5f2e9;left:50%;transition:left .35s ease-out}
+body.still #countBox .cbar-knob{transition:none}
+/* small count numbers under the bar (Mike, 2026-12-03: "add in small letters plus and minus counts so the player has an idea
+   of the count"): the two ends, halfway each side, and 0, with a short tick on the bar at each */
+#countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
+#countBox .cbar-scale span{position:absolute;top:6px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
+#countBox .cbar-scale i{position:absolute;top:-9px;width:1.5px;height:7px;margin-left:-.75px;background:var(--text);opacity:.8}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -371,6 +380,11 @@ body.still #banner.pop{animation:none}
   display:grid;place-items:center;padding:0;text-shadow:0 1px 1px rgba(0,0,0,.6)
 }
 .chip:disabled{opacity:.35;cursor:default}
+#clearChip{width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);flex:none;padding:0;
+  border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
+#clearChip:disabled{opacity:.45;border-style:dashed;cursor:default}
+#actions .row.betrow{justify-content:center}
+#chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}
 .chip.long{font-size:14px} .stack i.long{font-size:12px}
@@ -576,7 +590,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
-    <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span><span class="cbreak" aria-hidden="true"></span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span></div>
+    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
   </footer>
@@ -1350,7 +1364,7 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const r = S.recent || (S.recent = []); r.push(bet); if (r.length > 10) r.shift(); if (!countBetGuide(counts().tc).up) countHigh = false; }   // your usual bet, for the count's suggestion
+  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
@@ -2532,30 +2546,18 @@ function renderCount(){
   box.hidden = !countOpen;
   if (!countOpen) return;
   const c = counts();
-  $('rcV').textContent = signedNum(c.rc);
-  $('tcV').textContent = signedNum(c.tc);
-  const d = Math.round(c.decks * 10) / 10;
-  $('decksV').textContent = d + (d === 1 ? ' deck' : ' decks') + ' left';
-  // what to bet by the count, from your usual bet (Mike, 2026-11-30: "alert the player to thresholds"; then "Instead of
-  // always showing the bet, when the count is significant flash the new bet recommendation"). Shown only between hands:
-  // at a true count of +2 or more it flashes the bet; when the count falls back it flashes your usual bet once, then hides.
-  // Between hands: the bet for your chips once the count gives you the edge, and the minimum once it doesn't. During a
-  // hand (Mike, 2026-12-02): when the count changes the right play from basic strategy, or says to insure, it says so,
-  // read again after every card.
-  const g = countBetGuide(c.tc), el = $('cguideV');
-  let text = '', cls = '';
-  if (!S.round && g.up){ text = '▲ Count ' + signedNum(Math.floor(c.tc)) + ', your edge: bet ' + money(g.bet); cls = 'up'; countHigh = true; }
-  else if (!S.round && countHigh){ text = '▼ Count back down: bet ' + money(g.bet) + ', the minimum'; cls = 'down'; }
-  else if (R && R.phase === 'insurance' && countInsure()){ text = '◆ Count ' + signedNum(countTC()) + ': ' + (isBJ(R.hands[0]) ? 'take even money' : 'take insurance'); cls = 'up'; }
-  else if (R && R.phase === 'player' && cur() && !busy){
-    const b = advise(cur()), k = countAdvise(cur());
-    if (k && b && k !== b){ text = '◆ Count ' + signedNum(countTC()) + ': ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
-  }
-  el.hidden = !text;
-  if (text && el.textContent !== text){ el.textContent = text; el.className = 'cguide num ' + cls; void el.offsetWidth; el.classList.add('flash'); }
-  else if (!text){ el.textContent = ''; el.className = 'cguide num'; }
+  { const t = Math.floor(c.tc), end = COUNT_END[tbl().d] || 8, sc = $('cbarScale');
+    if (sc.dataset.end !== String(end)){
+      sc.dataset.end = end;
+      sc.innerHTML = [-1, -0.5, 0, 0.5, 1].map(f => { const at = (50 + 50 * f) + '%';
+        return (f && Math.abs(f) < 1 ? '<i style="left:' + at + '"></i>' : '') + '<span style="left:' + at + '">' + signedNum(f * end) + '</span>'; }).join('');
+    }
+    $('cbarKnob').style.left = (50 + 50 * Math.max(-1, Math.min(1, t / end))) + '%';
+    $('cbar').setAttribute('aria-label', 'Count ' + signedNum(t)); }
+  $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the plays use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
+  // No tip under the bar (Mike, 2026-12-03: "You don't need the text bar below it"): the bet suggestion and the count's
+  // play and insurance tips are no longer shown. A wrong play by the count still warns when tapped (bestMove).
 }
-let countHigh = false;   // the count was +2 or more at some point since your last bet at your usual size
 // your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
 function usualBet(){
   const r = (S.recent || []).slice().sort((a, b) => a - b);
@@ -2580,16 +2582,23 @@ function houseEdge(){
   return e;
 }
 const countEdge = tc => 0.005 * tc - houseEdge();
-// The bet: half of what the Kelly rule gives (bet your edge's share of your chips, divided by blackjack's variance of
-// about 1.3). Full Kelly grows chips fastest in theory but swings twice as hard and punishes any error in the edge;
-// half keeps about three quarters of the growth at half the swings, which is what professional counters use. No edge:
-// the table minimum. Rounded to a chip, within the table's limits and your chips.
-const KELLY_SHARE = 0.5, BJ_VARIANCE = 1.3;
+// The bet: a multiple of your usual bet that climbs with the count (Mike, 2026-12-02: "recommending bets doesn't make
+// sense if the player's been betting more. Maybe we should have a scale of how much the player should risk"). The
+// usual counter's 1-to-8 bet spread, from your usual bet at a true count of +1 or less, by step at +2, +3, +4 and +5 up.
+// A Careful/Steady/Bold choice was added and then taken out the next day (Mike: "get rid of the careful, steady, bold thing").
+// It only rises while the count gives you the edge (so a table with poor rules waits for a higher count), and never
+// past the table's maximum or your chips. Replaced the half-Kelly bet from your chips, which told a $500 bettor "$40".
+// where the count bar ends for each table: the true count only about one hand in 100 goes past, from 2,000 simulated
+// shoes per table at this game's 75% penetration. Further out, the marker sits at the end.
+const COUNT_END = { 6: 8, 4: 10, 2: 12, 1: 14 };
+const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
 function countBetGuide(tc){
-  const chips = S.bankroll + S.bet, edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), chips);
-  if (edge <= 0 || hi < lo) return { up: false, edge, bet: lo };
-  const bet = Math.max(lo, Math.min(hi, niceBet(chips * edge / BJ_VARIANCE * KELLY_SHARE)));
-  return { up: true, edge, bet };   // with the edge it always says so, even when your chips only stand the minimum
+  const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
+  const t = Math.floor(tc), mult = edge > 0 ? COUNT_STEPS[Math.max(0, Math.min(4, t - 1))] : 1;
+  if (hi < lo) return { up: false, edge, mult: 1, bet: lo };
+  const want = Math.max(lo, niceBet(usual * mult)), bet = Math.max(lo, Math.min(hi, want));
+  const capped = bet < want ? (bet === maxBet() ? 'table max' : 'all you have') : '';
+  return { up: mult > 1, edge, mult, bet, capped };
 }
 
 /* ---------- motion ---------- */
@@ -2978,6 +2987,13 @@ function renderControls(){
       a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
+      // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
+      // clear button to the row of the chips. make it a transparent square the size of the chip. make it on the left of
+      // the chips. make the rebet and deal buttons centered at bottom")
+      { const cl = document.createElement('button'); cl.type = 'button'; cl.id = 'clearChip'; cl.textContent = '✕';   // an X, not the word (Mike, 2026-12-03: "instead of clear can you use another word or symbol ... an ex?")
+       
+        cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet; cl.addEventListener('click', clearBet); chips.append(cl); }
+      if (tbl().chips.length >= 5) chips.classList.add('crowd');
       tbl().chips.forEach(v => {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'chip num c' + v;
         c.textContent = chipLabel(v); if (chipLabel(v).length > 3) c.classList.add('long');
@@ -2988,11 +3004,10 @@ function renderControls(){
       });
       a.append(chips);
       const canRe = S.lastBet >= minBet() && !S.bet && Math.min(S.lastBet, maxBet()) <= S.bankroll;
-      a.append(row(
-        btn('Clear', clearBet, { disabled: !S.bet }),
+      const r2 = row(
         btn(S.lastBet ? 'Rebet ' + money(Math.min(S.lastBet, maxBet())) : 'Rebet', rebet, { disabled: !canRe }),
         btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
-      ));
+      ); r2.classList.add('betrow'); a.append(r2);
     }
   }
   msg.textContent = msgOverride || text;
