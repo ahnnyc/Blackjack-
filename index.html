@@ -198,11 +198,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
    next rank fish is on the right"): this rank's fish, a track that fills from it, the next rank's fish. The share is
    said in words above a marker at the fill's end, so it never rests on colour. */
-#levelPct.rankbar{display:flex;align-items:center;gap:4px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
+#levelPct.rankbar{display:flex;align-items:center;gap:10px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
 #levelPct.rankbar.top #rbMid, #levelPct.rankbar.top #rbTo{display:none}
-#levelBtn.fishbtn.rb-f{padding:0}   /* your rank's fish starts the bar and opens Your story, as the big one above the chips did */
+/* the two ranks are written in words at the ends, no fish (Mike, 2026-12-03: "I'm not sure the fish logos match the elegance of the design") */
+.rankbar .rb-name{font-size:16px;font-weight:700;line-height:1;color:var(--text);white-space:nowrap}
+#levelBtn.rb-name{border:0;border-radius:0;background:none;padding:0;min-height:36px}   /* your rank: tapping it opens Your story */
 .rankbar .rb-f{flex:none}
-.rankbar .rb-mid{flex:1;min-width:36px;max-width:170px;position:relative;align-self:stretch;min-height:36px}
+.rankbar .rb-mid{flex:1;min-width:60px;max-width:220px;position:relative;align-self:stretch;min-height:36px}
 /* the track runs through the middle of the fish; the share sits just above it, over the marker */
 .rankbar .rb-n{position:absolute;bottom:calc(50% + 7px);transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
 .rankbar .rb-t{position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3.5px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -619,7 +621,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f fishsvg" id="rbTo" aria-hidden="true"></span></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f rb-name" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f rb-name" id="rbTo" aria-hidden="true"></span></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1212,13 +1214,12 @@ function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
-// The bar under your chips: this rank's fish on the left, the next one's on the right, filled as far as you have come.
+// The bar under your chips: your rank's name on the left, the next one's on the right, filled as far as you have come.
 // The marker never runs past either end of the track, and the number is centred over it.
 function rankBar(li, nx){
-  const el = $('levelPct'), k = li + '>' + (li + 1);
-  if (el.dataset.k !== k || !fishCache[li + ':1:r:t']){ $('levelBtn').className = 'rb-f fishbtn fl' + li; $('levelBtn').innerHTML = fishSVG(li, 1, true, true);   // names at 16px, the same as the number (Mike, 2026-12-03)   // both swim right, toward the next rank (Mike, 2026-12-03)
-    if (nx){ $('rbTo').className = 'rb-f fishsvg fl' + (li + 1); $('rbTo').innerHTML = fishSVG(li + 1, 1, true, true); } el.dataset.k = k; }
-  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the fish stands alone
+  const el = $('levelPct');
+  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name : '';
+  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
   const pc = rankPct(); el.dataset.pc = pc;
   const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
