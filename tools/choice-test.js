@@ -14,7 +14,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const rows = () => p.$$eval('#expList .er', rs => rs.map(r => (r.tagName === 'BUTTON' ? '[tap] ' : '') + r.innerText.replace(/\n+/g, ' | ')));
   await p.click('#bankStart'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); });
   await p.waitForTimeout(300);
   const r0 = await rows();
   check('tappableRows', r0.filter(x => x.startsWith('[tap]')).length === 4 && !/Lower/.test(r0.join(' ')), r0);
@@ -35,7 +35,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   check('sponsorStops', /pays only on days you live like a Whale/.test(sp1), sp1);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/choice-6-sponsor.png' });
   // and back up
-  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   await p.locator('#expList button.er', { hasText: 'Room' }).click(); await p.waitForTimeout(900);
   await p.locator('#fenceText .opt .btn', { hasText: 'A villa' }).click(); await p.waitForTimeout(400);
   check('backUp', (await rows()).some(x => /^\[tap\] Room \| A villa \| Keeps your sponsor paying\. \| \$375 ›$/.test(x)), await rows());
@@ -43,7 +43,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   const c0 = await p.evaluate(() => __bj.S.bankroll);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.day = { ok:100, all:100, bills:1000, hands:0 }; __bj.sponsorDay(2); }); await p.waitForTimeout(900);
   check('sponsorPays', (await p.evaluate(() => __bj.S.bankroll)) === c0 + 750, [c0, await p.evaluate(() => __bj.S.bankroll), await p.innerText('#fenceText')]);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   // send the entourage home
   await p.locator('#expList button.er', { hasText: 'Entourage' }).click(); await p.waitForTimeout(900);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/choice-3-crew.png' });
@@ -58,18 +58,18 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('broughtBack', (await p.evaluate(() => !!__bj.S.people.crew)) && (await p.evaluate(() => __bj.S.bankroll)) === chips0 - 2500 && (await rows()).some(x => /^\[tap\] Entourage \| with you/.test(x)), [await rows(), chips0, await p.evaluate(() => __bj.S.bankroll)]);
   // can't afford it: the button is off and the message says why
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; delete S.people.crew; S.gone = { crew: true }; S.bankroll = 100; __bj.render(); __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; delete S.people.crew; S.gone = { crew: true }; S.bankroll = 100; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   await p.locator('#expList button.er', { hasText: 'Entourage' }).click(); await p.waitForTimeout(900);
   check('shortOff', /You need \$2,500 in chips/.test(await p.innerText('#fenceText')) && await p.evaluate(() => document.querySelector('#fenceBtns button:last-child').disabled), await p.innerText('#fenceText'));
   // below the rank that offers them: no bring-back row
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 50000; S.playPres = 30000; __bj.render(); __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 50000; S.playPres = 30000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   check('belowRankHidden', !(await rows()).some(x => /Entourage/.test(x)), await rows());
   // neutral pictures
   check('noManWoman', !/A man|A woman|a man|a woman/.test(require('fs').readFileSync(dir + '/game.html', 'utf8')), '');
   check('neutralArt', await p.evaluate(() => !/[💃🕺👯]/u.test(JSON.stringify(__bj.PEOPLE))), '');
   await p.evaluate(() => { __bj.S.people = {}; __bj.S.gone = {}; });
   // Super Whale: nothing to change
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   check('superNoChoices', !(await rows()).some(x => x.startsWith('[tap]')), await rows());
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ch-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);

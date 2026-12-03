@@ -23,7 +23,7 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   const lose = async to => { await p.evaluate(to => { __bj.S.bankroll = to; __bj.render(); }, to); await p.waitForTimeout(700); };
   // borrow $95,238 through the real cashier: with the 5% cash-advance fee, $100,000 owed. Holding it, you're still a
   // Whale (Mike, 2026-11-30: chips you're holding cancel what you owe)
-  await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(200);
+  await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(900);
   check('heldNoDrop', (await pr()).join() === '300000,5', await pr());
   await p.evaluate(() => __bj.hideSheets());
@@ -34,7 +34,7 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   check('cashierSays', /Owing money holds your rank back\./.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
   await p.evaluate(() => __bj.hideSheets());
   // borrow again and lose it: $200,000 owed, nothing in hand, prestige 200,000, Shark, and the message says why
-  await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(200);
+  await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(900);
   // the $4,762 fee is debt your chips don't cover, which tips a 250,000 Whale to Shark straight away; the message says why
   let d2 = await sheet();
@@ -53,8 +53,8 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   let up = await sheet();
   for (let i = 0; i < 4 && up && !/^New rank/.test(up); i++){ await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(600); up = await sheet(); }
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);
-  await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(200);
-  await p.fill('#cardInput', '200000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardPay'); await p.waitForTimeout(700);
+  await p.evaluate(() => __bj.openCashier('cardPay')); await p.waitForTimeout(200);
+  await p.fill('#cardPayIn', '200000'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(700);
   check('backUp', (await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card])).join() === '300000,5,0' && /^New rank \| You are now a Whale/.test(up || ''), [await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card]), up]);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/dr-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
