@@ -248,11 +248,17 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
-#countBox #decksV{color:var(--muted)}
 #countBox .cguide[hidden]{display:none}
-#countBox .cbreak{flex-basis:100%;height:0}   /* the bet suggestion starts its own line */
-#countBox .cguide{flex-basis:100%;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
-#countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:4px auto 0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);}
+#countBox{align-items:center}
+#countBox .cnum{font-size:18px}
+#countBox .cguide{flex-basis:auto;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
+#countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);}
+#countBox .crisk{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin-top:6px}
+#countBox .crisk-lab{font-size:16px;color:var(--muted)}
+#countBox .crisk-btns{display:flex;border:1.5px solid var(--gold);border-radius:22px;overflow:hidden}
+#countBox .crisk-btns button{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--gold);font-size:16px;font-weight:600}
+#countBox .crisk-btns button+button{border-left:1.5px solid var(--gold)}
+#countBox .crisk-btns button[aria-pressed="true"]{background:var(--gold);color:#22180c}   /* chosen: filled, and a tick in its words */
 #countBox .cguide.flash{animation:cguide .7s ease-in-out 4}
 @keyframes cguide{50%{box-shadow:0 0 0 5px rgba(228,197,126,.45);background:rgba(228,197,126,.18)}}
 body.still #countBox .cguide{animation:none}
@@ -576,7 +582,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
-    <div id="countBox" hidden><span>Running count <b class="num" id="rcV">0</b></span><span>True count <b class="num" id="tcV">0</b></span><span class="num" id="decksV"></span><span class="cbreak" aria-hidden="true"></span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span></div>
+    <div id="countBox" hidden><span class="cnum">Count <b class="num" id="tcV">0</b></span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span><span class="crisk" id="criskRow"><span class="crisk-lab">Risk</span><span class="crisk-btns" role="group" aria-label="How hard to raise your bets on a good count"><button type="button" data-risk="careful">Careful</button><button type="button" data-risk="steady">Steady</button><button type="button" data-risk="bold">Bold</button></span></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
   </footer>
@@ -1350,7 +1356,7 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const r = S.recent || (S.recent = []); r.push(bet); if (r.length > 10) r.shift(); if (!countBetGuide(counts().tc).up) countHigh = false; }   // your usual bet, for the count's suggestion
+  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } if (!up) countHigh = false; }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
@@ -2532,10 +2538,7 @@ function renderCount(){
   box.hidden = !countOpen;
   if (!countOpen) return;
   const c = counts();
-  $('rcV').textContent = signedNum(c.rc);
-  $('tcV').textContent = signedNum(c.tc);
-  const d = Math.round(c.decks * 10) / 10;
-  $('decksV').textContent = d + (d === 1 ? ' deck' : ' decks') + ' left';
+  $('tcV').textContent = signedNum(c.tc);   // the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
   // what to bet by the count, from your usual bet (Mike, 2026-11-30: "alert the player to thresholds"; then "Instead of
   // always showing the bet, when the count is significant flash the new bet recommendation"). Shown only between hands:
   // at a true count of +2 or more it flashes the bet; when the count falls back it flashes your usual bet once, then hides.
@@ -2544,13 +2547,14 @@ function renderCount(){
   // read again after every card.
   const g = countBetGuide(c.tc), el = $('cguideV');
   let text = '', cls = '';
-  if (!S.round && g.up){ text = '▲ Count ' + signedNum(Math.floor(c.tc)) + ', your edge: bet ' + money(g.bet); cls = 'up'; countHigh = true; }
-  else if (!S.round && countHigh){ text = '▼ Count back down: bet ' + money(g.bet) + ', the minimum'; cls = 'down'; }
-  else if (R && R.phase === 'insurance' && countInsure()){ text = '◆ Count ' + signedNum(countTC()) + ': ' + (isBJ(R.hands[0]) ? 'take even money' : 'take insurance'); cls = 'up'; }
+  if (!S.round && g.up){ text = '▲ Bet ' + money(g.bet) + (g.capped ? ', ' + g.capped : ' (' + g.mult + '× usual)'); cls = 'up'; countHigh = true; }
+  else if (!S.round && countHigh){ text = '▼ Back to ' + money(g.bet); cls = 'down'; }
+  else if (R && R.phase === 'insurance' && countInsure()){ text = '◆ ' + (isBJ(R.hands[0]) ? 'Take even money' : 'Take insurance'); cls = 'up'; }
   else if (R && R.phase === 'player' && cur() && !busy){
     const b = advise(cur()), k = countAdvise(cur());
-    if (k && b && k !== b){ text = '◆ Count ' + signedNum(countTC()) + ': ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
+    if (k && b && k !== b){ text = '◆ ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
   }
+  renderRisk();
   el.hidden = !text;
   if (text && el.textContent !== text){ el.textContent = text; el.className = 'cguide num ' + cls; void el.offsetWidth; el.classList.add('flash'); }
   else if (!text){ el.textContent = ''; el.className = 'cguide num'; }
@@ -2580,16 +2584,32 @@ function houseEdge(){
   return e;
 }
 const countEdge = tc => 0.005 * tc - houseEdge();
-// The bet: half of what the Kelly rule gives (bet your edge's share of your chips, divided by blackjack's variance of
-// about 1.3). Full Kelly grows chips fastest in theory but swings twice as hard and punishes any error in the edge;
-// half keeps about three quarters of the growth at half the swings, which is what professional counters use. No edge:
-// the table minimum. Rounded to a chip, within the table's limits and your chips.
-const KELLY_SHARE = 0.5, BJ_VARIANCE = 1.3;
+// The bet: a multiple of your usual bet that climbs with the count (Mike, 2026-12-02: "recommending bets doesn't make
+// sense if the player's been betting more. Maybe we should have a scale of how much the player should risk", then "Add
+// the Careful, Steady, Bold setting too"). The usual counter's bet spread, from your usual bet at a true count of +1 or
+// less, by step at +2, +3, +4 and +5 and up. Steady is the common 1-to-8 spread; Careful halves it, Bold goes to 12.
+// It only rises while the count gives you the edge (so a table with poor rules waits for a higher count), and never
+// past the table's maximum or your chips. Replaced the half-Kelly bet from your chips, which told a $500 bettor "$40".
+const RISK = {
+  careful: { name: 'Careful', steps: [1, 1, 2, 3, 4] },
+  steady:  { name: 'Steady',  steps: [1, 2, 4, 6, 8] },
+  bold:    { name: 'Bold',    steps: [1, 3, 6, 9, 12] },
+};
+const riskKey = () => RISK[S.settings.risk] ? S.settings.risk : 'steady';
 function countBetGuide(tc){
-  const chips = S.bankroll + S.bet, edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), chips);
-  if (edge <= 0 || hi < lo) return { up: false, edge, bet: lo };
-  const bet = Math.max(lo, Math.min(hi, niceBet(chips * edge / BJ_VARIANCE * KELLY_SHARE)));
-  return { up: true, edge, bet };   // with the edge it always says so, even when your chips only stand the minimum
+  const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
+  const t = Math.floor(tc), mult = edge > 0 ? RISK[riskKey()].steps[Math.max(0, Math.min(4, t - 1))] : 1;
+  if (hi < lo) return { up: false, edge, mult: 1, bet: lo };
+  const want = Math.max(lo, niceBet(usual * mult)), bet = Math.max(lo, Math.min(hi, want));
+  const capped = bet < want ? (bet === maxBet() ? 'table max' : 'all you have') : '';
+  return { up: mult > 1, edge, mult, bet, capped };
+}
+function renderRisk(){
+  const k = riskKey();
+  for (const b of document.querySelectorAll('#criskRow [data-risk]')){
+    const on = b.dataset.risk === k;
+    b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '✓ ' : '') + RISK[b.dataset.risk].name;
+  }
 }
 
 /* ---------- motion ---------- */
@@ -4749,6 +4769,7 @@ $('spot').addEventListener('click', clearBet);
 $('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goAnyway(); });
 $('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goBest(); });
 $('countBtn').addEventListener('click', () => { countOpen = !countOpen; renderCount(); });
+for (const b of document.querySelectorAll('#criskRow [data-risk]')) b.addEventListener('click', () => { S.settings.risk = b.dataset.risk; touch(); saveLocal(); saveCloudState(); countHigh = false; renderCount(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
