@@ -253,12 +253,6 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 #countBox .cnum{font-size:18px}
 #countBox .cguide{flex-basis:auto;text-align:center;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}   /* the count's bet suggestion (Mike, 2026-11-30) */
 #countBox .cguide.up,#countBox .cguide.down{flex-basis:auto;margin:0;padding:3px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);}
-#countBox .crisk{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin-top:6px}
-#countBox .crisk-lab{font-size:16px;color:var(--muted)}
-#countBox .crisk-btns{display:flex;border:1.5px solid var(--gold);border-radius:22px;overflow:hidden}
-#countBox .crisk-btns button{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--gold);font-size:16px;font-weight:600}
-#countBox .crisk-btns button+button{border-left:1.5px solid var(--gold)}
-#countBox .crisk-btns button[aria-pressed="true"]{background:var(--gold);color:#22180c}   /* chosen: filled, and a tick in its words */
 #countBox .cguide.flash{animation:cguide .7s ease-in-out 4}
 @keyframes cguide{50%{box-shadow:0 0 0 5px rgba(228,197,126,.45);background:rgba(228,197,126,.18)}}
 body.still #countBox .cguide{animation:none}
@@ -582,7 +576,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="bank"><span class="bank-top"><button type="button" id="levelBtn" aria-label="Rank"></button><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num"></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
-    <div id="countBox" hidden><span class="cnum">Count <b class="num" id="tcV">0</b></span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span><span class="crisk" id="criskRow"><span class="crisk-lab">Risk</span><span class="crisk-btns" role="group" aria-label="How hard to raise your bets on a good count"><button type="button" data-risk="careful">Careful</button><button type="button" data-risk="steady">Steady</button><button type="button" data-risk="bold">Bold</button></span></span></div>
+    <div id="countBox" hidden><span class="cnum">Count <b class="num" id="tcV">0</b></span><span class="cguide num" id="cguideV" aria-live="polite" hidden></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
   </footer>
@@ -2554,7 +2548,6 @@ function renderCount(){
     const b = advise(cur()), k = countAdvise(cur());
     if (k && b && k !== b){ text = '◆ ' + WORD[k] + ', not ' + WORD[b]; cls = 'up'; }
   }
-  renderRisk();
   el.hidden = !text;
   if (text && el.textContent !== text){ el.textContent = text; el.className = 'cguide num ' + cls; void el.offsetWidth; el.classList.add('flash'); }
   else if (!text){ el.textContent = ''; el.className = 'cguide num'; }
@@ -2585,31 +2578,19 @@ function houseEdge(){
 }
 const countEdge = tc => 0.005 * tc - houseEdge();
 // The bet: a multiple of your usual bet that climbs with the count (Mike, 2026-12-02: "recommending bets doesn't make
-// sense if the player's been betting more. Maybe we should have a scale of how much the player should risk", then "Add
-// the Careful, Steady, Bold setting too"). The usual counter's bet spread, from your usual bet at a true count of +1 or
-// less, by step at +2, +3, +4 and +5 and up. Steady is the common 1-to-8 spread; Careful halves it, Bold goes to 12.
+// sense if the player's been betting more. Maybe we should have a scale of how much the player should risk"). The
+// usual counter's 1-to-8 bet spread, from your usual bet at a true count of +1 or less, by step at +2, +3, +4 and +5 up.
+// A Careful/Steady/Bold choice was added and then taken out the next day (Mike: "get rid of the careful, steady, bold thing").
 // It only rises while the count gives you the edge (so a table with poor rules waits for a higher count), and never
 // past the table's maximum or your chips. Replaced the half-Kelly bet from your chips, which told a $500 bettor "$40".
-const RISK = {
-  careful: { name: 'Careful', steps: [1, 1, 2, 3, 4] },
-  steady:  { name: 'Steady',  steps: [1, 2, 4, 6, 8] },
-  bold:    { name: 'Bold',    steps: [1, 3, 6, 9, 12] },
-};
-const riskKey = () => RISK[S.settings.risk] ? S.settings.risk : 'steady';
+const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
 function countBetGuide(tc){
   const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
-  const t = Math.floor(tc), mult = edge > 0 ? RISK[riskKey()].steps[Math.max(0, Math.min(4, t - 1))] : 1;
+  const t = Math.floor(tc), mult = edge > 0 ? COUNT_STEPS[Math.max(0, Math.min(4, t - 1))] : 1;
   if (hi < lo) return { up: false, edge, mult: 1, bet: lo };
   const want = Math.max(lo, niceBet(usual * mult)), bet = Math.max(lo, Math.min(hi, want));
   const capped = bet < want ? (bet === maxBet() ? 'table max' : 'all you have') : '';
   return { up: mult > 1, edge, mult, bet, capped };
-}
-function renderRisk(){
-  const k = riskKey();
-  for (const b of document.querySelectorAll('#criskRow [data-risk]')){
-    const on = b.dataset.risk === k;
-    b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '✓ ' : '') + RISK[b.dataset.risk].name;
-  }
 }
 
 /* ---------- motion ---------- */
@@ -4769,7 +4750,6 @@ $('spot').addEventListener('click', clearBet);
 $('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goAnyway(); });
 $('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goBest(); });
 $('countBtn').addEventListener('click', () => { countOpen = !countOpen; renderCount(); });
-for (const b of document.querySelectorAll('#criskRow [data-risk]')) b.addEventListener('click', () => { S.settings.risk = b.dataset.risk; touch(); saveLocal(); saveCloudState(); countHigh = false; renderCount(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
