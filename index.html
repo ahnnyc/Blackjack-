@@ -281,19 +281,19 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
    COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
-#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 2px 20px}   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:2px 2px 20px}   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
 #countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
-#countBox .cbar-track{position:relative;flex:1;height:18px;border-radius:9px;border:1.5px solid var(--gold);
+#countBox .cbar-track{position:relative;flex:1;height:7px;border-radius:4px;border:1.5px solid var(--gold);   /* as thin as the rank bar (Mike, 2026-12-03) */
   background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
 #countBox .cbar-mid{position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text)}
-#countBox .cbar-knob{position:absolute;top:-8px;width:14px;height:30px;margin-left:-7px;border-radius:7px;background:#f5f2e9;
+#countBox .cbar-knob{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#f5f2e9;
   border:2.5px solid #000;box-shadow:0 0 0 1.5px #f5f2e9;left:50%;transition:left .35s ease-out}
 body.still #countBox .cbar-knob{transition:none}
 /* small count numbers under the bar (Mike, 2026-12-03: "add in small letters plus and minus counts so the player has an idea
    of the count"): the two ends, halfway each side, and 0, with a short tick on the bar at each */
 #countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
-#countBox .cbar-scale span{position:absolute;top:6px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
-#countBox .cbar-scale i{position:absolute;top:-9px;width:1.5px;height:7px;margin-left:-.75px;background:var(--text);opacity:.8}
+#countBox .cbar-scale span{position:absolute;top:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
+#countBox .cbar-scale i{position:absolute;top:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
