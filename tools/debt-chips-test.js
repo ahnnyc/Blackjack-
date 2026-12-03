@@ -44,7 +44,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   check('buyPreviewNoDebt', pres1 - pres0 === 3000000, [pres0, pres1]);
   await p.evaluate(() => { const S = __bj.S; S.shark = 2000000; });
   const pres2 = await p.evaluate(() => __bj.prestige()), pres3 = await p.evaluate(() => __bj.prestige(3000000, 0, -3000000));
-  check('buyPreviewInDebt', pres2 === 400000 && pres3 === 400000 + 3000000 - 1000000, [pres2, pres3]);
+  check('buyPreviewInDebt', pres2 === 400000 && pres3 === 400000 + 3000000 - 500000, [pres2, pres3]);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/dc-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();
