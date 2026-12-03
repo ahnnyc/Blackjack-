@@ -183,15 +183,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
    next rank fish is on the right"): this rank's fish, a track that fills from it, the next rank's fish. The share is
    said in words above a marker at the fill's end, so it never rests on colour. */
-#levelPct.rankbar{display:flex;align-items:center;gap:6px;width:min(calc(100vw - 16px),360px);justify-content:center}
+#levelPct.rankbar{display:flex;align-items:center;gap:6px;margin-top:3px;width:min(calc(100vw - 16px),360px);justify-content:center}
 #levelPct.rankbar.top #rbMid, #levelPct.rankbar.top #rbTo{display:none}
 #levelBtn.fishbtn.rb-f{padding:4px 0}   /* your rank's fish starts the bar and opens Your story, as the big one above the chips did */
 .rankbar .rb-f{flex:none}
-.rankbar .rb-mid{flex:1;min-width:48px;max-width:170px;position:relative;height:28px}
-.rankbar .rb-n{position:absolute;top:0;transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
-.rankbar .rb-t{position:absolute;left:0;right:0;bottom:3px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.rankbar .rb-mid{flex:1;min-width:48px;max-width:170px;position:relative;align-self:stretch;min-height:36px}
+/* the track runs through the middle of the fish; the share sits just above it, over the marker */
+.rankbar .rb-n{position:absolute;bottom:calc(50% + 7px);transform:translateX(-50%);font-size:16px;font-weight:700;line-height:16px;color:var(--gold);white-space:nowrap}
+.rankbar .rb-t{position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3.5px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .rankbar .rb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gold);transition:width .6s ease}
-.rankbar .rb-k{position:absolute;bottom:-1px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2.5px solid #1b1b1b;box-sizing:border-box;transition:left .6s ease}
+.rankbar .rb-k{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--gold);border:2.5px solid #1b1b1b;box-sizing:border-box;transition:left .6s ease}
 body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #levelBtn.fishbtn{background:none;border:0;border-radius:0;padding:0;min-height:0;line-height:0}
 .fishbtn svg, .fishsvg svg{display:block}
@@ -257,7 +258,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
   box-shadow:2px 2px 0 #d9d4c6,4px 4px 0 #b9b3a3,0 6px 10px rgba(0,0,0,.45)}
 #countBtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:600}
 #countBtn[aria-expanded="true"]{background:var(--gold);color:#22180c}
-#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:6px 10px;
+#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:3px 10px;
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
@@ -265,7 +266,7 @@ body.still :is(#levelBtn,.rankfish).lv6{animation:none}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
    COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
-#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 2px 30px}
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 2px 20px}   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
 #countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
 #countBox .cbar-track{position:relative;flex:1;height:18px;border-radius:9px;border:1.5px solid var(--gold);
   background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
@@ -1196,7 +1197,7 @@ function rankPct(p = prestige()){
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
 // The bar under your chips: this rank's fish on the left, the next one's on the right, filled as far as you have come.
-// The number sits over the marker but never past either end of the track.
+// The marker never runs past either end of the track, and the number is centred over it.
 function rankBar(li, nx){
   const el = $('levelPct'), k = li + '>' + (li + 1);
   if (el.dataset.k !== k || !fishCache[li + ':0.75']){ $('levelBtn').className = 'rb-f fishbtn fl' + li; $('levelBtn').innerHTML = fishSVG(li, 0.75);
@@ -1204,8 +1205,8 @@ function rankBar(li, nx){
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the fish stands alone
   if (!nx) return;
   const pc = rankPct(); el.dataset.pc = pc;
-  $('rbFill').style.width = pc + '%'; $('rbK').style.left = pc + '%';
-  $('rbN').textContent = pc + '%'; $('rbN').style.left = 'clamp(1.3em, ' + pc + '%, calc(100% - 1.3em))';
+  const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
+  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = pc + '%'; $('rbN').style.left = at;
 }
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
@@ -3781,7 +3782,7 @@ function fishSVGRaw(i, scale){
   g+=`<circle cx="${x0+7}" cy="${y-4}" r="1.6" fill="${st.eye}"/>`;
   if (i>=5){ const sx=x0+.25*W, sy=T-1, c=i===5?'#e0e0e0':'#c9a347';
     g+=`<path d="M${sx} ${top+1} L${sx} ${sy-4} M${sx} ${sy-2} C${sx-4} ${sy-7},${sx-8} ${sy-5},${sx-8} ${sy-1} M${sx} ${sy-2} C${sx+4} ${sy-7},${sx+8} ${sy-5},${sx+8} ${sy-1}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`; }
-  g+=`<text x="${x0+W/2+4}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" font-family="${FISH_FONT}" fill="${st.t}">${LEVELS[i].name}</text>`;
+  g+=`<text x="${x0+W/2}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" font-family="${FISH_FONT}" fill="${st.t}">${LEVELS[i].name}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 ${T-1} ${w+2} 38" width="${(w+2)*scale}" height="${38*scale}" style="overflow:visible${st.glow?';filter:drop-shadow(0 0 6px rgba(255,220,140,.8))':''}"><defs><linearGradient id="fishgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset=".45" stop-color="#e4c57e"/><stop offset="1" stop-color="#c9a347"/></linearGradient></defs>${g}</svg>`;
 }
 
