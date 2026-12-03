@@ -830,7 +830,7 @@ const PEOPLE = {
 // rank: raises your prestige; save: cuts a daily cost (homes, cars and the chef for good,
 // deals for a set number of days); credit: a line of credit; people: eye candy or an entourage.
 // Everything offered is sold by the casino (Mike, 2026-11-28): its shops, kitchens, hotel, shows and cage. from: who sells it.
-// Treats (kind 'treat') are used once: they don't raise your rank, can't be sold back, and only count toward opening tables.
+// Treats (kind 'treat') are used once: they don't raise your rank and can't be sold back (since 2026-12-03 they no longer help open tables).
 // Drawn pictures for things no emoji shows: 🚬 is a cigarette, not a cigar (Mike, 2026-11-28).
 const CIGAR_ART = { svg: '<svg viewBox="2 6 60 56" width="92" height="86" aria-hidden="true"><path d="M13 22c-4-5 2-8-1-13M18 19c-3-4 2-7 0-11" fill="none" stroke="#cfd4d6" stroke-width="2.2" stroke-linecap="round" opacity=".75"/><g transform="rotate(-28 32 36)"><rect x="8" y="30" width="50" height="12" rx="6" fill="#8a5a2b" stroke="#4d2c10" stroke-width="1.5"/><path d="M20 31.5v9M30 31.5v9M48 31.5v9" stroke="#6e4520" stroke-width="1" opacity=".6"/><rect x="38" y="30" width="7" height="12" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><circle cx="41.5" cy="36" r="1.8" fill="#a8282c"/><rect x="5" y="30.5" width="8" height="11" rx="3" fill="#a9a9a9" stroke="#6f6f6f" stroke-width="1"/><ellipse cx="5.5" cy="36" rx="2" ry="4.6" fill="#e8662a"/></g></svg>' };
 const CIGARBOX_ART = { svg: '<svg viewBox="3 10 58 44" width="92" height="70" aria-hidden="true"><rect x="6" y="18" width="52" height="10" rx="2" fill="#4d2c10"/><g fill="#8a5a2b" stroke="#4d2c10" stroke-width="1"><rect x="9" y="14" width="10" height="12" rx="5"/><rect x="20" y="14" width="10" height="12" rx="5"/><rect x="31" y="14" width="10" height="12" rx="5"/><rect x="42" y="14" width="10" height="12" rx="5"/></g><g fill="#c9a347"><rect x="9" y="19" width="10" height="3"/><rect x="20" y="19" width="10" height="3"/><rect x="31" y="19" width="10" height="3"/><rect x="42" y="19" width="10" height="3"/></g><rect x="5" y="26" width="54" height="26" rx="3" fill="#7a4a20" stroke="#4d2c10" stroke-width="2"/><rect x="20" y="33" width="24" height="12" rx="2" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><path d="M5 31h54" stroke="#4d2c10" stroke-width="1.5"/></svg>' };
@@ -961,7 +961,7 @@ const RULES = [
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. Every $10 you spend counts as a hand toward opening the next table, and anything you buy counts as at least 10 hands. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow (all three: the full marker); lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow (all three: the full marker); lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -3624,16 +3624,15 @@ function sitDown(){
 // To sit at a table you need chips for its minimum bet; the 2- and 1-deck tables' minimums ($500, $2,500) keep a new
 // player from jumping straight to their better odds. Fall below a table's minimum and you're cut off: moved down.
 const buyIn = i => TABLES[i].min;
-// Tables open as you play: table i opens after UNLOCK[i] hands this game, whatever you bet, so volume is rewarded. What
-// you buy speeds it up: every SPEND_PER_HAND dollars spent on things counts as a hand, at the risk of running short.
-// STANDING RULE (Mike, 2026-11-28): starting over loses everything, hands, tables and purchases included, so no restart
-// ever opens a table sooner. Simulated: tables open long before a climbing player needs the bigger bets, so the climb to
-// Super Whale is unchanged (median about 17,700 hands); a player who won every hand would still need 1,100 to 1,650.
-const UNLOCK = [0, 100, 750, 7500], SPEND_PER_HAND = 10, MIN_BUY_HANDS = 10;   // every $10 is a hand, and anything bought is worth at least 10 (Mike, 2026-11-28)
-const handsFor = price => Math.max(MIN_BUY_HANDS, Math.floor(price / SPEND_PER_HAND));
-const boughtHands = () => Math.floor((S.spent || 0) / SPEND_PER_HAND) + (S.buyBonus || 0);   // buyBonus: what small buys add to reach 10 hands each
-const handsPlayed = () => handsThisGame() + boughtHands();
-const tableOpen = i => handsPlayed() >= UNLOCK[i];
+// Tables open by rank (Mike, 2026-12-03: "make rank open the bigger tables"): the 4-deck table at Minnow, the 2-deck at
+// Swordfish, the 1-deck at Whale, so each table's minimum fits the bet the casino expects of that rank (LIFE.level).
+// What raises your rank (betting, the things you buy, the people with you) opens tables; treats don't. Drop below a
+// table's rank and you're moved down after the hand. Until then (2026-11-28 to 2026-12-03) tables opened after 100, 750
+// and 7,500 hands, with every $10 spent counting as a hand. STANDING RULE (Mike, 2026-11-28): starting over loses
+// everything, rank and tables included.
+const TABLE_RANK = [0, 1, 3, 5];
+const tableOpen = i => rankNo() >= TABLE_RANK[i];
+const tableRankName = i => LEVELS[TABLE_RANK[i]].name;
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
@@ -3655,7 +3654,7 @@ function openTables(){
 }
 function renderTables(){
   const here = tableNo(), list = $('tablesList'); list.replaceChildren();
-  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Tables open as you play: every hand counts, whatever you bet, and every ' + money(SPEND_PER_HAND) + ' you spend on things counts as a hand (at least ' + MIN_BUY_HANDS + ' for anything you buy). Starting over starts everything from zero.';
+  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Starting over starts everything from zero.';
   TABLES.forEach((t, i) => {
     const open = tableOpen(i), row = document.createElement('div');
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
@@ -3664,12 +3663,12 @@ function renderTables(){
     const sp = document.createElement('span'); sp.className = 'num'; sp.textContent = money(t.min) + ' to ' + money(t.max);
     th.append(b, sp); row.append(th);
     if (i === here){ const st = document.createElement('div'); st.className = 'st'; st.textContent = '✓ You’re here'; row.append(st); }
-    if (!open){   // how far along you are
-      const done = Math.min(handsPlayed(), UNLOCK[i]), bar = document.createElement('div'); bar.className = 'prog';
-      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(UNLOCK[i])); bar.setAttribute('aria-valuenow', String(done));
-      const fill = document.createElement('i'); fill.style.width = (100 * done / UNLOCK[i]).toFixed(1) + '%'; bar.append(fill);
+    if (!open){   // how far along you are, toward the rank that opens it
+      const goal = LEVELS[TABLE_RANK[i]].at, done = Math.min(prestige(), goal), bar = document.createElement('div'); bar.className = 'prog';
+      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(Math.floor(100 * done / goal)));
+      const fill = document.createElement('i'); fill.style.width = (100 * done / goal).toFixed(1) + '%'; bar.append(fill);
       const need = document.createElement('div'); need.className = 'need num';
-      need.textContent = '🔒 Opens after ' + UNLOCK[i].toLocaleString('en-US') + ' hands. You’ve played ' + handsThisGame().toLocaleString('en-US') + (boughtHands() ? ', plus ' + boughtHands().toLocaleString('en-US') + ' from what you’ve bought' : '') + '.';
+      need.textContent = '🔒 Opens at ' + tableRankName(i) + '. You’re ' + aRank(rankNo()) + '.';
       row.append(need, bar);
     } else if (i !== here){
       const ok = canSit(i) && !S.round;
@@ -3703,9 +3702,17 @@ function tablesAfterHand(){
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
     if (canSit(k)) opened = k;   // you can sit there: you're moved there below, and that message says it opened
-    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’ve reached ' + UNLOCK[k].toLocaleString('en-US') + ' hands' + (boughtHands() ? ' (counting what you’ve bought)' : '') + ', so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? '' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
+    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? '' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
+  if (here > 0 && !tableOpen(here)){   // your rank fell below this table's: moved to the best table your rank still opens
+    let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
+    const from = tbl();
+    moveTo(to, true); render();
+    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from.d) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn('OK', () => hideSheets(), { primary:true })]); });
+    dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
+    return true;
+  }
   if (here > 0 && chips < buyIn(here)){   // can't cover the minimum here
     const to = lowerTable();
     if (to < 0) return false;   // nowhere smaller fits: the out-of-chips choices take over
@@ -3733,7 +3740,7 @@ function tablesAfterHand(){
     else moveTo(best);
     render();
     queueSheet(() => { guyOffer = false;
-      fenceSheet('Moved up', '🎉', (opened === best ? 'You’ve reached ' + UNLOCK[best].toLocaleString('en-US') + ' hands' + (boughtHands() ? ' (counting what you’ve bought)' : '') + ', so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
+      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
         [btn('Back to the ' + deckTable(TABLES[from].d), () => { hideSheets(); moveTo(from, true); render(); }), btn('OK', () => hideSheets(), { primary:true })]); });
     return true;
   }
@@ -3744,7 +3751,11 @@ function tablesAfterHand(){
 // The next rank and what it takes, in one line.
 function nextGoal(){
   const i = rankNo(), nx = LEVELS[i + 1];
-  return nx ? 'Next goal: become a ' + nx.name + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
+  const t = TABLE_RANK.indexOf(i + 1);
+  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t].d) : '') + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
+}
+// "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
+function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
 }
 
 /* ---------- rank-up fireworks: bigger and more colorful the higher the rank ---------- */
@@ -3895,7 +3906,7 @@ function openBank(first, leave){
   if (!first && owesJuice()) return juiceNoLeave();
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
   $('bankNote').innerHTML = first
-    ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. More tables open as you play: tap the Limits sign.'
+    ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. Bigger tables open as your rank climbs: tap the Limits sign.'
     : leave ? 'Everything is wiped: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.'
     : 'You lose everything: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.';
   $('bankStart').textContent = first ? 'Sit down with $1,000' : leave ? 'Leave town' : 'Start over with $1,000';
@@ -3906,14 +3917,13 @@ function openBank(first, leave){
 /* ---------- out of chips: what you can borrow ---------- */
 // Shown each time the chips run out, so the credit card and the juice man come up when they're needed.
 // What starting over would cost you, shown when the chips run out (Mike, 2026-11-28: "this reminds them what they lose"):
-// the hands played toward the next table first, then the tables opened, rank, stuff and people.
+// your rank and the table it is climbing toward first, then the tables opened, stuff and people.
 function loseList(){
-  const out = [], n = handsPlayed(), next = TABLES.findIndex((t, i) => !tableOpen(i)), bought = boughtHands();
+  const out = [], next = TABLES.findIndex((t, i) => !tableOpen(i));
   const opened = TABLES.map((t, i) => i).filter(i => i > 0 && tableOpen(i)).map(i => TABLES[i].d + '-deck');
-  out.push(n.toLocaleString('en-US') + ' hands played' + (bought ? ' (counting what you’ve bought)' : '') +
-    (next > 0 ? ': ' + (UNLOCK[next] - n).toLocaleString('en-US') + ' more opens the <b>' + deckTable(TABLES[next].d) + '</b>.' : '.'));
+  const r = rankNo();
+  if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>' + (next > 0 ? ', on your way to ' + tableRankName(next) + ', which opens the <b>' + deckTable(TABLES[next].d) + '</b>.' : '.'));
   if (opened.length) out.push('The ' + andList(opened) + ' table' + (opened.length > 1 ? 's' : '') + ' you’ve opened.');
-  const r = rankNo(); if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>.');
   const things = [...new Set(stashList().map(x => x.item))];
   if (things.length) out.push('Your stuff: ' + esc(things.length > 4 ? things.length + ' things worth ' + money(cents(stashList().reduce((a, x) => a + (x.paid || 0), 0))) : andList(things)) + '.');
   const p = people(), who = [p.candy && 'your eye candy', p.crew && 'your entourage'].filter(Boolean);
@@ -4360,11 +4370,10 @@ function fenceOffer(o){
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
   const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? ['Used once: it doesn’t raise your rank and can’t be sold back.'] : prestigeLines(o.price);
   { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
-  const next = TABLES.findIndex((t, i) => !tableOpen(i)), hh = handsFor(o.price);
-  if (next > 0 && hh > 0){
-    const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && handsPlayed() + hh >= UNLOCK[i]).map(i => TABLES[i].d + '-deck');
-    // a purchase that opens a table says so plainly, not how far past it goes (Mike, 2026-11-28: "Liberace piano 500k hands?")
-    lines.push(opens.length ? 'Opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + ' straight away.' : 'Counts as ' + hh.toLocaleString('en-US') + ' hands toward opening the ' + deckTable(TABLES[next].d) + '.');
+  if (o.kind === 'rank'){   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
+    const nr = levelOf(prestige(o.price, 0, -o.price));
+    const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => TABLES[i].d + '-deck');
+    if (opens.length) lines.push('Makes you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), o.art, (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.' + bullets(lines),
     [btn('No thanks', () => guyDecline()), btn((o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
@@ -4384,7 +4393,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
   const before = moneyMove(-o.price, 'buy', { item: o.name });
-  S.spent = cents((S.spent || 0) + o.price); S.buyBonus = (S.buyBonus || 0) + handsFor(o.price) - Math.floor(o.price / SPEND_PER_HAND);   // buying speeds up opening tables (this game only)
+  S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
   if (o.kind === 'treat'){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });

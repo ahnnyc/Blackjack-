@@ -84,7 +84,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await tap('OK');
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
   // a table opening by rank that your chips already cover: moved there, and the message says it opened
-  await at(1, 30000, { playPres: 10000, openSeen: 2 }); await after();
+  await at(1, 30000, { playPres: 10000, level: 3, gifted: 3, openSeen: 2 }); await after();
   const s9b = await sheet();
   check('openedAndPushed', (await table()) === 2 && /^Moved up \| You’re a Swordfish now, so the 2-deck table is open\. You have \$30,000/.test(s9b || ''), [await table(), s9b]);
   // 10) choosing a lower table yourself: no "move up" for tables you could already afford

@@ -50,7 +50,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
   check('tablesNote', /Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // reaching Minnow opens the 4-deck table, with a message
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.playPres = 1000; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.playPres = 1000; __bj.S.level = 1; __bj.S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
   // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
@@ -59,7 +59,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
   check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
   // the 1-deck table: opened at Whale, then losing below $2,500 asks, or moves you down to the best table you can afford
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.playPres = 250000; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
   // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
