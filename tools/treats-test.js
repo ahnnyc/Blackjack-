@@ -40,7 +40,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   // the offer screen
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'comedy'))); await p.waitForTimeout(700);
   const t = await sheet();
-  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Used once: it doesn’t raise your rank and can’t be sold back.', t);
+  check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Impresses the casino: gets you 4% closer to Minnow, where you can get $100 in free chips, breakfast comped every day and $10,000 of casino credit. / • Used once: it can’t be sold back.', t);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-1-comedy.png' });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, stash: __bj.stashList().length }));
