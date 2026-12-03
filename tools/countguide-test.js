@@ -1,6 +1,6 @@
 // The Count panel: one number and a short tip, the bet a multiple of your usual bet that climbs with the count (Mike,
 // 2026-12-02/03). 6-deck table, usual bet $50: nothing at 0; at +3 "Bet $200 (4x usual)"; usual $100 at +3 is $400,
-// capped at the table's $250; short of chips it says so; back down "Back to $50". No risk choice in the panel.
+// capped at the table's $250; short of chips it says so; back down "Back to $50". No risk choice in the panel. The count is a bar: 0 in the middle, +3 of the 6-deck table's 8 at 68.75%.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
     S.shoe = shoe; S.pos = 0; S.shoeDecks = 6; S.bet = 0; __bj.render(); }, shoe);
   await p.click('#countBtn');
   const read = () => p.evaluate(() => { const el = document.getElementById('cguideV');
-    return { tc: document.getElementById('tcV').textContent, shown: !el.hidden, text: el.textContent, cls: el.className }; });
+    return { knob: document.getElementById('cbarKnob').style.left, bar: document.getElementById('cbar').getAttribute('aria-label'), tc: document.getElementById('tcV').textContent, shown: !el.hidden, text: el.textContent, cls: el.className }; });
   await p.evaluate(() => { __bj.S.recent = [50, 50, 50]; __bj.render(); });
   const normal = await read();
   await p.evaluate(() => { __bj.S.pos = 104; __bj.render(); }); const high = await read();
@@ -38,9 +38,9 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
   const ok = !normal.shown &&
-    high.tc === '+3' && high.text === '▲ Bet $200 (4× usual)' && /flash/.test(high.cls) &&
+    high.tc === '+3' && high.knob === '68.75%' && high.bar === 'Count +3' && normal.knob === '50%' && high.text === '▲ Bet $200 (4× usual)' && /flash/.test(high.cls) &&
     big.text === '▲ Bet $250, table max' && short.text === '▲ Bet $150, all you have' &&
-    back.shown && back.text === '▼ Back to $50' && !/Running|True|left|Careful|Steady|Bold|Risk/.test(box) && usualKept === '50,50,50' && !errs.length;
+    back.shown && back.text === '▼ Back to $50' && !/Running|True|left|Careful|Steady|Bold|Risk|Count/.test(box) && usualKept === '50,50,50' && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL');
   process.exit(ok ? 0 : 1);
 })();
