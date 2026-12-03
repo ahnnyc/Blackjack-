@@ -1,6 +1,6 @@
 // The Count panel is a bar and nothing else (Mike, 2026-12-03: "instead of showing a number, give me a bar across the
 // screen", then "You don't need the text bar below it"). 6-deck table (ends at +-8): the marker at 50% for 0, 68.75%
-// for +3, 25% for -4 and pinned to the end beyond +8; the 4-deck table's ends are +-10 (+6 there sits at 80%); no tip text in the panel; a bet
+// for +3, 25% for -4 and pinned to the end beyond +8; the 4-deck table's ends are +-10 (+6 there sits at 80%); no tip text in the panel; small numbers under the bar (-8 -4 0 +4 +8, and -10 -5 0 +5 +10 at 4 decks); a bet
 // made on a raised count is left out of your usual bet.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   const at = (pre, table = 0) => p.evaluate(([pre, table]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.dealerTalk = false; S.round = null;
     const d = [6, 4][table]; S.table = table; S.settings.decks = d; S.bankroll = 10000; S.bet = 0; S.recent = [50, 50, 50];
     S.shoe = pre.concat(Array(d * 52 - pre.length).fill(7)); S.pos = 104; S.shoeDecks = d; __bj.render();
-    return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'),
+    return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'), scale: [...document.querySelectorAll('#cbarScale span')].map(x => x.textContent).join(' '),
       text: document.getElementById('countBox').innerText.replace(/[−+\s\d]/g, '') }; }, [pre, table]);
   await p.click('#countBtn');
   const zero = await at([]), high = await at(Array(12).fill(1)), low = await at(Array(16).fill(9)), pinned = await at(Array(60).fill(1)), four = await at(Array(12).fill(1), 1);
@@ -31,6 +31,6 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
   const ok = zero.knob === '50%' && zero.label === 'Count 0' && high.knob === '68.75%' && high.label === 'Count +3' && low.knob === '25%' &&
-    pinned.knob === '100%' && four.knob === '80%' && [zero, high, low, pinned, four].every(x => x.text === '') && usualKept === '50,50,50' && !errs.length;
+    pinned.knob === '100%' && four.knob === '80%' && [zero, high, low, pinned, four].every(x => x.text === '') && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();
