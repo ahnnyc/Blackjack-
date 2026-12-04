@@ -101,9 +101,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
   const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
-  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 cut\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his cut: $400|His cut plus $2,500 to play with|His cut plus your casino credit ($2,000)|No thanks', [rescue, rb]);
+  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 interest\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his interest: $400|His interest plus $2,500 to play with|His interest plus your casino credit ($2,000)|No thanks', [rescue, rb]);
   const bank0 = await p.evaluate(() => __bj.S.bankroll);
-  await p.click('#fenceBtns button:has-text("Cover his cut")'); await p.waitForTimeout(400);
+  await p.click('#fenceBtns button:has-text("Cover his interest")'); await p.waitForTimeout(400);
   const after = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, bank: __bj.S.bankroll }));
   check('rescueTaken', after.owe === 2400 && after.n === 1 && after.bank === bank0, [after, bank0]);
   // 8) cut off after two loans (a bridge loan, then a steeper one): he hurts you, matched to what you owe, and the game is

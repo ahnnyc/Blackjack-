@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkPayIn').value = 1000; document.getElementById('sharkPayIn').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(200);
   const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkNote').textContent }));
-  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 cut' && ui.note === 'Every 5 hands he takes 20% of what you owe (4% a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you his cut at a higher rate, twice. After that he hurts you. He’ll lend you up to $1,000 as a Guppy.', ui);
+  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 interest' && ui.note === 'Every 5 hands he takes 20% interest on what you owe (4% a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you. He’ll lend you up to $1,000 as a Guppy.', ui);
   if (shots) { await p.evaluate(() => document.getElementById('sharkNote').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/juice-pay.png' }); }
   await p.evaluate(() => __bj.payBack('shark'));
   const a = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
@@ -60,7 +60,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await p.waitForTimeout(900);
   const comes = await p.evaluate(() => ({ head: document.getElementById('fenceH').textContent, text: document.getElementById('fenceText').innerText, btns: [...document.querySelectorAll('#fenceBtns button')].map(b => b.textContent) }));
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/juice-comes.png' });
-  check('brokeBringsHim', comes.head === 'A bridge loan' && /You’re out of chips\. He wants his \$160 cut now\./.test(comes.text) && comes.btns.includes('His cut plus $1,000 to play with'), comes);
+  check('brokeBringsHim', comes.head === 'A bridge loan' && /You’re out of chips\. He wants his \$160 interest now\./.test(comes.text) && comes.btns.includes('His interest plus $1,000 to play with'), comes);
   await p.click('#fenceBtns button:has-text("to play with")'); await p.waitForTimeout(900);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, n: __bj.S.sharkRescues, sheet: document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceH').textContent }));
   check('rescueGivesChips', after.bank === 1002 && after.owe === 1960 && after.n === 1 && after.sheet === null, after);

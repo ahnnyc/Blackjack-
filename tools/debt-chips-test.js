@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   const before = await st();
   check('sameRateAtWhale', before.rate === 0.2, before);
   const r1 = await rescueButtons();
-  check('rescueCapped', r1.btns.includes('His cut plus $400,000 to play with') && !r1.btns.some(x => /1,000,000/.test(x)), r1);
+  check('rescueCapped', r1.btns.includes('His interest plus $400,000 to play with') && !r1.btns.some(x => /1,000,000/.test(x)), r1);
   await p.click('#fenceBtns button:nth-child(2)'); await p.waitForTimeout(700);
   const after = await st();
   check('staysWhaleHoldingLoan', after.rank === 'Whale' && after.chips === 400000 && after.owes === 520000, after);

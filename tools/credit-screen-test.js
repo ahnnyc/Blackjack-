@@ -17,10 +17,10 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const vis = id => p.isVisible('#' + id);
   await p.click('#openCredit'); await p.waitForTimeout(300);
   const g = await rows('borrowH');
-  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next cut In 3 hands\. \$600$/.test(g[2]) && g[3] === 'You can borrow $133,190', g);
+  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && g[3] === 'You can borrow $133,190', g);
   const c = await rows('cardSum'), k = await rows('sharkSum');
   check('cardBox', c[0] === 'You owe $12,000' && /^Interest Added to what you owe after hand 150, unless you pay it first\. \$480$/.test(c[1]) && /^You can borrow Your limit is \$50,000, with a 5% fee on what you borrow\. \$36,190$/.test(c[2]), c);
-  check('sharkBox', k[0] === 'You owe $3,000' && k[1] === 'His next cut In 3 hands. $600' && k[2] === 'You can borrow $97,000', k);
+  check('sharkBox', k[0] === 'You owe $3,000' && k[1] === 'His next interest payment In 3 hands. $600' && k[2] === 'You can borrow $97,000', k);
   check('foldsClosed', !(await vis('cardPayAct')) && !(await vis('cardBorAct')) && !(await vis('sharkPayAct')) && !(await vis('sharkBorAct'))
     && (await p.innerText('#cardPayTab')) === 'Pay back ›' && (await p.getAttribute('#cardPayTab', 'aria-expanded')) === 'false', await p.innerText('#cardPayTab'));
   check('noDailyCosts', !(await vis('expList')) && (await p.innerText('#cashH')) === 'Credit', await p.innerText('#cashH'));
@@ -38,7 +38,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   check('paid', await p.evaluate(() => __bj.S.card === 11000), await p.evaluate(() => [__bj.S.card, __bj.S.bankroll]));
   // an error shows in the box you used
   await p.evaluate(() => { __bj.S.bankroll = 100; __bj.openCashier('sharkPay'); }); await p.waitForTimeout(300);
-  await p.click('#sharkPayOpts button:has-text("Pay his cut now")', { force: true }).catch(() => {});
+  await p.click('#sharkPayOpts button:has-text("Pay his interest now")', { force: true }).catch(() => {});
   await p.evaluate(() => document.querySelector('#sharkPayOpts button').disabled = false); await p.click('#sharkPayOpts button'); await p.waitForTimeout(200);
   check('errInBox', (await vis('cashErr')) && await p.evaluate(() => document.getElementById('sharkBox').contains(document.getElementById('cashErr'))), await p.innerText('#cashErr'));
   // the places that send you here open the right fold
