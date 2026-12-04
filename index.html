@@ -498,6 +498,9 @@ body.still #banner.pop{animation:none}
 .stat{background:rgba(0,0,0,.2);border-radius:10px;padding:8px}
 .stat .k{font-size:16px;color:var(--muted)}
 .stat .v{font-size:20px;font-weight:700}
+/* narrow phones: two columns, so a whale's six- and seven-figure numbers fit their tile (two more tiles moved Chips now to the right edge, 2026-12-04) */
+@media (max-width:360px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat .v{overflow-wrap:anywhere}
 .log{display:flex;flex-direction:column}
 .entry{padding:10px 0;border-bottom:1px solid #24453a;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .entry .when{font-size:16px;color:var(--muted)}
@@ -579,6 +582,8 @@ body.still #banner.pop{animation:none}
 .scard.empty{border-style:dashed;background:rgba(0,0,0,.15);color:var(--text)}
 .scard.fly{position:fixed;z-index:60;pointer-events:none;width:150px}
 .scard.fly .art{font-size:58px} .scard.fly .nm{font-size:16px} .scard.fly .pd{font-size:15px}
+#pastNav{margin-top:10px}
+#pastNav span{flex:none;min-width:70px;text-align:center;align-self:center;font-size:17px;font-weight:600}
 #stuffNav span{flex:none;min-width:70px;text-align:center;align-self:center;font-size:17px;font-weight:600}
 .tlist{display:flex;flex-direction:column;gap:10px}
 .trow{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -696,6 +701,12 @@ body.still .card.flip{animation:none}
     <p class="readout num" id="chartRead2"></p>
     <div class="chart" id="chart2"></div>
     <p class="note" id="chartNote2"></p>
+    <div id="pastGames" hidden>
+      <div class="gtitle">Past games</div>
+      <p class="note num" id="pastNote"></p>
+      <div class="exp" id="pastStats"></div>
+      <div class="row" id="pastNav"><button class="btn" type="button" id="pastPrev" aria-label="Previous game">‹ Prev</button><span class="num" id="pastPos"></span><button class="btn" type="button" id="pastNext" aria-label="Next game">Next ›</button></div>
+    </div>
     <div class="gtitle">Totals and every hand</div>
     <div class="seg" id="scopeSeg">
       <button type="button" data-scope="session" aria-pressed="true">Current roll</button>
@@ -3246,7 +3257,25 @@ function stats(list){
   s.w = cents(s.w); s.n = cents(s.n);
   return s;
 }
+// Past games on the Record page (Mike, 2026-12-04: "Show the game stats on the Record page too", then "Record games."):
+// each finished game's numbers, the same list as its game-over page, newest first, one at a time. Highest rank is known
+// only for games that ended after this went in (it's saved when a game ends); older games show the rest.
+let pastAt = 0;
+function pastGames(){ return S.sessions.filter(x => x.s !== S.session && history.some(r => r.s === x.s)).sort((a, b) => b.s - a.s); }
+function renderPast(){
+  const list = pastGames(), g = list[pastAt];
+  $('pastGames').hidden = !list.length; if (!g) return;
+  const hands = history.filter(r => r.s === g.s), dead = cashList().find(c => c.s === g.s && c.k === 'dead');
+  const day = t => new Date(t).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  const from = day(g.at || hands[0].t), to = day(g.end || hands[hands.length - 1].t);
+  $('pastNote').textContent = 'Game ' + g.s + ', ' + (from === to ? from : from + ' to ' + to) + '. ' + (dead ? fateOf(dead).log + '.' : g.end ? 'You started over.' : '');
+  sumRows($('pastStats'), gameStats(g.s, g.top != null ? g.top : null));
+  $('pastPos').textContent = (pastAt + 1) + ' of ' + list.length;
+  $('pastPrev').disabled = pastAt <= 0; $('pastNext').disabled = pastAt >= list.length - 1;
+  $('pastNav').hidden = list.length < 2;
+}
 function renderRecord(){
+  renderPast();
   document.querySelectorAll('#scopeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === scope)));
   const list = scope === 'session' ? history.filter(r => r.s === S.session) : history;
   const sess = S.sessions.find(x => x.s === S.session);
@@ -3263,7 +3292,9 @@ function renderRecord(){
   const s = stats(list);
   const box = $('stats'); box.replaceChildren();
   const add = (k, v) => { const d = document.createElement('div'); d.className = 'stat'; const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v num'; b.textContent = v; d.append(a, b); box.append(d); };
+  let playMs = 0; for (const g of new Set(list.map(r => r.s))){ const l = list.filter(r => r.s === g); for (let i = 1; i < l.length; i++){ const d = l[i].t - l[i - 1].t; if (d > 0 && d <= PLAY_GAP) playMs += d; } }
   add('Net result', signed(s.n)); add('Total bet', money(s.w)); add('Hands', String(s.rounds));
+  add('Time played', list.length ? playTime(playMs) : '—'); add('Biggest bet', money(list.reduce((a, r) => Math.max(a, r.w || 0), 0)));
   add('Won', String(s.won)); add('Lost', String(s.lost)); add('Pushed', String(s.push));
   add('Blackjacks', String(s.bj)); add('Biggest win', s.best > 0 ? signed(s.best) : '—'); add('Biggest loss', s.worst < 0 ? signed(s.worst) : '—');
   add('Chips now', money(S.bankroll)); add('Credit owed', money(S.card)); add('Shark owed', money(S.shark));
@@ -3887,11 +3918,10 @@ function playTime(ms){
   const hs = h ? h + (h === 1 ? ' hour' : ' hours') : '', ms2 = r ? r + (r === 1 ? ' minute' : ' minutes') : '';
   return [hs, ms2].filter(Boolean).join(' ');
 }
-function gameStats(game){
+function gameStats(game, top = game === S.session ? Math.max(S.gifted || 0, S.level || 0) : null){
   const list = history.filter(r => r.s === game), st = stats(list);
   let ms = 0;
   for (let i = 1; i < list.length; i++){ const g = list[i].t - list[i - 1].t; if (g > 0 && g <= PLAY_GAP) ms += g; }
-  const top = Math.max(S.gifted || 0, S.level || 0);
   return [
     ['Hands played', handNo(st.rounds)],
     ['Time played', playTime(ms)],
@@ -3900,8 +3930,8 @@ function gameStats(game){
     ['Biggest win', st.best > 0 ? money(st.best) : 'None'],
     ['Net result', signed(st.n)],
     ['Blackjacks', handNo(st.bj)],
-    ['Highest rank', LEVELS[top].name],
-  ];
+    top != null && LEVELS[top] ? ['Highest rank', LEVELS[top].name] : null,
+  ].filter(Boolean);
 }
 function showDead(){
   if (!S.dead) return;
@@ -3920,6 +3950,7 @@ function newGame(welcome){
   if (firstVisit && !history.length){ S = freshState(); S.settings = settings; S.settings.decks = TABLES[0].d; }
   else {
     const next = Math.max(0, ...S.sessions.map(x => x.s)) + 1;
+    { const cur = S.sessions.find(x => x.s === S.session); if (cur){ cur.end = Date.now(); cur.top = Math.max(S.gifted || 0, S.level || 0); } }   // for Past games on the Record page
     settings.decks = TABLES[0].d;
     S = { ...freshState(), settings, session: next, sessions: S.sessions.concat({ s: next, start: START, at: Date.now() }), cash, fenceSeen: history.length, fenceLast: history.length };
   }
@@ -4809,7 +4840,7 @@ function openStuff(x, toStuff){
   if (x){ const i = list.indexOf(x); if (i >= 0) stuffAt = i; }
   stuffAt = Math.max(0, Math.min(stuffAt, list.length - 1));
   renderStory(); renderStuff();
-  logShown = 50; showHist(false); $('recordSheet').hidden = false; renderRecord();
+  logShown = 50; pastAt = 0; showHist(false); $('recordSheet').hidden = false; renderRecord();
   const panel = $('recordSheet').querySelector('.panel');
   panel.scrollTop = 0;
   if (x || toStuff) panel.scrollTop = $('stuffGt').offsetTop - panel.offsetTop - 8;
@@ -5106,6 +5137,8 @@ $('bankCancel').addEventListener('click', hideSheets);
 $('resetRules').addEventListener('click', () => { S.settings.rules = { ...DEFAULT_RULES }; settingsChanged(); });
 $('scopeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.scope; logShown = 50; renderRecord(); });
 $('moreLog').addEventListener('click', () => { logShown += 50; renderRecord(); });
+$('pastPrev').addEventListener('click', () => { pastAt = Math.max(0, pastAt - 1); renderPast(); });
+$('pastNext').addEventListener('click', () => { pastAt = Math.min(pastGames().length - 1, pastAt + 1); renderPast(); });
 $('newBankBtn').addEventListener('click', () => openBank(false));
 $('bankStart').addEventListener('click', sitDown);
 $('levelPct').addEventListener('click', () => openStuff());   // the whole bar opens Your story, not only the rank's name
