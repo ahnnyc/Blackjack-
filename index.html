@@ -591,6 +591,7 @@ body.still #banner.pop{animation:none}
 #limits, #shoeBox{cursor:pointer}
 .fence-art{font-size:64px;line-height:1;text-align:center;margin:4px 0}
 .fence-say{font-size:19px;line-height:1.4;margin:0}
+#deadStats{margin:4px 0 14px}
 .fate-word{font-family:var(--f-display);font-weight:700;font-size:clamp(28px, 9.2vw, 44px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--gold);text-shadow:0 0 14px rgba(236,201,121,.45);padding:10px 0 4px;text-wrap:balance}   /* the juice man's ending, set like a casino sign */
 .fence-say b{color:var(--gold)}
 .stash{display:flex;flex-direction:column}
@@ -811,6 +812,7 @@ body.still .card.flip{animation:none}
     <div class="phead"><h2 id="deadH">Game over</h2></div>
     <div class="fate-word" id="deadArt" aria-hidden="true"></div>
     <p class="fence-say" id="deadText"></p>
+    <div class="exp" id="deadStats"></div>
     <button class="btn primary" type="button" id="deadStart">Start over with $1,000</button>
   </div>
 </div>
@@ -1511,7 +1513,7 @@ async function deal(){
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
   if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (talkOn() && !rules().csm){ dealerSay(dealerPick('shuffle')); R.spoke = true; } await shuffleAnim(); }
-  { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // for the game-over review
+  { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
   { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
@@ -1655,22 +1657,6 @@ function noteMove(best, kind, h){
   pl.miss[key] = (pl.miss[key] || 0) + 1;
 }
 // The game-over review: how often you made the right move, your most common mistake, and whether your bets were too big.
-function playReview(){
-  const pl = S.play; if (!pl || !pl.all) return '';
-  const did = { hit:'hit', stand:'stood on', double:'doubled on', split:'split', surrender:'surrendered' };
-  const should = { hit:'hit', stand:'stand', double:'double', split:'split', surrender:'surrender' };
-  const an = x => (x === 'ace' || x === '8' ? 'an ' : 'a ') + x;
-  const lines = [];
-  const pc = Math.round(100 * pl.right / pl.all);
-  lines.push(pc === 100 ? 'You made the right move every time. The cards just went against you.' : 'You made the right move ' + pc + '% of the time.');
-  const top = Object.entries(pl.miss).sort((a, b) => b[1] - a[1])[0];
-  if (top){
-    const [kind, best, hand, up] = top[0].split('|');
-    lines.push('Most common mistake' + (top[1] > 1 ? ' (' + top[1] + ' times)' : '') + ': you ' + did[kind] + ' ' + hand + ' against ' + an(up) + '. The best play is to ' + should[best] + '.');
-  }
-  if (pl.big) lines.push(pl.big + ' of your ' + pl.bets + ' bets were over a quarter of your chips. Bets that big mean one bad run ends you; betting a small share of your chips lets you last.');
-  return '<br><br><b>How you played</b><br>' + lines.join('<br>');
-}
 function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
   if (insure && !sure && !busy && rules().warn && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
@@ -3855,14 +3841,40 @@ const FATES = [
 ];
 const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const fateOf = d => FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
+// The game's numbers on the game-over page, in place of tips on how to play (Mike, 2026-12-04: "For the end game message
+// don't give tips on better play - give stats on number of hands played, length of game in time, total bet, etc.").
+// Time played adds up the time between hands, leaving out any gap over PLAY_GAP (a break, not play).
+const PLAY_GAP = 10 * 60 * 1000;
+function playTime(ms){
+  const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60;
+  if (m < 1) return 'Under a minute';
+  const hs = h ? h + (h === 1 ? ' hour' : ' hours') : '', ms2 = r ? r + (r === 1 ? ' minute' : ' minutes') : '';
+  return [hs, ms2].filter(Boolean).join(' ');
+}
+function gameStats(game){
+  const list = history.filter(r => r.s === game), st = stats(list);
+  let ms = 0;
+  for (let i = 1; i < list.length; i++){ const g = list[i].t - list[i - 1].t; if (g > 0 && g <= PLAY_GAP) ms += g; }
+  const top = Math.max(S.gifted || 0, S.level || 0);
+  return [
+    ['Hands played', handNo(st.rounds)],
+    ['Time played', playTime(ms)],
+    ['Total bet', money(st.w)],
+    ['Biggest bet', money(list.reduce((a, r) => Math.max(a, r.w || 0), 0))],
+    ['Biggest win', st.best > 0 ? money(st.best) : 'None'],
+    ['Net result', signed(st.n)],
+    ['Blackjacks', handNo(st.bj)],
+    ['Highest rank', LEVELS[top].name],
+  ];
+}
 function showDead(){
   if (!S.dead) return;
   const d = S.dead;
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
   $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
-    + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
-    'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + '.' + playReview();
+    + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say;
+  sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session));
   $('deadSheet').hidden = false;
 }
 function newGame(welcome){
