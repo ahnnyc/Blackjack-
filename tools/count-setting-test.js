@@ -8,7 +8,8 @@ fs.writeFileSync(dir + '/csw-page.html', fs.readFileSync(dir + '/../index.html',
   const ctx = await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/csw-page.html'); await p.waitForTimeout(800); await p.click('#bankStart'); await p.waitForTimeout(500);
-  check('noCountButton', !(await p.$('#countBtn')) && (await p.$$eval('#top button', bs => bs.map(x => x.id))).join() === 'openCredit,openMenu', await p.$$eval('#top button', bs => bs.map(x => x.id)));
+  // the top row holds Credit, the rank bar (its rank name is a button, since 2026-12-04) and the menu; no Count button
+  check('noCountButton', !(await p.$('#countBtn')) && (await p.$$eval('#top button', bs => bs.map(x => x.id))).join() === 'openCredit,levelBtn,openMenu', await p.$$eval('#top button', bs => bs.map(x => x.id)));
   check('onByDefault', await p.isVisible('#countBox'), '');
   const openSettings = async () => { await p.click('#openMenu'); await p.waitForTimeout(300); await p.click('#openSettings'); await p.waitForTimeout(300); };
   await openSettings();
