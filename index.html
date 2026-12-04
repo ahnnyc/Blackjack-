@@ -3204,7 +3204,7 @@ function renderRecord(){
   add('Blackjacks', String(s.bj)); add('Biggest win', s.best > 0 ? signed(s.best) : '—'); add('Biggest loss', s.worst < 0 ? signed(s.worst) : '—');
   add('Chips now', money(S.bankroll)); add('Credit owed', money(S.card)); add('Shark owed', money(S.shark));
   add('Shark’s cut paid', money(vigPaid)); add('Spent on offers', money(goodsSpent)); add('Sold back', money(goodsSold));
-  add('Meals', money(mealsPaid)); add('Room and travel', money(roomsPaid)); add('Comped', money(comped));
+  add('Meals', money(mealsPaid)); add('Rooms', money(roomsPaid)); add('Comped', money(comped));
   if (FEATURES.sponsors || sponsorPaid) add('Sponsors paid', money(sponsorPaid)); add('Credit interest', money(interestPaid)); add('Rank', LEVELS[levelOf(prestige())].name + (LEVELS[levelOf(prestige()) + 1] ? ', ' + rankStand() : ''));
   const log = $('log'); log.replaceChildren();
   const items = list.map((r, i) => ({ t: r.t, r, num: i + 1 })).concat(cs.map(c => ({ t: c.t, c }))).sort((a, b) => b.t - a.t);
@@ -4104,7 +4104,7 @@ function lifeLine(i){
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
     : 'eat ' + at(L.eat) + (L.freeMeal === 0 ? ' (breakfast comped)' : '');
   const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
-  return 'You ' + stay + ' and ' + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
+  return 'You ' + stay + (/,/.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
 }
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
@@ -4437,7 +4437,7 @@ function lowDay(d, avg, need){
     const before = moneyMove(-d.comped, 'room', { what: 'comps taken back' });
     render(); flyChips($('bankAmt'), $('top'), d.comped, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    out.push('The casino stopped comping you: <b>' + money(d.comped) + '</b> for today’s room, meals and travel, taken from your chips.');
+    out.push('The casino stopped comping you: <b>' + money(d.comped) + '</b> for today’s room and meals, taken from your chips.');
   }
   const p = people(), gone = [p.candy ? 'eye candy' : '', p.crew ? 'entourage' : ''].filter(Boolean);
   if (gone.length){ sendHome('candy'); sendHome('crew'); out.push('Your ' + gone.join(' and ') + ' left.'); }

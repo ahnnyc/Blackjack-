@@ -49,7 +49,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(250);
   const low = await sheets('low-whale');
   const lowMsg = low.find(s => /^Low bets/.test(s)) || '';
-  check('lowDay', /Your average bet today was \$250, under what the casino expects from a Whale \(\$2,500\)\. \/ Your sponsor, a watch brand, paid nothing \(\$[\d,.]+ missed\)\. \/ The casino stopped comping you: \$[\d,]+ for today’s room, meals and travel, taken from your chips\. \/ Your eye candy and entourage left\.$/.test(lowMsg), low);
+  check('lowDay', /Your average bet today was \$250, under what the casino expects from a Whale \(\$2,500\)\. \/ Your sponsor, a watch brand, paid nothing \(\$[\d,.]+ missed\)\. \/ The casino stopped comping you: \$[\d,]+ for today’s room and meals, taken from your chips\. \/ Your eye candy and entourage left\.$/.test(lowMsg), low);
   check('peopleGone', JSON.stringify(await p.evaluate(() => __bj.S.people)) === '{}', await p.evaluate(() => __bj.S.people));
   check('noWarningBefore', !low.some(s => /expects|average bet/.test(s) && !/^Low bets/.test(s)), low);
   // a good day at the Whale's level: the sponsor pays
@@ -70,7 +70,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(100);
   const sw = await sheets('low-super');
   const swMsg = sw.find(s => /^Low bets/.test(s)) || '';
-  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino stopped comping you: \$9,000 for today’s room, meals and travel, taken from your chips\.$/.test(swMsg), sw);
+  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino stopped comping you: \$7,500 for today’s room and meals, taken from your chips\.$/.test(swMsg), sw);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rt-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

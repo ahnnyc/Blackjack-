@@ -1,4 +1,4 @@
-// Tapping a daily expense on the Expenses screen: choose a cheaper room, meals or way of getting around from the ranks
+// Tapping a daily expense on the Expenses screen: choose a cheaper room or meals from the ranks
 // below (at their full price, never a free one), or move back up to your rank's own; send eye candy or the entourage
 // home. Bills follow the choice; the rank doesn't change. Usage: node tools/choice-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); });
   await p.waitForTimeout(300);
   const r0 = await rows();
-  check('tappableRows', r0.filter(x => x.startsWith('[tap]')).length === 4 && !/Lower/.test(r0.join(' ')), r0);
+  check('tappableRows', r0.filter(x => x.startsWith('[tap]')).length === 3 && !/Lower/.test(r0.join(' ')), r0);
   if (shots) await p.locator('#cashSheet .panel').screenshot({ path: shots + '/choice-1-list.png' });
   await p.locator('#expList button.er', { hasText: 'Room' }).click(); await p.waitForTimeout(900);
   const opts = await p.$$eval('#fenceText .opt .btn', bs => bs.map(b => b.innerText.replace(/\n+/g, ' | ')));
