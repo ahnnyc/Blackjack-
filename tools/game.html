@@ -3884,7 +3884,10 @@ const buyIn = i => TABLES[i].min;
 // and 7,500 hands, with every $10 spent counting as a hand. STANDING RULE (Mike, 2026-11-28): starting over loses
 // everything, rank and tables included.
 const TABLE_RANK = [0, 1, 3, 5];
-const tableOpen = i => rankNo() >= TABLE_RANK[i];
+// A table your rank has opened stays open this game, even if the rank falls (Mike, 2026-12-04: "Once I make whale, I
+// shouldn't be forced to move down because I'll have credit to borrow and stay there"): S.gifted is the highest rank
+// reached. You still need its minimum in chips, or something to borrow, to stay (tablesAfterHand).
+const tableOpen = i => Math.max(rankNo(), S.gifted || 0) >= TABLE_RANK[i];
 const tableRankName = i => LEVELS[TABLE_RANK[i]].name;
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
@@ -3907,7 +3910,7 @@ function openTables(){
 }
 function renderTables(){
   const here = tableNo(), list = $('tablesList'); list.replaceChildren();
-  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Starting over starts everything from zero.';
+  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Once open, a table stays open if your rank falls. Starting over starts everything from zero.';
   TABLES.forEach((t, i) => {
     const open = tableOpen(i), row = document.createElement('div');
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
@@ -3965,7 +3968,7 @@ function tablesAfterHand(){
     else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
-  if (here > 0 && !tableOpen(here)){   // your rank fell below this table's: moved to the best table your rank still opens
+  if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
     moveTo(to, true); render();
