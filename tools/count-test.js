@@ -10,7 +10,7 @@ const val = l => { const r = l.split(' of ')[0]; return ['2','3','4','5','6'].in
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/page.html');
   await p.click('#bankStart');
-  await p.click('#countBtn');
+  await p.waitForSelector('#countBox:not([hidden])');   // the count bar is on by default (no Count button since 2026-12-04)
   const shown = async () => Number((await p.textContent('#rcV')).replace('−', '-').replace('+', ''));
   const onScreen = async () => p.$$eval('#table .card:not(.back)', es => es.map(e => e.getAttribute('aria-label')));
   let past = 0; const checks = []; let midShot = false;

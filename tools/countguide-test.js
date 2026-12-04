@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
     S.shoe = pre.concat(Array(d * 52 - pre.length).fill(7)); S.pos = 104; S.shoeDecks = d; __bj.render();
     return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'), scale: [...document.querySelectorAll('#cbarScale span')].map(x => x.textContent).join(' '),
       text: document.getElementById('countBox').innerText.replace(/[−+\s\d]/g, '') }; }, [pre, table]);
-  await p.click('#countBtn');
+  await p.waitForSelector('#countBox:not([hidden])');   // the count bar is on by default (no Count button since 2026-12-04)
   const zero = await at([]), high = await at(Array(12).fill(1)), low = await at(Array(16).fill(9)), pinned = await at(Array(60).fill(1)), four = await at(Array(12).fill(1), 1);
   await p.waitForTimeout(500);
   await at(Array(12).fill(1));
