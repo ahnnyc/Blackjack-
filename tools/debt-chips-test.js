@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   const before = await st();
   check('sameRateAtWhale', before.rate === 0.2, before);
   const r1 = await rescueButtons();
-  check('rescueCapped', r1.btns.includes('His cut plus $400,000 to play with') && !r1.btns.some(x => /1,000,000/.test(x)), r1);
+  check('rescueCapped', r1.btns.includes('His interest plus $400,000 to play with') && !r1.btns.some(x => /1,000,000/.test(x)), r1);
   await p.click('#fenceBtns button:nth-child(2)'); await p.waitForTimeout(700);
   const after = await st();
   check('staysWhaleHoldingLoan', after.rank === 'Whale' && after.chips === 400000 && after.owes === 520000, after);
@@ -31,7 +31,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   // second rescue: says it's the last; after it he's cut off
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkOffer = { cut: 30000, broke: true }; });
   const r2 = await rescueButtons();
-  check('secondIsLast', /one more time, steeper: .* Miss his cut again and he hurts you\. The game is over\./.test(r2.text), r2);
+  check('secondIsLast', /His last loan: 8% a hand\b.*Say no and he hurts you\.$/.test(r2.text), r2);
   await p.click('#fenceBtns button:nth-child(1)'); await p.waitForTimeout(700);
   check('cutOffAfterTwo', await p.evaluate(() => __bj.sharkCutOff()) && (await st()).rescues === 2, await st());
   // rank doesn't change his rate: a Guppy pays the same base as a Whale

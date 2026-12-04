@@ -78,7 +78,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.waitForTimeout(1200);
   const vig = (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   if (shots && vig) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/cr-10-vig.png' });
-  check('juiceManMessage', /^The juice man \| He took his cut for the last 5 hands: \$[\d,]+ \([\d.]+% a hand on the \$10,000 you owe him\), taken from your chips\. It doesn’t lower what you owe\.$/.test(vig || ''), vig);
+  check('juiceManMessage', /^The juice man \| He took his \$[\d,]+ interest from your chips\.$/.test(vig || ''), vig);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.shark = 0; });
   // 7. ordinary cards and the open marker never freeze
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 0; });

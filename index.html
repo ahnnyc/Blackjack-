@@ -764,6 +764,7 @@ body.still .card.flip{animation:none}
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <div class="gtitle" id="sharkH">Juice man</div>
       <div class="exp" id="sharkSum"></div>
+      <p class="note" id="sharkNote"></p>   <!-- his terms, read before you borrow (Mike, 2026-12-04) -->
       <div id="sharkCtl">
       <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
       <div class="act" id="sharkPayAct">
@@ -780,7 +781,6 @@ body.still .card.flip{animation:none}
         <button class="btn primary" type="button" id="sharkBorrow">Borrow</button>
       </div>
       </div>
-      <p class="note" id="sharkNote"></p>
     </section>
     <p class="err" id="cashErr" hidden></p>
     <div class="gtitle" id="expTop">Daily costs</div>
@@ -1479,6 +1479,25 @@ function run(fn){
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
+// The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
+// shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
+// It waits for any pop-up after the hand to be dealt with (pumpSheets starts it once there are none), so you see it happen.
+// A shoe of another size (a move to another table, or the decks setting) and Shuffle after every hand still shuffle at the deal.
+async function shuffleAfterHand(){
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !S.shoe || !R || R.phase !== 'done' || rules().csm || S.shoeDecks !== S.settings.decks || !needShuffle()) return;
+  busy = true;
+  try {
+    const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
+    if (w > 0) await wait(w + 50);   // the result first
+    if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
+    if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
+    newShoe(); R.shuffling = true; render();
+    if (talkOn()) dealerSay(dealerPick('shuffle'));
+    await shuffleAnim();
+    R.shuffling = false; R.fresh = true;
+  } catch (e) { console.error(e); }
+  finally { busy = false; saveLocal(); render(); pumpSheets(150); }
+}
 
 async function deal(){
   if (S.round) return;
@@ -2038,7 +2057,7 @@ const DEALER_LINES = {
   juice: [
     ["Borrowed juice money. Noted.", "Juice money spends the same. Until it’s due.", "You owe the juice. Keep track of that.", "That loan has teeth. Just so you know.", "The vig on that beats my house edge.", "Playing on borrowed money. Careful.", "I’d pay that back before they ask twice.", "A loan shark loan. Very old Vegas.", "Pay it down when you can. They keep track.", "Borrowed chips count the same here."],
     ["Juice money. That’s a pricey loan.", "Borrowed from them? Watch the interest.", "That’s expensive money to play with.", "Their interest grows faster than most wins.", "Loan sharks. A Vegas tradition.", "Owing them adds up. Worth keeping in mind.", "The buffet is cheap. That loan isn’t.", "Pay them first. Trust me on that one.", "You owe them? Then let’s get you some wins."],
-    ["Juice money. Hope the cards are kind.", "That vig adds up fast.", "Word of advice: pay first, play second.", "Loan sharks don’t wait. Pay them soon.", "That cut’s steeper than the house edge.", "Owing them changes how you play. Careful.", "I’d clear that debt soon, if I were you.", "Easy. They just want their piece.", "Borrowing from them? Hope it’s short-term.", "Every hand you owe them costs you."],
+    ["Juice money. Hope the cards are kind.", "That vig adds up fast.", "Word of advice: pay first, play second.", "Loan sharks don’t wait. Pay them soon.", "That interest is steeper than the house edge.", "Owing them changes how you play. Careful.", "I’d clear that debt soon, if I were you.", "Easy. They just want their piece.", "Borrowing from them? Hope it’s short-term.", "Every hand you owe them costs you."],
     ["Careful with his money. The vig never sleeps.", "Pay it off when you can. Trust me.", "That debt is eating your wins. Clear it soon.", "Borrowing from him? I’d keep it short.", "His rates make the casino look generous.", "Steady hands. Then pay him off.", "Not the lender I’d choose for you.", "Play smart while you owe him.", "Clear him first. Everything’s easier after.", "That loan is costing you every hand."],
     ["A loan on the side? You’ll handle it, boss.", "When you’re ready, the cage can help square things.", "Everyone borrows in this town. No judgment here.", "Business is business. Your play’s still sharp, boss.", "Clear that tab soon and breathe easy, boss.", "A casino marker costs less, boss. Worth a look.", "Borrowed money spends the same. Let’s play, boss.", "Those loan rates have teeth. Pay that first, boss.", "Your business is your business. Deal on, boss.", "Don’t let that loan clock rattle you, boss."],
     ["Borrowing from the juice? Let me make this easy.", "Your host can arrange a marker. Far kinder terms.", "Someone of your stature deserves a better lender.", "That lender should be paying you for the privilege.", "Settle up whenever it suits you. No rush from me.", "A Whale doesn’t owe. A Whale is owed.", "Business is business. Nothing changes between us.", "Discretion is part of the service, always.", "That money isn’t worthy of your chips.", "Pay it off, and the lender can brag about knowing you."],
@@ -3102,7 +3121,7 @@ function renderControls(){
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
       text = n > 0 ? 'You won ' + money(n) + ' this hand.' : n < 0 ? 'You lost ' + money(-n) + ' this hand.' : 'Even this hand. Your money is back.';
-      text += ' Place your next bet.';
+      text += R.shuffling ? ' Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck…' : ' decks…') : R.fresh ? ' Fresh shoe. Place your next bet.' : ' Place your next bet.';
     } else if (R && R.msg) text = R.msg;
     else text = '';
     if (S.dead){
@@ -3226,7 +3245,7 @@ function renderRecord(){
   add('Won', String(s.won)); add('Lost', String(s.lost)); add('Pushed', String(s.push));
   add('Blackjacks', String(s.bj)); add('Biggest win', s.best > 0 ? signed(s.best) : '—'); add('Biggest loss', s.worst < 0 ? signed(s.worst) : '—');
   add('Chips now', money(S.bankroll)); add('Credit owed', money(S.card)); add('Shark owed', money(S.shark));
-  add('Shark’s cut paid', money(vigPaid)); add('Spent on offers', money(goodsSpent)); add('Sold back', money(goodsSold));
+  add('Juice man’s interest paid', money(vigPaid)); add('Spent on offers', money(goodsSpent)); add('Sold back', money(goodsSold));
   add('Meals', money(mealsPaid)); add('Rooms', money(roomsPaid)); add('Comped', money(comped));
   if (FEATURES.sponsors || sponsorPaid) add('Sponsors paid', money(sponsorPaid)); add('Credit interest', money(interestPaid)); add('Rank', LEVELS[levelOf(prestige())].name + (LEVELS[levelOf(prestige()) + 1] ? ', ' + rankStand() : ''));
   const log = $('log'); log.replaceChildren();
@@ -3240,11 +3259,11 @@ function renderRecord(){
       const c = it.c;
       const title = { buy:'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
-        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s cut', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
+        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
-      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' cut', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
+      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' interest', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
         (c.a > 0 ? 'Added to your chips' : 'Taken from your chips')) + ' · Chips ' + money(c.b);
       e.append(when, amt, what); log.append(e); return;
     }
@@ -3465,7 +3484,7 @@ function expenseRows(){
   const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && cardRate() > 0 ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
-  if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
+  if (S.shark > 0) rows.push({ what: 'The juice man’s interest', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
   return rows;
 }
 function renderExpenses(){
@@ -3557,7 +3576,7 @@ const cardRoom = () => !S.line || (onMarker() && S.mStop) ? 0 : lineMax(cardLeft
 // what has to be paid, and when: the juice man's next cut, a marker coming due (a card's interest is added, not collected)
 function dueRows(){
   const rows = [];
-  if (S.shark > 0) rows.push(['The juice man’s next cut', money(sharkCut()), handsAway(S.sharkNext) + (stashList().length ? '. Short of chips, he takes your things.' : '.')]);
+  if (S.shark > 0) rows.push(['The juice man’s next interest payment', money(sharkCut()), handsAway(S.sharkNext) + (stashList().length ? '. Short of chips, he takes your things.' : '.')]);
   if (onMarker() && S.card > 0){
     if (S.mDue == null) markerClock();
     const end = (S.mStop ? S.mLate : S.mDue) * DAY;
@@ -3609,19 +3628,20 @@ function cashierLabels(){
   $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0; $('cardPayClear').disabled = cpv <= 0;
   // the juice man
   const sharkRows = [['You owe', money(S.shark), '', true]];
-  if (S.shark > 0) sharkRows.push(...dueRows().filter(r => /juice/.test(r[0])).map(r => ['His next cut', r[1], cap1(r[2])]));
+  if (S.shark > 0) sharkRows.push(...dueRows().filter(r => /juice/.test(r[0])).map(r => ['His next interest payment', r[1], cap1(r[2])]));
   sharkRows.push(['You can borrow', sharkCutOff() ? 'Cut off' : money(sroom), sharkCutOff() ? 'He won’t lend you any more.' : '']);
   sumRows($('sharkSum'), sharkRows);
   credTabs('shark', S.shark > 0, sroom >= 1);
   $('sharkCtl').hidden = !(S.shark > 0) && sroom < 1;
   $('sharkTap').hidden = false; $('cardTap').hidden = false;
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
-  const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
-  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
+  // The loan's terms, said once, before you borrow (Mike, 2026-12-04: "Explain the loan terms before player accepts").
+  const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' interest on what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you.';
+  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
   const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
   const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
-  $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) + ' + ' + money(earlyCut(sp)) + ' cut' : 'Pay back';
+  $('sharkPay').textContent = sp > 0 ? 'Pay back ' + money(sp) + ' + ' + money(earlyCut(sp)) + ' interest' : 'Pay back';
   $('sharkBorrow').disabled = sb <= 0; $('sharkPay').disabled = sp <= 0; $('sharkClear').disabled = sv <= 0; $('sharkPayClear').disabled = spv <= 0;
 }
 // Paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03: "make the options whatever is
@@ -3651,20 +3671,20 @@ function payOpts(){
   const k = $('sharkPayOpts'); k.replaceChildren();
   if (S.shark > 0){
     const cut = sharkCut(), all = cents(S.shark + earlyCut(S.shark));
-    opt(k, 'Pay his cut now', 'He leaves you alone for ' + SHARK_EVERY + ' more hands.', cut, S.bankroll >= cut, sharkPrepay);
-    opt(k, 'Pay it all', 'With his cut for the hands you’ve had it.', all, S.bankroll >= all, () => payBack('shark', S.shark));
+    opt(k, 'Pay his interest now', 'He leaves you alone for ' + SHARK_EVERY + ' more hands.', cut, S.bankroll >= cut, sharkPrepay);
+    opt(k, 'Pay it all', 'With his interest for the hands you’ve had it.', all, S.bankroll >= all, () => payBack('shark', S.shark));
     own(k, 'Or another amount:');
   }
 
 }
 function sharkPrepay(){
   const cut = sharkCut();
-  if (!(S.shark > 0) || S.bankroll < cut) return cashErr('You don’t have his ' + money(cut) + ' cut.', 'shark');
+  if (!(S.shark > 0) || S.bankroll < cut) return cashErr('You don’t have his ' + money(cut) + ' interest.', 'shark');
   const before = moneyMove(-cut, 'vig', { what: 'paid early' });
   S.sharkNext = (S.sharkNext || handsThisGame()) + SHARK_EVERY;
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCredit'));
-  say('Paid the juice man his ' + money(cut) + ' cut early. He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
+  say('Paid the juice man his ' + money(cut) + ' interest early. He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
   tablesAfterHand();
 }
 function cashErr(t, who){ const e = $('cashErr'); e.textContent = t; e.hidden = false; if (who) $(who + 'Box').append(e); }
@@ -3701,7 +3721,7 @@ function payBack(who, fixed, extend){
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCredit'));
-  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' cut' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
+  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
   if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
 }
@@ -3742,9 +3762,9 @@ function sharkTakeFor(cut, n){
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'vig', amt: cents(cut - left), what: 'paid with your things' });
   touch(); saveLocal(); saveCloudState();
   queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART,
-    'You couldn’t cover his <b>' + money(cut) + '</b> cut, so he took ' + esc(andList(took.map(x => x.item))) + ', counted at a quarter of what you paid (<b>' + money(got) + '</b>).'
-    + (over > 0 ? ' The ' + money(over) + ' over his cut came off what you owe him: ' + money(S.shark) + ' now.' : '')
-    + (left > 0 ? ' That still leaves ' + money(left) + ' of his cut.' : ''), [btn('OK', () => hideSheets(), { primary:true })]); });
+    'You couldn’t cover his <b>' + money(cut) + '</b> interest, so he took ' + esc(andList(took.map(x => x.item))) + ', counted at a quarter of what you paid (<b>' + money(got) + '</b>).'
+    + (over > 0 ? ' The ' + money(over) + ' over his interest came off what you owe him: ' + money(S.shark) + ' now.' : '')
+    + (left > 0 ? ' That still leaves ' + money(left) + ' of his interest.' : ''), [btn('OK', () => hideSheets(), { primary:true })]); });
   render();   // after his message is queued, so it comes before any change of rank
   return left;
 }
@@ -3754,15 +3774,15 @@ function sharkRescue(){
   const o = S.sharkOffer; if (!o || S.dead) return pumpSheets(0);
   guyOffer = false;
   const cut = o.cut, extra = Math.min(sharkLimit(), SHARK_RESCUE_MAX), next = pct((sharkRate() + SHARK_BUMP) / SHARK_EVERY), last = (S.sharkRescues || 0) === SHARK_RESCUES - 1;
-  const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
-  if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
+  const opts = [btn('Cover his interest: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His interest plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
+  if (S.card > 0) opts.push(btn('His interest plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
   opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); }));   // turning him down is defaulting
-  fenceSheet(last ? 'A steeper loan' : 'A bridge loan', JUICE_ART, (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.')
-    + (last ? ' He’ll lend you one more time, steeper: <b>' + next + ' a hand</b> on everything you owe him'
-              + (stashList().length ? ', and he takes everything you own: ' + esc(andList([...new Set(stashList().map(x => x.item))])) + ', counted at a quarter of what you paid (' + money(stuffWorth()) + ') off what you owe.' : '.')
-              + ' Miss his cut again and he hurts you. The game is over.'
-            : ' He’ll give you a bridge loan, at <b>' + next + ' a hand</b> on everything you owe him. Miss his cut again and the next loan is steeper.')
-    + ' Turn it down and he hurts you now.', opts);
+  // Short: the terms were explained before you borrowed (Mike, 2026-12-04: "much shorter and simpler. Explain the loan
+  // terms before player accepts. Don't explain again. Just tell action"); only what changes with this loan is said.
+  fenceSheet(last ? 'A steeper loan' : 'A bridge loan', JUICE_ART, (o.broke ? 'You’re out of chips. He wants his <b>' + money(cut) + '</b> interest now.' : 'You can’t pay his <b>' + money(cut) + '</b> interest.')
+    + (last ? ' His last loan: <b>' + next + ' a hand</b>' + (stashList().length ? ', and he takes everything you own.' : '.')
+            : ' He’ll lend it to you at <b>' + next + ' a hand</b>.')
+    + ' Say no and he hurts you.', opts);
   mustAnswer = true;
 }
 function sharkRescueTake(extra, card){
@@ -3800,8 +3820,7 @@ function debtsAfterHand(){
       const before = moneyMove(-cut, 'vig');
       S.sharkNext = n + SHARK_EVERY;
       render(); showMove(before, $('bankAmt'), $('openCredit'));
-      const owed = S.shark, rate = sharkRate();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his <b>' + money(cut) + '</b> interest from your chips.', [btn('OK', () => hideSheets(), { primary:true })]); });
     } else if (!sharkCutOff()){
       // he'd rather lend you more than take your things (Mike, 2026-11-28)
       S.sharkOffer = { cut };
@@ -3815,7 +3834,7 @@ function debtsAfterHand(){
     queueSheet(() => {
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
-      fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (stashList().length ? 'If you can’t pay, he takes your things, at a quarter of what you paid.' : sharkCutOff() ? 'If you can’t pay, he hurts you. The game is over.' : 'If you can’t pay, he’ll lend you more at a steeper rate.'),
+      fenceSheet('The juice man', JUICE_ART, 'After your next hand he takes his <b>' + money(sharkCut()) + '</b> interest. You have ' + money(S.bankroll) + '.',
         [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
@@ -3841,7 +3860,7 @@ function showDead(){
   const d = S.dead;
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
-  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> cut.'
+  $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
     + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say + '<br><br>' +
     'You lasted ' + d.hands + (d.hands === 1 ? ' hand' : ' hands') + '.' + playReview();
   $('deadSheet').hidden = false;
@@ -3881,7 +3900,10 @@ const buyIn = i => TABLES[i].min;
 // and 7,500 hands, with every $10 spent counting as a hand. STANDING RULE (Mike, 2026-11-28): starting over loses
 // everything, rank and tables included.
 const TABLE_RANK = [0, 1, 3, 5];
-const tableOpen = i => rankNo() >= TABLE_RANK[i];
+// A table your rank has opened stays open this game, even if the rank falls (Mike, 2026-12-04: "Once I make whale, I
+// shouldn't be forced to move down because I'll have credit to borrow and stay there"): S.gifted is the highest rank
+// reached. You still need its minimum in chips, or something to borrow, to stay (tablesAfterHand).
+const tableOpen = i => Math.max(rankNo(), S.gifted || 0) >= TABLE_RANK[i];
 const tableRankName = i => LEVELS[TABLE_RANK[i]].name;
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
@@ -3904,7 +3926,7 @@ function openTables(){
 }
 function renderTables(){
   const here = tableNo(), list = $('tablesList'); list.replaceChildren();
-  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Starting over starts everything from zero.';
+  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Once open, a table stays open if your rank falls. Starting over starts everything from zero.';
   TABLES.forEach((t, i) => {
     const open = tableOpen(i), row = document.createElement('div');
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
@@ -3962,7 +3984,7 @@ function tablesAfterHand(){
     else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
-  if (here > 0 && !tableOpen(here)){   // your rank fell below this table's: moved to the best table your rank still opens
+  if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
     moveTo(to, true); render();
@@ -4866,7 +4888,7 @@ function pumpSheets(delay){
   clearTimeout(pumpTimer);
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
-    if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } return; }
+    if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
     sheetQueue.shift()();
   }, delay);
 }

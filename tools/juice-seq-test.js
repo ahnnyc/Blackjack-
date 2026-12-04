@@ -25,7 +25,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   // 1. first default: a bridge loan
   await start();
   await comeFor(); const s1 = await sheet(); await shot('1-bridge');
-  check('bridgeLoan', /^A bridge loan \| You’re out of chips, so he’s come for his \$2,000 cut now\. He’ll give you a bridge loan, at 6% a hand on everything you owe him\. Miss his cut again and the next loan is steeper\. Turn it down and he hurts you now\.$/.test(s1 || ''), s1);
+  check('bridgeLoan', /^A bridge loan \| You’re out of chips\. He wants his \$2,000 interest now\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(s1 || ''), s1);
   await p.click('#fenceBtns button:nth-child(2)'); await p.waitForTimeout(600);
   const a1 = await p.evaluate(() => ({ owe: __bj.S.shark, chips: __bj.S.bankroll, n: __bj.S.sharkRescues, stash: __bj.S.stash.length }));
   check('bridgeTaken', a1.owe === 112000 && a1.chips === 100000 && a1.n === 1 && a1.stash === 2, a1);
@@ -43,7 +43,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
 
   // 3. second default: a steeper loan, and he takes everything you own at a quarter of what you paid ($12,000 off)
   await comeFor(); const s3 = await sheet(); await shot('3-steeper');
-  check('steeperLoan', /^A steeper loan \| You’re out of chips, so he’s come for his \$33,600 cut now\. He’ll lend you one more time, steeper: 8% a hand on everything you owe him, and he takes everything you own: a gold watch and a luxury car, counted at a quarter of what you paid \(\$12,000\) off what you owe\. Miss his cut again and he hurts you\. The game is over\. Turn it down and he hurts you now\.$/.test(s3 || ''), s3);
+  check('steeperLoan', /^A steeper loan \| You’re out of chips\. He wants his \$33,600 interest now\. His last loan: 8% a hand, and he takes everything you own\. Say no and he hurts you\.$/.test(s3 || ''), s3);
   await p.click('#fenceBtns button:nth-child(2)'); await p.waitForTimeout(600);
   const a3 = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, stash: __bj.S.stash.length }));
   check('stuffTaken', a3.owe === 112000 + 33600 + 100000 - 12000   // your things count in full even in debt (2026-12-03), so he's still a Shark: $100,000 to play with
@@ -64,7 +64,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   await start({ stash: [], playPres: 0, level: 0, gifted: 0, shark: 1000 });
   await p.evaluate(() => { __bj.hideSheets(); __bj.brokeAfterHand(true); __bj.pumpSheets(0); }); await p.waitForTimeout(900);
   const s6 = await sheet();
-  check('comesNow', /^A bridge loan \| You’re out of chips, so he’s come for his \$200 cut now\./.test(s6 || ''), s6);
+  check('comesNow', /^A bridge loan \| You’re out of chips\. He wants his \$200 interest now\./.test(s6 || ''), s6);
   // with things to sell, the out-of-chips choices: no leaving town
   await start({ shark: 1000, sharkOffer: null });
   await p.evaluate(() => { __bj.hideSheets(); __bj.brokeAfterHand(true); __bj.pumpSheets(0); }); await p.waitForTimeout(900);
