@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #bank{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding-top:5px}   /* room for fins and spouts above the badge */   /* rank and chips on top, centered; progress, up/down and debt under them */
 #bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
 #bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
-@media (max-width:599px){ #top{gap:6px} #top .topbtn, #top #countBtn{padding:0 12px} }   /* three buttons now, so the words stay at 16px */
+@media (max-width:599px){ #top{gap:6px} #top .topbtn{padding:0 12px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
 #levelPct.rise #rbN{animation:rbPop 2.4s ease-out}   /* the rank bar rising after a purchase */
 @keyframes rbPop{0%,100%{transform:translateX(-50%) scale(1)}25%,70%{transform:translateX(-50%) scale(1.35)}}
@@ -251,8 +251,6 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #shoe{position:relative;width:27px;height:37px;border-radius:5px;transform:rotate(7deg);
   background:repeating-linear-gradient(45deg,#7a1f24 0 4px,#8e2a2f 4px 8px);border:2px solid var(--card);
   box-shadow:2px 2px 0 #d9d4c6,4px 4px 0 #b9b3a3,0 6px 10px rgba(0,0,0,.45)}
-#countBtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:600}
-#countBtn[aria-expanded="true"]{background:var(--gold);color:#22180c}
 #countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:3px 10px;
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
@@ -586,7 +584,6 @@ body.still .card.flip{animation:none}
 <body>
 <div id="app">
   <header id="top">
-    <button id="countBtn" type="button" aria-expanded="false" aria-controls="countBox">Count</button>
     <button class="topbtn" id="openCredit" type="button">Credit</button>
     <div id="topgap"></div>
     <button class="topbtn" id="openMenu" type="button" aria-label="Menu" aria-haspopup="dialog"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 2h20M2 9h20M2 16h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -642,7 +639,7 @@ body.still .card.flip{animation:none}
       <p class="note num" id="shoeNote"></p>
     </div>
     <div class="group" id="ruleList"></div>
-    <p class="note">The Count button shows the Hi-Lo card count: cards 2 to 6 add 1, 7 to 9 add nothing, and 10s, faces and aces take away 1. The true count is the running count divided by the decks left. The count starts again at each shuffle, and the dealer’s face-down card counts once it is turned over. When the true count reaches +2 or more, a bet flashes under it: 2 times your usual bet at +2, 4 times at +3, 6 times at +4 and 8 times at +5 or more. When the count falls back it flashes your usual bet once. Your usual bet is the middle of your last 10 bets.</p>
+    <p class="note">The bar under your chips shows the Hi-Lo card count: cards 2 to 6 add 1, 7 to 9 add nothing, and 10s, faces and aces take away 1. It shows the true count, the running count divided by the decks left, rounded down. Right of the middle, the cards left favor you. The count starts again at each shuffle, and the dealer’s face-down card counts once it is turned over. Turn the bar off in Settings, under Display.</p>
     <button class="btn" type="button" id="resetRules">Back to standard rules</button>
   </div>
 </div>
@@ -996,7 +993,7 @@ const LEVELS = [
 const levelOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
-  charlie:false, push22:false, csm:false, totals:false, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
+  charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
@@ -1019,6 +1016,7 @@ const RULES = [
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
+  { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow (all three: the full marker); lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
@@ -1421,7 +1419,7 @@ function countAdvise(h){
   }
   return basic;
 }
-const bestMove = h => countOpen ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
+const bestMove = h => countOn() ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
 let pendingWarn = null;
 // The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
 // "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
@@ -1625,7 +1623,7 @@ function playReview(){
   return '<br><br><b>How you played</b><br>' + lines.join('<br>');
 }
 function insuranceChoice(kind, sure){
-  const insure = countOpen && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
+  const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
   if (insure && !sure && !busy && rules().warn && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
     warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', bjHand ? 'Even money instead' : 'Insure instead',
       () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true));
@@ -2632,7 +2630,7 @@ function dealerChit(){
 
 
 /* ---------- the card counter's count (Hi-Lo) ---------- */
-let countOpen = false;
+const countOn = () => !!rules().count;   // the count bar stays on screen while this is on (Mike, 2026-12-04); it replaced the Count button
 const hiLo = c => { const v = cv(c); return (v >= 2 && v <= 6) ? 1 : (v === 10 || rk(c) === 0) ? -1 : 0; };
 function counts(){
   if (!S.shoe) return { rc: 0, decks: S.settings.decks, tc: 0 };
@@ -2644,10 +2642,9 @@ function counts(){
 }
 const signedNum = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
 function renderCount(){
-  const btn = $('countBtn'), box = $('countBox');
-  btn.setAttribute('aria-expanded', String(countOpen)); btn.setAttribute('aria-label', countOpen ? 'Hide the count' : 'Show the count');
-  box.hidden = !countOpen;
-  if (!countOpen) return;
+  const box = $('countBox');
+  box.hidden = !countOn();
+  if (!countOn()) return;
   const c = counts();
   { const t = Math.floor(c.tc), end = COUNT_END[tbl().d] || 8, sc = $('cbarScale');
     if (sc.dataset.end !== String(end)){
@@ -4993,7 +4990,6 @@ function resumeRound(){
 $('spot').addEventListener('click', clearBet);
 $('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goAnyway(); });
 $('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goBest(); });
-$('countBtn').addEventListener('click', () => { countOpen = !countOpen; renderCount(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
