@@ -3858,7 +3858,7 @@ function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
   S.table = i; S.settings.decks = TABLES[i].d;
-  S.bet = 0; S.shortAt = null; S.upTold = bestAbove();   // a table you could already afford when you sat here isn't news
+  S.bet = 0; S.shortAt = null; S.upTold = bestUp();   // a table you were already ready for when you sat here isn't news
   if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
   if (!quiet) dealerWelcome(i);   // cut off to a cheaper table: the Cut off remark speaks instead
@@ -3902,6 +3902,13 @@ function renderTables(){
 // The best open table below this one whose minimum you can cover (-1 if none), and the best above it.
 function lowerTable(){ for (let i = tableNo() - 1; i >= 0; i--) if (canSit(i)) return i; return -1; }
 function bestAbove(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (canSit(i)) return i; return -1; }
+// You're moved up only with chips for UP_BETS of the bigger table's minimum bets, and moved down only when you can't cover
+// one, so a single win or loss no longer bounces you between two tables (Mike, 2026-12-04: "it's annoying when the player
+// is between tables and he's bouncing back and forth", then "go with 10"). The Tables screen still lets you move up sooner.
+const UP_BETS = 10;
+const upAt = i => UP_BETS * TABLES[i].min;
+const upReady = i => canSit(i) && S.bankroll + S.bet >= upAt(i);
+function bestUp(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (upReady(i)) return i; return -1; }
 // Short for this table (Mike, 2026-12-02: "If I'm down and I borrow money I should be able to move to the table I was
 // last cleared for. I should only move down tables when I don't have the money to meet minimum"): you're asked, not
 // moved. Borrow to stay opens the loans; Move down takes you to the best table you can cover. With nothing to borrow
@@ -3922,8 +3929,8 @@ function tablesAfterHand(){
   let opened = -1;
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
-    if (canSit(k)) opened = k;   // you can sit there: you're moved there below, and that message says it opened
-    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? '' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
+    if (upReady(k)) opened = k;   // chips for 10 bets there: you're moved there below, and that message says it opened
+    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
   if (here > 0 && !tableOpen(here)){   // your rank fell below this table's: moved to the best table your rank still opens
@@ -3954,15 +3961,15 @@ function tablesAfterHand(){
     return true;
   }
   S.shortAt = null;   // covered here again: the next shortfall asks again
-  const best = bestAbove(), told = S.upTold ?? -1;
+  const best = bestUp(), told = S.upTold ?? -1;
   if (best > told){   // always pushed to the biggest table your chips cover (Mike, 2026-12-02: "Always push to the biggest tables"), with a way back
     const from = here, t = TABLES[best];
     if (opened === best){ moveTo(best, true); dealerEvent('tableOpen', { table: 'the ' + deckTable(t.d) }, 2); }   // a table just opened: its own remark
     else moveTo(best);
     render();
     queueSheet(() => { guyOffer = false;
-      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
-        [btn('Back to the ' + deckTable(TABLES[from].d), () => { hideSheets(); moveTo(from, true); render(); }), btn('OK', () => hideSheets(), { primary:true })]); });
+      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
+        [btn('Stay on the ' + deckTable(TABLES[from].d).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn('OK', () => hideSheets(), { primary:true })]); });
     return true;
   }
   S.upTold = best >= 0 ? best : null;   // fell back below a table: qualifying for it again is news again
