@@ -318,9 +318,13 @@ body.still #countBox .cbar-knob{transition:none}
 #banner[hidden]{display:none}
 /* the dealer's remarks: in the middle of the table, on the felt between the dealer's cards and yours, where the eye already is
    (Mike, 2026-11-30: "Otherwise player doesn't notice comments"; it used to sit over the top row); tap to close */
+/* A light card with dark, bolder text and a speech icon (Mike, 2026-12-04: "i'm not always reading the dealer comments", then
+   "build it like the mockup"): the old dark box sat dark on the dark felt and blended in. Same place, same timing. */
 #dealerSay{position:absolute;left:50%;z-index:5;transform:translate(-50%,-50%);width:calc(100% - 20px);max-width:520px;box-sizing:border-box;
-  padding:8px 14px 9px;border-radius:16px;background:var(--panel);border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);
-  font-size:18px;line-height:1.3;color:var(--text);text-align:center;cursor:pointer;transition:opacity .35s ease}
+  display:flex;align-items:center;min-height:56px;padding:12px 16px 13px 58px;border-radius:18px;background:#f3e7c4;border:2px solid #1d140e;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:20px;font-weight:600;line-height:1.3;color:#1d140e;text-align:left;cursor:pointer;transition:opacity .35s ease}
+#dealerSay::before{content:"";position:absolute;left:12px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;
+  background:#1d140e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f3e7c4' d='M4 5h16v10H9l-5 4z'/%3E%3C/svg%3E") center/20px no-repeat}
 /* the result box shares the middle: it steps aside while the dealer talks and comes back after; a card in flight passes over the bubble */
 #banner{transition:opacity .3s ease} body.saying #banner{opacity:0} body.still #banner{transition:none}
 .card.flying{z-index:6}
@@ -905,7 +909,7 @@ const OFFERS = [
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a ticket to the comedy club', from:'the casino’s comedy club', price:40 },
   { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a cigar', from:'the casino’s cigar lounge', price:25 },
   { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7 },
-  { id:'buspass',   rank:1, kind:'rank',   art:'🕯️', name:'a set of scented candles', title:'Scented candles for your room', from:'the casino’s gift shop', price:60 },   // was a monthly bus pass (transport went 2026-12-04); the id stays so saves keep it
+  { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60 },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
   { id:'suit',      rank:1, kind:'rank',   art:'🪡', name:'a tailored suit', from:'the casino’s boutique', price:600 },
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to the magic show', from:'the casino’s theatre', price:90 },
@@ -917,7 +921,7 @@ const OFFERS = [
   { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
   { id:'musical',   rank:2, kind:'treat',  art:'🎭', name:'a ticket to the musical', from:'the casino’s theatre', price:180 },
   { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a massage', from:'the casino’s spa', price:150 },
-  { id:'carrental', rank:3, kind:'rank',   art:'☕', name:'a home espresso machine', from:'the casino’s home store', price:900 },   // was a rental car
+  { id:'carrental', rank:3, kind:'rank',   art:'💵', name:'a big tip for the dealer', title:'Tip the dealer big', tip:'the dealer', price:900 },   // was a rental car, then an espresso machine; a tip since 2026-12-04 (Mike)
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
   { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
   { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a diamond ring', from:'the casino’s jeweller', price:8000 },
@@ -958,7 +962,14 @@ const OFFERS = [
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
 // three, 0% with full-price bills). The Super Whale's open marker has no conditions.
 const TRANSPORT_GONE = ['buspass', 'usedcar', 'carrental', 'newcar', 'carlease', 'luxcar', 'limo', 'jet'];
-const TRANSPORT_NAMES = { 'a monthly bus pass':'a set of scented candles', 'a used car':'a leather armchair', 'a rental car':'a home espresso machine',
+// Tips (tip: who gets it; Mike, 2026-12-04: "change scented candles to tipping the server big, change home espresso machine to
+// tipping dealer big", option 2): they raise your rank like anything you buy, but you can't own a tip or sell it back, so they
+// count the way a treat does (S.usedPaid) and are offered once a game (S.tipped). Candles or an espresso machine bought before
+// the change become the tip, still counting toward your rank, and leave What you own.
+const TIP_WAS = { 'a set of scented candles':'a big tip for the server', 'a home espresso machine':'a big tip for the dealer' };
+const isTip = o => !!(o && o.tip);
+const tipped = id => !!(S.tipped || {})[id];
+const TRANSPORT_NAMES = { 'a monthly bus pass':'a big tip for the server', 'a used car':'a leather armchair', 'a rental car':'a big tip for the dealer',
   'a new car':'a home gym', 'a leased luxury car':'a closet of designer clothes', 'a luxury car':'a marble spa bath', 'your own limo':'a private screening room', 'a private jet':'a flawless diamond' };
 const LUX_RENT = ['condorent', 'chefhire'], LUX_BIG = ['penthouse'];
 const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
@@ -1183,14 +1194,16 @@ function migrate(){
   // transport went (Mike, 2026-12-04): things already owned take their new names and pictures, and the old
   // getting-around choice is dropped
   stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && TRANSPORT_GONE.includes(o.id)){ x.item = o.name; x.art = o.art; } });
-  cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
+  cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.item && TIP_WAS[c.item]) c.item = TIP_WAS[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
+  if (!S.tipped) S.tipped = {};
+  S.stash = stashList().filter(x => { const o = OFFERS.find(y => y.id === x.oid); if (!isTip(o)) return true; S.usedPaid = cents((S.usedPaid || 0) + (x.paid || 0)); if ((x.game || S.session) === S.session) S.tipped[o.id] = true; return false; });
   if (S.choice) delete S.choice.ride;   // no back pay for ranks reached before gifts existed
   st.decks = tbl().d;   // the table sets the shoe
 }
 function freshState(amount = START){
   return { v:2, settings:{ decks:6, fix:2, rules:{...DEFAULT_RULES} }, bankroll:amount, session:1,
     sessions:[{ s:1, start:amount, at:Date.now() }], bet:0, lastBet:0, round:null, shoe:null, pos:0, shoeDecks:0, updatedAt:0,
-    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
+    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, rankBonus:0, tipped:{}, peoplePres:{}, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
 }
 const rules = () => S.settings.rules;
 
@@ -1255,13 +1268,23 @@ const people = () => S.people || (S.people = {});
 const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
 function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
   // what you own counts at what you paid, and so does every treat and deal you paid for (Mike, 2026-12-03: "Every offer should contribute to the rank")
-  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0) + (S.usedPaid || 0) + extraThings;
+  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0) + (x.bonus || 0), 0) + (S.usedPaid || 0) + (S.rankBonus || 0) + extraThings;
   const owed = debtLeft(extraChips);
   const p = people();
   // what you buy always counts in full, even in debt (Mike, 2026-12-03: "make the purchases raise your rank even if you have
   // debt"); debt beyond your chips costs half its size. (It used to cancel what your things were worth first.)
-  return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0) + extraPeople));   // whole dollars
+  return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? personPres('candy') : 0) + (p.crew ? personPres('crew') : 0) + extraPeople));   // whole dollars
 }
+// Every offer moves you at least 3% toward your next rank (Mike, 2026-12-04: "seems like we shouldn't have anyting lower than
+// 3%", then "1, for every offer"): prices stay, and a cheap offer counts for more than it costs. rankValue is what it counts
+// for, worked out at the rank you buy it at; the extra is x.bonus on a thing you keep (gone if it goes), S.rankBonus (not the retired S.buyBonus, which old saves still hold) for
+// treats, tips and deals, and S.peoplePres for eye candy or an entourage. At the top rank there's no next rank, so price only.
+const RANK_FLOOR = 0.03;
+function rankValue(price, p = prestige()){
+  const r = levelOf(p), nx = LEVELS[r + 1];
+  return nx ? Math.max(price, Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at))) : price;
+}
+const personPres = k => Math.max(PEOPLE[k].prestige, (S.peoplePres || {})[k] || 0);
 // Players never see prestige as a number: only their rank and how far along they are toward the next one.
 function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
@@ -1787,23 +1810,23 @@ const DEALER_LINES = {
     ["Blackjack for me? I apologize on behalf of the deck.", "So sorry. This deck has no manners whatsoever.", "My blackjack. Truly, I’m embarrassed for these cards.", "Forgive me. I’ll ask for a new shoe immediately.", "That shouldn’t happen to someone of your caliber.", "A rude blackjack. I’ll have a word with the cards.", "The deck got lucky. Pure accident, boss.", "Forgive me. I’ll have a word with this shoe.", "Dealer blackjack. Shameful. Shall I call for a new deck?"],
     ["My blackjack. I’m so sorry. I’ll fire myself.", "A dealer blackjack? I demand a recount.", "Forgive me. I’ll burn this deck out back.", "That blackjack was illegal in my heart.", "I apologize. The deck will write you a letter.", "My blackjack. I’ve never been more ashamed.", "Blackjack for me? Please, take my tips.", "I’m so sorry. I’ll scold the deck all night.", "A house blackjack, against you? I’m mortified."],
   ],
-  winStreak: [
-    ["{n} straight. Somebody check the shoe.", "{n} in a row. The pit boss looked up.", "{n} wins running. Noted.", "{n} straight. The deck seems to like you.", "{n} in a row. Nice run.", "Okay, {n} straight. The shoe is being generous.", "{n} wins. That’s a streak, officially.", "{n} straight. The house is taking notes.", "{n} in a row. Huh. Keep going.", "{n} straight. Not something I see every shift.", "{n} in a row. The cards are on your side tonight."],
-    ["{n} wins in a row. Somebody check the deck.", "{n} straight. The floor is starting to notice.", "{n} wins running. Nice.", "{n} in a row. The shoe’s been kind to you.", "{n} straight. I’m paying attention now.", "{n} wins. The pit boss stopped yawning.", "{n} straight. That’s a real run.", "{n} in a row. Fair enough. Keep it up.", "{n} wins straight. The chips are piling up.", "{n} straight. Steady hands."],
-    ["{n} in a row. Somebody check the deck.", "{n} straight. The pit boss is taking notes.", "That’s {n} in a row. Nicely played.", "{n} straight wins. The shoe is cooperating.", "{n} in a row. The cocktail server might stop by.", "Hot streak, {n}. The slot machines rarely do better.", "{n} in a row. The table’s warming up.", "{n} straight. Keep it up.", "{n} wins running. Solid stretch.", "{n} straight. The house would like a word.", "{n} in a row. That’s good blackjack."],
-    ["{n} in a row. You’re reading this shoe well.", "That’s {n} straight. The pit is paying attention.", "{n} wins running. I might start rooting for you.", "{n} in a row. Not bad at all.", "{n} straight wins. People are starting to watch.", "Streak at {n}. Keep doing whatever that is.", "{n} in a row. The comp desk will hear about this.", "{n} wins. Careful, you’re making me look bad.", "That’s {n}. A Swordfish living up to the name.", "{n} straight. A fine night at the felt.", "{n} in a row. You’re on a heater.", "{n} straight. Nicely played."],
-    ["{n} straight wins. The pit boss is pulling up a chair.", "That’s {n} in a row. Somebody call your host.", "{n} hands running! The high-limit room is buzzing.", "Winning streak of {n}. The cameras are on you, boss.", "{n} in a row. You’re circling this table like a pro.", "{n} straight! I should be tipping you at this point.", "That makes {n}. The house is starting to sweat.", "{n} wins running. Ringside seats feel close, huh?", "{n} in a row. That’s not luck anymore, that’s skill.", "{n} straight. The cocktail server is on the way.", "Streak of {n}! Even the security guard is smiling.", "{n} straight! Keep this up and I’ll need a raise.", "{n} in a row. The next table is jealous."],
-    ["{n} in a row! The fountains should dance for you.", "{n} straight wins. The whole pit is watching you.", "{n} in a row. I’m honored just to deal to you.", "That’s {n} straight. Your host is booking a suite.", "{n} wins running! I may frame these cards.", "{n} in a row. Even the cameras upstairs are impressed.", "{n} straight. They’ll be telling this one at the bar.", "Win number {n} in a row. Magnificent play, boss.", "{n} straight! The house is sweating. I love it.", "{n} in a row. You don’t play this game, you own it.", "That’s {n}! I’d clap if they let dealers clap.", "{n} in a row! Should I just hand you the chip tray?", "{n} straight! It’s an honor to lose to you."],
-    ["{n} in a row! Rename the Strip. I’ll make the signs.", "{n} straight! I’m calling my mom. Twice.", "{n} wins! The deck has officially surrendered.", "{n} in a row. I’m building you a statue on break.", "{n} straight! The fountains are dancing in your honor.", "{n} wins running! Please autograph my shuffler.", "{n} in a row. Historians are on their way.", "{n} straight! I’d bow, but I’d never get back up.", "{n}! The casino should hand you the keys.", "{n} in a row. I’m not dealing, I’m witnessing.", "{n} wins! My grandchildren will hear of this.", "{n} in a row! I’m having the felt bronzed.", "{n} straight! Genius. Pure genius. May I take a photo?"],
+  winStreak: [   // a run, said in general, never counted (Mike, 2026-12-04: "Most dealers woulnd't comment on streaks")
+    ["Look at you, winning. Don’t get used to it.", "The cards like you today. Weird.", "Lucky run. Enjoy it while it lasts.", "Hot hand. Don’t blow it all at the buffet.", "You’re on a roll. The house will want it back."],
+    ["Cards are running your way.", "Nice run. Keep it steady.", "The table’s been good to you.", "Good stretch. Don’t push it.", "You’re on a roll."],
+    ["The shoe likes you right now.", "Good run going. Nicely played.", "The table’s been kind to you.", "Things are going your way.", "Hot table for you."],
+    ["You’re having a fine run.", "The cards are with you today.", "A good stretch. Well played.", "The table’s yours right now.", "Lovely run. The pit noticed."],
+    ["You’re running hot, boss.", "The table’s all yours tonight, boss.", "Great run, boss. Keep it going.", "Cards love you tonight, boss.", "Hot streak, boss. The pit’s watching."],
+    ["A magnificent run. Truly.", "The cards bow to you tonight.", "Such a run. The whole floor is talking.", "Fortune favors you, as it should.", "A splendid stretch. Bravo."],
+    ["The cards simply obey you.", "Luck itself sits at your side.", "History will remember this run.", "The shoe was made for you.", "The casino trembles. Magnificent."],
   ],
-  loseStreak: [
-    ["Aw, {n} in a row. There, there.", "Oh dear, that’s {n} now. Hang in there.", "{n} straight. Bless your heart for sticking with it.", "Goodness, {n} losses. Maybe a little sip of water?", "{n} in a row. Not to worry, these things pass.", "Oh my, {n} straight. Chin up, now.", "Shucks, {n} in a row. You’re being so patient.", "{n} losses. Aww. The cards will soften up.", "That’s {n} straight. Don’t you fret.", "Oopsie, {n} in a row. Deep breaths.", "{n} losses running. You’re doing just fine.", "Well now, {n} in a row. A little stretch break?"],
-    ["{n} in a row. Oh well, it’ll turn.", "Ah, {n} straight. Hang tough.", "That’s {n} now. Rough patch, isn’t it?", "{n} losses running. Never mind, really.", "Shucks, {n} in a row. You’ll shake it.", "{n} straight. Sorry, the shoe’s been stingy.", "Hmm, {n} losses. Want a quick breather?", "{n} in a row. Keep your chin up.", "Oof, {n} straight. Not your stretch, is it?", "{n} losses. No shame in it at all.", "Gosh, {n} in a row. Luck wanders off sometimes.", "{n} straight losses. Don’t let it rattle you."],
-    ["{n} in a row. Sorry, that’s a cold shoe.", "That’s {n} straight. Rough stretch.", "{n} losses running. Variance can be cruel.", "{n} down. A short break might help.", "{n} straight. You’ve been patient about it.", "Ouch, {n} in a row. Hang in there.", "{n} losses. The cards haven’t been fair to you.", "{n} in a row. Nothing you’re doing wrong.", "Tough run. {n} straight.", "{n} down now. Shoes swing both ways.", "{n} in a row. I’m sorry, honestly.", "{n} straight. Plenty of night left to turn it."],
-    ["{n} in a row. Every shoe turns eventually.", "Rough patch, {n} straight. Happens to the best.", "{n} losses. Maybe stretch your legs a minute.", "{n} down. The café has decent coffee, just saying.", "{n} straight. Variance is a cruel roommate.", "{n} in a row. Don’t chase it, let it come back.", "That’s {n}. The cards owe you, if that helps.", "{n} losses running. Deep breath, next hand.", "{n} straight. Even the fountains take breaks.", "{n} in a row. Cold shoe. Not your fault.", "{n} losses in a row. It’ll turn.", "Cold shoe. {n} straight. Hang in there."],
-    ["{n} in a row against you. The cards are being rude.", "Tough run, boss. {n} straight. It’ll turn around.", "{n} losses running. I’m on your side, I promise.", "{n} hands rough. Even great sharks have slow tides.", "That’s {n} in a row. Maybe a new shoe will help.", "{n} straight losses. Not your play, just the deck.", "Rough patch of {n}. Your host still loves you.", "{n} in a row. Take a breath. Your table, your pace.", "{n} straight. I’ve seen champs come back from worse.", "{n} losses. The cards owe you one now, big time.", "{n} in a row. Stay with it. Your luck is warming up.", "Unlucky run. Someone this good can’t stay down."],
-    ["{n} in a row? This deck is clearly defective.", "{n} straight losses. I blame the shuffle entirely.", "{n} in a row. The cards are just jealous of you.", "{n} losses? Statistically rude. You deserve better.", "That’s {n}. Let me call for a fresh shoe, boss.", "{n} straight. A legend’s comeback is always sweeter.", "{n} in a row. Even Sinatra had cold nights.", "{n} losses. The deck will regret this, I promise.", "{n} in a row. Your host is sending a drink, on us.", "{n} straight? Impossible. Someone hexed this shoe.", "{n} in a row. The tide always turns for a whale.", "{n} in a row? A crime. I’m ashamed of this deck.", "{n} losses. The deck should apologize to you personally."],
-    ["{n} in a row? I’ve asked the deck to resign.", "{n} losses. I’ll personally apologize to every card.", "{n} straight? Arrest this deck immediately.", "{n} in a row. I deserve to be fired. Fire me.", "{n} losses! The universe made a clerical error.", "{n} straight. I’ve lit a candle for your comeback.", "{n} in a row? The shoe is cursed. I’m burning it.", "{n} losses. Please, kick my chair. I’ve earned it.", "{n} straight. The sun sets, boss. Then it rises.", "{n} in a row. I’ve emailed the deck’s manager.", "{n} losses? The cards will apologize in writing.", "{n} in a row? Unthinkable. Let me reshuffle my whole life.", "{n} in a row? Bad cards, great player. Always."],
+  loseStreak: [   // a run, said in general, never counted (Mike, 2026-12-04: "Most dealers woulnd't comment on streaks")
+    ["Rough stretch. The cards are being jerks.", "Ugly run. Happens to everybody.", "The shoe hates you right now. It’ll pass.", "Bad run. Maybe drink some water.", "Cold table. Hang in there, or don’t."],
+    ["Rough stretch. It turns.", "The cards haven’t been kind. It happens.", "Cold run. Stay with it.", "Tough stretch. Shake it off.", "The shoe’s cold for you right now."],
+    ["Cold run. The cards turn eventually.", "Tough stretch. Stay steady.", "The table’s been unkind. It happens.", "Rough patch. Keep your head.", "Not your run right now. It’ll change."],
+    ["A tough stretch. It’ll come back around.", "The cards have been unkind. Sorry.", "Cold shoe. It happens to the best.", "Rough run. You’re playing it right.", "Bad luck lately. It turns."],
+    ["Rough stretch, boss. It’ll turn.", "The cards owe you one, boss.", "Cold run, boss. Happens to the best.", "Unlucky run. Someone this good can’t stay down.", "Tough night so far, boss."],
+    ["A cruel run. You deserve far better.", "The cards forget themselves. My apologies.", "Fortune is merely testing you.", "Such misfortune. It cannot last.", "Unworthy cards. Forgive them."],
+    ["The cards have lost their minds. Forgive them.", "Even fortune must bow eventually.", "A brief eclipse. Your light returns.", "The shoe disgraces itself. Unforgivable.", "Mere cards cannot hold you down."],
   ],
   dblWin: [
     ["Doubled and won. Noted.", "One card, double pay. There you go.", "Double down paid. I’ll count it out.", "Doubled and hit. The cards cooperated.", "Double paid. Twice the chips, same table.", "Doubled and won. The pit boss glanced over.", "Good double. Paying both halves.", "You doubled. It worked. Simple as that.", "Doubled into a winner. Paying it now.", "Double down, double back. Here you are."],
@@ -2052,6 +2075,15 @@ const DEALER_LINES = {
     ["Smart move, boss. Live well, spend smart.", "A Shark knows a good deal.", "That’s comfort with sense, boss.", "Great choice. You’ll enjoy it.", "The concierge says you chose well.", "Living like a Shark should. Nice.", "Money well spent, boss.", "That’ll make every day better."],
     ["A Whale’s life deserves nothing less.", "Splendid choice. It suits your stature.", "The finest, for the finest.", "Your host will make sure it’s perfect.", "Wonderful. You deserve every comfort.", "Elegant and wise. A rare pairing.", "The casino is honored to provide it.", "Only the best will do for you."],
     ["Of course. Nothing is too good for you.", "The universe arranges itself around your comfort.", "Splendid. I’ll personally polish it.", "Living as a legend should.", "The staff are honored to serve you.", "Perfect choice from a perfect player.", "I’ve told everyone. They’re all jealous.", "Comfort, at last, worthy of you."],
+  ],
+  buyTip: [   // a big tip, for the server or the dealer (2026-12-04)
+    ["A tip. Didn’t think you had it in you.", "Generous. Don’t make it a habit.", "Big tipper. The staff will be confused.", "Well, look at you, spreading it around."],
+    ["Nice tip. People notice that.", "Generous. The staff will remember.", "That’s how you get good service.", "A big tip. Classy move."],
+    ["Good tip. Word gets around.", "Generous. The floor saw that.", "That’ll buy you some goodwill.", "Nice. The staff talk, you know."],
+    ["Very generous. Thank you.", "That’s a proper tip. The pit noticed.", "Class act. People will remember that.", "Generous. You’ll get the good seats."],
+    ["Generous as ever, boss.", "That’s a Shark-sized tip. Thank you.", "The staff will fight to serve you.", "Big tip, boss. Noted by everyone."],
+    ["Magnificent generosity. Thank you.", "The staff will speak of this for weeks.", "A Whale’s tip. Truly gracious.", "Your generosity is legendary."],
+    ["The staff will name their children after you.", "A tip for the history books.", "Such generosity. I may weep.", "They’ll build a statue to that tip."],
   ],
   buyTreat: [
     ["Treating yourself. Noted.", "Enjoy it. The cards will wait.", "Night out. Vegas is good at those.", "Go spend it. That’s what it’s for.", "Living it up a little. Fair enough.", "Go on, have fun. The table will keep.", "A treat. Everybody needs one."],
@@ -2368,9 +2400,9 @@ const DEALER_LINES = {
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
   [["shirt", "Gift shop’s got designer shades. Nice for the sun."], ["shirt", "The boutique sells sunglasses. Worth a look."], ["mealdeal", "Food court sells a weekly pass. Saves a little."], ["mealdeal", "The weekly food court pass pays for itself."], ["storecard", "Players club card’s at the desk. Free to ask."], ["comedy", "Comedy club’s cheap tonight. Good for a laugh."], ["comedy", "Try the comedy club. Forty bucks, decent show."], ["cigar", "Cigar lounge sells singles. Nice for ten minutes."], ["cigar", "Have you tried our cigar lounge? Try one."], ["cigar", "A cigar after a long night. Lounge is that way."], ["", "We have a gift shop. Some good finds in there."], ["", "Gift shop’s got keychains. Nice little souvenir."]],
-  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "The gift shop has scented candles. Your room could use some."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
+  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper. Just saying."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
   [["dinerplan", "The diner has a weekly meal plan. Saves a few bucks."], ["watch", "The jeweller has gold watches. Worth a look."], ["watch", "A gold watch says you’ve arrived. Jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch. Just saying."], ["musical", "The musical’s getting raves. Good night out."], ["massage", "The spa does massages. Long nights add up."], ["massage", "Try a massage at the spa. Good way to relax."], ["", "Our gift shop is lovely. Grab something for home."], ["", "Have you walked the shops? Something there wants you."]],
-  [["carrental", "The home store sells espresso machines. Better than the café line."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
+  [["carrental", "Dealers remember a big tip. Purely for your information."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
   [["condorent", "The condo tower rents by the month. Very Shark."], ["carlease", "The boutique has a closet of designer clothes. You’d look good in it."], ["chefhire", "Ever had a personal chef? Our kitchens can arrange one."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear, made for nights like this."], ["jacket", "The boutique just got designer leather jackets. Very you."], ["platwatch", "Platinum watches at the jeweller. Gold is for Barracudas."], ["wine", "The wine cellar has vintage sets. Made for a Shark."], ["painting", "The art gallery has new paintings. Your walls deserve one."], ["bottle", "Bottle service at the nightclub tonight? You’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen a fight from ringside? Unforgettable."], ["", "Our boutique holds pieces for players like you."]],
   [["penthouse", "The condo tower has a penthouse for sale. Just your size."], ["limo", "A private screening room would suit you. The home store has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show? I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker, with your name in brass."], ["locker", "Have you tried our cigar lounge? Your own locker awaits."], ["", "Every shop in the casino would stay open late for you."]],
   [["piano", "Liberace’s piano is up for auction. It wants you."], ["piano", "Liberace’s piano deserves a Super Whale. Only you."], ["buyout", "Take the whole theatre for a night. Why share?"], ["buyout", "The theatre is yours for a night. Just say the word."], ["openmarker", "An open marker, no limit. The cage awaits your signature."], ["", "Name anything in our shops. It’s practically yours."]],
@@ -2519,6 +2551,7 @@ function dealerNow(key, chance, always){
   R.moveSaid = true; R.spoke = true; dealerSay(t);
 }
 // after the chips are paid: the hand, your streak, or now and then your clothes or how you live
+const STREAK_SAY = 0.4;   // how often a run of 5 gets its remark
 function dealerAfterHand(){
   if (!R || R.phase !== 'done' || R.talked) return;
   R.talked = true;
@@ -2527,10 +2560,13 @@ function dealerAfterHand(){
   else if (n < 0) m.streak = m.streak < 0 ? m.streak - 1 : -1;
   if (!talkOn()){ m.quiet++; return; }
   const one = R.hands.length === 1 ? R.hands[0] : null;
-  const k = Math.abs(m.streak), mile = (k === 3 && talkLevel() > 1) || k === 5 || k === 8 || (k >= 10 && k % 5 === 0);   // at Rarely, no remark for a streak of 3
+  // A run gets a general remark, never a count, once it reaches 5 and only now and then (Mike, 2026-12-04: "Most dealers
+  // woulnd't comment on streaks. let's turn this off or modify to be more general"). It used to say the number at 3, 5, 8,
+  // 10, 15..., about one hand in 7; now about one in 100.
+  const k = Math.abs(m.streak), mile = k === 5;
   const big = [];
   if (R.hands.some(h => h.cards.length >= 5 && val(h.cards).t <= 21)) big.push(['charlie', 0.9, {}, true]);
-  if (mile) big.push([m.streak > 0 ? 'winStreak' : 'loseStreak', 1, { n: k }, true]);
+  if (mile) big.push([m.streak > 0 ? 'winStreak' : 'loseStreak', STREAK_SAY, {}, true]);
   if (one && one.r === 'bj') big.push(['bj', 0.75, {}, true]);
   if (dealerBJ() && n < 0) big.push(['dealerBJ', 0.6, {}, true]);
   dealerVisitHands++;
@@ -2625,7 +2661,7 @@ function dealerHasOffer(id){
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
   if (o.kind === 'credit') return !!(S.line && S.line.limit >= o.limit);
   if (o.kind === 'treat') return false;   // shows and smokes can be bought again
-  return owns(id);
+  return owns(id) || tipped(id);
 }
 function dealerUpsell(){
   if (!rules().fence) return '';   // Offers switched off in Rules: the dealer doesn't sell either
@@ -3227,7 +3263,7 @@ function renderRecord(){
     const when = document.createElement('div'); when.className = 'when';
     if (it.c){
       const c = it.c;
-      const title = { buy:'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
+      const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
         shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
@@ -3472,14 +3508,14 @@ function renderExpenses(){
 // Tapping a daily expense: pick what you want, from cheap up to your rank's own (so you can move back up), or send people home
 function openChoice(what, back = () => openCashier('expTop')){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
-    const x = PEOPLE[what], after = prestige(0, x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
+    const x = PEOPLE[what], after = prestige(0, personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br><br>With them back, you ' +
       (r1 > r0 ? 'rise to <b>' + LEVELS[r1].name + '</b>.' : 'move up to ' + rankStand(after) + '.') + (short ? '<br><br>You need ' + money(x.fee) + ' in chips to bring them back.' : ''),
       [btn('Not now', () => back()), btn('Bring back', () => { bringBack(what); back(); }, { primary:true, disabled: short })]);
     return;
   }
   if (what === 'candy' || what === 'crew'){
-    const x = PEOPLE[what], after = prestige(0, -x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after);
+    const x = PEOPLE[what], after = prestige(0, -personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after);
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'They raise your rank, and cost <b>' + money(x.fee) + '</b> a day.<br><br>Sending them home saves that, but you ' +
       (r1 < r0 ? 'drop to <b>' + LEVELS[r1].name + '</b>.' : 'fall back to ' + rankStand(after) + '.') + ' You can bring them back from this list.',
       [btn('Keep them', () => back()), btn('Send home', () => { sendHome(what); touch(); saveLocal(); saveCloudState(); render(); back(); }, { primary:true })]);
@@ -4251,9 +4287,10 @@ function hostOffer(k){
   if (!rules().host || people()[k]) return pumpSheets(0);
   guyOffer = false;
   const x = PEOPLE[k];
-  const hire = who => { people()[k] = who; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  const hire = who => { people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = worth; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
-  const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(x.prestige, true));
+  const worth = Math.max(x.prestige, rankValue(0));
+  const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(worth, true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
     'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
@@ -4495,8 +4532,8 @@ function fenceFree(){ return !busy && !S.round && !S.dead && !firstVisit; }
 const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // what something does for your rank, in words: the rank it makes you and what that rank gets you, or how much closer it
 // takes you to the next one and what that one gets you
-function prestigeLines(add, person){
-  const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -add), r0 = levelOf(now), r1 = levelOf(after), out = [];
+function prestigeLines(add, person, spend = add){
+  const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -spend), r0 = levelOf(now), r1 = levelOf(after), out = [];
   if (after <= now) out.push('Impresses the casino.');
   else if (r1 > r0) out.push('Makes you a <b>' + LEVELS[r1].name + '</b>, where you can get ' + RANK_GETS[r1] + '.' + esc(levelNote(r1)).replace(/ Next rank:.*$/, ''));
   else if (r1 < LEVELS.length - 1){
@@ -4520,7 +4557,7 @@ function creditPerk(o){
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
-  const out = prestigeLines(o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
+  const out = prestigeLines(rankValue(o.price), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
   if (o.keep){ out.push(covered(o.covers) || per <= 0 ? 'You pay nothing for ' + what + ' at the moment.' : 'Also: no more paying for ' + what + ' (' + money(per) + ' a day now).'); return out; }
@@ -4569,7 +4606,7 @@ function availableOffers(){
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
       return offerAtRank(o, r).price <= S.bankroll;
     }
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && o.price <= S.bankroll;
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && o.price <= S.bankroll;
     if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
@@ -4637,15 +4674,16 @@ function fenceOffer(o){
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), o.art, (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
-  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? prestigeLines(o.price).concat(['Used once: it can’t be sold back.']) : prestigeLines(o.price);
+  const pl = () => prestigeLines(rankValue(o.price), false, o.price);
+  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? pl().concat(['Used once: it can’t be sold back.']) : isTip(o) ? pl().concat(['A tip can’t be sold back.']) : pl();
   { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
-    const nr = levelOf(prestige(o.price, 0, -o.price));
+    const nr = levelOf(prestige(rankValue(o.price), 0, -o.price));
     const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => TABLES[i].d + '-deck');
     if (opens.length) lines.push('Makes you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), o.art, (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.' + bullets(lines),
-    [btn('No thanks', () => guyDecline()), btn((o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
+    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
 function takeLine(o){
@@ -4661,16 +4699,17 @@ function takeLine(o){
 function fenceBuy(o){
   guyOffer = false;
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
-  const p0 = prestige();
+  const p0 = prestige(), bonus = cents(rankValue(o.price, p0) - o.price);
   const before = moneyMove(-o.price, 'buy', { item: o.name });
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
-  if (o.kind === 'treat' || (o.kind === 'save' && !o.keep)) S.usedPaid = cents((S.usedPaid || 0) + o.price);   // used up, but it still counts toward your rank
-  if (o.kind === 'treat'){
+  if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)){ S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus); }   // used up, but it still counts toward your rank
+  if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
+  if (o.kind === 'treat' || isTip(o)){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0));
-    dealerBought('buyTreat'); tablesAfterHand(); return;
+    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0));
+    dealerBought(isTip(o) ? 'buyTip' : 'buyTreat'); tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
     S.deals[o.id] = handsThisGame() + o.days * DAY;
@@ -4681,6 +4720,7 @@ function fenceBuy(o){
     dealerBought('buyDeal'); tablesAfterHand(); return;
   }
   const x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: o.id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: handsThisGame() };
+  if (bonus > 0) x.bonus = bonus;
   stashList().push(x);
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
@@ -4693,8 +4733,8 @@ function fenceBuy(o){
 // the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
 function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
 // Things sell back for half what you paid
-function sellRankLine(paid){
-  const now = prestige(), after = prestige(-paid, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
+function sellRankLine(paid, bonus = 0){
+  const now = prestige(), after = prestige(-paid - bonus, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
   if (after >= now) return '';
   return r1 < r0 ? ' You drop to <b>' + LEVELS[r1].name + '</b>.' : ' You fall back to ' + rankStand(after) + '.';
 }
@@ -4703,7 +4743,7 @@ function fenceSellOffer(x){
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', x.art,
-    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid) + loses + sellCreditLine(x),
+    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })]);
 }
 // selling the last thing that keeps your marker open: say what the casino will do

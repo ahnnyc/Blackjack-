@@ -17,9 +17,9 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   const offer = async (id, shot) => { await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === id)), id); await p.waitForTimeout(300); const s = await sheet(); if (shots && shot) await p.screenshot({ path: shots + '/' + shot + '.png' }); return s; };
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000000; S.settings.rules.stay = true; __bj.hideSheets(); });
-  // Swordfish: no car to rent any more (transport went, 2026-12-04); the rental desk's slot sells a home espresso machine, once, with no days
+  // Swordfish: no car to rent any more (transport went, 2026-12-04); that slot became an espresso machine, then a big tip for the dealer (Mike, 2026-12-04)
   await p.evaluate(() => { __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });
-  check('carRental', /^Home espresso machine \| From the casino’s home store\. \/ Price: \$900\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('carrental') || '') && !/30 days|getting around|\bcar\b/i.test(await sheet() || ''), await sheet());
+  check('carRental', /^Tip the dealer big \| Price: \$900\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)? \/ • A tip can’t be sold back\.$/.test(await offer('carrental') || '') && !/30 days|getting around|\bcar\b/i.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // Shark: rent a condo, which counts nothing toward rank
   await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
@@ -29,7 +29,8 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a condo for 30 days\. \+\d+% toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3750,   // every paid offer counts (Mike, 2026-12-03)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 6750,   // at least 3% of Shark's $225,000 (2026-12-04)
+      // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| From the casino’s [^/.]+\. \/ Price: \$2,250 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $2,250', await sheet()); await p.evaluate(() => __bj.hideSheets());
   check('carLease', /^A closet of designer clothes \| From the casino’s boutique\. \/ Price: \$18,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $18,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
