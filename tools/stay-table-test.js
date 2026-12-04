@@ -72,21 +72,33 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('outOfChips', /^Out of chips/.test((await sheet()) || ''), await sheet());
   // 9) always pushed to the biggest table your chips cover (Mike, 2026-12-02: "Always push to the biggest tables")
   await at(2, 1000); await after(); check('noMsgBelow', !(await sheet()), await sheet());
+  // only with chips for 10 bets there (Mike, 2026-12-04: "it's annoying when the player is between tables and he's bouncing back and forth", "go with 10")
   await p.evaluate(() => { __bj.S.bankroll = 3000; }); await after();
+  check('oneBetNotEnough', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
+  await p.evaluate(() => { __bj.S.bankroll = 25000; }); await after();
   const s9 = await sheet();
-  check('pushedUp', (await table()) === 3 && /^Moved up \| You have \$3,000, enough for the 1-deck table, so you’re there now: bets \$2,500 to \$100,000\./.test(s9 || ''), [await table(), s9]);
+  check('pushedUp', (await table()) === 3 && /^Moved up \| You have \$25,000, enough for 10 bets at the 1-deck table, so you’re there now: bets \$2,500 to \$100,000\./.test(s9 || ''), [await table(), s9]);
   if (shots) await p.screenshot({ path: shots + '/move-up.png' });
-  await tap('Back to the 2-deck table'); await after();
+  await tap('Stay on the 2\u2011deck table'); await after();
   check('backNotPushedAgain', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
-  await p.evaluate(() => { __bj.S.bankroll = 2000; }); await after();
-  await p.evaluate(() => { __bj.S.bankroll = 2600; }); await after();
+  await p.evaluate(() => { __bj.S.bankroll = 20000; }); await after();
+  await p.evaluate(() => { __bj.S.bankroll = 26000; }); await after();
   check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
   await tap('OK');
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
+  // the bounce is gone: down to a few bets at the 1-deck table you stay; short of one bet you're asked; back to 3 bets you're not moved up
+  await p.evaluate(() => { __bj.S.bankroll = 7500; }); await after();
+  check('staysWithFewBets', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
+  await at(1, 600); await after();
+  check('noBounceUp', (await table()) === 1 && !(await sheet()), [await table(), await sheet()]);
   // a table opening by rank that your chips already cover: moved there, and the message says it opened
   await at(1, 30000, { playPres: 10000, level: 3, gifted: 3, openSeen: 2 }); await after();
   const s9b = await sheet();
   check('openedAndPushed', (await table()) === 2 && /^Moved up \| You’re a Swordfish now, so the 2-deck table is open\. You have \$30,000/.test(s9b || ''), [await table(), s9b]);
+  // a table opening with chips for a bet or two there, not ten: told it's open and when you'll be moved
+  await at(1, 1000, { playPres: 10000, level: 3, gifted: 3, openSeen: 2 }); await after();
+  const s9c = await sheet();
+  check('openedNotReady', (await table()) === 1 && /^A new table is open \| .*You’ll be moved there when you have \$5,000, enough for 10 bets\.$/.test(s9c || ''), [await table(), s9c]);
   // 10) choosing a lower table yourself: no "move up" for tables you could already afford
   await at(3, 50000); await p.evaluate(() => { __bj.S.upTold = null; }); await after();
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.sheetQueue.length = 0; }); 
@@ -95,15 +107,15 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   // 11) borrowing past a table's minimum after being cut off: told you can move back up
   await at(3, 1000, { sharkRescues: 2 }); await after(); await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkRescues = 0; __bj.render(); });
   await p.evaluate(() => { document.getElementById('sharkInput').value = 0; }); await p.click('#actions button:has-text("Borrow")').catch(() => {});
-  await p.evaluate(() => { __bj.S.bankroll = 1800; __bj.render(); });
+  await p.evaluate(() => { __bj.S.bankroll = 24500; __bj.render(); });
   await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#openCredit').catch(() => {}); await p.evaluate(() => __bj.hideSheets());
   await p.evaluate(() => { document.getElementById('cashSheet').hidden = false; const t = document.getElementById('sharkBorTab'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); const i = document.getElementById('sharkInput'); i.value = 1000; i.dispatchEvent(new Event('input')); });
   await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
   // borrowing moves you up at once (Mike, 2026-12-02: "Yes"), with a way back
   const s11 = await sheet();
-  check('borrowMovesUp', (await table()) === 3 && /^Moved up \| You have \$2,800, enough for the 1-deck table, so you’re there now/.test(s11 || ''), [await table(), s11]);
+  check('borrowMovesUp', (await table()) === 3 && /^Moved up \| You have \$25,500, enough for 10 bets at the 1-deck table, so you’re there now/.test(s11 || ''), [await table(), s11]);
   if (shots) await p.screenshot({ path: shots + '/moved-up.png' });
-  await tap('Back to the 2-deck table');
+  await tap('Stay on the 2\u2011deck table');
   check('wayBack', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   await after();
   check('noNagAfterBack', !(await sheet()), await sheet());
