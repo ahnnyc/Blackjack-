@@ -188,12 +188,35 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* top bar */
 #top{display:flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #ctl::before{content:"";position:absolute;top:-2px;left:-100vmax;right:-100vmax;height:2px;background:var(--rail-line)}
-#topgap{flex:1}
 #bank{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding-top:5px}   /* room for fins and spouts above the badge */   /* rank and chips on top, centered; progress, up/down and debt under them */
 #bank .bank-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;max-width:100%}
 #bank .bank-sub{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 14px;max-width:100%;font-size:16px}
 @media (max-width:599px){ #top{gap:6px} #top .topbtn{padding:0 12px} }
 #levelPct{font-size:16px;color:var(--gold);white-space:nowrap}
+/* The rank bar sits at the top of the screen, between Credit and the menu (Mike, 2026-12-04: "move the rank meter to the
+   top of the screen"): the two ranks on one line, the track under them, the share centred above the track. From 360px
+   to 389px the share moves to the end of the track, so the two longest names (Barracuda, Swordfish) still have room;
+   under 360px it takes a row of its own under the buttons, laid out as before. Tapping anywhere on it opens Your story. */
+#top #levelPct.rankbar{flex:1;min-width:0;width:auto;margin:0;cursor:pointer}
+@media (min-width:360px){
+  #top #levelPct.rankbar{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:20px 18px;align-items:center;column-gap:6px;row-gap:3px}
+  #top #levelBtn.rb-name{grid-column:1;grid-row:1;justify-self:start;min-height:0;line-height:20px}
+  #top #rbTo{grid-column:3;grid-row:1;justify-self:end;line-height:20px}
+  #top .rankbar .rb-mid{grid-column:1 / -1;grid-row:2;min-height:18px;max-width:none}
+  #top .rankbar .rb-n{left:50% !important;bottom:auto;top:-23px;line-height:20px}
+  #top #levelPct.rankbar.top{display:flex;justify-content:center}
+}
+@media (min-width:360px) and (max-width:389px){
+  #top .rankbar .rb-mid{margin-right:46px}
+  #top .rankbar .rb-n{left:calc(100% + 6px) !important;top:50%;transform:translateY(-50%)}
+  #top #levelPct.rise #rbN{animation-name:rbPopEnd}
+}
+@keyframes rbPopEnd{0%,100%{transform:translateY(-50%) scale(1)}25%,70%{transform:translateY(-50%) scale(1.35)}}
+@media (max-width:359px){
+  #top{flex-wrap:wrap}
+  #top #openMenu{margin-left:auto}
+  #top #levelPct.rankbar{order:3;flex-basis:100%;justify-content:center;margin-top:2px}
+}
 #levelPct.rise #rbN{animation:rbPop 2.4s ease-out}   /* the rank bar rising after a purchase */
 @keyframes rbPop{0%,100%{transform:translateX(-50%) scale(1)}25%,70%{transform:translateX(-50%) scale(1.35)}}
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
@@ -585,7 +608,7 @@ body.still .card.flip{animation:none}
 <div id="app">
   <header id="top">
     <button class="topbtn" id="openCredit" type="button">Credit</button>
-    <div id="topgap"></div>
+    <span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f rb-name" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f rb-name" id="rbTo" aria-hidden="true"></span></span>
     <button class="topbtn" id="openMenu" type="button" aria-label="Menu" aria-haspopup="dialog"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 2h20M2 9h20M2 16h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </header>
 
@@ -619,7 +642,7 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span id="levelPct" class="num rankbar"><button type="button" id="levelBtn" class="rb-f rb-name" aria-label="Rank"></button><span class="rb-mid" id="rbMid" aria-hidden="true"><span class="rb-n" id="rbN"></span><span class="rb-t"><span class="rb-fill" id="rbFill"></span></span><span class="rb-k" id="rbK"></span></span><span class="rb-f rb-name" id="rbTo" aria-hidden="true"></span></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="actions"></div>
@@ -1258,7 +1281,7 @@ function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
-// The bar under your chips: your rank's name on the left, the next one's on the right, filled as far as you have come.
+// The rank bar at the top: your rank's name on the left, the next one's on the right, filled as far as you have come.
 // The marker never runs past either end of the track, and the number is centred over it.
 function rankBar(li, nx){
   const el = $('levelPct');
@@ -5011,7 +5034,7 @@ $('scopeSeg').addEventListener('click', e => { const b = e.target.closest('butto
 $('moreLog').addEventListener('click', () => { logShown += 50; renderRecord(); });
 $('newBankBtn').addEventListener('click', () => openBank(false));
 $('bankStart').addEventListener('click', sitDown);
-$('levelBtn').addEventListener('click', () => openStuff());
+$('levelPct').addEventListener('click', () => openStuff());   // the whole bar opens Your story, not only the rank's name
 $('deadStart').addEventListener('click', () => newGame(true));
 ['card', 'shark'].forEach(w => {
   ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); }));
