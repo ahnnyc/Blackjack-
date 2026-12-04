@@ -46,7 +46,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('paidOff', `const S = __bj.S; S.bankroll = 1000; S.card = 100; S.shark = 0; document.getElementById('cardPayIn').value = '100'; __bj.payBack('card');`, 3);
   await check('newCredit', `__bj.S.line = null; __bj.takeLine(__bj.OFFERS.find(o => o.id === 'storecard'));`, 3);
   await check('sold', `const S = __bj.S; const x = { id: 'x' + Math.random(), oid: 'shirt', item: 'a pair of designer sunglasses', paid: 150 }; S.stash = (S.stash || []).concat(x); __bj.fenceSellOffer(x); document.querySelector('#fenceBtns .primary').click();`, 3);
-  await check('endOfDay', `__bj.fenceSheet('End of day 3: room and getting around', '🛏️', 'Bill', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
+  await check('endOfDay', `__bj.fenceSheet('End of day 3: your room', '🛏️', 'Bill', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('lowDay', `__bj.fenceSheet('Low bets today', '📉', 'Docked', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('rankUp', `const S = __bj.S; S.bankroll = 1000; S.card = 0; S.shark = 0; S.playPres = 1200; __bj.render();`, 3);
   await check('rankDown', `const S = __bj.S; S.playPres = 0; __bj.render();`, 3);

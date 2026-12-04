@@ -16,14 +16,14 @@ fs.writeFileSync(dir + '/who-page.html', '<!doctype html><html><head><meta chars
   const show = async (name, set) => { await p.evaluate(set); await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.welcomeBack(); }); await p.waitForTimeout(300);
     if (shots) await p.screenshot({ path: shots + '/who-' + name + '.png' });
     return (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); };
-  check('guppy', /^Welcome back \| You’re a Guppy, 0% of the way to Minnow\. \/ You sleep on a friend’s couch for free, eat at the casino food court and walk everywhere: \$25 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
-  check('barracuda', /You’re a Swordfish, 0% of the way to Shark.*You live in the apartment you own, eat at a café and ride in the used car you own: \$95 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
+  check('guppy', /^Welcome back \| You’re a Guppy, 0% of the way to Minnow\. \/ You sleep on a friend’s couch for free and eat at the casino food court: \$25 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
+  check('barracuda', /You’re a Swordfish, 0% of the way to Shark.*You live in the apartment you own and eat at a café: \$95 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
     await show('barracuda', () => { const S = __bj.S; S.playPres = 2000; S.bankroll = 1000; S.card = 3000;   // chips below what's owed, so the debt still holds the rank back (2026-11-30)
       S.line = { id:'card2', name:'a gold card', limit:25000, rate:0.05 };
       S.stash = [{ item:'an apartment', paid:2500, oid:'apartment' }, { item:'a used car', paid:4000, oid:'usedcar' }, { item:'a gold watch', paid:2500, oid:'watch' }]; }));
-  check('whale', /You’re a Whale.*You pay \$375 a night for a villa \(75% comped\), have the personal chef you employ cook for you and get around by limo with a driver: \$575 a day in all\. With you: eye candy and an entourage\./,
+  check('whale', /You’re a Whale.*You pay \$375 a night for a villa \(75% comped\) and have the personal chef you employ cook for you: \$375 a day in all\. With you: eye candy and an entourage\./,
     await show('whale', () => { const S = __bj.S; S.card = 0; S.playPres = 250000; S.stash = [{ item:'a personal chef', paid:15000, oid:'chef' }]; S.people = { candy:true, crew:true }; S.bankroll = 400000; }));
-  check('super', /You’re a Super Whale\. \/ You stay in the penthouse, eat anywhere you like and get around in your private car and driver, all comped\./,
+  check('super', /You’re a Super Whale\. \/ You stay in the penthouse and eat anywhere you like, all comped\./,
     await show('super', () => { const S = __bj.S; S.playPres = 6000000; S.stash = []; S.people = {}; }));
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/who-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);

@@ -2,7 +2,7 @@
 // didn't give me the message that the juice man killed me"). Bills (meals, the room, fees, the casino cashing a marker) run
 // after the after-hand broke check, so they used to leave you at $0 with nothing on screen. Usage: node tools/broke-bill-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, handsThisGame, stayBill, queueSheet, livingL, roomPrice, ridePrice, saveLocal, sharkCut, levelOf, prestige };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, handsThisGame, stayBill, queueSheet, livingL, roomPrice, saveLocal, sharkCut, levelOf, prestige };\n";
 fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -21,7 +21,7 @@ fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charse
   const seen = p => p.evaluate(() => [...document.querySelectorAll('.sheet')].filter(x => !x.hidden).map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' || '));
   const until = async (p, re, ms = 5000) => { for (let t = 0; t < ms; t += 200){ if (re.test(await seen(p))) return true; await p.waitForTimeout(200); } return false; };
   // the end-of-day room bill, with exactly your chips left to pay it
-  const roomBill = p => p.evaluate(() => { const S = __bj.S, L = __bj.livingL(); S.bankroll = __bj.roomPrice(L) + __bj.ridePrice(L); __bj.render(); __bj.queueSheet(() => __bj.stayBill(3, 1)); return S.bankroll; });
+  const roomBill = p => p.evaluate(() => { const S = __bj.S, L = __bj.livingL(); S.bankroll = __bj.roomPrice(L); __bj.render(); __bj.queueSheet(() => __bj.stayBill(3, 1)); return S.bankroll; });
   const okThen = async (p, ms = 1500) => { await until(p, /End of day/); const bill = await seen(p); await p.click('#fenceSheet:not([hidden]) button:has-text("OK")'); await p.waitForTimeout(ms); return bill; };
 
   // 1. cut off by the juice man: the bill takes the last chips and the game ends with his message

@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
       const got = await p.evaluate(() => ({ r: __bj.rankNo(), pics: [...document.querySelectorAll('#storyLadder li')].map(l => l.querySelectorAll('.life > span, .life > button').length), first: document.querySelector('#recordSheet .gtitle').textContent, hasCredit: !!document.querySelector('#storyCredit'), own: document.querySelector('#stuffNote').innerText,
         lad: [...document.querySelectorAll('#storyLadder li')].map(l => l.innerText.replace(/\n/g, ' / ')),
         overflow: document.querySelector('#recordSheet .panel').scrollWidth > document.querySelector('#recordSheet .panel').clientWidth, sw: [document.querySelector('#recordSheet .panel').scrollWidth, document.querySelector('#recordSheet .panel').clientWidth, ...[...document.querySelectorAll('#recordSheet .panel *')].filter(e => e.getBoundingClientRect().right > document.querySelector('#recordSheet .panel').getBoundingClientRect().right).slice(0,4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right))] }));
-      check(name + ' pictures only for ranks reached', got.pics.every((n, k) => n === (6 - k <= got.r ? 3 : 0)), JSON.stringify(got.pics));
+      check(name + ' pictures only for ranks reached', got.pics.every((n, k) => n === (6 - k <= got.r ? 2 : 0)), JSON.stringify(got.pics));
       check(name + ' where you are comes first', got.first === 'Where you are', got.first);
       check(name + ' credit lives on the Credit screen, not here', !got.hasCredit, got.hasCredit);
       check(name + ' every rank shows its average bet', got.lad.length === 7 && got.lad.every(t => /average bet: \/ \$[\d,]+/.test(t)), got.lad.join(' | '));
