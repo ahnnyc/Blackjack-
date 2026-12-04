@@ -5,7 +5,7 @@
 // shoe is new, the count is back to 0, the line says "Fresh shoe. Place your next bet." and the next deal does not shuffle
 // again; a pop-up after that hand holds the shuffle until it is closed; Shuffle after every hand still shuffles at the deal. Usage: node tools/shuffle-after-hand-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, render, saveLocal, hideSheets, counts, openStuff, get sheetQueue(){ return sheetQueue; } }; window.TABLES = TABLES;\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, render, saveLocal, hideSheets, counts, openStuff, get sheetQueue(){ return sheetQueue; }, needShuffle, get firstVisit(){ return firstVisit; } }; window.TABLES = TABLES;\n";
 fs.writeFileSync(dir + '/sah-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const shots = process.argv[2];
@@ -25,15 +25,16 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
     __bj.saveLocal(); __bj.render();
   });
   // one hand: a table-minimum bet, then Stand (or whatever ends it) until the chips come back
-  async function hand(setup){
+  async function hand(setup, during){
     await p.waitForFunction(() => !__bj.S.round && !__bj.busy, null, { timeout: 15000 });
     await p.evaluate(setup || (() => {}));
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = Math.max(S.bankroll, 5000); S.bet = TABLES[S.table || 0].min; window.__log = []; __bj.render(); });
     await p.click('#actions button:has-text("Deal")', { timeout: 3000 });
     await p.waitForFunction(() => __bj.S.round, null, { timeout: 8000 }).catch(() => {});   // the very first deal riffles a shoe before the round starts
+    if (during) await p.evaluate(during);
     for (let i = 0; i < 300; i++){
       if (await p.evaluate(() => !__bj.S.round)) break;
-      await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
+      await p.evaluate(() => { if (__bj.S.round && [...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       const pick = labels.find(l => l === 'Stand') || labels.find(l => /^No|Decline|Take/.test(l));
       if (pick) await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});
@@ -80,14 +81,14 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   check('nextDealNoShuffle', r.same && !r.shuffled && !/Fresh shoe/.test(r.msg), r);
 
   // 3b) a pop-up after the cut-card hand: no shuffle behind it; it happens once the pop-up is closed
-  await hand(() => { const S = __bj.S; S.pos = S.shoe.length - Math.max(20, Math.ceil(S.shoe.length * 0.25)) - 2; window.__shoe0 = S.shoe; __bj.sheetQueue.push(() => __bj.openStuff()); });
+  await hand(() => { const S = __bj.S; S.pos = S.shoe.length - Math.max(20, Math.ceil(S.shoe.length * 0.25)) - 2; window.__shoe0 = S.shoe; }, () => { window.__popped = false; __bj.sheetQueue.push(() => { window.__popped = true; __bj.openStuff(); }); });
   await p.waitForTimeout(3500);
-  r = await p.evaluate(() => ({ open: [...document.querySelectorAll('.sheet')].some(x => !x.hidden), shuffled: window.__log.some(x => /Shuffling/.test(x.msg)), same: __bj.S.shoe === window.__shoe0 }));
-  check('popupHoldsShuffle', r.open && !r.shuffled && r.same, r);
+  r = await p.evaluate(() => ({ popped: window.__popped, dealt: __bj.S.shoe.length - __bj.S.pos < 80, open: [...document.querySelectorAll('.sheet')].some(x => !x.hidden), shuffled: window.__log.some(x => /Shuffling/.test(x.msg)), same: __bj.S.shoe === window.__shoe0 }));
+  check('popupHoldsShuffle', r.popped && r.dealt && r.open && !r.shuffled && r.same, r);
   await p.evaluate(() => __bj.hideSheets());
   await p.waitForFunction(() => window.__log.some(x => x.done && /Shuffling/.test(x.msg)), null, { timeout: 8000 }).catch(() => {});
   await settle();
-  r = await p.evaluate(() => ({ shuffled: window.__log.some(x => x.done && /Shuffling/.test(x.msg)), newShoe: __bj.S.shoe !== window.__shoe0 && __bj.S.pos === 0 }));
+  r = await p.evaluate(() => ({ shuffled: window.__log.some(x => x.done && /Shuffling/.test(x.msg)), newShoe: __bj.S.shoe !== window.__shoe0 && __bj.S.pos === 0, why: { busy: __bj.busy, round: !!__bj.S.round, dead: !!__bj.S.dead, open: [...document.querySelectorAll('.sheet')].filter(x => !x.hidden).map(x => x.id), q: __bj.sheetQueue.length, phase: __bj.R && __bj.R.phase, need: __bj.needShuffle(), fv: __bj.firstVisit, decks: [__bj.S.shoeDecks, __bj.S.settings.decks], left: __bj.S.shoe.length - __bj.S.pos } }));
   check('shuffleAfterPopupCloses', r.shuffled && r.newShoe, r);
 
   // 4) Shuffle after every hand: still at the deal, never after the hand
