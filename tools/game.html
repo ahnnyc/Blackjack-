@@ -1463,6 +1463,25 @@ function run(fn){
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
+// The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
+// shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
+// It waits for any pop-up after the hand to be dealt with (pumpSheets starts it once there are none), so you see it happen.
+// A shoe of another size (a move to another table, or the decks setting) and Shuffle after every hand still shuffle at the deal.
+async function shuffleAfterHand(){
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !S.shoe || !R || R.phase !== 'done' || rules().csm || S.shoeDecks !== S.settings.decks || !needShuffle()) return;
+  busy = true;
+  try {
+    const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
+    if (w > 0) await wait(w + 50);   // the result first
+    if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
+    if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
+    newShoe(); R.shuffling = true; render();
+    if (talkOn()) dealerSay(dealerPick('shuffle'));
+    await shuffleAnim();
+    R.shuffling = false; R.fresh = true;
+  } catch (e) { console.error(e); }
+  finally { busy = false; saveLocal(); render(); pumpSheets(150); }
+}
 
 async function deal(){
   if (S.round) return;
@@ -3086,7 +3105,7 @@ function renderControls(){
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
       text = n > 0 ? 'You won ' + money(n) + ' this hand.' : n < 0 ? 'You lost ' + money(-n) + ' this hand.' : 'Even this hand. Your money is back.';
-      text += ' Place your next bet.';
+      text += R.shuffling ? ' Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck…' : ' decks…') : R.fresh ? ' Fresh shoe. Place your next bet.' : ' Place your next bet.';
     } else if (R && R.msg) text = R.msg;
     else text = '';
     if (S.dead){
@@ -4850,7 +4869,7 @@ function pumpSheets(delay){
   clearTimeout(pumpTimer);
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
-    if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } return; }
+    if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
     sheetQueue.shift()();
   }, delay);
 }
