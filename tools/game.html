@@ -748,6 +748,7 @@ body.still .card.flip{animation:none}
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <div class="gtitle" id="sharkH">Juice man</div>
       <div class="exp" id="sharkSum"></div>
+      <p class="note" id="sharkNote"></p>   <!-- his terms, read before you borrow (Mike, 2026-12-04) -->
       <div id="sharkCtl">
       <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
       <div class="act" id="sharkPayAct">
@@ -764,7 +765,6 @@ body.still .card.flip{animation:none}
         <button class="btn primary" type="button" id="sharkBorrow">Borrow</button>
       </div>
       </div>
-      <p class="note" id="sharkNote"></p>
     </section>
     <p class="err" id="cashErr" hidden></p>
     <div class="gtitle" id="expTop">Daily costs</div>
@@ -3619,8 +3619,9 @@ function cashierLabels(){
   $('sharkCtl').hidden = !(S.shark > 0) && sroom < 1;
   $('sharkTap').hidden = false; $('cardTap').hidden = false;
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
-  const sharkLine = 'He offers no-questions-asked loans, but at a steep price. Use him carefully. His rate is ' + pct(sharkHandRate()) + ' a hand.';
-  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' + (S.shark > 0 ? ' His rate is ' + pct(sharkHandRate()) + ' a hand.' : '') : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
+  // The loan's terms, said once, before you borrow (Mike, 2026-12-04: "Explain the loan terms before player accepts").
+  const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' of what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you his cut at a higher rate, twice. After that he hurts you.';
+  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
   const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
   const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
@@ -3760,12 +3761,12 @@ function sharkRescue(){
   const opts = [btn('Cover his cut: ' + money(cut), () => sharkRescueTake(0, false), { primary:true }), btn('His cut plus ' + money(extra) + ' to play with', () => sharkRescueTake(extra, false))];
   if (S.card > 0) opts.push(btn('His cut plus your casino credit (' + money(S.card) + ')', () => sharkRescueTake(0, true)));
   opts.push(btn('No thanks', () => { mustAnswer = false; S.sharkOffer = null; hideSheets(); sharkSeize(cut, handsThisGame()); }));   // turning him down is defaulting
-  fenceSheet(last ? 'A steeper loan' : 'A bridge loan', JUICE_ART, (o.broke ? 'You’re out of chips, so he’s come for his <b>' + money(cut) + '</b> cut now.' : 'You can’t cover his <b>' + money(cut) + '</b> cut.')
-    + (last ? ' He’ll lend you one more time, steeper: <b>' + next + ' a hand</b> on everything you owe him'
-              + (stashList().length ? ', and he takes everything you own: ' + esc(andList([...new Set(stashList().map(x => x.item))])) + ', counted at a quarter of what you paid (' + money(stuffWorth()) + ') off what you owe.' : '.')
-              + ' Miss his cut again and he hurts you. The game is over.'
-            : ' He’ll give you a bridge loan, at <b>' + next + ' a hand</b> on everything you owe him. Miss his cut again and the next loan is steeper.')
-    + ' Turn it down and he hurts you now.', opts);
+  // Short: the terms were explained before you borrowed (Mike, 2026-12-04: "much shorter and simpler. Explain the loan
+  // terms before player accepts. Don't explain again. Just tell action"); only what changes with this loan is said.
+  fenceSheet(last ? 'A steeper loan' : 'A bridge loan', JUICE_ART, (o.broke ? 'You’re out of chips. He wants his <b>' + money(cut) + '</b> cut now.' : 'You can’t pay his <b>' + money(cut) + '</b> cut.')
+    + (last ? ' His last loan: <b>' + next + ' a hand</b>' + (stashList().length ? ', and he takes everything you own.' : '.')
+            : ' He’ll lend it to you at <b>' + next + ' a hand</b>.')
+    + ' Say no and he hurts you.', opts);
   mustAnswer = true;
 }
 function sharkRescueTake(extra, card){
@@ -3803,8 +3804,7 @@ function debtsAfterHand(){
       const before = moneyMove(-cut, 'vig');
       S.sharkNext = n + SHARK_EVERY;
       render(); showMove(before, $('bankAmt'), $('openCredit'));
-      const owed = S.shark, rate = sharkRate();
-      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his cut for the last ' + SHARK_EVERY + ' hands: <b>' + money(cut) + '</b> (' + pct(rate / SHARK_EVERY) + ' a hand on the ' + money(owed) + ' you owe him), taken from your chips. It doesn’t lower what you owe.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('The juice man', JUICE_ART, 'He took his <b>' + money(cut) + '</b> cut from your chips.', [btn('OK', () => hideSheets(), { primary:true })]); });
     } else if (!sharkCutOff()){
       // he'd rather lend you more than take your things (Mike, 2026-11-28)
       S.sharkOffer = { cut };
@@ -3818,7 +3818,7 @@ function debtsAfterHand(){
     queueSheet(() => {
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
-      fenceSheet('The juice man', JUICE_ART, 'After your next hand the juice man takes <b>' + money(sharkCut()) + '</b>. You have ' + money(S.bankroll) + '. ' + (stashList().length ? 'If you can’t pay, he takes your things, at a quarter of what you paid.' : sharkCutOff() ? 'If you can’t pay, he hurts you. The game is over.' : 'If you can’t pay, he’ll lend you more at a steeper rate.'),
+      fenceSheet('The juice man', JUICE_ART, 'After your next hand he takes his <b>' + money(sharkCut()) + '</b> cut. You have ' + money(S.bankroll) + '.',
         [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
     });
     return true;
