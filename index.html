@@ -921,7 +921,7 @@ const OFFERS = [
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a ticket to the comedy club', from:'the casino’s comedy club', price:40 },
   { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a cigar', from:'the casino’s cigar lounge', price:25 },
   { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7 },
-  { id:'buspass',   rank:1, kind:'rank',   art:'🕯️', name:'a set of scented candles', title:'Scented candles for your room', from:'the casino’s gift shop', price:60 },   // was a monthly bus pass (transport went 2026-12-04); the id stays so saves keep it
+  { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60 },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
   { id:'suit',      rank:1, kind:'rank',   art:'🪡', name:'a tailored suit', from:'the casino’s boutique', price:600 },
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to the magic show', from:'the casino’s theatre', price:90 },
@@ -933,7 +933,7 @@ const OFFERS = [
   { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
   { id:'musical',   rank:2, kind:'treat',  art:'🎭', name:'a ticket to the musical', from:'the casino’s theatre', price:180 },
   { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a massage', from:'the casino’s spa', price:150 },
-  { id:'carrental', rank:3, kind:'rank',   art:'☕', name:'a home espresso machine', from:'the casino’s home store', price:900 },   // was a rental car
+  { id:'carrental', rank:3, kind:'rank',   art:'💵', name:'a big tip for the dealer', title:'Tip the dealer big', tip:'the dealer', price:900 },   // was a rental car, then an espresso machine; a tip since 2026-12-04 (Mike)
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
   { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
   { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a diamond ring', from:'the casino’s jeweller', price:8000 },
@@ -974,7 +974,14 @@ const OFFERS = [
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
 // three, 0% with full-price bills). The Super Whale's open marker has no conditions.
 const TRANSPORT_GONE = ['buspass', 'usedcar', 'carrental', 'newcar', 'carlease', 'luxcar', 'limo', 'jet'];
-const TRANSPORT_NAMES = { 'a monthly bus pass':'a set of scented candles', 'a used car':'a leather armchair', 'a rental car':'a home espresso machine',
+// Tips (tip: who gets it; Mike, 2026-12-04: "change scented candles to tipping the server big, change home espresso machine to
+// tipping dealer big", option 2): they raise your rank like anything you buy, but you can't own a tip or sell it back, so they
+// count the way a treat does (S.usedPaid) and are offered once a game (S.tipped). Candles or an espresso machine bought before
+// the change become the tip, still counting toward your rank, and leave What you own.
+const TIP_WAS = { 'a set of scented candles':'a big tip for the server', 'a home espresso machine':'a big tip for the dealer' };
+const isTip = o => !!(o && o.tip);
+const tipped = id => !!(S.tipped || {})[id];
+const TRANSPORT_NAMES = { 'a monthly bus pass':'a big tip for the server', 'a used car':'a leather armchair', 'a rental car':'a big tip for the dealer',
   'a new car':'a home gym', 'a leased luxury car':'a closet of designer clothes', 'a luxury car':'a marble spa bath', 'your own limo':'a private screening room', 'a private jet':'a flawless diamond' };
 const LUX_RENT = ['condorent', 'chefhire'], LUX_BIG = ['penthouse'];
 const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
@@ -1199,14 +1206,16 @@ function migrate(){
   // transport went (Mike, 2026-12-04): things already owned take their new names and pictures, and the old
   // getting-around choice is dropped
   stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && TRANSPORT_GONE.includes(o.id)){ x.item = o.name; x.art = o.art; } });
-  cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
+  cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.item && TIP_WAS[c.item]) c.item = TIP_WAS[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
+  if (!S.tipped) S.tipped = {};
+  S.stash = stashList().filter(x => { const o = OFFERS.find(y => y.id === x.oid); if (!isTip(o)) return true; S.usedPaid = cents((S.usedPaid || 0) + (x.paid || 0)); if ((x.game || S.session) === S.session) S.tipped[o.id] = true; return false; });
   if (S.choice) delete S.choice.ride;   // no back pay for ranks reached before gifts existed
   st.decks = tbl().d;   // the table sets the shoe
 }
 function freshState(amount = START){
   return { v:2, settings:{ decks:6, fix:2, rules:{...DEFAULT_RULES} }, bankroll:amount, session:1,
     sessions:[{ s:1, start:amount, at:Date.now() }], bet:0, lastBet:0, round:null, shoe:null, pos:0, shoeDecks:0, updatedAt:0,
-    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
+    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, tipped:{}, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
 }
 const rules = () => S.settings.rules;
 
@@ -2069,6 +2078,15 @@ const DEALER_LINES = {
     ["A Whale’s life deserves nothing less.", "Splendid choice. It suits your stature.", "The finest, for the finest.", "Your host will make sure it’s perfect.", "Wonderful. You deserve every comfort.", "Elegant and wise. A rare pairing.", "The casino is honored to provide it.", "Only the best will do for you."],
     ["Of course. Nothing is too good for you.", "The universe arranges itself around your comfort.", "Splendid. I’ll personally polish it.", "Living as a legend should.", "The staff are honored to serve you.", "Perfect choice from a perfect player.", "I’ve told everyone. They’re all jealous.", "Comfort, at last, worthy of you."],
   ],
+  buyTip: [   // a big tip, for the server or the dealer (2026-12-04)
+    ["A tip. Didn’t think you had it in you.", "Generous. Don’t make it a habit.", "Big tipper. The staff will be confused.", "Well, look at you, spreading it around."],
+    ["Nice tip. People notice that.", "Generous. The staff will remember.", "That’s how you get good service.", "A big tip. Classy move."],
+    ["Good tip. Word gets around.", "Generous. The floor saw that.", "That’ll buy you some goodwill.", "Nice. The staff talk, you know."],
+    ["Very generous. Thank you.", "That’s a proper tip. The pit noticed.", "Class act. People will remember that.", "Generous. You’ll get the good seats."],
+    ["Generous as ever, boss.", "That’s a Shark-sized tip. Thank you.", "The staff will fight to serve you.", "Big tip, boss. Noted by everyone."],
+    ["Magnificent generosity. Thank you.", "The staff will speak of this for weeks.", "A Whale’s tip. Truly gracious.", "Your generosity is legendary."],
+    ["The staff will name their children after you.", "A tip for the history books.", "Such generosity. I may weep.", "They’ll build a statue to that tip."],
+  ],
   buyTreat: [
     ["Treating yourself. Noted.", "Enjoy it. The cards will wait.", "Night out. Vegas is good at those.", "Go spend it. That’s what it’s for.", "Living it up a little. Fair enough.", "Go on, have fun. The table will keep.", "A treat. Everybody needs one."],
     ["Night out? Enjoy it.", "Treat yourself. You’ve earned a break.", "Have fun. Come back rested.", "That should be fun.", "Enjoy. I’ll be right here.", "Spoiling yourself? Good.", "Take a break from the felt. It helps."],
@@ -2384,9 +2402,9 @@ const DEALER_LINES = {
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
   [["shirt", "Gift shop’s got designer shades. Nice for the sun."], ["shirt", "The boutique sells sunglasses. Worth a look."], ["mealdeal", "Food court sells a weekly pass. Saves a little."], ["mealdeal", "The weekly food court pass pays for itself."], ["storecard", "Players club card’s at the desk. Free to ask."], ["comedy", "Comedy club’s cheap tonight. Good for a laugh."], ["comedy", "Try the comedy club. Forty bucks, decent show."], ["cigar", "Cigar lounge sells singles. Nice for ten minutes."], ["cigar", "Have you tried our cigar lounge? Try one."], ["cigar", "A cigar after a long night. Lounge is that way."], ["", "We have a gift shop. Some good finds in there."], ["", "Gift shop’s got keychains. Nice little souvenir."]],
-  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "The gift shop has scented candles. Your room could use some."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
+  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper. Just saying."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
   [["dinerplan", "The diner has a weekly meal plan. Saves a few bucks."], ["watch", "The jeweller has gold watches. Worth a look."], ["watch", "A gold watch says you’ve arrived. Jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch. Just saying."], ["musical", "The musical’s getting raves. Good night out."], ["massage", "The spa does massages. Long nights add up."], ["massage", "Try a massage at the spa. Good way to relax."], ["", "Our gift shop is lovely. Grab something for home."], ["", "Have you walked the shops? Something there wants you."]],
-  [["carrental", "The home store sells espresso machines. Better than the café line."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
+  [["carrental", "Dealers remember a big tip. Purely for your information."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
   [["condorent", "The condo tower rents by the month. Very Shark."], ["carlease", "The boutique has a closet of designer clothes. You’d look good in it."], ["chefhire", "Ever had a personal chef? Our kitchens can arrange one."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear, made for nights like this."], ["jacket", "The boutique just got designer leather jackets. Very you."], ["platwatch", "Platinum watches at the jeweller. Gold is for Barracudas."], ["wine", "The wine cellar has vintage sets. Made for a Shark."], ["painting", "The art gallery has new paintings. Your walls deserve one."], ["bottle", "Bottle service at the nightclub tonight? You’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen a fight from ringside? Unforgettable."], ["", "Our boutique holds pieces for players like you."]],
   [["penthouse", "The condo tower has a penthouse for sale. Just your size."], ["limo", "A private screening room would suit you. The home store has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show? I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker, with your name in brass."], ["locker", "Have you tried our cigar lounge? Your own locker awaits."], ["", "Every shop in the casino would stay open late for you."]],
   [["piano", "Liberace’s piano is up for auction. It wants you."], ["piano", "Liberace’s piano deserves a Super Whale. Only you."], ["buyout", "Take the whole theatre for a night. Why share?"], ["buyout", "The theatre is yours for a night. Just say the word."], ["openmarker", "An open marker, no limit. The cage awaits your signature."], ["", "Name anything in our shops. It’s practically yours."]],
@@ -2641,7 +2659,7 @@ function dealerHasOffer(id){
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
   if (o.kind === 'credit') return !!(S.line && S.line.limit >= o.limit);
   if (o.kind === 'treat') return false;   // shows and smokes can be bought again
-  return owns(id);
+  return owns(id) || tipped(id);
 }
 function dealerUpsell(){
   if (!rules().fence) return '';   // Offers switched off in Rules: the dealer doesn't sell either
@@ -3243,7 +3261,7 @@ function renderRecord(){
     const when = document.createElement('div'); when.className = 'when';
     if (it.c){
       const c = it.c;
-      const title = { buy:'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
+      const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
         shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
@@ -4585,7 +4603,7 @@ function availableOffers(){
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
       return offerAtRank(o, r).price <= S.bankroll;
     }
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && o.price <= S.bankroll;
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && o.price <= S.bankroll;
     if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
@@ -4653,7 +4671,7 @@ function fenceOffer(o){
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), o.art, (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
-  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? prestigeLines(o.price).concat(['Used once: it can’t be sold back.']) : prestigeLines(o.price);
+  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? prestigeLines(o.price).concat(['Used once: it can’t be sold back.']) : isTip(o) ? prestigeLines(o.price).concat(['A tip can’t be sold back.']) : prestigeLines(o.price);
   { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
     const nr = levelOf(prestige(o.price, 0, -o.price));
@@ -4661,7 +4679,7 @@ function fenceOffer(o){
     if (opens.length) lines.push('Makes you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), o.art, (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.' + bullets(lines),
-    [btn('No thanks', () => guyDecline()), btn((o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
+    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
 function takeLine(o){
@@ -4680,13 +4698,14 @@ function fenceBuy(o){
   const p0 = prestige();
   const before = moneyMove(-o.price, 'buy', { item: o.name });
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
-  if (o.kind === 'treat' || (o.kind === 'save' && !o.keep)) S.usedPaid = cents((S.usedPaid || 0) + o.price);   // used up, but it still counts toward your rank
-  if (o.kind === 'treat'){
+  if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)) S.usedPaid = cents((S.usedPaid || 0) + o.price);   // used up, but it still counts toward your rank
+  if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
+  if (o.kind === 'treat' || isTip(o)){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0));
-    dealerBought('buyTreat'); tablesAfterHand(); return;
+    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0));
+    dealerBought(isTip(o) ? 'buyTip' : 'buyTreat'); tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
     S.deals[o.id] = handsThisGame() + o.days * DAY;
