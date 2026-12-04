@@ -1199,7 +1199,7 @@ function migrate(){
 function freshState(amount = START){
   return { v:2, settings:{ decks:6, fix:2, rules:{...DEFAULT_RULES} }, bankroll:amount, session:1,
     sessions:[{ s:1, start:amount, at:Date.now() }], bet:0, lastBet:0, round:null, shoe:null, pos:0, shoeDecks:0, updatedAt:0,
-    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, tipped:{}, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
+    play:{ right:0, all:0, miss:{}, bets:0, big:0 }, spent:0, buyBonus:0, card:0, shark:0, sharkNext:0, sharkRescues:0, debtSeen:0, staySeen:0, people:{}, gone:{}, level:0, gifted:0, choice:{}, line:null, playPres:0, usedPaid:0, rankBonus:0, tipped:{}, peoplePres:{}, deals:{}, day:{ ok:0, all:0, bills:0 }, table:0, open:[true, false, false, false], betAt:[0, 0, 0, 0], stash:[], guy:{ lvl:0, no:0 }, dead:null, cash:[] };
 }
 const rules = () => S.settings.rules;
 
@@ -1264,13 +1264,23 @@ const people = () => S.people || (S.people = {});
 const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
 function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
   // what you own counts at what you paid, and so does every treat and deal you paid for (Mike, 2026-12-03: "Every offer should contribute to the rank")
-  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0), 0) + (S.usedPaid || 0) + extraThings;
+  const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0) + (x.bonus || 0), 0) + (S.usedPaid || 0) + (S.rankBonus || 0) + extraThings;
   const owed = debtLeft(extraChips);
   const p = people();
   // what you buy always counts in full, even in debt (Mike, 2026-12-03: "make the purchases raise your rank even if you have
   // debt"); debt beyond your chips costs half its size. (It used to cancel what your things were worth first.)
-  return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? PEOPLE.candy.prestige : 0) + (p.crew ? PEOPLE.crew.prestige : 0) + extraPeople));   // whole dollars
+  return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? personPres('candy') : 0) + (p.crew ? personPres('crew') : 0) + extraPeople));   // whole dollars
 }
+// Every offer moves you at least 3% toward your next rank (Mike, 2026-12-04: "seems like we shouldn't have anyting lower than
+// 3%", then "1, for every offer"): prices stay, and a cheap offer counts for more than it costs. rankValue is what it counts
+// for, worked out at the rank you buy it at; the extra is x.bonus on a thing you keep (gone if it goes), S.rankBonus (not the retired S.buyBonus, which old saves still hold) for
+// treats, tips and deals, and S.peoplePres for eye candy or an entourage. At the top rank there's no next rank, so price only.
+const RANK_FLOOR = 0.03;
+function rankValue(price, p = prestige()){
+  const r = levelOf(p), nx = LEVELS[r + 1];
+  return nx ? Math.max(price, Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at))) : price;
+}
+const personPres = k => Math.max(PEOPLE[k].prestige, (S.peoplePres || {})[k] || 0);
 // Players never see prestige as a number: only their rank and how far along they are toward the next one.
 function rankPct(p = prestige()){
   const i = levelOf(p), nx = LEVELS[i + 1];
@@ -3490,14 +3500,14 @@ function renderExpenses(){
 // Tapping a daily expense: pick what you want, from cheap up to your rank's own (so you can move back up), or send people home
 function openChoice(what, back = () => openCashier('expTop')){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
-    const x = PEOPLE[what], after = prestige(0, x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
+    const x = PEOPLE[what], after = prestige(0, personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br><br>With them back, you ' +
       (r1 > r0 ? 'rise to <b>' + LEVELS[r1].name + '</b>.' : 'move up to ' + rankStand(after) + '.') + (short ? '<br><br>You need ' + money(x.fee) + ' in chips to bring them back.' : ''),
       [btn('Not now', () => back()), btn('Bring back', () => { bringBack(what); back(); }, { primary:true, disabled: short })]);
     return;
   }
   if (what === 'candy' || what === 'crew'){
-    const x = PEOPLE[what], after = prestige(0, -x.prestige), r0 = levelOf(prestige()), r1 = levelOf(after);
+    const x = PEOPLE[what], after = prestige(0, -personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after);
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'They raise your rank, and cost <b>' + money(x.fee) + '</b> a day.<br><br>Sending them home saves that, but you ' +
       (r1 < r0 ? 'drop to <b>' + LEVELS[r1].name + '</b>.' : 'fall back to ' + rankStand(after) + '.') + ' You can bring them back from this list.',
       [btn('Keep them', () => back()), btn('Send home', () => { sendHome(what); touch(); saveLocal(); saveCloudState(); render(); back(); }, { primary:true })]);
@@ -4269,9 +4279,10 @@ function hostOffer(k){
   if (!rules().host || people()[k]) return pumpSheets(0);
   guyOffer = false;
   const x = PEOPLE[k];
-  const hire = who => { people()[k] = who; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  const hire = who => { people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = worth; if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.')); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
-  const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(x.prestige, true));
+  const worth = Math.max(x.prestige, rankValue(0));
+  const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(worth, true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
     'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
@@ -4513,8 +4524,8 @@ function fenceFree(){ return !busy && !S.round && !S.dead && !firstVisit; }
 const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // what something does for your rank, in words: the rank it makes you and what that rank gets you, or how much closer it
 // takes you to the next one and what that one gets you
-function prestigeLines(add, person){
-  const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -add), r0 = levelOf(now), r1 = levelOf(after), out = [];
+function prestigeLines(add, person, spend = add){
+  const now = prestige(), after = person ? prestige(0, add) : prestige(add, 0, -spend), r0 = levelOf(now), r1 = levelOf(after), out = [];
   if (after <= now) out.push('Impresses the casino.');
   else if (r1 > r0) out.push('Makes you a <b>' + LEVELS[r1].name + '</b>, where you can get ' + RANK_GETS[r1] + '.' + esc(levelNote(r1)).replace(/ Next rank:.*$/, ''));
   else if (r1 < LEVELS.length - 1){
@@ -4538,7 +4549,7 @@ function creditPerk(o){
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
-  const out = prestigeLines(o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
+  const out = prestigeLines(rankValue(o.price), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
   if (o.keep){ out.push(covered(o.covers) || per <= 0 ? 'You pay nothing for ' + what + ' at the moment.' : 'Also: no more paying for ' + what + ' (' + money(per) + ' a day now).'); return out; }
@@ -4655,10 +4666,11 @@ function fenceOffer(o){
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), o.art, (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
-  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? prestigeLines(o.price).concat(['Used once: it can’t be sold back.']) : isTip(o) ? prestigeLines(o.price).concat(['A tip can’t be sold back.']) : prestigeLines(o.price);
+  const pl = () => prestigeLines(rankValue(o.price), false, o.price);
+  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? pl().concat(['Used once: it can’t be sold back.']) : isTip(o) ? pl().concat(['A tip can’t be sold back.']) : pl();
   { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
-    const nr = levelOf(prestige(o.price, 0, -o.price));
+    const nr = levelOf(prestige(rankValue(o.price), 0, -o.price));
     const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => TABLES[i].d + '-deck');
     if (opens.length) lines.push('Makes you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
@@ -4679,10 +4691,10 @@ function takeLine(o){
 function fenceBuy(o){
   guyOffer = false;
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
-  const p0 = prestige();
+  const p0 = prestige(), bonus = cents(rankValue(o.price, p0) - o.price);
   const before = moneyMove(-o.price, 'buy', { item: o.name });
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
-  if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)) S.usedPaid = cents((S.usedPaid || 0) + o.price);   // used up, but it still counts toward your rank
+  if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)){ S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus); }   // used up, but it still counts toward your rank
   if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
   if (o.kind === 'treat' || isTip(o)){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
@@ -4700,6 +4712,7 @@ function fenceBuy(o){
     dealerBought('buyDeal'); tablesAfterHand(); return;
   }
   const x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: o.id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: handsThisGame() };
+  if (bonus > 0) x.bonus = bonus;
   stashList().push(x);
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
@@ -4712,8 +4725,8 @@ function fenceBuy(o){
 // the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
 function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), 900); }
 // Things sell back for half what you paid
-function sellRankLine(paid){
-  const now = prestige(), after = prestige(-paid, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
+function sellRankLine(paid, bonus = 0){
+  const now = prestige(), after = prestige(-paid - bonus, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
   if (after >= now) return '';
   return r1 < r0 ? ' You drop to <b>' + LEVELS[r1].name + '</b>.' : ' You fall back to ' + rankStand(after) + '.';
 }
@@ -4722,7 +4735,7 @@ function fenceSellOffer(x){
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', x.art,
-    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid) + loses + sellCreditLine(x),
+    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })]);
 }
 // selling the last thing that keeps your marker open: say what the casino will do

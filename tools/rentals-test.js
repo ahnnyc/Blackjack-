@@ -29,7 +29,8 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a condo for 30 days\. \+\d+% toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3750,   // every paid offer counts (Mike, 2026-12-03)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 6750,   // at least 3% of Shark's $225,000 (2026-12-04)
+      // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| From the casino’s [^/.]+\. \/ Price: \$2,250 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $2,250', await sheet()); await p.evaluate(() => __bj.hideSheets());
   check('carLease', /^A closet of designer clothes \| From the casino’s boutique\. \/ Price: \$18,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $18,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
