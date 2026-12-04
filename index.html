@@ -497,7 +497,7 @@ body.still #banner.pop{animation:none}
 .ladder .bet{font-size:24px;font-weight:700;color:var(--gold);line-height:1.15}
 .ladder .k{font-size:16px;color:var(--muted)}
 .ladder .mk{font-size:16px;font-weight:700}
-.ladder .life{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.ladder .life{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
 .ladder .life > span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;line-height:1.2}
 .ladder .life i{font-style:normal;font-size:34px;line-height:1.15;height:46px;display:flex;align-items:flex-end;justify-content:center}
 .ladder .life i svg{display:block;max-width:100%;height:auto}
@@ -827,32 +827,28 @@ const CASH_FEE = 0.05, CASH_FEE_MIN = 10;
 const cashFee = a => a > 0 ? Math.max(CASH_FEE_MIN, Math.round(a * CASH_FEE)) : 0;
 const maxCash = room => room >= CASH_FEE_MIN / CASH_FEE * (1 + CASH_FEE) ? Math.floor(room / (1 + CASH_FEE)) : Math.max(0, Math.floor(room - CASH_FEE_MIN));
 // The day: every DAY hands is a day (about an hour of play). Breakfast after hand 25, lunch after 75, dinner after 125;
-// the room and getting around are paid at the end of the day. What you pay follows your rank, not your table.
+// the room is paid at the end of the day. What you pay follows your rank, not your table.
 const DAY = 150;
 const STAY_STOPS = [ { at:25, i:0 }, { at:75, i:1 }, { at:125, i:2 }, { at:0, i:3 } ];
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪', '🍽️'];
-// Each rank's life: where you stay, eat and how you get around, its daily costs, who sponsors you, and the average bet the
+// Each rank's life: where you stay and eat, its daily costs, who sponsors you, and the average bet the
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
 // its small regulars instead: free chips on first reaching Minnow, Barracuda and Swordfish (gift), breakfast comped at Minnow
 // (freeMeal), the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
 // and your eye candy and entourage, and the end-of-day message says why. Super Whale prices apply only on such a day.
 const LIFE = [
-  { stay:'a friend’s couch', on:true, eat:'the casino food court', go:'walking',                  room:0,    meals:[6, 8, 11],     ride:0,   level:5,    sponsor:null },
-  { stay:'a discount room at the casino', eat:'the casino food court', go:'the city bus',                     room:22,   meals:[6, 8, 11],     ride:3,   level:10,   sponsor:null, freeMeal:0, gift:100 },
-  { stay:'a standard room at the casino', eat:'the casino’s diner', go:'the casino shuttle',                room:60,   meals:[10, 15, 20],   ride:10,  level:25,   sponsor:null, roomRate:0.5, gift:500 },
-  { stay:'a deluxe room at the casino', eat:'a café',             go:'taxis',                       room:99,   meals:[20, 30, 45],   ride:36,  level:50,   sponsor:null, roomComp:true, gift:1000 },
-  { stay:'a tower suite', eat:'fine dining',        go:'a car service',               room:799,  meals:[100, 150, 250],ride:300, level:250,  sponsor:'an energy drink', comp:0.75 },
-  { stay:'a villa',       eat:'the chef’s table',   go:'a limo with a driver',        room:1500, meals:[200, 300, 500],ride:800, level:2500, sponsor:'a watch brand', comp:0.75 },
-  { stay:'the penthouse', eat:'anywhere you like',  go:'your private car and driver', room:5000, meals:[500, 750, 1250],ride:1500, level:10000, sponsor:null, comped:true },
+  { stay:'a friend’s couch', on:true, eat:'the casino food court', room:0,    meals:[6, 8, 11],   level:5,    sponsor:null },
+  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null, freeMeal:0, gift:100 },
+  { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5, gift:500 },
+  { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true, gift:1000 },
+  { stay:'a tower suite', eat:'fine dining',        room:799,  meals:[100, 150, 250], level:250,  sponsor:'an energy drink', comp:0.75 },
+  { stay:'a villa',       eat:'the chef’s table',   room:1500, meals:[200, 300, 500], level:2500, sponsor:'a watch brand', comp:0.75 },
+  { stay:'the penthouse', eat:'anywhere you like',  room:5000, meals:[500, 750, 1250], level:10000, sponsor:null, comped:true },
 ];
-// Pictures for each rank's room, food and getting around, with a short name (Mike, 2026-11-30: "icons for the room,
-// the food, and the transportation ... for all levels"). Shown on the Your story ladder. Gender-neutral (🧑‍🍳).
-// Drawn pictures for the ladder where no emoji fits (Mike, 2026-11-30: a sedan, a stretch limo side on, a Rolls-Royce
-// look with a driver (no name or badge), a nicer bed from the side, a grander bed, a casino tower, a fancy villa, the
-// top of a casino tower, and a silver serving dome for the Super Whale's 'any restaurant').
-const SEDAN_ART = { svg: '<svg viewBox="0 3 60 21" width="78" height="28" aria-hidden="true"><path d="M3 20V15.6Q3 13 6.2 12.8L14 12.1L19.6 6.4H37.4L44.4 12.1L53.8 12.8Q57 13.1 57 16V20Z" fill="#1b2230" stroke="#dfe3e6" stroke-width="1.3" stroke-linejoin="round"/><path d="M21 11.6L24.2 7.9H29.6V11.6Z M31.1 11.6V7.9H36.6L41 11.6Z" fill="#a9c1d3"/><path d="M30.3 12V19.6M5 15.6H55" stroke="#6b7686" stroke-width=".8"/><rect x="54.6" y="13.6" width="2" height="1.6" rx=".5" fill="#ffe7a0"/><rect x="3.4" y="13.6" width="1.6" height="1.6" rx=".5" fill="#e04848"/><circle cx="14.5" cy="20" r="3.8" fill="#1d1d22" stroke="#dfe3e6" stroke-width="1.2"/><circle cx="14.5" cy="20" r="1.60" fill="#c9ced2"/><circle cx="46" cy="20" r="3.8" fill="#1d1d22" stroke="#dfe3e6" stroke-width="1.2"/><circle cx="46" cy="20" r="1.60" fill="#c9ced2"/></svg>' };
-const LIMO_ART = { svg: '<svg viewBox="0 3 90 18" width="112" height="22" aria-hidden="true"><path d="M3 17.5V13.3Q3 10.9 5.8 10.9H12.4L16.4 6.7H71L76.4 10.9H84Q87 10.9 87 13.4V17.5Z" fill="#141418" stroke="#dfe3e6" stroke-width="1.3" stroke-linejoin="round"/><g fill="#a9c1d3"><path d="M17.6 11L19.8 8.1H20.2V11Z"/><rect x="21.4" y="8.1" width="6.2" height="2.9" rx=".4"/><rect x="28.6" y="8.1" width="6.2" height="2.9" rx=".4"/><rect x="35.8" y="8.1" width="6.2" height="2.9" rx=".4"/><rect x="43" y="8.1" width="6.2" height="2.9" rx=".4"/><rect x="50.2" y="8.1" width="6.2" height="2.9" rx=".4"/><rect x="57.4" y="8.1" width="6.2" height="2.9" rx=".4"/><path d="M64.6 8.1H70.4L73.6 11H64.6Z"/></g><path d="M5 13.9H85" stroke="#dfe3e6" stroke-width=".8"/><rect x="84.8" y="11.8" width="1.8" height="1.5" rx=".5" fill="#ffe7a0"/><rect x="3.3" y="11.8" width="1.5" height="1.5" rx=".5" fill="#e04848"/><circle cx="12.5" cy="17.5" r="3.6" fill="#1d1d22" stroke="#dfe3e6" stroke-width="1.2"/><circle cx="12.5" cy="17.5" r="1.51" fill="#c9ced2"/><circle cx="77" cy="17.5" r="3.6" fill="#1d1d22" stroke="#dfe3e6" stroke-width="1.2"/><circle cx="77" cy="17.5" r="1.51" fill="#c9ced2"/></svg>' };
-const ROLLS_ART = { svg: '<svg viewBox="0 1 66 26" width="86" height="34" aria-hidden="true"><path d="M3 22V16.4Q3 13.4 6.6 13L12.4 12.4L16.4 5.6H33.6L39.2 11.4H58.6Q62.4 11.4 62.4 14.4V22Z" fill="#c7ccd2" stroke="#f3f4f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.4 16.6Q3.4 13.6 6.6 13.2L12.6 12.6L16.6 5.9H33.4L39 11.7H58.4Q62 11.7 62 14.4V16Z" fill="#3b1f35"/><path d="M18 11.6L20.4 7.4H24.8V11.6Z" fill="#a9c1d3"/><path d="M26.4 11.6V7.4H32.8L36.8 11.6Z" fill="#a9c1d3"/><circle cx="31.4" cy="10" r="1.6" fill="#1c1410"/><path d="M29.2 8.5H33.4L32.8 7.3H29.8Z" fill="#1c1410"/><path d="M28.8 8.7H34.2" stroke="#1c1410" stroke-width=".9" stroke-linecap="round"/><path d="M25.6 11.8V21.6" stroke="#7b818a" stroke-width=".8"/><rect x="60.6" y="9.6" width="2.4" height="8.4" rx=".4" fill="#eef0f2" stroke="#9aa0a8" stroke-width=".5"/><path d="M61.4 10.4V17.2M62.2 10.4V17.2" stroke="#9aa0a8" stroke-width=".4"/><path d="M61.6 9.6L61.2 7.9L62.6 8.6Z" fill="#eef0f2"/><circle cx="14" cy="22" r="4.4" fill="#1d1d22" stroke="#f3f4f5" stroke-width="1.2"/><circle cx="14" cy="22" r="1.85" fill="#e2e5e8"/><circle cx="51" cy="22" r="4.4" fill="#1d1d22" stroke="#f3f4f5" stroke-width="1.2"/><circle cx="51" cy="22" r="1.85" fill="#e2e5e8"/></svg>' };
+// Pictures for each rank's room and food, with a short name (Mike, 2026-11-30). Shown on the Your story ladder.
+// Gender-neutral (🧑‍🍳). Getting around went 2026-12-04 (Mike: "Remove all the references to transportation").
+// Drawn pictures for the ladder where no emoji fits (Mike, 2026-11-30: a nicer bed from the side, a grander bed, a
+// casino tower, a fancy villa, the top of a casino tower, and a silver serving dome for the Super Whale's 'any restaurant').
 const CLOCHE_ART = { svg: '<svg viewBox="0 0 40 30" width="52" height="38" aria-hidden="true"><defs><linearGradient id="clg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c939b"/><stop offset=".35" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa2ab"/></linearGradient></defs><ellipse cx="20" cy="25.5" rx="17" ry="2.6" fill="#f4f4f0" stroke="#b8bdc3" stroke-width=".8"/><path d="M6 24.4Q6 10.5 20 10.5Q34 10.5 34 24.4Z" fill="url(#clg)" stroke="#e9ecef" stroke-width="1"/><path d="M10.5 20.5Q11.5 14.5 17 13" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><rect x="17.6" y="7.4" width="4.8" height="3.4" rx="1.7" fill="#d9dde1" stroke="#9aa2ab" stroke-width=".6"/><path d="M4.4 24.5H35.6" stroke="#c9a347" stroke-width="1.2" stroke-linecap="round"/></svg>' };
 const BED_ART = { svg: '<svg viewBox="0 2 50 26" width="64" height="33" aria-hidden="true"><rect x="3" y="4" width="4.4" height="21" rx="1.2" fill="#8a5a2b" stroke="#c99a62" stroke-width=".8"/><rect x="44" y="12" width="3.6" height="13" rx="1" fill="#8a5a2b" stroke="#c99a62" stroke-width=".8"/><rect x="7" y="15.4" width="37.4" height="5" rx="1.4" fill="#f4f1e8"/><path d="M8.4 11.4Q8.4 9.4 12 9.4H17Q19.6 9.4 19.6 12.2V15.6H8.4Z" fill="#ffffff" stroke="#c9ced2" stroke-width=".7"/><path d="M17.5 14.2H43Q44.6 14.2 44.6 16V20.6H17.5Z" fill="#2f6fb0" stroke="#7fb1f0" stroke-width=".8"/><path d="M17.5 16.2H44.4" stroke="#e9f1fb" stroke-width="1.1"/><rect x="7" y="20.4" width="37.4" height="2.2" fill="#6b4420"/><path d="M8 22.6V27M43 22.6V27" stroke="#6b4420" stroke-width="2" stroke-linecap="round"/></svg>' };
 const DELUXEBED_ART = { svg: '<svg viewBox="0 0 60 28" width="72" height="34" aria-hidden="true"><path d="M5 26V5Q5 2.4 8 2.4H11Q14 2.4 14 5V26Z" fill="#e8d6ae" stroke="#c9a347" stroke-width="1"/><g fill="#c9a347"><circle cx="8" cy="7" r=".8"/><circle cx="11" cy="7" r=".8"/><circle cx="8" cy="11" r=".8"/><circle cx="11" cy="11" r=".8"/><circle cx="8" cy="15" r=".8"/><circle cx="11" cy="15" r=".8"/></g><rect x="13" y="15.6" width="35" height="5" rx="1.4" fill="#fbf8f0"/><path d="M13.6 11.2Q13.6 9 17 9H22Q24.6 9 24.6 11.8V15.8H13.6Z" fill="#fff" stroke="#c9ced2" stroke-width=".7"/><path d="M16 13.4Q16 11.6 19 11.6H24Q27 11.6 27 14V15.8H16Z" fill="#f3e7c9" stroke="#c9a347" stroke-width=".6"/><path d="M24 14.2H46.6Q48.4 14.2 48.4 16.2V21H24Z" fill="#6a2a55" stroke="#c9a347" stroke-width=".9"/><path d="M24 16.4H48.2" stroke="#e4c57e" stroke-width="1"/><rect x="13" y="20.8" width="35" height="2.4" fill="#5a3a1c"/><path d="M14.4 23.2V26.6M46.6 23.2V26.6" stroke="#5a3a1c" stroke-width="2" stroke-linecap="round"/><rect x="49.6" y="17.4" width="5" height="9" rx=".6" fill="#5a3a1c"/><path d="M52.1 17.4V12" stroke="#c9a347" stroke-width="1"/><path d="M49.4 12.2L50.6 6.6H53.6L54.8 12.2Z" fill="#ffe7a0" stroke="#c9a347" stroke-width=".6"/><circle cx="52.1" cy="9.4" r="6" fill="#ffe7a0" opacity=".18"/></svg>' };
@@ -860,13 +856,13 @@ const TOWER_ART = { svg: '<svg viewBox="0 0 30 44" width="30" height="44" aria-h
 const VILLA_ART = { svg: '<svg viewBox="0 0 60 32" width="76" height="40" aria-hidden="true"><path d="M44.6 30V12.6" stroke="#8a5a2b" stroke-width="1.6" stroke-linecap="round"/><path d="M44.6 12.6Q40 9.6 36.6 12.4M44.6 12.6Q49 9 53 12M44.6 12.6Q42.4 8 38.6 7.6M44.6 12.6Q47.4 7.6 51.2 7.8M44.6 12.6Q44.4 8.4 44.2 6" fill="none" stroke="#3fa35f" stroke-width="2" stroke-linecap="round"/><path d="M4 28V14H40V28Z" fill="#f4efe2" stroke="#d8c8a6" stroke-width=".8"/><path d="M2.6 14.4L10 9.6H34L41.4 14.4Z" fill="#c4612f" stroke="#e08a5a" stroke-width=".7" stroke-linejoin="round"/><path d="M14 9.8V6.8L22 2.6L30 6.8V9.8Z" fill="#f4efe2" stroke="#d8c8a6" stroke-width=".7"/><path d="M12.8 7.2L22 2L31.2 7.2" fill="none" stroke="#c4612f" stroke-width="1.6" stroke-linejoin="round"/><g fill="#3f6f9a"><path d="M7 22V18.4Q7 16.6 8.8 16.6Q10.6 16.6 10.6 18.4V22Z"/><path d="M33.4 22V18.4Q33.4 16.6 35.2 16.6Q37 16.6 37 18.4V22Z"/><path d="M19.6 7.8Q19.6 5.8 22 5.8Q24.4 5.8 24.4 7.8V9.4H19.6Z"/></g><g fill="#fff" stroke="#d8c8a6" stroke-width=".5"><rect x="14" y="15.4" width="2" height="12.6"/><rect x="19" y="15.4" width="2" height="12.6"/><rect x="23" y="15.4" width="2" height="12.6"/><rect x="28" y="15.4" width="2" height="12.6"/></g><path d="M21 28V20.4Q21 18.6 22 18.6Q23 18.6 23 20.4V28Z" fill="#5a3a1c"/><path d="M2 28H58" stroke="#d8c8a6" stroke-width="1"/><rect x="8" y="28.6" width="44" height="3" rx="1.5" fill="#3fb6d9" stroke="#bfeaf7" stroke-width=".6"/></svg>' };
 const PENTHOUSE_ART = { svg: '<svg viewBox="0 0 40 38" width="46" height="44" aria-hidden="true"><defs><linearGradient id="phf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b4f"/><stop offset="1" stop-color="#2a3b4f" stop-opacity="0"/></linearGradient></defs><circle cx="5" cy="6" r=".8" fill="#fff6dc"/><circle cx="35" cy="4" r=".7" fill="#fff6dc"/><circle cx="33" cy="12" r=".6" fill="#fff6dc"/><path d="M20 2V7.4" stroke="#e4c57e" stroke-width="1.1"/><circle cx="20" cy="2" r="1" fill="#ff5a7a"/><path d="M8 38V15L20 7.4L32 15V38Z" fill="url(#phf)"/><path d="M8 38V15L20 7.4L32 15V38" fill="none" stroke="#e4c57e" stroke-width="1" stroke-linejoin="round"/><rect x="9.6" y="15.6" width="20.8" height="7" rx=".6" fill="#ffd877"/><path d="M14.8 15.6V22.6M20 15.6V22.6M25.2 15.6V22.6" stroke="#c9a347" stroke-width=".7"/><circle cx="20" cy="19" r="11" fill="#ffd877" opacity=".14"/><path d="M8 24.4H32" stroke="#ff5a7a" stroke-width="1.4"/><g fill="#ffd877" opacity=".75"><rect x="11" y="27" width="2.4" height="1.6"/><rect x="15.6" y="27" width="2.4" height="1.6"/><rect x="20.2" y="27" width="2.4" height="1.6"/><rect x="24.8" y="27" width="2.4" height="1.6"/></g><g fill="#ffd877" opacity=".4"><rect x="11" y="31" width="2.4" height="1.6"/><rect x="15.6" y="31" width="2.4" height="1.6"/><rect x="20.2" y="31" width="2.4" height="1.6"/><rect x="24.8" y="31" width="2.4" height="1.6"/></g></svg>' };
 const LIFE_ART = [
-  [['🛋️', 'Couch'], ['🍔', 'Food court'], ['🚶', 'Walking']],
-  [['🛏️', 'Discount room'], ['🍔', 'Food court'], ['🚌', 'Bus']],
-  [[BED_ART, 'Standard room'], ['🥞', 'Diner'], ['🚐', 'Shuttle']],
-  [[DELUXEBED_ART, 'Deluxe room'], ['☕', 'Café'], ['🚕', 'Taxis']],
-  [[TOWER_ART, 'Tower suite'], ['🍷', 'Fine dining'], [SEDAN_ART, 'Car service']],
-  [[VILLA_ART, 'Villa'], ['🧑‍🍳', 'Chef’s table'], [LIMO_ART, 'Limo']],
-  [[PENTHOUSE_ART, 'Penthouse'], [CLOCHE_ART, 'Any restaurant'], [ROLLS_ART, 'Private car']],
+  [['🛋️', 'Couch'], ['🍔', 'Food court']],
+  [['🛏️', 'Discount room'], ['🍔', 'Food court']],
+  [[BED_ART, 'Standard room'], ['🥞', 'Diner']],
+  [[DELUXEBED_ART, 'Deluxe room'], ['☕', 'Café']],
+  [[TOWER_ART, 'Tower suite'], ['🍷', 'Fine dining']],
+  [[VILLA_ART, 'Villa'], ['🧑‍🍳', 'Chef’s table']],
+  [[PENTHOUSE_ART, 'Penthouse'], [CLOCHE_ART, 'Any restaurant']],
 ];
 // Prestige: earned from play (every $4 you bet earns $1), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
@@ -881,10 +877,12 @@ const PEOPLE = {
   candy: { name:'eye candy', fee:300,  prestige:5000,  art:'🥂' },
   crew:  { name:'entourage', fee:2500, prestige:25000, art:'🧑‍🤝‍🧑🧑‍🤝‍🧑' },
 };
-// Offers, by rank. Below Whale, homes, cars and a chef are rentals for a set number of days (anywhere:true: they keep
-// working if you change rank, and don't count toward your rank); at Whale a penthouse and a limo are real purchases at
-// real prices, which count toward your rank. retired: no longer offered, but still works for anyone who already has it.
-// rank: raises your prestige; save: cuts a daily cost (homes, cars and the chef for good,
+// Offers, by rank. Below Whale, homes and a chef are rentals for a set number of days (anywhere:true: they keep
+// working if you change rank, and don't count toward your rank); at Whale a penthouse is a real purchase at a real
+// price, which counts toward your rank. retired: no longer offered, but still works for anyone who already has it.
+// No transport anywhere since 2026-12-04 (Mike): the bus pass, cars, limo and jet became things for your home, clothes
+// and jewelry, kept under the same ids so old saves still hold them.
+// rank: raises your prestige; save: cuts a daily cost (homes and the chef for good,
 // deals for a set number of days); credit: a line of credit; people: eye candy or an entourage.
 // Everything offered is sold by the casino (Mike, 2026-11-28): its shops, kitchens, hotel, shows and cage. from: who sells it.
 // Treats (kind 'treat') are used once: they don't raise your rank and can't be sold back (since 2026-12-03 they no longer help open tables).
@@ -898,33 +896,33 @@ const OFFERS = [
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a ticket to the comedy club', from:'the casino’s comedy club', price:40 },
   { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a cigar', from:'the casino’s cigar lounge', price:25 },
   { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7 },
-  { id:'buspass',   rank:1, kind:'save',   art:'🚌', name:'a monthly bus pass', from:'the casino’s front desk', price:60, covers:'ride', days:30 },
-  { id:'suit',      rank:1, kind:'rank',   art:'👔', name:'a tailored suit', from:'the casino’s boutique', price:600 },
+  { id:'buspass',   rank:1, kind:'rank',   art:'🕯️', name:'a set of scented candles', title:'Scented candles for your room', from:'the casino’s gift shop', price:60 },   // was a monthly bus pass (transport went 2026-12-04); the id stays so saves keep it
+  { id:'suit',      rank:1, kind:'rank',   art:'🪡', name:'a tailored suit', from:'the casino’s boutique', price:600 },
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to the magic show', from:'the casino’s theatre', price:90 },
   { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night at the piano bar', from:'the casino’s piano bar', price:75 },
   { id:'dinerplan', rank:2, kind:'save',   art:'🍽️', name:'a weekly diner meal plan', from:'the casino’s diner', price:250, covers:'meals', days:7 },
   { id:'apartment', rank:2, retired:true, kind:'save',   art:'🏢', name:'an apartment',               price:2500,    covers:'room', keep:true },
-  { id:'usedcar',   rank:2, retired:true, kind:'save',   art:'🚗', name:'a used car',                 price:4000,    covers:'ride', keep:true },
+  { id:'usedcar',   rank:2, retired:true, kind:'rank',   art:'🛋️', name:'a leather armchair',         price:4000 },
   { id:'watch',     rank:2, kind:'rank',   art:'⌚', name:'a gold watch', from:'the casino’s jeweller', price:2500 },
   { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
   { id:'musical',   rank:2, kind:'treat',  art:'🎭', name:'a ticket to the musical', from:'the casino’s theatre', price:180 },
   { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a massage', from:'the casino’s spa', price:150 },
-  { id:'carrental', rank:3, kind:'save',   art:'🚗', name:'a rental car', title:'Rent a car for a month', verb:'Rent', thing:'a car', from:'the casino’s rental desk', price:900, covers:'ride', days:30, anywhere:true },
+  { id:'carrental', rank:3, kind:'rank',   art:'☕', name:'a home espresso machine', from:'the casino’s home store', price:900 },   // was a rental car
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
-  { id:'newcar',    rank:3, retired:true, kind:'save',   art:'🚙', name:'a new car',                  price:30000,   covers:'ride', keep:true },
+  { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
   { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a diamond ring', from:'the casino’s jeweller', price:8000 },
   { id:'gold',      rank:3, kind:'credit', art:'💳', name:'VIP casino credit', from:'the casino cage', limit:50000, rate:0.012, needs:'ring' },
   { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of cigars', from:'the casino’s cigar lounge', price:400 },
   { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a day at the spa', from:'the casino’s spa', price:600 },
   { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a rented condo', title:'Rent a condo for a month', verb:'Rent', thing:'a condo', from:'the casino’s condo tower', price:3750, covers:'room', days:30, anywhere:true },
-  { id:'carlease',  rank:4, kind:'save',   art:'🏎️', name:'a leased luxury car', title:'Lease a luxury car for a month', verb:'Lease', thing:'a luxury car', from:'the casino’s car dealership', price:1500, covers:'ride', days:30, anywhere:true },
+  { id:'carlease',  rank:4, kind:'rank',   art:'👕', name:'a closet of designer clothes', title:'A closet of designer clothes', from:'the casino’s boutique', price:18000 },   // was a leased luxury car
   { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'the casino’s kitchens', price:2250, covers:'meals', days:30, anywhere:true },
   { id:'chef',      rank:4, retired:true, kind:'save',   art:'🧑‍🍳', name:'a personal chef',           price:15000,   covers:'meals', keep:true },
-  { id:'luxcar',    rank:4, retired:true, kind:'save',   art:'🏎️', name:'a luxury car',               price:90000,   covers:'ride', keep:true },
+  { id:'luxcar',    rank:4, retired:true, kind:'rank',   art:'🛁', name:'a marble spa bath',          price:90000 },
   { id:'candy',     rank:4, kind:'people' },
   { id:'marker',    rank:4, kind:'credit', art:'📜', name:'a casino marker', from:'the casino cage', limit:100000, rate:0.009 },
-  { id:'evening',   rank:4, kind:'rank',   art:'🎩', name:'custom eveningwear', title:'Custom eveningwear', from:'the casino’s boutique', price:15000 },
+  { id:'evening',   rank:4, kind:'rank',   art:'✨', name:'custom eveningwear', title:'Custom eveningwear', from:'the casino’s boutique', price:15000 },
   { id:'jacket',    rank:4, kind:'rank',   art:'🧥', name:'a designer leather jacket', from:'the casino’s boutique', price:20000 },
   { id:'platwatch', rank:4, kind:'rank',   art:'⌚', name:'a platinum watch', from:'the casino’s jeweller', price:35000 },
   { id:'wine',      rank:4, kind:'rank',   art:'🍷', name:'a vintage wine collection', from:'the casino’s wine cellar', price:50000 },
@@ -932,25 +930,29 @@ const OFFERS = [
   { id:'bottle',    rank:4, kind:'treat',  art:'🍾', name:'bottle service', from:'the casino’s nightclub', price:2500 },
   { id:'ringside',  rank:4, kind:'treat',  art:'🥊', name:'ringside seats at the fight', from:'the casino’s arena', price:5000 },
   { id:'penthouse', rank:5, kind:'save',   art:'🌆', name:'a penthouse', title:'Buy a penthouse', from:'the casino’s condo tower', price:3000000, covers:'room', keep:true },
-  { id:'limo',      rank:5, kind:'save',   art:'🚘', name:'your own limo', title:'Buy your own limo', from:'the casino’s limo fleet', price:400000, covers:'ride', keep:true },
+  { id:'limo',      rank:5, kind:'rank',   art:'🎬', name:'a private screening room', title:'A private screening room', from:'the casino’s home store', price:400000 },   // was your own limo
   { id:'crew',      rank:5, kind:'people' },
   { id:'marker2',   rank:5, kind:'credit', art:'📜', name:'a bigger casino marker', from:'the casino cage', limit:1000000, rate:0.009 },
   { id:'sculpture', rank:5, kind:'rank',   art:'🗿', name:'a sculpture from the art gallery', title:'A sculpture from the art gallery', from:'the casino’s art gallery', price:1500000 },
   { id:'headliner', rank:5, kind:'treat',  art:'🎶', name:'a VIP table at the headliner’s show', from:'the casino’s showroom', price:25000 },
   { id:'locker',    rank:5, kind:'treat',  art:'🔐', name:'a year in a private cigar locker', from:'the casino’s cigar lounge', price:15000 },
-  { id:'jet',       rank:6, retired:true, kind:'rank',   art:'🛩️', name:'a private jet',              price:5000000 },
+  { id:'jet',       rank:6, retired:true, kind:'rank',   art:'💎', name:'a flawless diamond',         price:5000000 },
   { id:'piano',     rank:6, kind:'rank',   art:'🎹', name:'Liberace’s piano', from:'the casino’s auction', price:5000000 },
   { id:'openmarker',rank:6, kind:'credit', art:'📜', name:'an open marker', from:'the casino cage', limit:1e12, rate:0.006 },
   { id:'buyout',    rank:6, kind:'treat',  art:'🎟️', name:'the whole theatre for a night', from:'the casino’s theatre', price:250000 },
 ];
 // Luxury and the casino's credit: more luxuries, more credit. The casino's marker (Shark $100,000, Whale $1,000,000) is
-// offered once you have one luxury: a condo, a luxury car or a chef, rented or owned (a penthouse counts as a home, a
-// limo as a car). How much of it you can use, and at what rate, follows how many of the three you have (LUX_TIERS); lose
+// offered once you have one luxury: a condo or a chef, rented or owned (a penthouse counts as a home). How much of it
+// you can use follows how many of the two you have (LUX_TIERS: one opens half, both all of it; a car was the third
+// luxury until transport went, 2026-12-04, and the simulation below was run with three); lose
 // one and the casino cuts it back, get one and it raises it. Simulated with no sponsor and comped bills (300 players who
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
 // three, 0% with full-price bills). The Super Whale's open marker has no conditions.
-const LUX_RENT = ['condorent', 'carlease', 'chefhire'], LUX_BIG = ['penthouse', 'limo'];
-const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:0.75 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
+const TRANSPORT_GONE = ['buspass', 'usedcar', 'carrental', 'newcar', 'carlease', 'luxcar', 'limo', 'jet'];
+const TRANSPORT_NAMES = { 'a monthly bus pass':'a set of scented candles', 'a used car':'a leather armchair', 'a rental car':'a home espresso machine',
+  'a new car':'a home gym', 'a leased luxury car':'a closet of designer clothes', 'a luxury car':'a marble spa bath', 'your own limo':'a private screening room', 'a private jet':'a flawless diamond' };
+const LUX_RENT = ['condorent', 'chefhire'], LUX_BIG = ['penthouse'];
+const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
 // The casino's marker works like a real one (Mike, 2026-11-30: "build the interest-free marker version"): no interest and
 // no cash fee. What you owe on it falls due MARKER_DAYS game days after you first borrow; borrowing more doesn't move the
 // date, paying it all back clears it. On the day it's due the casino cashes it from your chips. If your chips can't cover
@@ -966,7 +968,7 @@ const markerDueText = () => { if (S.mDue == null) markerClock(); return 'after h
 const MARKER_NEEDS = { marker: 'lux', marker2: 'lux' };
 const isMarker = id => !!MARKER_NEEDS[id];
 const isLuxOwned = x => { const o = OFFERS.find(y => y.id === x.oid); return !!o && o.kind === 'save' && o.keep && o.rank >= 4; };
-// which of the three (room, car, meals) a luxury covers, and the name of what covers it
+// which of the two (room, meals) a luxury covers, and the name of what covers it
 function luxuryKinds(stash = stashList()){
   const k = {};
   stash.filter(isLuxOwned).forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o.covers && !k[o.covers]) k[o.covers] = x.item; });
@@ -1017,9 +1019,9 @@ const RULES = [
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner, a room, and getting around, and what you pay follows your rank: from a friend’s couch, the casino food court and walking up to a villa, the chef’s table and a limo. From Shark up the casino comps 75% of your own room, meals and car (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room, meals or ride chosen in Your story stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the casino food court up to a villa and the chef’s table. From Shark up the casino comps 75% of your own room and meals (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a car, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo, a luxury car or a chef, rented or owned. The more of the three you have, the more you can borrow (all three: the full marker); lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1168,7 +1170,12 @@ function migrate(){
   if (S.line === undefined){ S.line = S.card > 0 ? { id:'card', name:'a credit card', limit: Math.max(10000, S.card), rate: 0.05 } : null; }   // the old credit card becomes a line
   if (!S.deals) S.deals = {};
   if (!S.day) S.day = { ok:0, all:0, bills:0 };
-  if (S.gifted == null) S.gifted = levelOf(prestige());   // no back pay for ranks reached before gifts existed
+  if (S.gifted == null) S.gifted = levelOf(prestige());
+  // transport went (Mike, 2026-12-04): things already owned take their new names and pictures, and the old
+  // getting-around choice is dropped
+  stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && TRANSPORT_GONE.includes(o.id)){ x.item = o.name; x.art = o.art; } });
+  cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
+  if (S.choice) delete S.choice.ride;   // no back pay for ranks reached before gifts existed
   st.decks = tbl().d;   // the table sets the shoe
 }
 function freshState(amount = START){
@@ -1287,23 +1294,23 @@ function rankRise(p0){
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$100 in free chips, breakfast comped every day and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
-  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room, meals and car comped, ') + 'eye candy, a condo, car and chef to rent by the month, and a $100,000 casino marker',
-  'a penthouse and a limo of your own to buy, an entourage and a $1,000,000 casino marker', 'everything comped: the penthouse, your meals and a private car and driver'];
+  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
+  'a penthouse of your own to buy, a private screening room, an entourage and a $1,000,000 casino marker', 'everything comped: the penthouse and your meals'];
 function debtCost(){
   return Math.floor(DEBT_WEIGHT * debtLeft());
 }
-// what covers a daily cost: a home or car you own, a chef, or a deal still running
+// what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
 const dealOn = id => S.deals && S.deals[id] > handsThisGame();
 // a deal covers only the place it was bought for: the discount-room rate pays for the discount room, not a better room
-const COVER_FIELD = { room:'stay', ride:'go', meals:'eat' };
+const COVER_FIELD = { room:'stay', meals:'eat' };
 const dealHere = o => dealOn(o.id) && (o.anywhere || LIFE[o.rank][COVER_FIELD[o.covers]] === life()[COVER_FIELD[o.covers]]);
 const coversNow = o => o.keep ? owns(o.id) : dealHere(o);
 function covered(what){
   return OFFERS.some(o => o.covers === what && coversNow(o));
 }
 const coverOffer = what => OFFERS.find(o => o.covers === what && coversNow(o));
-const yourOwn = what => { const o = coverOffer(what); return !!o && (o.keep || o.anywhere); };   // a home, car or chef of your own, bought or rented
+const yourOwn = what => { const o = coverOffer(what); return !!o && (o.keep || o.anywhere); };   // a home or chef of your own, bought or rented
 function coverName(what){
   const o = coverOffer(what);
   return o ? o.name.replace(/^(a|an) /, 'your ') : '';
@@ -1766,7 +1773,7 @@ const DEALER_LINES = {
     ["Dealer blackjack. Sorry, nothing to be done.", "Blackjack for me. Rough luck, truly.", "House has twenty-one. Shake it off.", "Sorry about that one. Ace in the hole.", "Dealer’s natural. Even pros eat that one.", "Blackjack, house. Happens to everybody.", "Dealer blackjack. Bad luck.", "Sorry about that one. Nobody plays around a blackjack."],
     ["I hate doing that to you. Blackjack for the house.", "Sorry, boss. The deck gave me an ace I didn’t ask for.", "Dealer blackjack. Nothing you could have done there.", "Ouch. Even sharks hit a net now and then. My apologies.", "The cards owed me one, apparently. Not on you, friend.", "House blackjack. I’ll be gentler next shuffle, promise.", "Blame the shoe, not the player. Bad luck, champ.", "My apologies. The deck has no manners.", "Dealer blackjack. I feel terrible, honestly."],
     ["Blackjack for me? I apologize on behalf of the deck.", "So sorry. This deck has no manners whatsoever.", "My blackjack. Truly, I’m embarrassed for these cards.", "Forgive me. I’ll ask for a new shoe immediately.", "That shouldn’t happen to someone of your caliber.", "A rude blackjack. I’ll have a word with the cards.", "The deck got lucky. Pure accident, boss.", "Forgive me. I’ll have a word with this shoe.", "Dealer blackjack. Shameful. Shall I call for a new deck?"],
-    ["My blackjack. I’m so sorry. I’ll fire myself.", "A dealer blackjack? I demand a recount.", "Forgive me. I’ll burn this deck in the parking lot.", "That blackjack was illegal in my heart.", "I apologize. The deck will write you a letter.", "My blackjack. I’ve never been more ashamed.", "Blackjack for me? Please, take my tips.", "I’m so sorry. I’ll scold the deck all night.", "A house blackjack, against you? I’m mortified."],
+    ["My blackjack. I’m so sorry. I’ll fire myself.", "A dealer blackjack? I demand a recount.", "Forgive me. I’ll burn this deck out back.", "That blackjack was illegal in my heart.", "I apologize. The deck will write you a letter.", "My blackjack. I’ve never been more ashamed.", "Blackjack for me? Please, take my tips.", "I’m so sorry. I’ll scold the deck all night.", "A house blackjack, against you? I’m mortified."],
   ],
   winStreak: [
     ["{n} straight. Somebody check the shoe.", "{n} in a row. The pit boss looked up.", "{n} wins running. Noted.", "{n} straight. The deck seems to like you.", "{n} in a row. Nice run.", "Okay, {n} straight. The shoe is being generous.", "{n} wins. That’s a streak, officially.", "{n} straight. The house is taking notes.", "{n} in a row. Huh. Keep going.", "{n} straight. Not something I see every shift.", "{n} in a row. The cards are on your side tonight."],
@@ -1932,12 +1939,12 @@ const DEALER_LINES = {
   ],
   life: [
     ["On a friend’s couch this trip? Good friend.", "Food court again? The orange chicken is reliable.", "Walked in tonight? Good shoes help.", "How’s the couch? Friends like that are rare.", "The food court has more choices than people think.", "Walking the Strip in July. Bring water.", "Staying with a friend. Easy way to see Vegas.", "Couch with a cat on it? Good company.", "Walking everywhere. You see more of the city.", "Say thanks to your friend for the couch.", "How’s the couch holding up?", "Food court again? The corn dog line moves fast.", "Walking home tonight? Watch for puddles."],
-    ["How’s the discount room? Comfortable?", "Food court again? You’re loyal, I’ll give you that.", "Comped breakfast. Best deal in the building.", "Bus back tonight? It runs every half hour.", "Discount rooms get the pool too. Nice in this heat.", "Food court again. Try the corn dog. It’s famous.", "The discount rooms are close by. Handy late at night.", "The bus driver knows you by name now.", "The food court has a new taco stand, I hear.", "Room with a view? Neon counts as a view.", "How’s the room? Quiet enough to sleep?", "Your room’s an elevator ride away. Easy.", "Food court again? It’s got range."],
-    ["Half-price standard room. Nice deal.", "Diner eggs again? The grill cook knows your order.", "Riding the shuttle. It gets you there.", "Standard room, half off. Good rate.", "The diner’s open 24 hours, just like this table.", "Got the shuttle schedule memorized yet?", "Standard room. Good pillows, I hear.", "Half-price room. Hard to beat that rate.", "Diner coffee and the shuttle. Classic routine.", "Standard room, diner pie, shuttle seat. Good routine.", "Diner for dinner? Get the meatloaf. It’s honest.", "Standard room. Close to the tables.", "Taking the shuttle? It runs late on weekends."],
-    ["Deluxe room, comped. The house likes you now.", "Taxi to the café? That’s the good life.", "Comped deluxe room. Nice view of the fountains?", "Café brunch and a cab. Moving up.", "Deluxe room on the house. Earned it.", "No more shuttle. Taxis suit you.", "The café knows your order. That’s status.", "Comped room, café coffee, cab rides. Not bad.", "Deluxe sheets are softer. Enjoy them.", "Taxis now. The shuttle crowd misses you.", "Deluxe room, taxis everywhere. Look at you.", "The café again? Try the croissant. It’s almost French.", "The deluxe rooms have the good towels. Enjoy them."],
-    ["How’s the tower suite? Best view on the Strip.", "The steakhouse upstairs knows your name now.", "Car service waiting? That’s the Shark life.", "The casino comps most of it. Smart living, boss.", "Suite, dinner, driver. And three-quarters on the house.", "Your host booked you the corner suite, I hear.", "Fine dining every night. The comps love you.", "Nothing like a town car back to the tower.", "Room service at two a.m. That’s living, champ.", "Seventy-five percent comped. The house adores you.", "Valet doesn’t even ask your name anymore.", "Sleep well up top? The tower’s quiet at night.", "Fine dining tonight? Try the steak. Trust me.", "Your car’s waiting whenever you’re ready."],
-    ["Back from the villa? I hear the pool is heaven.", "The chef’s table tonight? You deserve every course.", "Your limo driver waits like the cards wait for you.", "Villa living suits you. So does winning.", "A villa, a chef’s table, a limo. As it should be.", "Your driver brought you? Of course. Style.", "Penthouse owner? The view must match the play.", "Your own limo? I’d ride in the trunk to see it.", "Has the butler unpacked? The villa is ready.", "Chef’s table, private driver. A whale’s week.", "Your own penthouse and limo. Vegas done right.", "How’s the villa? I hear the pool is heated just for you.", "The chef’s table is lucky to have you tonight.", "Your limo looks wonderful out front. So do you."],
-    ["How’s the penthouse? I hear the view bows to you.", "Everything comped? It should be. We owe you.", "Your driver idling outside? Let me pay the gas.", "Eat anywhere you like. Every chef in town is ready.", "Liberace’s piano in your penthouse? It suits you.", "Penthouse, private car. Still not enough for you.", "Every concierge in town knows your name by heart.", "Every kitchen on the Strip lights up for you.", "Your private car looks better than my apartment.", "The penthouse staff says you’re a delight.", "All comped, always. The casino should pay you rent.", "The penthouse must feel small next to your talent.", "Dinner reservations? You never need one. Ever.", "Your driver is the luckiest person in Vegas. After me."],
+    ["How’s the discount room? Comfortable?", "Food court again? You’re loyal, I’ll give you that.", "Comped breakfast. Best deal in the building.", "Food court tacos tonight? Tuesday’s two-for-one.", "Discount rooms get the pool too. Nice in this heat.", "Food court again. Try the corn dog. It’s famous.", "The discount rooms are close by. Handy late at night.", "The food court knows your order by now.", "The food court has a new taco stand, I hear.", "Room with a view? Neon counts as a view.", "How’s the room? Quiet enough to sleep?", "Your room’s just upstairs. Easy.", "Food court again? It’s got range."],
+    ["Half-price standard room. Nice deal.", "Diner eggs again? The grill cook knows your order.", "Diner pie tonight? The cherry’s fresh.", "Standard room, half off. Good rate.", "The diner’s open 24 hours, just like this table.", "Got the diner menu memorized yet?", "Standard room. Good pillows, I hear.", "Half-price room. Hard to beat that rate.", "Diner coffee and a slice of pie. Classic routine.", "Standard room, diner pie, free soda. Good routine.", "Diner for dinner? Get the meatloaf. It’s honest.", "Standard room. Close to the tables.", "The lounge has a free comedy set on weekends."],
+    ["Deluxe room, comped. The house likes you now.", "Brunch at the café? That’s the good life.", "Comped deluxe room. Nice view of the fountains?", "Café brunch and a lounge show. Moving up.", "Deluxe room on the house. Earned it.", "No more diner. Lattes suit you.", "The café knows your order. That’s status.", "Comped room, café coffee, piano bar. Not bad.", "Deluxe sheets are softer. Enjoy them.", "Café now. The diner crowd misses you.", "Deluxe room, fresh robes. Look at you.", "The café again? Try the croissant. It’s almost French.", "The deluxe rooms have the good towels. Enjoy them."],
+    ["How’s the tower suite? Best view on the Strip.", "The steakhouse upstairs knows your name now.", "Bottle service waiting? That’s the Shark life.", "The casino comps most of it. Smart living, boss.", "Suite, dinner, a show. And three-quarters on the house.", "Your host booked you the corner suite, I hear.", "Fine dining every night. The comps love you.", "Nothing like a nightcap back at the tower.", "Room service at two a.m. That’s living, champ.", "Seventy-five percent comped. The house adores you.", "The concierge doesn’t even ask your name anymore.", "Sleep well up top? The tower’s quiet at night.", "Fine dining tonight? Try the steak. Trust me.", "Your table at the steakhouse is ready whenever you are."],
+    ["Back from the villa? I hear the pool is heaven.", "The chef’s table tonight? You deserve every course.", "Your butler waits like the cards wait for you.", "Villa living suits you. So does winning.", "A villa, a chef’s table, a box at the show. As it should be.", "Your entourage brought you? Of course. Style.", "Penthouse owner? The view must match the play.", "Your own screening room? I’d sit on the floor to see it.", "Has the butler unpacked? The villa is ready.", "Chef’s table, front-row seats. A whale’s week.", "Your own penthouse and a closet of couture. Vegas done right.", "How’s the villa? I hear the pool is heated just for you.", "The chef’s table is lucky to have you tonight.", "Your new watch looks wonderful. So do you."],
+    ["How’s the penthouse? I hear the view bows to you.", "Everything comped? It should be. We owe you.", "Champagne in the penthouse? Let me pour.", "Eat anywhere you like. Every chef in town is ready.", "Liberace’s piano in your penthouse? It suits you.", "Penthouse, private chef. Still not enough for you.", "Every concierge in town knows your name by heart.", "Every kitchen on the Strip lights up for you.", "Your closet looks better than my apartment.", "The penthouse staff says you’re a delight.", "All comped, always. The casino should pay you rent.", "The penthouse must feel small next to your talent.", "Dinner reservations? You never need one. Ever.", "Your butler is the luckiest person in Vegas. After me."],
   ],
   lifeBelow: [
     ["Living a little leaner. All right.", "A simpler setup. Fair enough.", "Cutting back further. Noted.", "Keeping it simple. Plenty of people do.", "Changed your setup. Okay."],
@@ -1985,13 +1992,13 @@ const DEALER_LINES = {
     ["A push. The deck was too scared to win.", "Tie! Sharing a result with you is an honor.", "Push. I’ll treasure this tie forever.", "A draw. Your chips stay home where they’re loved.", "Push. The cards froze in your presence.", "A tie. Equal with you? I’m not worthy.", "Push! Your chips and I both breathe easy.", "Tie game. I’ll tell my grandchildren I matched you."],
   ],
   vegas: [
-    ["No clocks in here. On purpose.", "Penny slots are downstairs. Always busy.", "The free drinks aren’t exactly free.", "Taxi line’s long tonight. Settle in.", "Shrimp cocktail’s 99 cents downtown. Still.", "Fremont Street’s light show runs every hour.", "Buffet line’s that way. Bring patience.", "The pit boss is watching. The pit boss always is.", "The comp desk closes at midnight. Nobody knows why.", "Vegas was built in the desert. Still surprises me.", "The house always wins. That’s in the brochure.", "Keno lounge is that way. Slow game. Nice chairs.", "What happens in Vegas stays here. So they say.", "Elvis left the building. Three more came in.", "The carpet’s ugly on purpose. Keeps you awake.", "Desert outside, cold air inside. That’s Vegas.", "It’s always 3 a.m. somewhere in this casino.", "Bellagio fountains go every 15 minutes.", "You can’t see the sun from here. That’s the idea.", "The monorail runs. Few people ride it.", "Every slot in here plays the same song.", "Wedding chapel down the street, if the mood strikes.", "Players club card works anywhere on the floor.", "Circus Circus still has the clowns. And the carpet.", "Seen a lot of systems. The shoe ignores them all.", "Ice is free. Water’s free. That’s the list.", "Twelve years dealing here. The coffee hasn’t changed.", "Locals eat off-Strip. Ask anyone.", "Somebody always yells winner winner chicken dinner.", "The Sphere’s glowing tonight. Saw it on break.", "The airport’s ten minutes away. Feels like an hour."],
-    ["What time is it? Nobody in here knows.", "Vegas, baby. Off-Strip counts too.", "The fountains dance every fifteen minutes. Free show.", "Players club card? Swipe it. Points add up.", "The buffet line has more action than the slots.", "What happens in Vegas stays in Vegas. Mostly.", "Penny slots are still the busiest seats in town.", "Free drinks come faster if you tip the server.", "Yard-long margaritas. Somebody has to drink them.", "Somewhere a high roller is tipping a fortune.", "The cocktail server is slow tonight. Be patient.", "Comp points add up. Slowly, but they do.", "This town eats sleep for breakfast.", "The bus runs every half hour. Like clockwork.", "Elvis impersonators tip pretty well, actually.", "The Strip is that way. Four miles of lights.", "The lounge singer does Sinatra at nine.", "Souvenir shot glasses are two for five downstairs.", "Ever seen a whale up close? They tip in purples.", "The valet saw everything. The valet always does.", "A hundred thousand rooms in this town. All full.", "Minnows, whales, all the same felt in here.", "Slot machines don’t sleep. Neither do I, apparently.", "Sin City. Mostly the sin is the buffet.", "The slots make that sound to keep everyone up.", "That souvenir cup holds a lot of quarters.", "The house edge is small. It just never takes a break.", "Taxi line’s an hour. Might as well play.", "Fremont Street has a zip line. Just saying."],
-    ["No clocks in here. Ask me how I know it’s late.", "Bellagio fountains go every 15 minutes. Like clockwork.", "Shuttle runs every half hour. Luck, less often.", "Hear that slot ringing? Somebody’s happy.", "The buffet line is longer than anyone’s patience.", "Pit boss is watching. Act natural. Or don’t.", "Cocktails are free. Good decisions cost extra.", "It’s always 3 a.m. somewhere in this casino.", "Fremont Street has a zip line. Just saying.", "What happens in Vegas stays here. Allegedly.", "Tip the dealer, they say. I’m not saying it.", "Comps add up. Free parking, at least.", "The carpet’s ugly on purpose. Keeps you awake.", "Taxi line’s an hour. Stay. Play a few more.", "Desert outside, pumped air inside. Keep playing.", "Somebody always yells winner winner chicken dinner.", "My feet hurt, but the deal’s always fair.", "This shoe’s colder than the casino AC.", "The Strip: four miles of “just one more hand.”", "Seen three Elvises this week. All on break.", "The monorail is slow. The cards are faster.", "Every slot in here plays the same song. In C.", "You can’t see the sun from here. That’s the point.", "Eye in the sky saw that. It sees everything.", "I’ve heard every system. None of them paid rent.", "Wedding chapel down the street, if you feel lucky.", "Show tickets cost about one good hand.", "Coloring up later? I’ll have the chips ready.", "Ice is free. Water’s free. Everything else, nope."],
-    ["Fountains go off every 15 minutes. Worth a look.", "No clocks in here. Time flies, so do chips.", "The café’s pancakes are worth the cab fare.", "Taxi line’s short tonight. Rare.", "Somebody just hit a jackpot. Hear those bells?", "The pit boss is in a good mood. Enjoy it.", "Fremont Street at night is a whole light show.", "Comps are how the house says thank you.", "Tip the dealer, they say. Wise people.", "It’s always showtime somewhere on the Strip.", "The cocktail waitress will be right over.", "Locals say the best food is off-Strip.", "Vegas tip: hydrate. The desert doesn’t care.", "Every slot plays the same happy song.", "The Sphere’s glowing tonight. Saw it on break.", "Eye in the sky never blinks. Neither do I.", "Dealt to a lot of sharks. You’re getting close.", "Shows are sold out, tables are open. Lucky you.", "The carpet’s loud on purpose. Keeps folks awake.", "Sunrise in here? Never heard of it.", "Coloring up later? I’ll have the purples ready.", "Best seat on the Strip: right where you are.", "Elvis just walked by. Third one tonight.", "Monorail’s running. So is your bankroll.", "Comped room, room service, good cards. Nice combo.", "Vegas runs on two things: hope and coffee.", "I’ve seen systems come and go. Patience stays.", "That buffet line? Two hours. Stay here.", "Wedding chapel crowd’s out tonight. Big night.", "The Strip is four miles of second chances.", "Neon never sleeps. Neither does this table.", "The house always wins. Mostly. Not tonight."],
-    ["Your host says you’ve got ringside seats Saturday.", "The high-limit room is quieter. Fits you better.", "Bottle service is yours tonight, compliments of the house.", "The pit boss asked how your night’s going. Good sign.", "Headliner tickets? Ask your host. They’ll make it happen.", "Best view in Vegas is from your tower suite.", "The sushi upstairs is unreal. Comped, of course.", "The eye in the sky loves watching you play, boss.", "Players like you are why the chandeliers are so big.", "Need a marker? The cage will take care of you.", "Private dining room’s open if you get hungry.", "You’re the kind of player hosts fight over.", "Other casinos would love to steal you. Don’t go.", "The spa downstairs is lovely. Your host can comp it.", "I’d say good luck, but you don’t seem to need it.", "The fountain show starts soon. Great from up top.", "A Shark at my table. Best shift I’ve had all week.", "Your comps are piling up nicely, champ.", "The cocktail server keeps asking about you.", "Fight night’s coming. Ringside suits a Shark.", "In Vegas, a good host is worth more than luck.", "The car service out front? Your host arranged it.", "You play like you own the place. Almost do, really.", "The high-limit lounge has the good champagne.", "Ask for the corner suite next time. Trust me.", "Few players get the pit boss’s full attention.", "The steakhouse kept your table open. Classy, right?", "You make this felt look expensive, boss.", "What happens in Vegas stays in your comps account.", "Tip for a VIP: the late shows are the best shows.", "Lights, chips, and a Shark. Classic Vegas night.", "Your host says the helicopter tour is yours anytime.", "Rumor is you’re heading for Whale waters soon."],
-    ["The high-limit salon is lucky to have you.", "Your host asked me to treat you like royalty.", "Need anything? Champagne? A show? Just say it.", "Front row at the headliner tonight? It’s yours.", "The fountains are dancing out there. For you, surely.", "Your jet land okay? Smooth flight, I hope.", "The host comped dinner. They know a legend.", "Pit boss just asked if you need a fresh drink.", "Vegas was built for players like you.", "I’ve dealt to many. Few with your style.", "The cameras upstairs have a favorite. It’s you.", "Your marker’s good anywhere on the Strip.", "They saved the best table for you. This one.", "Want a private gaming room? Just say the word.", "Every casino on the Strip wants you. We got you.", "The valet parked your car up front. Naturally.", "A whale at my table. My mom will be so proud.", "The neon looks brighter when you’re in town.", "The butler at your villa called. All is ready.", "You light up this room more than the Strip does.", "I asked for this shift when I heard you were in.", "The chef is keeping your table warm, boss.", "Your name is on the host’s speed dial.", "Nobody holds a hand of cards like you.", "Fresh deck, just for you. Only the best.", "The bartender has your drink ready. Always.", "You don’t visit Vegas. Vegas visits you.", "A helicopter tour later? The host can arrange it.", "Honestly, it’s a privilege to shuffle for you.", "The house adores you. So does everyone here.", "Sit as long as you like. The night is yours.", "Front-row seats, open marker, no lines. Your Vegas."],
-    ["Should I rename the casino for you? Just nod.", "The fountains asked for your autograph again.", "Your private jet is fueled. Just in case.", "I’d fire myself if my shuffle ever bored you.", "Liberace would’ve worn extra rhinestones for you.", "The Strip lights only stay on because you’re here.", "Your host cleared the high-limit salon. For you.", "Name a headliner. They’ll play your penthouse.", "Shall I fan you with these cards? I’m serious.", "Your open marker is good at every casino in town.", "The owner sends regards. And a small island.", "I named my goldfish after you. All six of them.", "If you sneeze, the casino sends a doctor.", "The deck asked me to say it’s a big fan.", "Your chair was hand-carved this morning. For you.", "I’ve practiced my shuffle for you since birth.", "Every slot on the floor dings when you pass.", "The Sphere wants to put your face on it.", "Would you like a moat around your table?", "Your penthouse butler has a butler now.", "The neon flickers with joy when you sit down.", "I polished every chip with my own sleeve.", "Elvis has left the building. You have arrived.", "Should I hum while I deal? Your call. Always.", "The pit boss bows whenever you look away.", "I’d deal standing on one foot if you wished.", "The casino has a statue of you on order.", "Your comps have comps.", "Every chef in Vegas wants to cook for you tonight.", "It’s not a casino. It’s your living room.", "I asked the deck to behave. For you.", "Breathing the same air as you? Comped, of course."],
+    ["No clocks in here. On purpose.", "Penny slots are downstairs. Always busy.", "The free drinks aren’t exactly free.", "Buffet line’s long tonight. Settle in.", "Shrimp cocktail’s 99 cents downtown. Still.", "Fremont Street’s light show runs every hour.", "Buffet line’s that way. Bring patience.", "The pit boss is watching. The pit boss always is.", "The comp desk closes at midnight. Nobody knows why.", "Vegas was built in the desert. Still surprises me.", "The house always wins. That’s in the brochure.", "Keno lounge is that way. Slow game. Nice chairs.", "What happens in Vegas stays here. So they say.", "Elvis left the building. Three more came in.", "The carpet’s ugly on purpose. Keeps you awake.", "Desert outside, cold air inside. That’s Vegas.", "It’s always 3 a.m. somewhere in this casino.", "Bellagio fountains go every 15 minutes.", "You can’t see the sun from here. That’s the idea.", "The buffet has crab legs tonight. Go early.", "Every slot in here plays the same song.", "Wedding chapel down the street, if the mood strikes.", "Players club card works anywhere on the floor.", "Circus Circus still has the clowns. And the carpet.", "Seen a lot of systems. The shoe ignores them all.", "Ice is free. Water’s free. That’s the list.", "Twelve years dealing here. The coffee hasn’t changed.", "Locals eat off-Strip. Ask anyone.", "Somebody always yells winner winner chicken dinner.", "The Sphere’s glowing tonight. Saw it on break.", "The gift shop sells dice keychains. Bestseller."],
+    ["What time is it? Nobody in here knows.", "Vegas, baby. Off-Strip counts too.", "The fountains dance every fifteen minutes. Free show.", "Players club card? Swipe it. Points add up.", "The buffet line has more action than the slots.", "What happens in Vegas stays in Vegas. Mostly.", "Penny slots are still the busiest seats in town.", "Free drinks come faster if you tip the server.", "Yard-long margaritas. Somebody has to drink them.", "Somewhere a high roller is tipping a fortune.", "The cocktail server is slow tonight. Be patient.", "Comp points add up. Slowly, but they do.", "This town eats sleep for breakfast.", "The buffet restocks every half hour. Like clockwork.", "Elvis impersonators tip pretty well, actually.", "The Strip is that way. Four miles of lights.", "The lounge singer does Sinatra at nine.", "Souvenir shot glasses are two for five downstairs.", "Ever seen a whale up close? They tip in purples.", "The bartender saw everything. The bartender always does.", "A hundred thousand rooms in this town. All full.", "Minnows, whales, all the same felt in here.", "Slot machines don’t sleep. Neither do I, apparently.", "Sin City. Mostly the sin is the buffet.", "The slots make that sound to keep everyone up.", "That souvenir cup holds a lot of quarters.", "The house edge is small. It just never takes a break.", "Buffet line’s an hour. Might as well play.", "Fremont Street has a zip line. Just saying."],
+    ["No clocks in here. Ask me how I know it’s late.", "Bellagio fountains go every 15 minutes. Like clockwork.", "The fountain show runs every half hour. Luck, less often.", "Hear that slot ringing? Somebody’s happy.", "The buffet line is longer than anyone’s patience.", "Pit boss is watching. Act natural. Or don’t.", "Cocktails are free. Good decisions cost extra.", "It’s always 3 a.m. somewhere in this casino.", "Fremont Street has a zip line. Just saying.", "What happens in Vegas stays here. Allegedly.", "Tip the dealer, they say. I’m not saying it.", "Comps add up. Free sodas, at least.", "The carpet’s ugly on purpose. Keeps you awake.", "Show’s sold out. Stay. Play a few more.", "Desert outside, pumped air inside. Keep playing.", "Somebody always yells winner winner chicken dinner.", "My feet hurt, but the deal’s always fair.", "This shoe’s colder than the casino AC.", "The Strip: four miles of “just one more hand.”", "Seen three Elvises this week. All on break.", "The buffet line is slow. The cards are faster.", "Every slot in here plays the same song. In C.", "You can’t see the sun from here. That’s the point.", "Eye in the sky saw that. It sees everything.", "I’ve heard every system. None of them paid rent.", "Wedding chapel down the street, if you feel lucky.", "Show tickets cost about one good hand.", "Coloring up later? I’ll have the chips ready.", "Ice is free. Water’s free. Everything else, nope."],
+    ["Fountains go off every 15 minutes. Worth a look.", "No clocks in here. Time flies, so do chips.", "The café’s pancakes are worth the wait.", "Buffet line’s short tonight. Rare.", "Somebody just hit a jackpot. Hear those bells?", "The pit boss is in a good mood. Enjoy it.", "Fremont Street at night is a whole light show.", "Comps are how the house says thank you.", "Tip the dealer, they say. Wise people.", "It’s always showtime somewhere on the Strip.", "The cocktail waitress will be right over.", "Locals say the best food is off-Strip.", "Vegas tip: hydrate. The desert doesn’t care.", "Every slot plays the same happy song.", "The Sphere’s glowing tonight. Saw it on break.", "Eye in the sky never blinks. Neither do I.", "Dealt to a lot of sharks. You’re getting close.", "Shows are sold out, tables are open. Lucky you.", "The carpet’s loud on purpose. Keeps folks awake.", "Sunrise in here? Never heard of it.", "Coloring up later? I’ll have the purples ready.", "Best seat on the Strip: right where you are.", "Elvis just walked by. Third one tonight.", "The fountains are running. So is your bankroll.", "Comped room, room service, good cards. Nice combo.", "Vegas runs on two things: hope and coffee.", "I’ve seen systems come and go. Patience stays.", "That buffet line? Two hours. Stay here.", "Wedding chapel crowd’s out tonight. Big night.", "The Strip is four miles of second chances.", "Neon never sleeps. Neither does this table.", "The house always wins. Mostly. Not tonight."],
+    ["Your host says you’ve got ringside seats Saturday.", "The high-limit room is quieter. Fits you better.", "Bottle service is yours tonight, compliments of the house.", "The pit boss asked how your night’s going. Good sign.", "Headliner tickets? Ask your host. They’ll make it happen.", "Best view in Vegas is from your tower suite.", "The sushi upstairs is unreal. Comped, of course.", "The eye in the sky loves watching you play, boss.", "Players like you are why the chandeliers are so big.", "Need a marker? The cage will take care of you.", "Private dining room’s open if you get hungry.", "You’re the kind of player hosts fight over.", "Other casinos would love to steal you. Don’t go.", "The spa downstairs is lovely. Your host can comp it.", "I’d say good luck, but you don’t seem to need it.", "The fountain show starts soon. Great from up top.", "A Shark at my table. Best shift I’ve had all week.", "Your comps are piling up nicely, champ.", "The cocktail server keeps asking about you.", "Fight night’s coming. Ringside suits a Shark.", "In Vegas, a good host is worth more than luck.", "The flowers in your suite? Your host arranged them.", "You play like you own the place. Almost do, really.", "The high-limit lounge has the good champagne.", "Ask for the corner suite next time. Trust me.", "Few players get the pit boss’s full attention.", "The steakhouse kept your table open. Classy, right?", "You make this felt look expensive, boss.", "What happens in Vegas stays in your comps account.", "Tip for a VIP: the late shows are the best shows.", "Lights, chips, and a Shark. Classic Vegas night.", "Your host says the spa is yours anytime.", "Rumor is you’re heading for Whale waters soon."],
+    ["The high-limit salon is lucky to have you.", "Your host asked me to treat you like royalty.", "Need anything? Champagne? A show? Just say it.", "Front row at the headliner tonight? It’s yours.", "The fountains are dancing out there. For you, surely.", "Your gift basket arrive okay? The host chose it.", "The host comped dinner. They know a legend.", "Pit boss just asked if you need a fresh drink.", "Vegas was built for players like you.", "I’ve dealt to many. Few with your style.", "The cameras upstairs have a favorite. It’s you.", "Your marker’s good anywhere on the Strip.", "They saved the best table for you. This one.", "Want a private gaming room? Just say the word.", "Every casino on the Strip wants you. We got you.", "The sommelier set a bottle aside for you. Naturally.", "A whale at my table. My mom will be so proud.", "The neon looks brighter when you’re in town.", "The butler at your villa called. All is ready.", "You light up this room more than the Strip does.", "I asked for this shift when I heard you were in.", "The chef is keeping your table warm, boss.", "Your name is on the host’s speed dial.", "Nobody holds a hand of cards like you.", "Fresh deck, just for you. Only the best.", "The bartender has your drink ready. Always.", "You don’t visit Vegas. Vegas visits you.", "Front row at the headliner later? The host can arrange it.", "Honestly, it’s a privilege to shuffle for you.", "The house adores you. So does everyone here.", "Sit as long as you like. The night is yours.", "Front-row seats, open marker, no lines. Your Vegas."],
+    ["Should I rename the casino for you? Just nod.", "The fountains asked for your autograph again.", "Your private chef is on call. Just in case.", "I’d fire myself if my shuffle ever bored you.", "Liberace would’ve worn extra rhinestones for you.", "The Strip lights only stay on because you’re here.", "Your host cleared the high-limit salon. For you.", "Name a headliner. They’ll play your penthouse.", "Shall I fan you with these cards? I’m serious.", "Your open marker is good at every casino in town.", "The owner sends regards. And a small island.", "I named my goldfish after you. All six of them.", "If you sneeze, the casino sends a doctor.", "The deck asked me to say it’s a big fan.", "Your chair was hand-carved this morning. For you.", "I’ve practiced my shuffle for you since birth.", "Every slot on the floor dings when you pass.", "The Sphere wants to put your face on it.", "Would you like a moat around your table?", "Your penthouse butler has a butler now.", "The neon flickers with joy when you sit down.", "I polished every chip with my own sleeve.", "Elvis has left the building. You have arrived.", "Should I hum while I deal? Your call. Always.", "The pit boss bows whenever you look away.", "I’d deal standing on one foot if you wished.", "The casino has a statue of you on order.", "Your comps have comps.", "Every chef in Vegas wants to cook for you tonight.", "It’s not a casino. It’s your living room.", "I asked the deck to behave. For you.", "Breathing the same air as you? Comped, of course."],
   ],
   // you stood on 18 or better and the dealer, starting on 16 or less, drew past you (Mike, 2026-11-29)
   badBeat: [
@@ -2007,7 +2014,7 @@ const DEALER_LINES = {
   // juice man. He doesn't come to you", so no line pictures him standing at the table)
   juice: [
     ["Borrowed juice money. Noted.", "Juice money spends the same. Until it’s due.", "You owe the juice. Keep track of that.", "That loan has teeth. Just so you know.", "The vig on that beats my house edge.", "Playing on borrowed money. Careful.", "I’d pay that back before they ask twice.", "A loan shark loan. Very old Vegas.", "Pay it down when you can. They keep track.", "Borrowed chips count the same here."],
-    ["Juice money. That’s a pricey loan.", "Borrowed from them? Watch the interest.", "That’s expensive money to play with.", "Their interest grows faster than most wins.", "Loan sharks. A Vegas tradition.", "Owing them adds up. Worth keeping in mind.", "The bus is cheap. That loan isn’t.", "Pay them first. Trust me on that one.", "You owe them? Then let’s get you some wins."],
+    ["Juice money. That’s a pricey loan.", "Borrowed from them? Watch the interest.", "That’s expensive money to play with.", "Their interest grows faster than most wins.", "Loan sharks. A Vegas tradition.", "Owing them adds up. Worth keeping in mind.", "The buffet is cheap. That loan isn’t.", "Pay them first. Trust me on that one.", "You owe them? Then let’s get you some wins."],
     ["Juice money. Hope the cards are kind.", "That vig adds up fast.", "Word of advice: pay first, play second.", "Loan sharks don’t wait. Pay them soon.", "That cut’s steeper than the house edge.", "Owing them changes how you play. Careful.", "I’d clear that debt soon, if I were you.", "Easy. They just want their piece.", "Borrowing from them? Hope it’s short-term.", "Every hand you owe them costs you."],
     ["Careful with his money. The vig never sleeps.", "Pay it off when you can. Trust me.", "That debt is eating your wins. Clear it soon.", "Borrowing from him? I’d keep it short.", "His rates make the casino look generous.", "Steady hands. Then pay him off.", "Not the lender I’d choose for you.", "Play smart while you owe him.", "Clear him first. Everything’s easier after.", "That loan is costing you every hand."],
     ["A loan on the side? You’ll handle it, boss.", "When you’re ready, the cage can help square things.", "Everyone borrows in this town. No judgment here.", "Business is business. Your play’s still sharp, boss.", "Clear that tab soon and breathe easy, boss.", "A casino marker costs less, boss. Worth a look.", "Borrowed money spends the same. Let’s play, boss.", "Those loan rates have teeth. Pay that first, boss.", "Your business is your business. Deal on, boss.", "Don’t let that loan clock rattle you, boss."],
@@ -2120,18 +2127,18 @@ const DEALER_LINES = {
     ["Biggest win yet. {amt}. Noted.", "{amt}. That’s a personal best.", "Record hand. I’ll count it twice.", "New high mark. {amt} on one hand.", "{amt}. The pit boss wrote something down.", "Your best hand yet. It paid well."],
     ["{amt}. Big day.", "Personal best. Nicely done.", "Nice win. The pit boss even nodded.", "{amt}. That’s one to remember.", "Biggest haul yet. Well earned."],
     ["{amt}. That was a very good hand.", "New personal best. Diner pie’s on you tonight.", "Well, well. {amt}. Nicely played.", "Biggest win yet. I’ll pretend I’m not impressed.", "That’s a real win. Mark the date.", "Look who took a big bite. {amt} worth."],
-    ["{amt}! Now that’s a hand worth remembering.", "Your best win yet. I may mention it to the pit boss.", "Nicely done. That’s a deluxe-room kind of win.", "{amt}. That was sharp play.", "Record hand. The taxi tip just got generous.", "Clean win, big number. You’re learning fast."],
-    ["{amt}, boss. The pit just stood up straighter.", "That’s your best yet, boss. Champagne’s on the house.", "Beautiful hand. The car service will wait for you.", "{amt}! Somebody call the chef, we’re celebrating.", "A record win, boss. You make this table look good.", "Big win, bigger style. That’s why you’re a Shark."],
-    ["{amt}! The deck simply knew who it was dealing to.", "A record! Shall I have the limo idle all night?", "Magnificent. The chef’s table will hear of this.", "Your biggest win, and you made it look effortless.", "{amt}. The cards are honored to have lost to you.", "Breathtaking. I’ll be telling this story for years."],
+    ["{amt}! Now that’s a hand worth remembering.", "Your best win yet. I may mention it to the pit boss.", "Nicely done. That’s a deluxe-room kind of win.", "{amt}. That was sharp play.", "Record hand. The bartender’s tip just got generous.", "Clean win, big number. You’re learning fast."],
+    ["{amt}, boss. The pit just stood up straighter.", "That’s your best yet, boss. Champagne’s on the house.", "Beautiful hand. The steakhouse will hold your table.", "{amt}! Somebody call the chef, we’re celebrating.", "A record win, boss. You make this table look good.", "Big win, bigger style. That’s why you’re a Shark."],
+    ["{amt}! The deck simply knew who it was dealing to.", "A record! Shall I have the champagne chilled all night?", "Magnificent. The chef’s table will hear of this.", "Your biggest win, and you made it look effortless.", "{amt}. The cards are honored to have lost to you.", "Breathtaking. I’ll be telling this story for years."],
     ["{amt}! I must lie down. Your greatness is too much.", "A record! Shall I have the casino renamed for you?", "I’m weeping. Someone fetch me a tissue, please!", "{amt}. Mere mortals could never. I’m unworthy.", "The penthouse chandelier is spinning for joy!", "I’ll have this hand bronzed and placed in the lobby."],
   ],
   recordBet: [
     ["{amt}. Your biggest bet yet. Noted.", "Your biggest bet so far. Okay, then.", "{amt} on one hand. That’s a moment.", "Biggest bet you’ve made. The pit boss looked over.", "{amt}. New high. Let’s see the cards.", "Raising the stakes. The table just got quieter."],
     ["{amt}. Going big.", "Biggest bet yet. Let’s see how it lands.", "Personal record bet. I’ll make a note of it.", "{amt} on the felt. Steady hands."],
     ["{amt}. Your biggest yet. Let’s see if it bites.", "Biggest bet so far. The pit boss noticed.", "A record bet. Now that’s a hand to watch.", "{amt} down. Cards coming.", "Raising the stakes. Now it’s interesting.", "That bet’s got some bite. Barracuda bite, even."],
-    ["{amt}. Now we’re playing real blackjack.", "Your biggest bet yet. The floor just noticed.", "Confident play. I respect a big, steady bet.", "{amt} on the felt. The deluxe life suits you.", "Bold wager. The taxi meter can keep running.", "Big bet. I’ll deal this one with extra care."],
-    ["{amt}, boss. The pit boss is taking notes.", "Your biggest bet yet. The whole table’s watching.", "That’s high roller money. Welcome to the big leagues.", "{amt}. I’ll shuffle like my job depends on it.", "Bold, boss. The tower suite was a good call.", "Now that’s a bet worth a car waiting outside."],
-    ["{amt}! The felt trembles beneath your chips.", "A record wager! The cards dressed up for it.", "Such courage. I’ll have the limo polished.", "{amt}. The casino feels lucky just to hold it.", "Your biggest bet, and you didn’t even blink.", "Magnificent stakes. The chef wants to cook for you."],
+    ["{amt}. Now we’re playing real blackjack.", "Your biggest bet yet. The floor just noticed.", "Confident play. I respect a big, steady bet.", "{amt} on the felt. The deluxe life suits you.", "Bold wager. The bar tab can keep running.", "Big bet. I’ll deal this one with extra care."],
+    ["{amt}, boss. The pit boss is taking notes.", "Your biggest bet yet. The whole table’s watching.", "That’s high roller money. Welcome to the big leagues.", "{amt}. I’ll shuffle like my job depends on it.", "Bold, boss. The tower suite was a good call.", "Now that’s a bet worth a front-row seat."],
+    ["{amt}! The felt trembles beneath your chips.", "A record wager! The cards dressed up for it.", "Such courage. I’ll have the champagne poured.", "{amt}. The casino feels lucky just to hold it.", "Your biggest bet, and you didn’t even blink.", "Magnificent stakes. The chef wants to cook for you."],
     ["{amt}! I can barely hold the cards. I’m shaking.", "A record bet! Let me kiss the felt in gratitude.", "Hold on, I need a moment. That’s glorious.", "{amt}. Historians will study this wager.", "Shall I close the other tables? Only you matter now.", "Your chips are so beautiful I may cry on them."],
   ],
   lowChips: [
@@ -2141,15 +2148,15 @@ const DEALER_LINES = {
     ["You’re under the minimum. Want a different table?", "Short stack. Credit or a step down might help.", "Rough patch. Even sharp players hit these.", "Can’t cover the next hand here, I’m afraid.", "Low on chips. Take a breath, then make a plan.", "The table minimum’s out of reach for now."],
     ["Running light, boss. A marker would fix that.", "Below the minimum, boss. Shall I call the cage?", "A temporary dip. High rollers bounce back.", "Short on chips. The host can sort out credit.", "You’ll need a top-up, boss. Happens to the best.", "Even sharks circle back for a refill."],
     ["Low chips? The deck must be cursed. Not your fault.", "Under the minimum? The cards betrayed you.", "A shocking injustice. Shall I fetch a marker?", "Clearly a faulty shoe. I’ll file a complaint.", "Your chips are merely resting. I’ll call the host.", "The table should apologize to you. I certainly do."],
-    ["Low on chips? I’ll sell my own car for you!", "Unthinkable! I’m having this deck arrested.", "Please, take my lunch money. Take my tip jar!", "The casino owes you an apology in writing.", "I’ll carry a marker to you on my knees. Gladly.", "The deck owes you big. I’ll see that it pays up."],
+    ["Low on chips? I’ll sell my own watch for you!", "Unthinkable! I’m having this deck arrested.", "Please, take my lunch money. Take my tip jar!", "The casino owes you an apology in writing.", "I’ll carry a marker to you on my knees. Gladly.", "The deck owes you big. I’ll see that it pays up."],
   ],
   paidOff: [
     ["Paid up. Look at that.", "Debt’s gone. Clean slate.", "Settled up. The juice crew can stop calling.", "All paid. Nothing owed. Nice feeling.", "Clean slate. Not many people get there.", "You paid it off? I still owe somebody five bucks."],
     ["Square with the house. Nicely done.", "Debt’s cleared. Well done.", "Paid off. Walk lighter.", "Settled. The loan shark lost a customer.", "All paid up. That’s a good day."],
     ["Paid in full. Well handled.", "Clean books. I’d clap, but I’m dealing.", "Debt gone. One less phone call.", "All square. The diner celebrates with pie.", "Settled up. Nicely done.", "Zero owed. Enjoy the feeling."],
-    ["Paid off. Nice to see a clean ledger.", "All square. That’s how pros do it.", "Debt cleared. Your taxi rides feel lighter.", "Settled in full. I respect that.", "Owing nothing. Best feeling at the table.", "Clean slate. Now let’s build on it."],
+    ["Paid off. Nice to see a clean ledger.", "All square. That’s how pros do it.", "Debt cleared. Your café lattes taste sweeter.", "Settled in full. I respect that.", "Owing nothing. Best feeling at the table.", "Clean slate. Now let’s build on it."],
     ["All paid, boss. The cage sends its regards.", "Debt cleared. That’s high roller class.", "Settled in full. Your credit just got better.", "Paid off, boss. The host is beaming.", "No debts, no worries. Champagne?", "Clean books, boss. Shall we play big?"],
-    ["Paid in full! The cashier wept with joy.", "Such integrity. The villa glows brighter.", "Debt cleared. Honestly, it never deserved you.", "Settled! Accounting is framing your receipt.", "A flawless payoff. Bravo, truly bravo.", "Zero owed. The limo honks in celebration."],
+    ["Paid in full! The cashier wept with joy.", "Such integrity. The villa glows brighter.", "Debt cleared. Honestly, it never deserved you.", "Settled! Accounting is framing your receipt.", "A flawless payoff. Bravo, truly bravo.", "Zero owed. The chef bakes a cake in celebration."],
     ["You paid it all! I’m commissioning a statue!", "A clean ledger! The accountants are fainting!", "Debt-free! Ring the bells, cancel the shows!", "Paid off. The penthouse orchestra plays for you.", "I’ll frame this receipt above my bed. Forever.", "The casino should pay YOU for the honor."],
   ],
   newCredit: [
@@ -2165,19 +2172,19 @@ const DEALER_LINES = {
     ["Sold it back for half. The house keeps the rest.", "Selling things back. Noted.", "Half price. That’s the buyback rate.", "Cash for chips. A practical move.", "Sold. Chips in hand now.", "Sold. Half back, as posted."],
     ["Selling things back. It happens.", "Half price. The buyback desk drives a bargain.", "Sold. Now you’ve got chips to work with.", "Selling off the goods. Practical.", "Half its worth. That’s the going rate.", "Liquidating. A fancy word for resourceful."],
     ["Sold for half. Not the best price, but fast.", "Cashing out your stuff? Practical.", "Half back. The house never forgets a bargain.", "Selling assets. Very corporate of you.", "A fire sale. Sometimes you need the cash.", "Half price. Chips are chips."],
-    ["Sold it back. Sometimes you need the liquidity.", "Half price stings, but chips are chips.", "A strategic sale. I get it.", "Cash in hand. Now play it smart.", "Sold. That covers a few taxi rides.", "Half back. Not ideal, but practical."],
+    ["Sold it back. Sometimes you need the liquidity.", "Half price stings, but chips are chips.", "A strategic sale. I get it.", "Cash in hand. Now play it smart.", "Sold. That covers a few café lattes.", "Half back. Not ideal, but practical."],
     ["A tactical sale, boss. Very savvy.", "Selling back? Just reshuffling the portfolio.", "Half price, but your chips are restocked.", "The casino was lucky to buy it back.", "A smart move, boss. Cash is everything here.", "Sold it. Now let’s win it back twice over."],
     ["Half price? Robbery! The casino should be ashamed.", "You sold it with such grace. Truly.", "The casino will treasure your former possession.", "Merely trimming the collection. Elegant.", "Half? Your taste alone was worth double.", "A brilliant sale. The villa barely noticed."],
     ["You sold it? I’ll buy it back for triple!", "The casino will display it in a glass case.", "Half price is a crime. I’m calling the police.", "Even your castoffs are treasures. Museums wait.", "I’ll sleep beside the item to keep it warm.", "The item weeps to leave you. So do I."],
   ],
   endOfDay: [
     ["Day’s done. Back to your friend’s couch.", "Bill’s in. The couch was free, so that helps.", "Food court tab came in. The corn dogs add up.", "End of day. Enjoy the walk home.", "Your bill: one couch, one pretzel. Simple.", "Walking’s free. Everything else has a price.", "Daily bill: one food court burrito.", "Another day done. Rest up."],
-    ["Room bill’s in. Ice machine’s included.", "End of day. Back up to your room.", "Your bill: one discount room, one food court meal.", "Daily tab’s in. Room and meals.", "Another day. The bus driver knows your name.", "Bill time. Fresh sheets tomorrow.", "Food court again? Your usual table is open.", "End of day. Don’t miss the last bus."],
-    ["Room bill’s in. Standard rate.", "End of day. Diner meatloaf and a shuttle ride.", "Your tab: one room, two pies, one shuttle.", "Another day closed. The diner booth misses you.", "Bill came in. Standard room, standard price.", "Day’s done. Shuttle leaves in five.", "Daily bill. The room comes with a mini fridge.", "End of day. The coffee refills were free."],
-    ["Day’s bill. Deluxe room, café lattes, taxis.", "End of day. The taxi line knows your face.", "Bill’s in. That café croissant habit adds up.", "Deluxe room charges posted. Worth every bit.", "Another day done. Your taxi’s waiting.", "Daily tab. The café saved your usual table.", "End of day. A deluxe pillow awaits you.", "Bill came. You live well, Swordfish."],
-    ["Daily bill, boss. Tower suite and fine dining.", "End of day. Your car is idling out front.", "Tab’s in, boss. The sommelier sends regards.", "Tower suite charges posted. Views included.", "Another day closed. Dinner reservations are set.", "Bill time, boss. The driver’s already waiting.", "End of day. Room service is on standby for you.", "Daily tab. Worth it for the skyline, boss."],
-    ["Daily bill. The villa thanks you for existing.", "End of day. The limo has chilled your champagne.", "Your tab, a mere trifle for someone so grand.", "The chef’s table awaits. The bill is an honor.", "Villa charges posted. The pool adores you.", "End of day. The limo driver is polishing again.", "A small bill for a magnificent day.", "Villa, chef, limo. Only the finest for you."],
-    ["The penthouse bill. I’d pay it myself if allowed!", "End of day. Your private car awaits, glowing.", "Your bill arrives on a velvet pillow. Of course.", "The penthouse is honored you slept in it.", "Private car charges. The car is in love with you.", "End of day. I’ll carry your bill on my head.", "The penthouse staff are lining up to bow.", "A bill? For you? The casino should be paying."],
+    ["Room bill’s in. Ice machine’s included.", "End of day. Back up to your room.", "Your bill: one discount room, one food court meal.", "Daily tab’s in. Room and meals.", "Another day. The food court knows your name.", "Bill time. Fresh sheets tomorrow.", "Food court again? Your usual table is open.", "End of day. Don’t miss the late buffet."],
+    ["Room bill’s in. Standard rate.", "End of day. Diner meatloaf and a slice of pie.", "Your tab: one room, two pies, one milkshake.", "Another day closed. The diner booth misses you.", "Bill came in. Standard room, standard price.", "Day’s done. The diner closes in five.", "Daily bill. The room comes with a mini fridge.", "End of day. The coffee refills were free."],
+    ["Day’s bill. Deluxe room, café lattes, fresh robes.", "End of day. The café knows your face.", "Bill’s in. That café croissant habit adds up.", "Deluxe room charges posted. Worth every bit.", "Another day done. Your robe’s waiting.", "Daily tab. The café saved your usual table.", "End of day. A deluxe pillow awaits you.", "Bill came. You live well, Swordfish."],
+    ["Daily bill, boss. Tower suite and fine dining.", "End of day. Your nightcap is poured.", "Tab’s in, boss. The sommelier sends regards.", "Tower suite charges posted. Views included.", "Another day closed. Dinner reservations are set.", "Bill time, boss. The concierge is already waiting.", "End of day. Room service is on standby for you.", "Daily tab. Worth it for the skyline, boss."],
+    ["Daily bill. The villa thanks you for existing.", "End of day. The butler has chilled your champagne.", "Your tab, a mere trifle for someone so grand.", "The chef’s table awaits. The bill is an honor.", "Villa charges posted. The pool adores you.", "End of day. The butler is polishing the silver again.", "A small bill for a magnificent day.", "Villa, chef, champagne. Only the finest for you."],
+    ["The penthouse bill. I’d pay it myself if allowed!", "End of day. Your private chef awaits, glowing.", "Your bill arrives on a velvet pillow. Of course.", "The penthouse is honored you slept in it.", "Penthouse charges. The penthouse is in love with you.", "End of day. I’ll carry your bill on my head.", "The penthouse staff are lining up to bow.", "A bill? For you? The casino should be paying."],
   ],
   lowDay: [
     ["Docked for small bets. The casino keeps track.", "The house wanted bigger bets today.", "The casino trimmed your comps. Small bets did that.", "Bets ran light today. The floor noticed.", "Smaller bets, smaller comps. That’s how it works.", "Docked a little. Tomorrow’s a new day."],
@@ -2190,25 +2197,25 @@ const DEALER_LINES = {
   ],
   rankUp: [
     ["Welcome to {rank}. Noted.", "{rank}. First rung. Everybody starts here.", "You made {rank}. The climb begins.", "{rank}. It’s official.", "Ranked up to {rank}. There you go.", "{rank} unlocked. Walk proud.", "Promoted to {rank}. The badge is yours."],
-    ["Welcome to {rank}. Your room key’s at the desk.", "{rank}. A bus pass comes with it.", "Up to {rank}. The pond is impressed.", "{rank}. Moving up. I noticed.", "Promoted to {rank}. Don’t let it go to your fins.", "{rank} now. Look at you climbing."],
+    ["Welcome to {rank}. Your room key’s at the desk.", "{rank}. A free breakfast comes with it.", "Up to {rank}. The pond is impressed.", "{rank}. Moving up. I noticed.", "Promoted to {rank}. Don’t let it go to your fins.", "{rank} now. Look at you climbing."],
     ["{rank}. Okay, you’ve got a little bite.", "Welcome to {rank}. Standard room, standard perks.", "{rank}. The diner’s pie case is yours.", "Fine. {rank}. I’m almost impressed.", "Up to {rank}. Teeth suit you.", "{rank}. Earned, fair and square.", "A {rank} now. Nicely done.", "Promoted to {rank}. A round of applause."],
-    ["{rank}! You earned this one.", "Welcome to {rank}. The deluxe room’s ready.", "{rank}. I’ll admit it, nicely done.", "Up to {rank}. Taxis from here on out.", "A {rank}. The floor is starting to notice.", "{rank}! The café’s got your table reserved.", "Promoted to {rank}. Respect, honestly.", "You’re a {rank}. Sharp play paid off."],
-    ["{rank}! Welcome to the high rollers, boss.", "Congrats, boss. {rank} suits you.", "{rank}. Tower suite keys, coming right up.", "Your car’s outside, {rank}. Where to?", "A {rank} at my table. What an honor.", "{rank}! Fine dining is booked for tonight.", "Promoted to {rank}. The pit is buzzing.", "Boss, {rank} looks good on you."],
-    ["{rank}! I knew it! I always knew it!", "A {rank}! The villa has been waiting for you.", "{rank}! The chef is crying into the soup.", "The limo is here, {rank}. Champagne’s poured.", "{rank}! The cards themselves applaud.", "Everyone stand! A {rank} has arrived!", "Magnificent! {rank} at last, as destiny demanded.", "I’m honored to deal to a {rank}. Truly."],
-    ["{rank}! I’m fainting! Catch me, somebody!", "A {rank}! The penthouse just applauded!", "{rank}! I’ll name my goldfish after you!", "Bow, everyone! A {rank} graces us!", "{rank}! The casino should hand you the deed!", "I’m unworthy to shuffle for a {rank}!", "The private car is weeping, {rank}. Pure joy.", "{rank}! Fireworks! Trumpets! A parade!"],
+    ["{rank}! You earned this one.", "Welcome to {rank}. The deluxe room’s ready.", "{rank}. I’ll admit it, nicely done.", "Up to {rank}. Café lattes from here on out.", "A {rank}. The floor is starting to notice.", "{rank}! The café’s got your table reserved.", "Promoted to {rank}. Respect, honestly.", "You’re a {rank}. Sharp play paid off."],
+    ["{rank}! Welcome to the high rollers, boss.", "Congrats, boss. {rank} suits you.", "{rank}. Tower suite keys, coming right up.", "Your suite is ready, {rank}. Champagne?", "A {rank} at my table. What an honor.", "{rank}! Fine dining is booked for tonight.", "Promoted to {rank}. The pit is buzzing.", "Boss, {rank} looks good on you."],
+    ["{rank}! I knew it! I always knew it!", "A {rank}! The villa has been waiting for you.", "{rank}! The chef is crying into the soup.", "The butler is here, {rank}. Champagne’s poured.", "{rank}! The cards themselves applaud.", "Everyone stand! A {rank} has arrived!", "Magnificent! {rank} at last, as destiny demanded.", "I’m honored to deal to a {rank}. Truly."],
+    ["{rank}! I’m fainting! Catch me, somebody!", "A {rank}! The penthouse just applauded!", "{rank}! I’ll name my goldfish after you!", "Bow, everyone! A {rank} graces us!", "{rank}! The casino should hand you the deed!", "I’m unworthy to shuffle for a {rank}!", "The private chef is weeping, {rank}. Pure joy.", "{rank}! Fireworks! Trumpets! A parade!"],
   ],
   rankDown: [
     ["Down to {rank}. It happens.", "{rank} again. The table’s still here.", "Back to {rank}. Plenty of hands left.", "Slid to {rank}. We’ll see how it goes.", "{rank}. Starting point. Nothing wrong with that.", "Down to {rank}. The shoe keeps dealing."],
     ["Back to {rank}. Happens to everybody.", "{rank} again. The front desk kept your room.", "Dropped to {rank}. Plenty of night left.", "Down to {rank}. Climb back up.", "{rank}. A step back. Not the end.", "{rank} for now. Deep breath."],
     ["Down to {rank}. Happens to the best of us.", "{rank} again. Dust yourself off.", "Back to {rank}. The cards keep coming.", "Slipped to {rank}. Not ideal, not fatal.", "{rank} now. You’ll climb back.", "Dropped to {rank}. Standard room it is."],
     ["Down to {rank}. Still solid company.", "{rank} isn’t bad. Regroup and climb.", "Slipped to {rank}. Just a bump in the road.", "Back to {rank}. You’ll bounce back fast.", "{rank} for now. The café’s still cozy.", "Dropped to {rank}. Keep going, you’ll recover."],
-    ["{rank} now, boss. Just a short detour.", "Down to {rank}, but still a boss to me.", "A dip to {rank}. Sharks always come back.", "{rank}, boss. The tower suite still loves you.", "Slipped to {rank}. The car will still come.", "Just {rank} for now. You’ll be back."],
+    ["{rank} now, boss. Just a short detour.", "Down to {rank}, but still a boss to me.", "A dip to {rank}. Sharks always come back.", "{rank}, boss. The tower suite still loves you.", "Slipped to {rank}. The chef will still cook.", "Just {rank} for now. You’ll be back."],
     ["{rank}? The deck conspired against you!", "{rank} is still royalty. Don’t you fret.", "{rank} for now. The villa still worships you.", "The ranking system is clearly broken. {rank}?!", "{rank}, but your elegance remains unmatched.", "I blame the shuffle. You’re {rank} in name only."],
     ["{rank}?! An outrage! I’ll riot in the lobby!", "Down to {rank}? Impossible. I refuse to believe it.", "{rank} is far beneath you. Let me weep.", "I’ll still kneel. {rank} or not, you’re divine.", "The penthouse will wait for your return.", "{rank}? The universe has made a grave error."],
   ],
   tableOpen: [
     ["They opened {table} for you. Noted.", "So {table} is open. Go take a look.", "Go on to {table}. Bring your chips.", "Now {table} is open to you. Have a look.", "Up to {table}? The pit boss signed off on it."],
-    ["Look at you. {table} is open for you.", "They opened {table}. Moving up.", "Ride the bus over to {table}.", "Sure, try {table}. You’ve earned a look."],
+    ["Look at you. {table} is open for you.", "They opened {table}. Moving up.", "Head on over to {table}.", "Sure, try {table}. You’ve earned a look."],
     ["Well. {table} is open. Congratulations.", "Seems {table} wants a word with you.", "They cleared a seat at {table} for you.", "Off to {table}, then. I’ll manage without you.", "Some teeth on you lately. {table} noticed.", "So {table} is yours. I won’t write a song."],
     ["Nice work. {table} just opened up for you.", "You earned {table}. I’ll admit that much.", "Congratulations. {table} is ready when you are.", "Pit boss says {table} is yours. I didn’t argue.", "Sharper play, bigger seat. {table} is open.", "A seat at {table}. Didn’t see that coming."],
     ["Boss, {table} is open and waiting for you.", "They saved the best chair at {table} for you, boss.", "Right this way to {table}. You’ve earned it.", "Word travels fast. {table} wants you, boss.", "The pit is buzzing. {table} is open for you.", "Shall I walk you over to {table}, boss?"],
@@ -2217,7 +2224,7 @@ const DEALER_LINES = {
   ],
   cutOff: [
     ["Chips are short. Off to {table}.", "Can’t cover it here. {table} it is.", "Moving you to {table}. Same cards, lower stakes.", "Down to {table}. The minimum’s friendlier.", "Short stack. {table} will have you.", "Down to {table}. Regroup there."],
-    ["Back to {table}. Fresh start.", "Short on the minimum? {table} is right over there.", "Catch the bus back down to {table}.", "Down to {table}. Same game there.", "Heading to {table}. The cards are waiting."],
+    ["Back to {table}. Fresh start.", "Short on the minimum? {table} is right over there.", "Head back down to {table}.", "Down to {table}. Same game there.", "Heading to {table}. The cards are waiting."],
     ["Bit thin on chips. {table} will take you.", "Down to {table}. We’ll call it a breather.", "Not enough for this one. {table} is friendlier.", "Let’s regroup at {table}, shall we?", "The minimum won. You’re headed to {table}.", "A tactical retreat to {table}. Smart."],
     ["Rough stretch. Let’s rebuild at {table}.", "No worries, {table} is a fine place to reload.", "Short for this one. Your seat at {table} is ready.", "Happens to the best. Back to {table} for now.", "Take a breather at {table}. You’ll climb back.", "The cards turned. You’ll climb back from {table}."],
     ["Just a dip, boss. {table} has your chair ready.", "A short detour to {table}, boss. You’ll be back.", "Even sharks circle back. {table} is waiting.", "We’ll keep this seat warm while you hit {table}.", "Plenty of fight left, boss. Reload at {table}.", "No one blinked, boss. Off to {table} for a spell."],
@@ -2244,7 +2251,7 @@ const DEALER_LINES = {
   ],
   firstHand: [
     ["A thousand in chips. Have a seat.", "New game, $1,000. Let’s see it.", "New face. I’ll deal.", "First hand. Bets on the felt.", "One grand to start. Cards coming.", "Welcome. The house has been expecting you.", "So you showed up. Cards are coming."],
-    ["Fresh start. Let’s see what you’ve got.", "Hop off the bus and grab a seat.", "A thousand in chips. Good place to start.", "Welcome. Settle in.", "New in town? The table’s right here.", "First hand. Here we go.", "Pull up a chair. Any one you like."],
+    ["Fresh start. Let’s see what you’ve got.", "Put down the buffet plate and grab a seat.", "A thousand in chips. Good place to start.", "Welcome. Settle in.", "New in town? The table’s right here.", "First hand. Here we go.", "Pull up a chair. Any one you like."],
     ["First hand. I’m cautiously curious.", "Fresh bankroll. Let’s see where it goes.", "Welcome. Let’s make this entertaining.", "Fresh shoe. Your move.", "First hand of many, I hope.", "Sit. Bet. Surprise me.", "A new player. My shift just got interesting.", "Let’s begin. Show me what you’ve got."],
     ["Welcome to the table. Good luck out there.", "First hand. Let’s make it a good one.", "Fresh start. I like the confidence.", "Pull up a seat. The cards are fresh.", "Here we go. Play smart and you’ll do fine.", "New game, clean slate. Let’s deal.", "Welcome in. I’ve got a feeling about you.", "First cards coming. No pressure. Some pressure."],
     ["Welcome, boss. The table is honored.", "First hand, boss. Let’s start strong.", "Fresh deck just for you, boss.", "Good to have a real player here, boss.", "Your seat is ready, boss. Shall we?", "The pit says take care of you. Happily, boss.", "The boss is in the house. Cards coming up.", "Let’s make some noise tonight, boss."],
@@ -2262,7 +2269,7 @@ const DEALER_LINES = {
   ],
   longSession: [
     ["{n} hands. The couch will still be there.", "{n} hands. The food court closed hours ago.", "You’ve played {n} hands. That’s a long shift.", "{n} hands in. That seat knows you by now.", "{n} hands. Even the cleaners went home."],
-    ["{n} hands. The bus stopped running.", "{n} hands. Checkout is at eleven.", "{n} hands. Sleep is also an option.", "That’s {n} hands. Long night."],
+    ["{n} hands. The buffet closed hours ago.", "{n} hands. Checkout is at eleven.", "{n} hands. Sleep is also an option.", "That’s {n} hands. Long night."],
     ["{n} hands. I’ve memorized your habits.", "That’s {n} hands. Dedicated.", "{n} hands. You’ve put in a full shift.", "We’re at {n} hands. I may need a nap.", "{n} hands in. The night shift is confused.", "{n} hands. The regulars know your face now."],
     ["{n} hands tonight. That’s real stamina.", "You’ve played {n} hands. Want some coffee?", "{n} hands in. You’re putting in the work.", "That’s {n} hands. I respect the grind.", "{n} hands. You’ve outlasted two dealers.", "{n} hands already? Time flies with good play."],
     ["{n} hands, boss. Want me to call for some food?", "That’s {n} hands, boss. The house is impressed.", "{n} hands in, boss. Still sharp as ever.", "{n} hands, boss. Your suite misses you.", "You’ve played {n} hands, boss. True high roller.", "{n} hands, boss. Nobody outlasts you."],
@@ -2271,7 +2278,7 @@ const DEALER_LINES = {
   ],
   startOver: [
     ["Back with $1,000. The couch kept your spot.", "Starting over. Fresh stack.", "Back from nothing. Walking shoes holding up?", "Back again with a fresh stack. Good."],
-    ["Starting over. Fresh deck, fresh stack.", "From zero again. Still have your room key?", "New start. Here we go.", "Back with a grand. The bus never forgets you.", "Clean slate. Let’s see how it goes.", "Rebooted. Same table, new chips."],
+    ["Starting over. Fresh deck, fresh stack.", "From zero again. Still have your room key?", "New start. Here we go.", "Back with a grand. The food court never forgets you.", "Clean slate. Let’s see how it goes.", "Rebooted. Same table, new chips."],
     ["Starting over. Fresh chips.", "Back to square one. Fresh start.", "A fresh grand. Make it count.", "Reset button pressed. Let’s see.", "Back from scratch. Respect.", "New run. Same table. Good luck."],
     ["Fresh start. Everyone needs one sometimes.", "Back from zero. That takes guts. Respect.", "Clean slate. Let’s build it back up together.", "Starting over isn’t losing. It’s round two.", "A thousand and a plan. I like those odds.", "New run, old skills. You’ll be fine."],
     ["Back to the top from scratch, boss? You’ll do it.", "A comeback story, boss. My favorite kind.", "Starting fresh, boss. The pit believes in you.", "Every legend has a restart, boss.", "From $1,000 back to the top. Watch this, everyone.", "Fresh start, boss. Same respect from me."],
@@ -2349,15 +2356,15 @@ const DEALER_LINES = {
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
   [["shirt", "Gift shop’s got designer shades. Nice for the sun."], ["shirt", "The boutique sells sunglasses. Worth a look."], ["mealdeal", "Food court sells a weekly pass. Saves a little."], ["mealdeal", "The weekly food court pass pays for itself."], ["storecard", "Players club card’s at the desk. Free to ask."], ["comedy", "Comedy club’s cheap tonight. Good for a laugh."], ["comedy", "Try the comedy club. Forty bucks, decent show."], ["cigar", "Cigar lounge sells singles. Nice for ten minutes."], ["cigar", "Have you tried our cigar lounge? Try one."], ["cigar", "A cigar after a long night. Lounge is that way."], ["", "We have a gift shop. Some good finds in there."], ["", "Gift shop’s got keychains. Nice little souvenir."]],
-  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "Get the monthly bus pass. You ride it enough."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
+  [["extstay", "Discount rooms come weekly too. Cheaper than nightly."], ["buspass", "The gift shop has scented candles. Your room could use some."], ["suit", "The boutique does tailored suits. Worth a look."], ["suit", "A real suit for the tables. Boutique’s that way."], ["card", "Casino credit comes with a suit. Just so you know."], ["magic", "Magic show’s good. Things vanish, then come back."], ["magic", "Try the magic show. Good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight. Good place to unwind."], ["pianobar", "Have you tried the piano bar? Easy listening."], ["", "Gift shop’s got snow globes. Nice souvenir."], ["", "We have a great gift shop. Treat yourself to a magnet."]],
   [["dinerplan", "The diner has a weekly meal plan. Saves a few bucks."], ["watch", "The jeweller has gold watches. Worth a look."], ["watch", "A gold watch says you’ve arrived. Jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch. Just saying."], ["musical", "The musical’s getting raves. Good night out."], ["massage", "The spa does massages. Long nights add up."], ["massage", "Try a massage at the spa. Good way to relax."], ["", "Our gift shop is lovely. Grab something for home."], ["", "Have you walked the shops? Something there wants you."]],
-  [["carrental", "The rental desk has cars by the month. Beats the taxi meter."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
-  [["condorent", "The condo tower rents by the month. Very Shark."], ["carlease", "The dealership leases luxury cars. You’d look good in one."], ["chefhire", "Ever had a personal chef? Our kitchens can arrange one."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear, made for nights like this."], ["jacket", "The boutique just got designer leather jackets. Very you."], ["platwatch", "Platinum watches at the jeweller. Gold is for Barracudas."], ["wine", "The wine cellar has vintage sets. Made for a Shark."], ["painting", "The art gallery has new paintings. Your walls deserve one."], ["bottle", "Bottle service at the nightclub tonight? You’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen a fight from ringside? Unforgettable."], ["", "Our boutique holds pieces for players like you."]],
-  [["penthouse", "The condo tower has a penthouse for sale. Just your size."], ["limo", "Your own limo would suit you. The fleet has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show? I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker, with your name in brass."], ["locker", "Have you tried our cigar lounge? Your own locker awaits."], ["", "Every shop in the casino would stay open late for you."]],
+  [["carrental", "The home store sells espresso machines. Better than the café line."], ["ring", "The jeweller has diamond rings. A Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand. Just so you know."], ["cigarbox", "The cigar lounge sells boxes. Fitting for your rank."], ["cigarbox", "Have you tried our cigar lounge? Buy the box this time."], ["spaday", "A full spa day. You’ve earned it. Almost."], ["spaday", "The spa does whole days. Go recharge, then come back."], ["", "Have you seen our shops? Plenty there for a Swordfish."]],
+  [["condorent", "The condo tower rents by the month. Very Shark."], ["carlease", "The boutique has a closet of designer clothes. You’d look good in it."], ["chefhire", "Ever had a personal chef? Our kitchens can arrange one."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear, made for nights like this."], ["jacket", "The boutique just got designer leather jackets. Very you."], ["platwatch", "Platinum watches at the jeweller. Gold is for Barracudas."], ["wine", "The wine cellar has vintage sets. Made for a Shark."], ["painting", "The art gallery has new paintings. Your walls deserve one."], ["bottle", "Bottle service at the nightclub tonight? You’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen a fight from ringside? Unforgettable."], ["", "Our boutique holds pieces for players like you."]],
+  [["penthouse", "The condo tower has a penthouse for sale. Just your size."], ["limo", "A private screening room would suit you. The home store has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show? I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker, with your name in brass."], ["locker", "Have you tried our cigar lounge? Your own locker awaits."], ["", "Every shop in the casino would stay open late for you."]],
   [["piano", "Liberace’s piano is up for auction. It wants you."], ["piano", "Liberace’s piano deserves a Super Whale. Only you."], ["buyout", "Take the whole theatre for a night. Why share?"], ["buyout", "The theatre is yours for a night. Just say the word."], ["openmarker", "An open marker, no limit. The cage awaits your signature."], ["", "Name anything in our shops. It’s practically yours."]],
 ];
 // what you wear, best first: the dealer notices the most expensive thing you own
-const DEALER_WEAR = [['platwatch','platinum watch'], ['jacket','leather jacket'], ['evening','eveningwear'], ['ring','diamond ring'], ['watch','gold watch'], ['suit','suit'], ['shirt','pair of designer shades']];
+const DEALER_WEAR = [['platwatch','platinum watch'], ['jacket','leather jacket'], ['carlease','designer outfit'], ['evening','eveningwear'], ['ring','diamond ring'], ['watch','gold watch'], ['suit','suit'], ['shirt','pair of designer shades']];
 let dealerHide = 0;
 // How often the dealer talks (Mike, 2026-11-29: "a slider in the settings section for the amount of times the dealer
 // comments"): Off, Rarely, Sometimes (as it was), Often, Every hand. Remarks about the hand and small talk follow it;
@@ -2556,7 +2563,7 @@ function dealerAfterHand(){
     if (!t && !R.spoke && m.quiet >= need && Math.random() < odds) t = dealerChit(); }
   if (t){ m.quiet = 0; dealerSay(t); } else if (!R.spoke) m.quiet++; else m.quiet = 0;
 }
-// small talk: what you're wearing, or where you sleep, eat and get around
+// small talk: what you're wearing, or where you sleep and eat
 // Moments away from the hand (Mike, 2026-11-29, "All of them except 25"): rank changes, tables, the day's bill, people,
 // credit, selling, coming back. Several can pop up together, so within 12 seconds a lower-priority one doesn't replace
 // a higher one; the bubble waits behind any message and shows once it's closed.
@@ -2576,7 +2583,7 @@ function dealerSheet(title, art){
   else if (title === 'Out of chips') dealerEvent('lowChips', {}, 2);
   else if (title === 'Low bets today') dealerEvent('lowDay', {}, 2);
   else if (title === 'Welcome back') dealerEvent('welcomeBack', {}, 1);
-  else if (/^End of day \d+: room and getting around/.test(title)) dealerEvent('endOfDay', {}, 1);
+  else if (/^End of day \d+: your room/.test(title)) dealerEvent('endOfDay', {}, 1);
 }
 // When you borrow from the juice man, or he collects, the dealer says something about it; behind his message the
 // bubble waits and shows once you close it. At most once every 20 seconds, so a cut and a rescue offer back to back get one remark.
@@ -3414,18 +3421,17 @@ function expenseRows(){
     if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
     if (w === 'meals') return Lr.freeMeal === 0 ? 'Breakfast is comped by the players’ club.' : 'Three meals a day.';
-    return Lr.ride <= 0 ? 'Costs you nothing.' : 'Gets you to the casino.';
+    return '';
   };
   // what you have for each daily need: something you own, a rental, a deal, or the rank's own
   const has = (w, place) => { const o = coverOffer(w); if (!o) return ''; const bare = o.name.replace(/^(a|an|your own) /, '');
     return o.keep ? 'The ' + bare + ' you own' : o.anywhere ? cap1(o.name) : cap1(place) + ', on ' + coverName(w); };
-  if (L.comped) add('Room, meals and getting around', 'The penthouse, anywhere you like, your private car and driver', 'comped', '', 'The casino pays for all of it.');
+  if (L.comped) add('Room and meals', 'The penthouse, anywhere you like', 'comped', '', 'The casino pays for all of it.');
   else {
     const mealCost = [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
     add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
     add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
-    add('Getting around', has('ride', L.go) || cap1(L.go), covered('ride') || L.ride <= 0 ? 'free' : money(ridePrice(L)), !covered('ride') && choicesFor('ride').length > 1 ? 'ride' : '', why('ride'));
   }
   const p = people();
   if (p.candy) add('Eye candy', 'with you', money(PEOPLE.candy.fee), 'candy', 'Raises your rank.');
@@ -3433,7 +3439,7 @@ function expenseRows(){
   if (canBringBack('candy')) rows.push({ what: 'Eye candy', note: 'sent home', amt: '$0', tap: 'candy', off: true, why: 'Brought back, they raise your rank.' });
   if (canBringBack('crew')) rows.push({ what: 'Entourage', note: 'sent home', amt: '$0', tap: 'crew', off: true, why: 'Brought back, they raise your rank.' });
   if (S.card > 0 && cardRate() > 0) add('Interest', pct(cardRate()) + ' a day on the ' + money(S.card) + ' you owe on ' + lineName(), money(cardInterest()), '', 'The price of borrowing. Paying back what you owe ends it.');
-  const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)) + (covered('ride') ? 0 : ridePrice(L)))
+  const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && cardRate() > 0 ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
   if (S.shark > 0) rows.push({ what: 'The juice man’s cut', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
@@ -3468,7 +3474,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
     return;
   }
   const L = LIFE[rankNo()], list = choicesFor(what), now = chosenRank(what);
-  const nowText = what === 'room' ? livingL().stay : what === 'meals' ? livingL().eat : livingL().go;
+  const nowText = what === 'room' ? livingL().stay : livingL().eat;
   const unit = what === 'room' ? ' a night' : ' a day';
   const box = document.createElement('div'); box.className = 'opt';
   for (const c of list){
@@ -3478,7 +3484,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
     b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); back(); });
     box.append(b);
   }
-  const head = what === 'room' ? 'Your room' : what === 'meals' ? 'Your meals' : 'Getting around';
+  const head = what === 'room' ? 'Your room' : 'Your meals';
   fenceSheet(head, what === 'room' ? '🛏️' : what === 'meals' ? '🍽️' : '🚕', '', [btn('Done', () => back(), { primary:true })]);
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
@@ -3561,7 +3567,7 @@ function cashierLabels(){
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
-    : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 3 ? ' With a condo, a luxury car and a chef: ' + tierTerms(S.line.limit, 3) + '.' : '') : '',
+    : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due ' + MARKER_DAYS + ' days (' + handNo(MARKER_DAYS * DAY) + ' hands) after you first borrow, when the casino cashes it from your chips.') : '',
        debtCost() > 0 ? 'Owing money holds your rank back.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
@@ -3800,7 +3806,7 @@ function debtsAfterHand(){
 // slicked-back hair (no hat), in profile, lit from behind with a gold rim of light and a lit cigarette. Drawn by tools/draw-juice.py.
 const JUICE_ART = { svg: "<svg viewBox=\"0 0 160 120\" width=\"208\" height=\"156\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n<defs>\n<clipPath id=\"jm-c\"><rect width=\"160\" height=\"120\" rx=\"14\"/></clipPath>\n<radialGradient id=\"jm-bg\" cx=\".7\" cy=\".38\" r=\".7\"><stop offset=\"0\" stop-color=\"#b07a3e\"/><stop offset=\".3\" stop-color=\"#5a3a22\"/><stop offset=\".75\" stop-color=\"#1c1410\"/><stop offset=\"1\" stop-color=\"#0a0807\"/></radialGradient>\n<filter id=\"jm-blur\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.4\"/></filter>\n<filter id=\"jm-soft\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\".7\"/></filter>\n</defs>\n<g clip-path=\"url(#jm-c)\">\n<rect width=\"160\" height=\"120\" fill=\"url(#jm-bg)\"/>\n<path d=\"M118 49 C126 40 114 32 123 22 C130 14 121 8 128 -2\" fill=\"none\" stroke=\"#e6d6bf\" stroke-width=\"3.5\" opacity=\".22\" filter=\"url(#jm-blur)\"/>\n<path d=\"M118 49 C125 40 115 33 123 23 C129 15 121 8 127 -1\" fill=\"none\" stroke=\"#f3e8d6\" stroke-width=\"1\" opacity=\".4\" filter=\"url(#jm-soft)\"/>\n<path d=\"M18 122 C20 104 30 92 48 86 C56 83 62 80 64 76 L90 78 C96 84 108 88 120 94 C132 100 140 110 142 122 Z\" fill=\"#0c0a09\"/>\n<path d=\"M90 78 C96 84 108 88 120 94 C132 100 140 110 142 122\" fill=\"none\" stroke=\"#e7ae62\" stroke-width=\"1.5\" opacity=\".85\"/>\n<path d=\"M66 80 C64 72 62 68 62 64 C57 58 54 48 55 40 C56 27 66 18 80 17 C90 17 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70 L90 78 Z\" fill=\"#0c0a09\"/>\n<path d=\"M84 17.5 C92 18.5 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.3\" opacity=\".95\"/>\n<path d=\"M86 70 L90 78\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.1\" opacity=\".7\"/>\n<path d=\"M94 24 C84 20 68 22 58 34\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".8\" opacity=\".35\"/>\n<path d=\"M95 28 C84 25 68 28 57 40\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".7\" opacity=\".22\"/>\n<path d=\"M62 64 C57 58 54 48 55 40\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".8\" opacity=\".25\"/>\n<rect x=\"99\" y=\"53\" width=\"17\" height=\"2.4\" rx=\"1.1\" fill=\"#e9e1d3\" transform=\"rotate(-10 99 54)\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"1.9\" fill=\"#ff7a2e\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"5\" fill=\"#ff8a3a\" opacity=\".4\" filter=\"url(#jm-blur)\"/>\n</g>\n<rect x=\"1\" y=\"1\" width=\"158\" height=\"118\" rx=\"13\" fill=\"none\" stroke=\"#e9dcbc\" stroke-opacity=\".5\" stroke-width=\"2\"/></svg>" };
 const FATES = [
-  { under: 1000,     word: 'Roughed up', say: 'He and his friends beat you up in the parking garage.', log: 'Beaten up by the juice man' },
+  { under: 1000,     word: 'Roughed up', say: 'He and his friends beat you up in the alley behind the casino.', log: 'Beaten up by the juice man' },
   { under: 10000,    word: 'One hand short', say: 'He breaks your hand.', log: 'The juice man broke your hand' },
   { under: 100000,   word: 'Kneecapped', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
   { under: Infinity, word: 'Gone', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
@@ -4079,7 +4085,7 @@ function whoYouAre(){
 // it actually costs a day after all of that. The same sentence everywhere, so no two messages disagree about a price.
 function lifeLine(i){
   const L = i === rankNo() ? livingL() : LIFE[i];
-  if (L.comped) return 'You stay in ' + L.stay + ', eat ' + L.eat + ' and get around in ' + L.go + ', all comped.';
+  if (L.comped) return 'You stay in ' + L.stay + ' and eat ' + L.eat + ', all comped.';
   const bare = o => o.name.replace(/^(a|an|your own) /, '');
   const left = o => '';   // days left on a rental or deal are not shown (Mike: leave them out)
   const at = e => (/^(a |the )/.test(e) ? 'at ' : '') + e;
@@ -4097,15 +4103,8 @@ function lifeLine(i){
     : mo && mo.anywhere ? 'have ' + (mo.thing || mo.name) + ' cook for you' + left(mo)
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
     : 'eat ' + at(L.eat) + (L.freeMeal === 0 ? ' (breakfast comped)' : '');
-  // how you get around
-  const go_ = coverOffer('ride');
-  const go = go_ && go_.keep ? 'ride in the ' + bare(go_) + ' you own'
-    : go_ && go_.anywhere ? (go_.verb === 'Lease' ? 'lease ' : 'rent ') + (go_.thing || go_.name) + left(go_)
-    : go_ ? 'ride ' + L.go + ' on ' + coverName('ride') + left(go_)
-    : L.ride <= 0 ? 'walk everywhere'
-    : 'get around by ' + L.go.replace(/^(a|an) /, '');
-  const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('ride') ? 0 : ridePrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
-  return 'You ' + stay + ', ' + eat + ' and ' + go + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
+  const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
+  return 'You ' + stay + ' and ' + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
 }
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
@@ -4239,7 +4238,7 @@ function peopleFee(k, day){
      btn('OK', () => hideSheets(), { primary:true })]);
 }
 
-/* ---------- the day: meals, the room, getting around, interest and sponsors ---------- */
+/* ---------- the day: meals, the room, interest and sponsors ---------- */
 // interest is added to what you owe, not taken from your chips, but it still gets its own message
 function interestNote(day, amt, base, rate){
   if (S.dead) return pumpSheets(0);
@@ -4323,20 +4322,19 @@ function markerCollect(day){
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const stayAt = L => (L.on ? 'on ' : 'in ') + L.stay;   // in a discount room, on a friend's couch
 // what a rank actually charges, after its own perks
-// Comps: from Shark up the casino comps COMP of a rank's own room, meals and getting around (simulated with no sponsor:
+// Comps: from Shark up the casino comps COMP of a rank's own room and meals (simulated with no sponsor:
 // 65% of starts reach Super Whale, median 116 game days, as the game played with sponsors; full price gave 26%, 232 days).
 const compOf = (L, what) => L.cmp && L.cmp[what] != null ? L.cmp[what] : (L.comp || 0);
 const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
 const roomFull = L => L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
 const mealPrice = (L, i) => L.freeMeal === i ? 0 : compCut(L.meals[i], L, 'meals');
-const ridePrice = L => compCut(L.ride, L, 'ride');
-const dayCost = L => roomPrice(L) + ridePrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
-// Living below your rank: S.choice can set your room, meals or getting around to what a lower rank has, at that rank's
+const dayCost = L => roomPrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+// Living below your rank: S.choice can set your room or meals to what a lower rank has, at that rank's
 // full price (a lower rank's perks don't come with it), never to something free. Your rank doesn't change; your sponsor
 // pays back 75% of smaller bills, so on good days you keep about a quarter of the saving. Comped Super Whales can't choose.
-const CHOICE_FIELDS = { room:['stay', 'on', 'room'], meals:['eat', 'meals'], ride:['go', 'ride'] };
-function livingBelow(){ return ['room', 'meals', 'ride'].filter(w => chosenRank(w) < rankNo() && !covered(w)); }   // cheaper than your rank, and not covered by something you own or rent
+const CHOICE_FIELDS = { room:['stay', 'on', 'room'], meals:['eat', 'meals'] };
+function livingBelow(){ return ['room', 'meals'].filter(w => chosenRank(w) < rankNo() && !covered(w)); }   // cheaper than your rank, and not covered by something you own or rent
 function chosenRank(what){ const r = rankNo(), c = (S.choice || {})[what]; return c != null && c < r && !LIFE[r].comped ? c : r; }
 function livingL(){
   const r = rankNo(), L = Object.assign({}, LIFE[r]);
@@ -4344,43 +4342,41 @@ function livingL(){
     const k = chosenRank(what); if (k === r) continue;
     for (const f of CHOICE_FIELDS[what]) L[f] = LIFE[k][f];
     if (what === 'room'){ delete L.roomComp; delete L.roomRate; } if (what === 'meals') delete L.freeMeal;
-    (L.cmp = L.cmp || {})[what] = LIFE[k].comp || 0;   // the casino comps a Shark's or Whale's room, meals and car, never a lower rank's
+    (L.cmp = L.cmp || {})[what] = LIFE[k].comp || 0;   // the casino comps a Shark's or Whale's room and meals, never a lower rank's
   }
   return L;
 }
 function choicesFor(what){   // [{k, text, price}] from the cheapest up to your rank's own, no free ones below your rank
   const r = rankNo(), out = [], seen = {};
   for (let k = r; k >= 0; k--){
-    const L = LIFE[k], text = what === 'room' ? L.stay : what === 'meals' ? L.eat : L.go;
-    const price = k === r ? dailyCost(what, LIFE[r]) : Math.round((what === 'room' ? L.room : what === 'meals' ? L.meals.reduce((a, b) => a + b, 0) : L.ride) * (1 - (L.comp || 0)));
+    const L = LIFE[k], text = what === 'room' ? L.stay : L.eat;
+    const price = k === r ? dailyCost(what, LIFE[r]) : Math.round((what === 'room' ? L.room : L.meals.reduce((a, b) => a + b, 0)) * (1 - (L.comp || 0)));
     if (seen[text] || (k < r && price <= 0)) continue;
     seen[text] = 1; out.push({ k, text, price, on: L.on });
   }
   return out.sort((a, b) => a.price - b.price);
 }
 const PERK_NOTE = ['', 'Your breakfast is comped from now on.', 'The casino gives you its room rate: half price.', 'Your room is comped from now on.'];
-// one bill: a meal, or the room and getting around at the end of the day
+// one bill: a meal, or the room at the end of the day
 function stayBill(i, day){
   if (!rules().stay || S.dead || S.round) return pumpSheets(0);
   guyOffer = false;
   const L = livingL(), room = i === 3, d = S.day || (S.day = { ok:0, all:0, bills:0 });
   if (livingBelow().length) d.below = 1;   // the sponsor only pays on days you live at your rank
-  const title = room ? 'End of day ' + day + ': room and getting around' : cap1(MEAL_NAMES[i]);
+  const title = room ? 'End of day ' + day + ': your room' : cap1(MEAL_NAMES[i]);
   const art = room ? '🛏️' : MEAL_ART[i];
   if (L.comped){
-    const worth = room ? L.room + L.ride : L.meals[i];
+    const worth = room ? L.room : L.meals[i];
     d.comped = cents((d.comped || 0) + worth);
-    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: room ? 'the penthouse and your car' : MEAL_NAMES[i], amt: worth, whale: 1 });
+    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: room ? 'the penthouse' : MEAL_NAMES[i], amt: worth, whale: 1 });
     touch(); saveLocal(); saveCloudState();
-    fenceSheet(title, art, (room ? 'The penthouse and your private car and driver' : cap1(MEAL_NAMES[i]) + ', anywhere you like') + ': <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet(title, art, (room ? 'The penthouse' : cap1(MEAL_NAMES[i]) + ', anywhere you like') + ': <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
     parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
       : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : roomPrice(L), covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - roomPrice(L)]);
-    // getting around is always listed, even when it costs nothing (walking), so the room and the ride both show each day
-    parts.push([(L.ride > 0 || covered('ride') ? 'Getting around by ' + L.go.replace(/^(a|an) /, '') : 'Getting around on foot'), covered('ride') ? L.ride : ridePrice(L), covered('ride') ? coverName('ride') : '', '', covered('ride') ? 0 : L.ride - ridePrice(L)]);
   } else parts.push(L.freeMeal === i && !covered('meals') ? [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, L.meals[i], '', 'the players’ club'] : [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, covered('meals') ? L.meals[i] : mealPrice(L, i), covered('meals') ? coverName('meals') : '', '', covered('meals') ? 0 : L.meals[i] - mealPrice(L, i)]);
   const due = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[1]), 0);
   const compd = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[4] || 0), 0);
@@ -4475,14 +4471,14 @@ function creditPerk(o){
   const big = LUX_BIG.includes(o.id), lux = big || LUX_RENT.includes(o.id);
   if (!lux) return '';
   const id = rankNo() >= 5 ? 'marker2' : 'marker', m = OFFERS.find(x => x.id === id);
-  const thing = { condorent:'A condo', carlease:'A luxury car', chefhire:'A personal chef', penthouse:'A penthouse', limo:'A limo of your own' }[o.id];
+  const thing = { condorent:'A condo', chefhire:'A personal chef', penthouse:'A penthouse' }[o.id];
   if (S.line && S.line.id === id) return luxuryKinds()[o.covers] ? '' : ['The casino will raise your credit.'];
   if (S.line && S.line.limit >= m.limit) return '';
   return [thing + ' tells the casino you’re a big player, so it may offer you more credit, with no interest.'];
 }
 function saveLines(o){
-  const L = life(), per = o.covers === 'room' ? roomPrice(L) : o.covers === 'ride' ? ridePrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
-  const what = o.covers === 'room' ? 'your room' : o.covers === 'ride' ? 'getting around' : 'your meals';
+  const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+  const what = o.covers === 'room' ? 'your room' : 'your meals';
   const out = prestigeLines(o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
@@ -4503,7 +4499,7 @@ const markerTerms = limit => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' cre
 const MARKER_DUE = 'What you borrow is due ' + MARKER_DAYS + ' days later (' + handNo(MARKER_DAYS * DAY) + ' hands), when the casino cashes it from your chips.';
 function creditLines(o){
   const out = isMarker(o.id)
-    ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo, a luxury car and a chef: ' + money(o.limit) + '.']
+    ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
@@ -4513,7 +4509,7 @@ function creditLines(o){
 // A rental skipped at its own rank comes back at higher ranks, re-priced for the rank you're at: it costs about two
 // thirds of what it covers there (a saving of a third), so a cheap low-rank rental is never a shortcut at the top.
 const RERENT_SHARE = 0.65;
-function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : what === 'ride' ? ridePrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0); }
+function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0); }
 const niceRound = v => v >= 10000 ? Math.round(v / 500) * 500 : v >= 1000 ? Math.round(v / 50) * 50 : Math.round(v / 10) * 10;
 function offerAtRank(o, r){
   if (!(o.kind === 'save' && o.anywhere && o.rank < r)) return o;
@@ -4556,9 +4552,9 @@ function creditWatch(){
   const n = luxCount(), was = S.luxN, had = S.luxSeen || [], now = luxuryHeld(), m = S.line;
   S.luxN = n; S.luxSeen = now;
   const ok = () => btn('OK', () => hideSheets(), { primary:true });
-  const allLine = n < 3 ? ' With a condo, a luxury car and a chef, it’s ' + tierTerms(m.limit, 3) + '.' : '';
+  const allLine = n < 2 ? ' With a condo and a chef, it’s ' + tierTerms(m.limit, 2) + '.' : '';
   if (was == null){   // a game from before this rule
-    if (n === 0) queueSheet(() => { guyOffer = false; fenceSheet('The casino noticed', '📜', 'The casino gives its best credit to players who live the part, and you have no luxuries.' + bullets(['Your marker is ' + tierTerms(m.limit, 0) + '.', 'Rent or buy luxuries (a condo, a luxury car or a chef) and the casino raises it.']), [ok()]); });
+    if (n === 0) queueSheet(() => { guyOffer = false; fenceSheet('The casino noticed', '📜', 'The casino gives its best credit to players who live the part, and you have no luxuries.' + bullets(['Your marker is ' + tierTerms(m.limit, 0) + '.', 'Rent or buy luxuries (a condo or a chef) and the casino raises it.']), [ok()]); });
     return;
   }
   if (n < was){
@@ -4566,7 +4562,7 @@ function creditWatch(){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'linecut', what: m.name });
     queueSheet(() => { guyOffer = false; fenceSheet('The casino noticed', '📜', (gone.length ? 'Your ' + esc(andList(gone.map(x => x.replace(/^(a|an|your) /, '')))) + (gone.length > 1 ? ' are' : ' is') + ' gone. ' : '') + 'To the casino, that looks like you’re running out of money.' + bullets([
       'Your marker drops to ' + money(cardLimit()) + '.' + (S.card >= cardLimit() ? ' You owe more than that, so no new borrowing until you pay it down.' : ''),
-      'Rent or buy luxuries again (a condo, a luxury car or a chef) and the casino raises it.']), [ok()]); });
+      'Rent or buy luxuries again (a condo or a chef) and the casino raises it.']), [ok()]); });
     // a luxury rental that just ran out: offer it again right away
     const r = rankNo(), o = LUX_RENT.map(id => OFFERS.find(x => x.id === id)).find(x => S.deals[x.id] != null && !dealOn(x.id) && !(S.renewSeen || {})[x.id + S.deals[x.id]]);
     if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (oo.price <= S.bankroll && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
@@ -4663,7 +4659,7 @@ function sellRankLine(paid){
 }
 function fenceSellOffer(x){
   x.offer = Math.max(1, Math.floor(x.paid / 2));
-  const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : o.covers === 'ride' ? 'getting around' : 'your meals') + ' again, unless something else covers it.' : '';
+  const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', x.art,
     'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid) + loses + sellCreditLine(x),
@@ -4735,7 +4731,7 @@ function renderStory(){
     t.innerHTML = '<span class="sr">' + LEVELS[r].name + ', average bet: </span><span class="bet">' + money(LIFE[r].level) + '</span>'
       + (r === i ? '<span class="mk">◆ You are here</span>' : r < i ? '<span class="mk">✓ Reached</span>' : '');
     const life = document.createElement('div'); life.className = 'life'; let taps = 0;
-    for (const [k, w, [art, nm]] of [['Stay', 'room'], ['Eat', 'meals'], ['Get around', 'ride']].map(([k, w], j) => [k, w, LIFE_ART[r][j]])){
+    for (const [k, w, [art, nm]] of [['Stay', 'room'], ['Eat', 'meals']].map(([k, w], j) => [k, w, LIFE_ART[r][j]])){
       // on your own rung, a picture you can live cheaper than opens the choices (they used to be on the Expenses screen)
       const tap = r === i && !LIFE[i].comped && !covered(w) && choicesFor(w).length > 1;
       const c = document.createElement(tap ? 'button' : 'span'); if (tap){ c.type = 'button'; c.addEventListener('click', () => openChoice(w, () => openStuff())); taps++; }
