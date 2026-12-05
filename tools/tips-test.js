@@ -35,7 +35,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     S.cash = [{ t:1, s:S.session, a:-60, b:0, k:'buy', item:'a set of scented candles' }];
     const p0 = __bj.prestige(); __bj.migrate();
     return { p0, p1: __bj.prestige(), stash: __bj.stashList().map(x => x.item), cash: __bj.cashList().map(c => c.item), tipped: S.tipped }; });
-  check('oldSave', old.p0 === old.p1 && old.stash.join('|') === 'a gold watch' && old.cash[0] === 'a big tip for the server' && old.tipped.buspass && old.tipped.carrental, old);
+  check('oldSave', old.p0 === old.p1 && old.stash.join('|') === 'a gold-tone TAG Heuer watch' && old.cash[0] === 'a big tip for the server' && old.tipped.buspass && old.tipped.carrental, old);
   check('noCandlesLeft', !/scented candles|espresso machine/i.test(src.split('\n').filter(l => !/TIP_WAS|TRANSPORT_NAMES|\/\/|tips? since|then scented|then an espresso/.test(l)).join('\n')), '');
   await b.close(); fs.unlinkSync(dir + '/tip-page.html');
   console.log(JSON.stringify({ ...out, errors, fails }, null, 1)); process.exit(fails.length || errors.length ? 1 : 0);

@@ -12,7 +12,8 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/cs-page.html'); await p.waitForTimeout(1000); await p.click('#bankStart'); await p.waitForTimeout(300);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.playPres = 70000; S.bankroll = 2800;
-    S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 12000; S.shark = 3000; S.sharkNext = __bj.handsThisGame() + 3; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
+    S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 12000; S.shark = 3000; S.sharkNext = __bj.handsThisGame() + 3; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
+    S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.mDue = null; __bj.render(); __bj.hideSheets(); });   // keep the gold card: since 2026-12-05 reaching Shark gives the casino's marker
   const rows = id => p.$$eval('#' + id + ' .er', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
   const vis = id => p.isVisible('#' + id);
   await p.click('#openCredit'); await p.waitForTimeout(300);

@@ -53,19 +53,19 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtOffer', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtOffer', /^Ray-Ban Wayfarers \| From the Ray-Ban store at the Forum Shops at Caesars\. \/ Price: \$191\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
-  check('shirtCountsLater', s3.prestige === 151 &&   // the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $150 shirt counts in full
-    s3.stash.includes('a pair of designer sunglasses'), s3);
+  check('shirtCountsLater', s3.prestige === 192 &&   // the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $191 sunglasses count in full
+    s3.stash.includes('a pair of Ray-Ban Wayfarers'), s3);
   await p.click('#openCredit'); await p.waitForTimeout(200); await p.click('#cardPayTab'); await p.fill('#cardPayIn', '1050'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(500); await closeAll();
   check('books', await books(), await books());   // start + hands + borrowing, paying back and buying (before the test sets any amounts by hand)
-  check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 151, await p.evaluate(() => __bj.prestige()));
+  check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 192, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 7% to 30% closer to Minnow, where you can get \$100 in free chips and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtBenefit', /^Ray-Ban Wayfarers \| From the Ray-Ban store at the Forum Shops at Caesars\. \/ Price: \$191\. \/ • Impresses the casino: gets you 9% to 38% closer to Minnow, where you can get \$100 in free chips and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
-    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 15% of the way to Minnow' && rb.n === '15%' && /15%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
+    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 19% of the way to Minnow' && rb.n === '19%' && /19%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
   // 4) a deal: the weekly meal deal makes meals free for a week
   await p.evaluate(() => { __bj.S.bankroll = 2000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'mealdeal')); }); await p.waitForTimeout(200);

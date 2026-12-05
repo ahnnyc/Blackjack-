@@ -24,31 +24,31 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   // Shark: rent a condo, which counts nothing toward rank
   await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
   const pres0 = await p.evaluate(() => __bj.prestige());
-  check('condoRent', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
-  check('rentButton', (await p.textContent('#fenceBtns button:last-child')) === 'Rent for $3,750', await p.textContent('#fenceBtns button:last-child'));
+  check('condoRent', /^Rent a Veer Towers condo for a month \| From Veer Towers at CityCenter\. \/ Price: \$3,100 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,100, saving \$2,900\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
+  check('rentButton', (await p.textContent('#fenceBtns button:last-child')) === 'Rent for $3,100', await p.textContent('#fenceBtns button:last-child'));
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('rentSaid', /^You rented a condo for 30 days\. \+\d+% toward Whale, out of a possible \d+%( to \d+%)?\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+  check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+\d+% toward Whale, out of a possible \d+%( to \d+%)?\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
   check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 6750,   // at least 3% of Shark's $225,000 (2026-12-04)
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
-  check('chefHire', /^Hire a personal chef for a month \| From the casino’s [^/.]+\. \/ Price: \$9,000 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $9,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
-  check('carLease', /^A closet of designer clothes \| From the casino’s boutique\. \/ Price: \$18,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $18,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('chefHire', /^Hire a personal chef for a month \| From Mahler Private Staffing\. \/ Price: \$10,833 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('carLease', /^A closet of Gucci clothes \| From the Gucci boutique at Bellagio\. \/ Price: \$18,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $18,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
   await p.evaluate(() => { __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
-  check('condoStillCovers', /You rent a condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
+  check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // Whale: buy a penthouse at a real price, which counts toward rank
   await p.evaluate(() => { __bj.S.deals = {}; });   // the condo rental ended
   const pent = await offer('penthouse', 'offer-penthouse');
-  check('penthouseBuy', /^Buy a penthouse \| From the casino’s [^/.]+\. \/ Price: \$3,000,000\. \/ • Impresses the casino: gets you (at least )?\d+%( to \d+%)? closer to Super Whale(, and could make you one)?, where you can get the penthouse, comped[^/]*\/ • A penthouse tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Also: no more paying for your room \(\$375 a day now\)\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(pent || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $3,000,000', pent);
+  check('penthouseBuy', /^Buy a penthouse at Turnberry Place \| From Turnberry Place, just off the Strip\. \/ Price: \$3,700,000\. \/ • Impresses the casino: gets you (at least )?\d+%( to \d+%)? closer to Super Whale(, and could make you one)?, where you can get the penthouse, comped[^/]*\/ • A penthouse tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Also: no more paying for your room \(\$375 a day now\)\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(pent || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $3,700,000', pent);
   await p.evaluate(() => __bj.hideSheets());
-  check('limoBuy', /^A private screening room \| From the casino’s home store\. \/ Price: \$400,000\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Super Whale/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('limoBuy', /^A 16-seat screening room \| From Barco, who build them for Las Vegas mansions\. \/ Price: \$500,000\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Super Whale/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
   // a rental skipped at Shark comes back at Whale, re-priced for a Whale's villa (meals are no longer comped since 2026-12-05)
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.stash = []; });
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
   check('rentalsBackRepriced', back.includes('condorent:7300') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:19500') && !back.some(x => /^carrental/.test(x)), back);
   const cond = await p.evaluate(() => { const x = __bj.availableOffers().find(x => x.o.id === 'condorent'); __bj.fenceOffer(x.o); return 1; }); await p.waitForTimeout(300);
-  check('repricedOfferText', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$7,300 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$11,250 of bills for \$7,300, saving \$3,950\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('repricedOfferText', /^Rent a Veer Towers condo for a month \| From Veer Towers at CityCenter\. \/ Price: \$7,300 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$11,250 of bills for \$7,300, saving \$3,950\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // nothing to rent once everything is comped
   await p.evaluate(() => { __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });

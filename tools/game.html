@@ -1002,66 +1002,82 @@ const PEOPLE = {
 // and jewelry, kept under the same ids so old saves still hold them.
 // rank: raises your prestige; save: cuts a daily cost (homes and the chef for good,
 // deals for a set number of days); credit: a line of credit; people: eye candy or an entourage.
-// Everything offered is sold by the casino (Mike, 2026-11-28): its shops, kitchens, hotel, shows and cage. from: who sells it.
+// Real Las Vegas places and brands at real prices (Mike, 2026-12-05: "Do it for everything"); before that, everything was the
+// casino's own (2026-11-28). Only the cage's credit, the tips and the weekly room rate are still the casino's. from: who sells it.
 // Treats (kind 'treat') are used once: they don't raise your rank and can't be sold back (since 2026-12-03 they no longer help open tables).
 // Drawn pictures for things no emoji shows: 🚬 is a cigarette, not a cigar (Mike, 2026-11-28).
 const CIGAR_ART = { svg: '<svg viewBox="2 6 60 56" width="92" height="86" aria-hidden="true"><path d="M13 22c-4-5 2-8-1-13M18 19c-3-4 2-7 0-11" fill="none" stroke="#cfd4d6" stroke-width="2.2" stroke-linecap="round" opacity=".75"/><g transform="rotate(-28 32 36)"><rect x="8" y="30" width="50" height="12" rx="6" fill="#8a5a2b" stroke="#4d2c10" stroke-width="1.5"/><path d="M20 31.5v9M30 31.5v9M48 31.5v9" stroke="#6e4520" stroke-width="1" opacity=".6"/><rect x="38" y="30" width="7" height="12" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><circle cx="41.5" cy="36" r="1.8" fill="#a8282c"/><rect x="5" y="30.5" width="8" height="11" rx="3" fill="#a9a9a9" stroke="#6f6f6f" stroke-width="1"/><ellipse cx="5.5" cy="36" rx="2" ry="4.6" fill="#e8662a"/></g></svg>' };
 const CIGARBOX_ART = { svg: '<svg viewBox="3 10 58 44" width="92" height="70" aria-hidden="true"><rect x="6" y="18" width="52" height="10" rx="2" fill="#4d2c10"/><g fill="#8a5a2b" stroke="#4d2c10" stroke-width="1"><rect x="9" y="14" width="10" height="12" rx="5"/><rect x="20" y="14" width="10" height="12" rx="5"/><rect x="31" y="14" width="10" height="12" rx="5"/><rect x="42" y="14" width="10" height="12" rx="5"/></g><g fill="#c9a347"><rect x="9" y="19" width="10" height="3"/><rect x="20" y="19" width="10" height="3"/><rect x="31" y="19" width="10" height="3"/><rect x="42" y="19" width="10" height="3"/></g><rect x="5" y="26" width="54" height="26" rx="3" fill="#7a4a20" stroke="#4d2c10" stroke-width="2"/><rect x="20" y="33" width="24" height="12" rx="2" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><path d="M5 31h54" stroke="#4d2c10" stroke-width="1.5"/></svg>' };
 const OFFERS = [
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
-  { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of designer sunglasses', title:'Designer sunglasses', from:'the casino’s boutique', price:150 },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
+  { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191 },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
   { id:'storecard', rank:0, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },
-  { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a ticket to the comedy club', from:'the casino’s comedy club', price:40 },
-  { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a cigar', from:'the casino’s cigar lounge', price:25 },
+  { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a VIP table seat at the Laugh Factory', from:'the Horseshoe', price:73 },
+  { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a Davidoff Millennium cigar', from:'the Davidoff of Geneva cigar bar on the Strip', price:30 },
+  { id:'mob',       rank:0, kind:'treat',  art:'🕵️', name:'a ticket to the Mob Museum', from:'downtown Las Vegas', price:38 },
+  { id:'eiffel',    rank:0, kind:'treat',  art:'🗼', name:'a night ticket to the Eiffel Tower Viewing Deck', from:'Paris Las Vegas', price:35 },
   { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7 },
   { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60 },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
-  { id:'suit',      rank:1, kind:'rank',   art:'🪡', name:'a tailored suit', from:'the casino’s boutique', price:600 },
+  { id:'suit',      rank:1, kind:'rank',   art:'🪡', name:'a Suitsupply suit', title:'A Suitsupply suit', from:'Suitsupply at the Forum Shops at Caesars', price:599 },
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
-  { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to the magic show', from:'the casino’s theatre', price:90 },
-  { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night at the piano bar', from:'the casino’s piano bar', price:75 },
+  { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to Penn & Teller', from:'the Rio', price:128 },
+  { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night of dueling pianos at the Piano Bar', from:'Harrah’s', price:66 },
+  { id:'kings',     rank:1, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121 },
+  { id:'highroller', rank:1, kind:'treat',  art:'🎡', name:'a Happy Half Hour ride on the High Roller', from:'the LINQ', price:67 },
   { id:'dinerplan', rank:2, retired:true, kind:'save',   art:'🍽️', name:'a weekly diner meal plan', from:'the casino’s diner', price:250, covers:'meals', days:7 },
   { id:'apartment', rank:2, retired:true, kind:'save',   art:'🏢', name:'an apartment',               price:2500,    covers:'room', keep:true },
   { id:'usedcar',   rank:2, retired:true, kind:'rank',   art:'🛋️', name:'a leather armchair',         price:4000 },
-  { id:'watch',     rank:2, kind:'rank',   art:'⌚', name:'a gold watch', from:'the casino’s jeweller', price:2500 },
+  { id:'watch',     rank:2, kind:'rank',   art:'⌚', name:'a gold-tone TAG Heuer watch', title:'A gold-tone TAG Heuer', from:'the TAG Heuer boutique at the Forum Shops at Caesars', price:3200 },
   { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
-  { id:'musical',   rank:2, kind:'treat',  art:'🎭', name:'a ticket to the musical', from:'the casino’s theatre', price:180 },
-  { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a massage', from:'the casino’s spa', price:150 },
+  { id:'musical',   rank:2, kind:'treat',  art:'🎪', name:'a prime seat at O by Cirque du Soleil', from:'the Bellagio', price:269 },
+  { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a 50-minute aromatherapy massage at Qua Baths & Spa', from:'Caesars Palace', price:152 },
+  { id:'sphereoz',  rank:2, kind:'treat',  art:'🌈', name:'a ticket to The Wizard of Oz at Sphere', from:'the Sphere', price:198 },
+  { id:'absinthe',  rank:2, kind:'treat',  art:'🎭', name:'a ticket to Absinthe', from:'Caesars Palace', price:188 },
   { id:'carrental', rank:3, kind:'rank',   art:'💵', name:'a big tip for the dealer', title:'Tip the dealer big', tip:'the dealer', price:900 },   // was a rental car, then an espresso machine; a tip since 2026-12-04 (Mike)
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
   { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
-  { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a diamond ring', from:'the casino’s jeweller', price:8000 },
+  { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a Tiffany diamond ring', title:'A Tiffany diamond ring', from:'Tiffany & Co. at the Forum Shops at Caesars', price:8249 },
   { id:'gold',      rank:3, kind:'credit', art:'💳', name:'VIP casino credit', from:'the casino cage', limit:50000, rate:0.012, needs:'ring' },
-  { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of cigars', from:'the casino’s cigar lounge', price:400 },
-  { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a day at the spa', from:'the casino’s spa', price:600 },
-  { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a rented condo', title:'Rent a condo for a month', verb:'Rent', thing:'a condo', from:'the casino’s condo tower', price:3750, covers:'room', days:30, anywhere:true },
-  { id:'carlease',  rank:4, kind:'rank',   art:'👕', name:'a closet of designer clothes', title:'A closet of designer clothes', from:'the casino’s boutique', price:18000 },   // was a leased luxury car
-  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'the casino’s kitchens', price:9000, covers:'meals', days:30, anywhere:true },   // $9,000 since meals stopped being comped (2026-12-05): the same 40% saving as before
+  { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of twenty Davidoff Churchill robustos', from:'Davidoff of Geneva', price:544 },
+  { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a spa day package at Canyon Ranch', from:'the Venetian', price:355 },
+  { id:'shadowcreek', rank:3, kind:'treat',  art:'⛳', name:'a round of golf at Shadow Creek', from:'MGM Resorts', price:1250 },
+  { id:'robuchon',  rank:3, kind:'treat',  art:'🍽️', name:'the tasting menu at Joël Robuchon', from:'the MGM Grand', price:485 },
+  { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a condo at Veer Towers', title:'Rent a Veer Towers condo for a month', verb:'Rent', thing:'a Veer Towers condo', from:'Veer Towers at CityCenter', price:3100, covers:'room', days:30, anywhere:true },
+  { id:'carlease',  rank:4, kind:'rank',   art:'👕', name:'a closet of Gucci clothes', title:'A closet of Gucci clothes', from:'the Gucci boutique at Bellagio', price:18000 },   // was a leased luxury car
+  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'Mahler Private Staffing', price:10833, covers:'meals', days:30, anywhere:true },   // a real Las Vegas private chef's pay, $130,000 a year (2026-12-05)
   { id:'chef',      rank:4, retired:true, kind:'save',   art:'🧑‍🍳', name:'a personal chef',           price:15000,   covers:'meals', keep:true },
   { id:'luxcar',    rank:4, retired:true, kind:'rank',   art:'🛁', name:'a marble spa bath',          price:90000 },
   { id:'candy',     rank:4, kind:'people' },
   { id:'marker',    rank:4, kind:'credit', art:'📜', name:'a casino marker', from:'the casino cage', limit:100000, rate:0.009 },
-  { id:'evening',   rank:4, kind:'rank',   art:'✨', name:'custom eveningwear', title:'Custom eveningwear', from:'the casino’s boutique', price:15000 },
-  { id:'jacket',    rank:4, kind:'rank',   art:'🧥', name:'a designer leather jacket', from:'the casino’s boutique', price:20000 },
-  { id:'platwatch', rank:4, kind:'rank',   art:'⌚', name:'a platinum watch', from:'the casino’s jeweller', price:35000 },
-  { id:'wine',      rank:4, kind:'rank',   art:'🍷', name:'a vintage wine collection', from:'the casino’s wine cellar', price:50000 },
-  { id:'painting',  rank:4, kind:'rank',   art:'🖼️', name:'a painting from the art gallery', title:'A painting from the art gallery', from:'the casino’s art gallery', price:120000 },
-  { id:'bottle',    rank:4, kind:'treat',  art:'🍾', name:'bottle service', from:'the casino’s nightclub', price:2500 },
-  { id:'ringside',  rank:4, kind:'treat',  art:'🥊', name:'ringside seats at the fight', from:'the casino’s arena', price:5000 },
-  { id:'penthouse', rank:5, kind:'save',   art:'🌆', name:'a penthouse', title:'Buy a penthouse', from:'the casino’s condo tower', price:3000000, covers:'room', keep:true },
-  { id:'limo',      rank:5, kind:'rank',   art:'🎬', name:'a private screening room', title:'A private screening room', from:'the casino’s home store', price:400000 },   // was your own limo
+  { id:'evening',   rank:4, kind:'rank',   art:'✨', name:'a made-to-measure Brioni tuxedo', title:'A Brioni tuxedo, made to measure', from:'the Brioni boutique on the Wynn Esplanade', price:10000 },
+  { id:'jacket',    rank:4, kind:'rank',   art:'🧥', name:'a Loro Piana shearling jacket', title:'A Loro Piana shearling jacket', from:'the Loro Piana boutique at the Shops at Crystals', price:15340 },
+  { id:'platwatch', rank:4, kind:'rank',   art:'⌚', name:'a platinum Omega watch', title:'A platinum Omega', from:'the Omega boutique at Wynn', price:43900 },
+  { id:'wine',      rank:4, kind:'rank',   art:'🍷', name:'a bottle of 2020 Romanée-Conti', title:'A bottle of Romanée-Conti', from:'Wally’s Wine & Spirits at Resorts World', price:40000 },
+  { id:'painting',  rank:4, kind:'rank',   art:'🖼️', name:'a painting from Park West Gallery', title:'A painting from Park West Gallery', from:'Park West Gallery at the Forum Shops at Caesars', price:120000 },
+  { id:'bottle',    rank:4, kind:'treat',  art:'🍾', name:'a dance-floor bottle-service table at XS', from:'Wynn Las Vegas', price:3000 },
+  { id:'ringside',  rank:4, kind:'treat',  art:'🥊', name:'a floor seat at a UFC fight', from:'T-Mobile Arena', price:2778 },
+  { id:'cabin',     rank:4, kind:'treat',  art:'🥂', name:'a private High Roller cabin on New Year’s Eve', from:'the LINQ', price:6250 },
+  { id:'cabana',    rank:4, kind:'treat',  art:'🏖️', name:'a cabana at Encore Beach Club', from:'Encore', price:2000 },
+  { id:'penthouse', rank:5, kind:'save',   art:'🌆', name:'a penthouse at Turnberry Place', title:'Buy a penthouse at Turnberry Place', from:'Turnberry Place, just off the Strip', price:3700000, covers:'room', keep:true },
+  { id:'limo',      rank:5, kind:'rank',   art:'🎬', name:'a 16-seat private screening room', title:'A 16-seat screening room', from:'Barco, who build them for Las Vegas mansions', price:500000 },   // was your own limo
   { id:'crew',      rank:5, kind:'people' },
   { id:'marker2',   rank:5, kind:'credit', art:'📜', name:'a bigger casino marker', from:'the casino cage', limit:1000000, rate:0.009 },
-  { id:'sculpture', rank:5, kind:'rank',   art:'🗿', name:'a sculpture from the art gallery', title:'A sculpture from the art gallery', from:'the casino’s art gallery', price:1500000 },
-  { id:'headliner', rank:5, kind:'treat',  art:'🎶', name:'a VIP table at the headliner’s show', from:'the casino’s showroom', price:25000 },
-  { id:'locker',    rank:5, kind:'treat',  art:'🔐', name:'a year in a private cigar locker', from:'the casino’s cigar lounge', price:15000 },
+  { id:'sculpture', rank:5, kind:'rank',   art:'🗿', name:'a Picasso terracotta', title:'A Picasso terracotta', from:'Sotheby’s Picasso sale at Bellagio', price:2137500 },
+  { id:'headliner', rank:5, kind:'treat',  art:'🌐', name:'a private suite at a Sphere concert', from:'the Sphere', price:20000 },
+  { id:'locker',    rank:5, kind:'treat',  art:'🔐', name:'a year’s cigar locker at Eight Cigar Lounge', from:'Resorts World', price:5000 },
+  { id:'nobuvilla', rank:5, kind:'treat',  art:'🏯', name:'a night in the Nobu Villa', from:'Caesars Palace', price:35000 },
+  { id:'palacevilla', rank:5, kind:'treat',  art:'🏛️', name:'a night in a Caesars Palace villa', from:'Caesars Palace', price:25000 },
   { id:'jet',       rank:6, retired:true, kind:'rank',   art:'💎', name:'a flawless diamond',         price:5000000 },
-  { id:'piano',     rank:6, kind:'rank',   art:'🎹', name:'Liberace’s piano', from:'the casino’s auction', price:5000000 },
+  { id:'piano',     rank:6, kind:'rank',   art:'🎹', name:'Liberace’s piano', from:'the Liberace Foundation', price:5000000 },
   { id:'openmarker',rank:6, kind:'credit', art:'📜', name:'an open marker', from:'the casino cage', limit:1e12, rate:0.006 },
-  { id:'buyout',    rank:6, kind:'treat',  art:'🎟️', name:'the whole theatre for a night', from:'the casino’s theatre', price:250000 },
+  { id:'buyout',    rank:6, kind:'treat',  art:'🪩', name:'a private buyout of Omnia for one night', from:'Caesars Palace', price:250000 },
+  { id:'empathy',   rank:6, kind:'treat',  art:'💎', name:'a night in the Empathy Suite', from:'the Palms', price:100000 },
+  { id:'xsstage',   rank:6, kind:'treat',  art:'🎧', name:'the stage table at XS on a Saturday', from:'Wynn Las Vegas', price:60000 },
 ];
 // Luxury and the casino's credit: more luxuries, more credit. The casino's marker (Shark $100,000, Whale $1,000,000) is
-// offered once you have one luxury: a condo or a chef, rented or owned (a penthouse counts as a home). How much of it
-// you can use follows how many of the two you have (LUX_TIERS: one opens half, both all of it; a car was the third
+// given when you reach the rank (Mike, 2026-12-05: "The casino should give you credit from shark and up", then "Do it your
+// way"; before that it was offered once you had one luxury). How much of it you can use follows how many luxuries you have,
+// a condo or a chef, rented or owned, a penthouse counting as a home (LUX_TIERS: none opens a quarter, one half, both all of it; a car was the third
 // luxury until transport went, 2026-12-04, and the simulation below was run with three); lose
 // one and the casino cuts it back, get one and it raises it. Simulated with no sponsor and comped bills (300 players who
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
@@ -1305,6 +1321,7 @@ function migrate(){
   // transport went (Mike, 2026-12-04): things already owned take their new names and pictures, and the old
   // getting-around choice is dropped
   stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && TRANSPORT_GONE.includes(o.id)){ x.item = o.name; x.art = o.art; } });
+  stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && !o.retired && !isTip(o) && o.name && (o.kind === 'rank' || o.kind === 'save')) x.item = o.name; });   // real names (2026-12-05): what you own takes its new name
   cashList().forEach(c => { if (c.item && TRANSPORT_NAMES[c.item]) c.item = TRANSPORT_NAMES[c.item]; if (c.item && TIP_WAS[c.item]) c.item = TIP_WAS[c.item]; if (c.what === 'the penthouse and your car') c.what = 'the penthouse'; });
   if (!S.tipped) S.tipped = {};
   S.stash = stashList().filter(x => { const o = OFFERS.find(y => y.id === x.oid); if (!isTip(o)) return true; S.usedPaid = cents((S.usedPaid || 0) + (x.paid || 0)); if ((x.game || S.session) === S.session) S.tipped[o.id] = true; return false; });
@@ -2575,16 +2592,16 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["shirt", "Gift shop’s got designer shades — nice for the sun."], ["shirt", "The boutique sells sunglasses — worth a look."], ["storecard", "Players club card’s at the desk — free to ask."], ["comedy", "Comedy club’s cheap tonight — good for a laugh."], ["comedy", "Try the comedy club — forty bucks, decent show."], ["cigar", "Cigar lounge sells singles — nice for ten minutes."], ["cigar", "Have you tried one from our cigar lounge?"], ["cigar", "A cigar after a long night — lounge is that way."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
-  [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, just saying."], ["suit", "The boutique does tailored suits — worth a look."], ["suit", "A real suit for the tables — boutique’s that way."], ["card", "Casino credit comes with a suit, just so you know."], ["magic", "Magic show’s good — things vanish, then come back."], ["magic", "Try the magic show — good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight — good place to unwind."], ["pianobar", "Have you tried the piano bar, easy listening?"], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
-  [["watch", "The jeweller has gold watches — worth a look."], ["watch", "A gold watch says you’ve arrived — jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch, just saying."], ["musical", "The musical’s getting raves — good night out."], ["massage", "The spa does massages — long nights add up."], ["massage", "Try a massage at the spa — good way to relax."], ["", "Our gift shop is lovely — grab something for home."], ["", "Have you walked the shops, where something wants you?"]],
-  [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "The jeweller has diamond rings — a Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "The cigar lounge sells boxes — fitting for your rank."], ["cigarbox", "Try our cigar lounge, and buy the box this time."], ["spaday", "A full spa day — you’ve earned it, almost."], ["spaday", "The spa does whole days — go recharge, then come back."], ["", "Our shops have plenty for a Swordfish."]],
-  [["condorent", "The condo tower rents by the month — very Shark."], ["carlease", "The boutique has a closet of designer clothes you’d look good in."], ["chefhire", "Our kitchens can arrange you a personal chef."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear — made for nights like this."], ["jacket", "The boutique just got designer leather jackets — very you."], ["platwatch", "Platinum watches at the jeweller — gold is for Barracudas."], ["wine", "The wine cellar has vintage sets made for a Shark."], ["painting", "The art gallery has new paintings your walls deserve."], ["bottle", "Bottle service at the nightclub tonight — you’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen an unforgettable fight from ringside?"], ["", "Our boutique holds pieces for players like you."]],
-  [["penthouse", "The condo tower has a penthouse for sale — just your size."], ["limo", "A private screening room would suit you — the home store has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show — I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker — with your name in brass."], ["locker", "Our cigar lounge has your own locker waiting."], ["", "Every shop in the casino would stay open late for you."]],
-  [["piano", "Liberace’s piano is up for auction — it wants you!"], ["piano", "Liberace’s piano deserves a Super Whale — only you."], ["buyout", "Take the whole theatre for a night — why share?"], ["buyout", "The theatre is yours for a night — just say the word."], ["openmarker", "An open marker, no limit — the cage awaits your signature."], ["", "Name anything in our shops — it’s practically yours."]],
+  [["shirt", "Ray-Ban at the Forum Shops — nice for the sun."], ["shirt", "Wayfarers never go out of style — Forum Shops, boss."], ["storecard", "Players club card’s at the desk — free to ask."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, just saying."], ["suit", "Suitsupply at the Forum Shops — sharp suits, fair prices."], ["suit", "A real suit for the tables — try Suitsupply."], ["card", "Casino credit comes with a suit, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
+  [["watch", "TAG Heuer at the Forum Shops — worth a look."], ["watch", "A gold-tone TAG says you’ve arrived."], ["card2", "More casino credit comes with a gold watch, just saying."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — grab something for home."], ["", "Have you walked the shops, where something wants you?"]],
+  [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — a Swordfish should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for a Swordfish."]],
+  [["condorent", "Veer Towers rents by the month — very Shark."], ["carlease", "Gucci at Bellagio has a closet you’d look good in."], ["chefhire", "Mahler Staffing can find you a personal chef."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "A Brioni tuxedo — made for nights like this."], ["jacket", "Loro Piana at Crystals just got shearling jackets — very you."], ["platwatch", "A platinum Omega at Wynn — gold is for Barracudas."], ["wine", "Wally’s has a Romanée-Conti made for a Shark."], ["painting", "Park West Gallery has paintings your walls deserve."], ["bottle", "A table at XS tonight — you’ve earned it."], ["ringside", "Floor seats for the UFC are still open, boss."], ["ringside", "Have you seen a fight from the floor at T-Mobile?"], ["cabin", "Your own High Roller cabin on New Year’s Eve — think about it."], ["cabana", "A cabana at Encore Beach Club — very Shark."], ["", "Our boutique holds pieces for players like you."]],
+  [["penthouse", "Turnberry Place has a penthouse for sale — just your size."], ["limo", "A private screening room would suit you — Barco builds them."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "A Picasso terracotta — worthy of your villa."], ["headliner", "A suite at the Sphere — I’ll call ahead."], ["headliner", "The band sounds better from your own Sphere suite."], ["locker", "A cigar locker at Eight — with your name in brass."], ["locker", "Eight at Resorts World has your own locker waiting."], ["nobuvilla", "The Nobu Villa has a night free — just your size."], ["palacevilla", "A Caesars villa for the night — you’ve earned the columns."], ["", "Every shop in the casino would stay open late for you."]],
+  [["piano", "Liberace’s piano — for a Super Whale, they might part with it!"], ["piano", "Liberace’s piano deserves a Super Whale — only you."], ["buyout", "Take all of Omnia for a night — why share?"], ["buyout", "Omnia is yours for a night — just say the word."], ["empathy", "The Empathy Suite at the Palms — Damien Hirst designed it."], ["xsstage", "The stage table at XS on Saturday — the DJ will wave."], ["openmarker", "An open marker, no limit — the cage awaits your signature."], ["", "Name anything in our shops — it’s practically yours."]],
 ];
 // what you wear, best first: the dealer notices the most expensive thing you own
-const DEALER_WEAR = [['platwatch','platinum watch'], ['jacket','leather jacket'], ['carlease','designer outfit'], ['evening','eveningwear'], ['ring','diamond ring'], ['watch','gold watch'], ['suit','suit'], ['shirt','pair of designer shades']];
+const DEALER_WEAR = [['platwatch','platinum Omega'], ['jacket','Loro Piana jacket'], ['carlease','Gucci outfit'], ['evening','Brioni tuxedo'], ['ring','Tiffany diamond'], ['watch','TAG Heuer'], ['suit','Suitsupply suit'], ['shirt','pair of Ray-Bans']];
 let dealerHide = 0;
 // How often the dealer talks (Mike, 2026-11-29: "a slider in the settings section for the amount of times the dealer
 // comments"): Off, Rarely, Sometimes (as it was), Often, Every hand. Remarks about the hand and small talk follow it;
@@ -3117,18 +3134,37 @@ function levelNote(i){
   const L = LIFE[i], nx = LEVELS[i + 1];
   return ' ' + lifeLine(i) + (nx ? ' Next rank: ' + nx.name + '.' : ' This is the top rank.');
 }
+// From Shark up the casino opens its credit as you reach each rank (see LUX_TIERS above): the Shark's marker, the
+// Whale's bigger one, the Super Whale's open marker. A game already past Shark gets it once, the next time it loads.
+const RANK_LINE = { 4:'marker', 5:'marker2', 6:'openmarker' };
+function giveRankLine(i){   // words for the sheet, or '' if nothing new
+  const id = RANK_LINE[Math.min(i, 6)], o = id && OFFERS.find(x => x.id === id);
+  if (!o || (S.line && S.line.limit >= o.limit)) return '';
+  const had = cardLimit();   // a marker given at a rank never lets you borrow less than the credit it replaces
+  S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
+  if (had > 0 && isMarker(o.id) && had > cardLimit()) S.line.floor = had;
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
+  markerClock();   // what you owe carries over onto the marker: its clock starts now
+  S.luxN = luxCount(); S.luxSeen = luxuryHeld();
+  return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due ' + MARKER_DAYS + ' days after you borrow.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
+    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due ' + MARKER_DAYS + ' days after you borrow.';
+}
 function checkLevel(){
   const i = levelOf(prestige());
   if (S.level == null){ S.level = i; return; }
-  if (i === S.level) return;
+  if (i === S.level){
+    if (!S.lineChecked){ S.lineChecked = 1; const t = giveRankLine(Math.max(i, S.gifted || 0)); if (t){ touch(); saveLocal(); queueSheet(() => { guyOffer = false; fenceSheet('New credit', '📜', t, [okBtn()]); }); } }
+    return;
+  }
   const up = i > S.level; S.level = i;
   let gift = 0; if (up) for (let r = (S.gifted || 0) + 1; r <= i; r++) gift += LIFE[r].gift || 0;
   if (up && i > (S.gifted || 0)) S.gifted = i;
   if (gift){ const before = moneyMove(gift, 'gift', { what: LEVELS[i].name }); showMove(before, $('levelBtn'), $('bankAmt')); }
+  const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 1;
   touch(); saveLocal();
   queueSheet(() => { guyOffer = false; fenceSheet(up ? 'New rank' : 'Rank down', { rank: i },
     ['You are now a <b>' + LEVELS[i].name + '</b>.' + (!up && debtCost() > 0 ? ' What you owe is holding you back. Pay it back to climb again.' : ''),
-     ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '')).trim(),
+     ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
 }
 function render(){
@@ -3570,7 +3606,7 @@ function inPlay(){ return S.round && R ? cents(R.hands.reduce((a, h) => a + h.be
 const handsThisGame = () => history.reduce((a, r) => a + (r.s === S.session ? 1 : 0), 0);
 // Credit comes only from a line offered to you; prestige still loosens the juice man.
 const lineName = () => S.line ? S.line.name.replace(/^(a|an) /, 'your ') : 'credit';
-const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.floor(S.line.limit * LUX_TIERS[luxCount()].share) : S.line.limit) : 0;   // a marker follows your luxuries
+const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.max(S.line.floor || 0, Math.floor(S.line.limit * LUX_TIERS[luxCount()].share)) : S.line.limit) : 0;   // a marker follows your luxuries, never below what you could borrow before it (floor)
 const cardRate = () => S.line && !onMarker() ? S.line.rate : 0;   // the casino's marker charges no interest
 const lineFee = a => onMarker() ? 0 : cashFee(a);   // nor a cash fee
 const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);

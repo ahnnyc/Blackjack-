@@ -31,12 +31,12 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('cigarCounts30', (await p.evaluate(() => __bj.prestige())) === cig + 30, [cig, await p.evaluate(() => __bj.prestige())]);
-  // sunglasses cost $150, already over 3%: no bonus. A suit at Shark costs $600: counts 3% of Shark's gap, and selling takes it all away
+  // sunglasses cost $191, already over 3%: no bonus. A suit at Shark costs $599: counts 3% of Shark's gap, and selling takes it all away
   const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ p: __bj.prestige(), x: __bj.stashList()[0] }));
-  check('suitBonus', after.p === sold + 6750 && after.x.paid === 600 && after.x.bonus === 6150, after);
+  check('suitBonus', after.p === sold + 6750 && after.x.paid === 599 && after.x.bonus === 6151, after);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('sellTakesBonus', (await p.evaluate(() => __bj.prestige())) === sold, await p.evaluate(() => __bj.prestige()));
