@@ -1,0 +1,65 @@
+// What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
+// buying rolls a value in that range, the message reveals it ("+7% toward Minnow, out of a possible 3% to 12%"), a low roll
+// gives half, a high one double, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
+// exactly what it gave, and eye candy rolls too. Usage: node tools/rank-range-test.js
+const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres };\n";
+fs.writeFileSync(dir + '/rr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
+  p.on('pageerror', e => errors.push(String(e)));
+  await p.goto('file://' + dir + '/rr-page.html'); await p.waitForTimeout(1500);
+  await p.click('#bankStart'); await p.waitForTimeout(400);
+  const reset = (pres, luck) => p.evaluate(([pres, luck]) => { const S = __bj.S; S.settings.rules.motion = false; S.settings.rules.host = true; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 1e7;
+    S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = pres; S.level = 0; S.gifted = 0; __bj.RANK_LUCK.roll = () => luck; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, [pres, luck]);
+  // the dice: half at 0, the old amount at 2/3, double at 1; averages the old amount
+  const dice = await p.evaluate(() => { const rr = { base: 1000, lo: 500, hi: 2000 }; const at = u => { __bj.RANK_LUCK.roll = () => u; return __bj.rollRank(rr); };
+    const ends = [at(0), at(2 / 3), at(1)]; let sum = 0, n = 200000; for (let i = 0; i < n; i++) sum += at(Math.random()); return { ends, mean: Math.round(sum / n) }; });
+  check('diceEnds', dice.ends.join() === '500,1000,2000', dice.ends);
+  check('diceAveragesOld', Math.abs(dice.mean - 1000) <= 10, dice.mean);
+  // sunglasses ($150) at the start of Guppy: worth $150 before, so $75 to $300 now: 7% to 30% of the $1,000 to Minnow
+  await reset(0, 0);
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
+  const offer = await p.innerText('#fenceText');
+  check('offerShowsRange', /gets you 7% to 30% closer to Minnow/.test(offer) && /You find out how much when you buy\./.test(offer), offer);
+  for (const [luck, pct] of [[0, 7], [1, 30]]){
+    await reset(0, luck);
+    await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
+    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ p: __bj.prestige(), msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '', x: __bj.stashList()[0] }));
+    check('reveal_' + luck, r.p === (luck ? 300 : 75), r);
+    const say = await p.evaluate(() => [...document.querySelectorAll('#msg, .msg, #status, #message')].map(e => e.innerText).join(' | ') || document.body.innerText.match(/You bought[^\n]*/)?.[0]);
+    const card = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.getElementById('reveal').innerText.replace(/\n+/g, ' / '));
+    check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 7% to 30%', card);
+    check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 7% to 30%\\.').test(say || ''), say);
+    // selling takes back exactly what it gave
+    await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
+    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+    check('sellTakesBack_' + luck, (await p.evaluate(() => __bj.prestige())) === 0, await p.evaluate(() => __bj.prestige()));   // back where it started (chips you hold don't count)
+  }
+  // the 3% minimum: a cigar ($25) at Guppy is worth $30 (3%); its range is 3% to 6%, never under 3%
+  await reset(0, 0);
+  check('floorHolds', (await p.evaluate(() => JSON.stringify(__bj.rankRange(25)))) === JSON.stringify({ base: 30, lo: 30, hi: 60 }), await p.evaluate(() => __bj.rankRange(25)));
+  // eye candy rolls too, and keeps its roll
+  await reset(25000, 1);
+  const before = await p.evaluate(() => __bj.prestige());
+  await p.evaluate(() => __bj.hostOffer('candy')); await p.waitForTimeout(200);
+  const ctext = await p.innerText('#fenceText');
+  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
+  const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
+  check('candyRolls', /% to \d+% closer|could make you one/.test(ctext) && got[0] - before === got[1] && got[1] > 0, [ctext, before, got]);
+  // every offer on sale, at the bottom of its rank, shows a range that starts at 3% or more
+  const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
+  for (const id of ids){
+    const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
+      o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
+    const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to (\d+)%)? closer/), top = t && /Makes you a|Impresses the casino\.(\n|$)/.test(t);
+    out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
+    if (!(m ? +m[1] >= 3 : top)) bad.push(id);
+  }
+  check('everyOfferRangeFrom3', bad.length === 0, bad);
+  out.errors = errors; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rr-page.html');
+  process.exit(fails.length || errors.length ? 1 : 0);
+})();

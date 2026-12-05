@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(id => { __bj.hideSheets(); document.getElementById('dealerSayT').textContent = ''; __bj.fenceOffer(__bj.offer(id)); }, id);
     await p.waitForTimeout(900);   // offers ignore taps for a moment after they appear
     await p.click('#fenceBtns button.primary');
-    await p.waitForTimeout(1800);
+    await p.waitForTimeout(4200);   // the dealer speaks after the rank reveal (about 3.5 seconds, 2026-12-05)
     await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
     await p.waitForTimeout(600);
     const said = await p.textContent('#dealerSayT');

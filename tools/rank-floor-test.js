@@ -4,7 +4,7 @@
 // checks eye candy too.
 // Usage: node tools/rank-floor-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 const src = fs.readFileSync(dir + '/game.html', 'utf8');
 fs.writeFileSync(dir + '/rf-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   src.replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
@@ -21,7 +21,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {};
       S.playPres = __bj.LEVELS[o.rank].at; __bj.hideSheets(); o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o);
       return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
-    const m = t && t.match(/gets you (\d+)% closer/), top = t && /Makes you a|Impresses the casino\.(\n|$)/.test(t);
+    const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to \d+%)? closer/), top = t && /Makes you a|Impresses the casino\.(\n|$)/.test(t);
     out['pct_' + id] = m ? +m[1] : top ? 'rank up / top' : t;
     if (!(m ? +m[1] >= 3 : top)) low.push(id);
   }
