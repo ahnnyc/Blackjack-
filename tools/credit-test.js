@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a rented condo\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(1,050 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a rented condo\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(525 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.card = 40000; __bj.creditWatch(); });
   check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
@@ -67,7 +67,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('oldSave', /^The casino noticed \| The casino gives its best credit to players who live the part, and you have no luxuries\./.test(old || ''), old);
   // the day's interest gets its own message
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S, H = __bj.history; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 10000; S.settings.rules.stay = false;
-    const last = H[H.length - 1] || { s: S.session, t: Date.now() }; while (H.filter(r => r.s === S.session).length < 150) H.push({ ...last, s: S.session, t: Date.now() }); S.staySeen = 149; __bj.stayAfterHand(); });
+    const last = H[H.length - 1] || { s: S.session, t: Date.now() }; while (H.filter(r => r.s === S.session).length < 75) H.push({ ...last, s: S.session, t: Date.now() }); S.staySeen = 74; __bj.stayAfterHand(); });
   await p.waitForTimeout(1200);
   const intr = (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   if (shots && intr) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/cr-9-interest.png' });

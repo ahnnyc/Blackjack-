@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const g = await rows('borrowH');
   check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && g[3] === 'You can borrow $133,190', g);
   const c = await rows('cardSum'), k = await rows('sharkSum');
-  check('cardBox', c[0] === 'You owe $12,000' && /^Interest Added to what you owe after hand 150, unless you pay it first\. \$480$/.test(c[1]) && /^You can borrow Your limit is \$50,000, with a 5% fee on what you borrow\. \$36,190$/.test(c[2]), c);
+  check('cardBox', c[0] === 'You owe $12,000' && /^Interest Added to what you owe after hand 75, unless you pay it first\. \$480$/.test(c[1]) && /^You can borrow Your limit is \$50,000, with a 5% fee on what you borrow\. \$36,190$/.test(c[2]), c);
   check('sharkBox', k[0] === 'You owe $3,000' && k[1] === 'His next interest payment In 3 hands. $600' && k[2] === 'You can borrow $97,000', k);
   check('foldsClosed', !(await vis('cardPayAct')) && !(await vis('cardBorAct')) && !(await vis('sharkPayAct')) && !(await vis('sharkBorAct'))
     && (await p.innerText('#cardPayTab')) === 'Pay back ›' && (await p.getAttribute('#cardPayTab', 'aria-expanded')) === 'false', await p.innerText('#cardPayTab'));

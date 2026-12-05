@@ -1,5 +1,5 @@
 // The casino's marker works like a real one (Mike, 2026-11-30): no interest and no fee; what you owe falls due 7 game
-// days (1,050 hands) after you first borrow; the day before, a reminder; on the day, the casino cashes it from your chips;
+// days (525 hands) after you first borrow; the day before, a reminder; on the day, the casino cashes it from your chips;
 // if your chips can't cover it, it bounces (credit stopped, one more day to pay); then the casino takes your chips and
 // your things at half what you paid, gives back anything over, and keeps the credit stopped until you owe nothing.
 // Borrowing and paying back go through the real Loans screen buttons; days pass through the game's own end-of-day code.
@@ -39,33 +39,33 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 1. the offer says no interest, no fee, and when it's due
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'openmarker'))); await p.waitForTimeout(900);
   const offer = await sheet(); await shot('0-offer');
-  check('offerTerms', /No-limit credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(1,050 hands\), when the casino cashes it from your chips\./.test(offer || '') && !/%/.test(offer || ''), offer);
+  check('offerTerms', /No-limit credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(525 hands\), when the casino cashes it from your chips\./.test(offer || '') && !/%/.test(offer || ''), offer);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement
   const b1 = await borrow(20000);
   check('noFeeButton', b1.label === 'Borrow $20,000', b1.label);
   check('borrowedNoFee', JSON.stringify(await st()).includes('"card":20000') && (await st()).due === 8, await st());
-  check('saysDue', /Due after hand 1,200\.$/.test(await p.evaluate(() => __bj.msg)), await p.evaluate(() => __bj.msg));
+  check('saysDue', /Due after hand 600\.$/.test(await p.evaluate(() => __bj.msg)), await p.evaluate(() => __bj.msg));
   const led1 = await ledger();
-  check('ledgerDue', led1.includes('Due after hand 1,200') && !led1.some(x => /Interest|fee/i.test(x)), led1);
+  check('ledgerDue', led1.includes('Due after hand 600') && !led1.some(x => /Interest|fee/i.test(x)), led1);
   await p.evaluate(() => { __bj.hideSheets(); }); await p.waitForTimeout(300);
   // borrowing more later the same game doesn't move the date
-  await p.evaluate(() => __bj.hideSheets()); await playTo(300);
+  await p.evaluate(() => __bj.hideSheets()); await playTo(150);
   await borrow(5000);
   check('moreSameDate', (await st()).due === 8 && (await st()).card === 25000, await st());
 
   // 3. no interest at the end of a day
-  const d3 = await playTo(450);
+  const d3 = await playTo(225);
   check('noInterest', (await st()).card === 25000 && !d3.some(s => /Interest/.test(s)), d3);
 
   // 4. the reminder the day before
-  const d7 = await playTo(1050);
-  check('reminder', d7.some(s => /^Your marker is due tomorrow \| You owe \$25,000 on your open marker\. It’s due at the end of tomorrow \(after hand 1,200\), when the casino cashes it from your chips\.$/.test(s)), d7);
+  const d7 = await playTo(525);
+  check('reminder', d7.some(s => /^Your marker is due tomorrow \| You owe \$25,000 on your open marker\. It’s due at the end of tomorrow \(after hand 600\), when the casino cashes it from your chips\.$/.test(s)), d7);
 
   // 5. due, with chips to cover it: cashed
   await p.evaluate(() => { __bj.S.bankroll = 50000; });
-  const d8 = await playTo(1200);
+  const d8 = await playTo(600);
   check('cashed', d8.some(s => /^End of day 8 \| Your marker came due\. The casino cashed it: \$25,000 taken from your chips\. You owe nothing on it now\.$/.test(s)), d8);
   check('cashedState', JSON.stringify(await st()) === JSON.stringify({ card: 0, chips: 25000, due: null, late: null, stop: false, stash: [] }), await st());
   const led2 = await ledger();
@@ -75,18 +75,18 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await borrow(40000);
   check('newClock', (await st()).due === 16, await st());
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; S.stash = [{ id:'a1', oid:'x', item:'a painting', art:'🖼️', paid:30000 }, { id:'a2', oid:'y', item:'a gold watch', art:'⌚', paid:10000 }, { id:'a3', oid:'z', item:'a hat', art:'🎩', paid:100 }]; });
-  const d16 = await playTo(2400);
-  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 2,550\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what you paid, to cover it\.$/.test(s)), d16);
+  const d16 = await playTo(1200);
+  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 1,275\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what you paid, to cover it\.$/.test(s)), d16);
   check('stopped', (await st()).stop && (await p.evaluate(() => __bj.cardLeft())) === 0, await st());
   const b2 = await borrow(1000);
   check('cantBorrowWhileStopped', b2.dis === true, b2);
   const led3 = await ledger();
-  check('ledgerBounced', led3.includes('Left to borrow Stopped') && led3.includes('Bounced. Pay it back after hand 2,550'), led3);
+  check('ledgerBounced', led3.includes('Left to borrow Stopped') && led3.includes('Bounced. Pay it back after hand 1,275'), led3);
   await payBack(1000);
   check('partPayStaysStopped', (await st()).card === 39000 && (await st()).stop, await st());
 
   // 7. a day later, still unpaid: the casino collects chips, then things, most valuable first
-  const d17 = await playTo(2550);
+  const d17 = await playTo(1275);
   check('collected', d17.some(s => /^End of day 17 \| You didn’t pay your marker, so the casino collected the \$39,000 you owed: \/ • Your chips: \$4,000\. \/ • Your things, at half what you paid: a painting, a gold watch and a hat \(\$20,050\)\. \/ • You still owe \$14,950\. Your credit stays stopped until you pay it all back\.$/.test(s)), d17);
   check('collectedState', JSON.stringify(await st()) === JSON.stringify({ card: 14950, chips: 0, due: 16, late: 17, stop: true, stash: [] }), await st());
   const led4 = await ledger();
@@ -102,7 +102,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
 
   // 8. collecting more than you owe: the extra comes back as chips
   await p.evaluate(() => { const S = __bj.S; S.card = 10000; S.mDue = 18; S.mStop = true; S.mLate = 19; S.bankroll = 0; S.stash = [{ id:'a4', oid:'x', item:'a painting', art:'🖼️', paid:30000 }]; });
-  const d19 = await playTo(2850);
+  const d19 = await playTo(1425);
   check('changeBack', d19.some(s => /It gave you back \$5,000, the amount over what you owed\. \/ • You owe nothing on it now, and your credit is open again\./.test(s)) && JSON.stringify(await st()) === JSON.stringify({ card: 0, chips: 5000, due: null, late: null, stop: false, stash: [] }), [d19, await st()]);
 
   // 9. a game saved before markers fell due: owing on a marker with no date gets one, counted from now
@@ -116,7 +116,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
 
   // 11. the reminder warns when your chips won't cover it
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'openmarker', name:'an open marker', limit:1e12, rate:0.006 }; S.card = 5000; S.bankroll = 300; S.mStop = false; S.mLate = null; S.mDue = 21; });
-  const d20 = await playTo(3000);
+  const d20 = await playTo(1500);
   check('reminderShort', d20.some(s => /^Your marker is due tomorrow \| .* \/ You have \$300 in chips\. If that can’t cover it, the marker bounces and your credit is stopped\.$/.test(s)), d20);
   out.errors = errs; out.fails = fails; delete out._last; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/mk-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);

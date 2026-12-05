@@ -418,6 +418,17 @@ body.still #banner.pop{animation:none}
 .btn.primary{background:var(--gold);color:#22180c;border-color:var(--gold)}
 .btn:disabled{opacity:.45;border-style:dashed;cursor:default}
 .btn.primary:disabled{background:transparent;color:var(--gold)}
+/* Insurance, even money and surrender look nothing like Hit and Stand (Mike, 2026-12-05: "color code the buttons so I don't
+   get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
+   and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
+.btn.offer{border-radius:26px;border-width:2px}
+.btn.ins{border-color:#8dbcf5;background:rgba(8,24,52,.72);color:#e3eeff}
+.btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
+.btn.ins.primary:disabled{background:transparent;color:#e3eeff}
+.btn.ins::before{content:'🛡\FE0F\00A0' / ''}
+.btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
+.btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
+@media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
 #chips{display:flex;justify-content:flex-start;align-items:center;gap:14px;height:52px}   /* grouped from the left, so no chip sits centred over a button (Mike, 2026-11-28) */
 .chip{
   width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
@@ -886,10 +897,12 @@ const pct = r => (Math.round(r * 1000) / 10) + '%';   // 3% or 3.5%
 const CASH_FEE = 0.05, CASH_FEE_MIN = 10;
 const cashFee = a => a > 0 ? Math.max(CASH_FEE_MIN, Math.round(a * CASH_FEE)) : 0;
 const maxCash = room => room >= CASH_FEE_MIN / CASH_FEE * (1 + CASH_FEE) ? Math.floor(room / (1 + CASH_FEE)) : Math.max(0, Math.floor(room - CASH_FEE_MIN));
-// The day: every DAY hands is a day (about an hour of play). Breakfast after hand 25, lunch after 75, dinner after 125;
+// The day: every DAY hands is a day (about half an hour of play). Breakfast after hand 12, lunch after 37, dinner after 62,
+// so a meal about every 10 minutes and the bills every half hour (Mike, 2026-12-05: "Meals should come up every ten minutes
+// of play or so. And bills every half hour", then "Let's try with realistic prices": prices stay as they were, a day just comes round twice as often);
 // the room is paid at the end of the day. What you pay follows your rank, not your table.
-const DAY = 150;
-const STAY_STOPS = [ { at:25, i:0 }, { at:75, i:1 }, { at:125, i:2 }, { at:0, i:3 } ];
+const DAY = 75;
+const STAY_STOPS = [ { at:12, i:0 }, { at:37, i:1 }, { at:62, i:2 }, { at:0, i:3 } ];
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪', '🍽️'];
 // Every meal is a named dish from where your rank eats, priced like the place (Mike, 2026-12-05: "be very specific
 // about each dish/meal. Make it interesting", "more than 20 dishes per rank, and they should represent the spend -
@@ -1140,7 +1153,7 @@ const RULES = [
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
 ];
@@ -3251,7 +3264,7 @@ function renderPrint(){
 
 function btn(label, onClick, opts = {}){
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'btn' + (opts.primary ? ' primary' : ''); b.textContent = label;
+  b.type = 'button'; b.className = 'btn' + (opts.primary ? ' primary' : '') + (opts.cls ? ' ' + opts.cls : ''); b.textContent = label;
   b.disabled = !!opts.disabled || busy; b.addEventListener('click', onClick);
   return b;
 }
@@ -3268,17 +3281,17 @@ function renderControls(){
     // top row: the extra moves, always the same buttons in the same places
     const top = row(btn('Double', () => action('double'), { disabled: !playing || !canDouble(h) }),
                     btn('Split', () => action('split'), { disabled: !playing || !canSplit(h) }));
-    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h) }));
+    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h), cls:'offer surr' }));
     a.append(top);
     // bottom row: the main choice, main button always on the right
     if (R.phase === 'insurance'){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
         text = 'You have blackjack and the dealer shows an ace. Take even money (' + signed(R.hands[0].bet) + ' for sure)?';
-        a.append(row(btn('No thanks', () => insuranceChoice('no')), btn('Even money', () => insuranceChoice('em'), { primary:true })));
+        a.append(row(btn('No thanks', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { primary:true, cls:'offer ins' })));
       } else {
         text = 'Dealer shows an ace. Insurance costs ' + money(cost) + ' and pays 2 to 1 if the dealer has blackjack.';
-        a.append(row(btn('No insurance', () => insuranceChoice('no')), btn('Insure ' + money(cost), () => insuranceChoice('take'), { primary:true, disabled: S.bankroll < cost })));
+        a.append(row(btn('No insurance', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
       }
     } else if (playing){
       const up = R.dealer[0].c;
