@@ -18,9 +18,9 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(id => { __bj.hideSheets(); document.getElementById('dealerSayT').textContent = ''; __bj.fenceOffer(__bj.offer(id)); }, id);
     await p.waitForTimeout(900);   // offers ignore taps for a moment after they appear
     await p.click('#fenceBtns button.primary');
-    await p.waitForTimeout(4200);   // the dealer speaks after the rank reveal (about 3.5 seconds, 2026-12-05)
-    await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
-    await p.waitForTimeout(600);
+    // the dealer speaks after the rank reveal (2026-12-05: it waits for the card to your stuff, counts up, then holds), so wait for the remark
+    for (let i = 0; i < 40 && !(await p.evaluate(() => !!document.getElementById('dealerSayT').textContent && !document.getElementById('dealerSay').hidden)); i++){
+      await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); }); await p.waitForTimeout(250); }
     const said = await p.textContent('#dealerSayT');
     out[id] = { said, right: await p.evaluate(([t, k]) => __bj.lines(k).flat().includes(t), [said, key]),
       shown: await p.evaluate(() => !document.getElementById('dealerSay').hidden) };
