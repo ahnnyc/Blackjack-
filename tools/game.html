@@ -469,6 +469,11 @@ body.still #banner.pop{animation:none}
 .glance .er:last-child{border-bottom:0}
 .lender{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .lender .gtitle{margin:0}
+/* Each lender is headed by name in big type, so the casino's credit and the juice man can't be mistaken for each other
+   (Mike, 2026-12-05: "It's not clear which is the casino credit and which is the juice man") */
+.lhead{margin:0;font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.15;color:var(--gold)}
+.lsub{margin:-6px 0 0;font-size:16px;color:var(--muted)}
+.lsub:empty{display:none}
 .lender .exp .er:last-child{border-bottom:0}
 .lender .act{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .lender .act .payopts{margin-bottom:0}
@@ -752,7 +757,8 @@ body.still .card.flip{animation:none}
     <div class="phead"><h2 id="cashH">Credit</h2><button class="topbtn" type="button" data-close>Done</button></div>
     <div class="exp glance" id="borrowH"></div>
     <section class="lender" id="cardBox" aria-labelledby="cardH">
-      <div class="gtitle" id="cardH">Credit</div>
+      <h3 class="lhead" id="cardH">Casino credit</h3>
+      <p class="lsub" id="cardSub"></p>
       <div class="exp" id="cardSum"></div>
       <p class="note" id="cardNote"></p>
       <div id="cardCtl">
@@ -774,9 +780,8 @@ body.still .card.flip{animation:none}
       <details class="stmt" id="cardStmt"><summary>Full statement</summary><div class="exp ledger" id="cardLedger"></div></details>
     </section>
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
-      <div class="gtitle" id="sharkH">Juice man</div>
+      <h3 class="lhead" id="sharkH">Juice man</h3>
       <div class="exp" id="sharkSum"></div>
-      <p class="note" id="sharkNote"></p>   <!-- his terms, read before you borrow (Mike, 2026-12-04) -->
       <div id="sharkCtl">
       <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
       <div class="act" id="sharkPayAct">
@@ -787,6 +792,7 @@ body.still .card.flip{animation:none}
       </div>
       <div class="act" id="sharkBorAct">
         <div class="acth">Borrow</div>
+        <p class="note" id="sharkNote"></p>   <!-- his terms, read before you borrow (Mike, 2026-12-04); inside Borrow so the box stays short (2026-12-05) -->
         <p class="note" id="sharkTap">Tap amounts to add them up.</p>
         <div class="seg" id="sharkPresets"></div>
         <div class="amt-in"><span>$</span><input id="sharkInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to borrow, juice man"><button class="clr" type="button" id="sharkClear">Clear</button></div>
@@ -3703,6 +3709,16 @@ function dueRows(){
 }
 // Pay back and Borrow sit behind a button each, one open at a time, so the screen stays short (2026-12-03)
 let credOpen = null;
+// What a Pay back or Borrow button opens is brought onto the screen (Mike, 2026-12-05: "it's hard to scroll down after
+// clicking an option to borrow or pay back"): the lender's whole box if it fits, else from its two buttons down.
+function credShow(w){
+  const pn = $('cashSheet').querySelector('.panel'), box = $(w + 'Box'), act = [$(w + 'PayAct'), $(w + 'BorAct')].find(a => !a.hidden);
+  if (!act) return;
+  const top = el => el.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop, pad = 12;
+  const boxTop = top(box), end = top(act) + act.offsetHeight + pad;
+  const to = end - boxTop + pad <= pn.clientHeight ? boxTop - pad : Math.min(top($(w + 'PayTab').parentNode) - pad, end - pn.clientHeight);
+  pn.scrollTo({ top: Math.max(0, to), behavior: reduced ? 'auto' : 'smooth' });
+}
 function credTabs(w, canPay, canBor){
   if (credOpen === w + 'Pay' && !canPay || credOpen === w + 'Bor' && !canBor) credOpen = null;
   [['Pay', canPay, 'Pay back'], ['Bor', canBor, 'Borrow']].forEach(([k, can, label]) => {
@@ -3722,7 +3738,7 @@ function cashierLabels(){
     [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), '']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
-  $('cardH').textContent = lname;
+  $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
@@ -5215,7 +5231,7 @@ $('bankStart').addEventListener('click', sitDown);
 $('levelPct').addEventListener('click', () => openStuff());   // the whole bar opens Your story, not only the rank's name
 $('deadStart').addEventListener('click', () => newGame(true));
 ['card', 'shark'].forEach(w => {
-  ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); }));
+  ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); credShow(w); }));
   [['Input', 'Clear'], ['PayIn', 'PayClear']].forEach(([i, c]) => {
     $(w + i).addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
     $(w + c).addEventListener('click', () => { $(w + i).value = 0; $('cashErr').hidden = true; cashierLabels(); });

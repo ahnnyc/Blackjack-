@@ -44,9 +44,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 1\.5% interest, and a 5% cash withdrawal fee\. \/ • Debt slows your climb to the next rank\.$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
-  check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Players club card'
+  check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#cardSub')) === 'Your players club card'
     && JSON.stringify(await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent))) === '["+$1,000","All $1,904"]',
-    { open: await p.isVisible('#cashSheet'), filled: await p.inputValue('#cardInput'), head: await p.textContent('#cardH'), presets: await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent)) });
+    { open: await p.isVisible('#cashSheet'), filled: await p.inputValue('#cardInput'), head: await p.textContent('#cardH'), sub: await p.textContent('#cardSub'), presets: await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent)) });
   check('feeOnButton', (await p.textContent('#cardBorrow')) === 'Borrow $1,904 (+$95 fee)', await p.textContent('#cardBorrow'));
   await p.fill('#cardInput', '1000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(500); await closeAll();
   const s2 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card }));
