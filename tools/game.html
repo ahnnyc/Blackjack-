@@ -928,6 +928,17 @@ const MENUS = {
     ['lobster thermidor in bed, delivered by a butler', 'a private dinner on the stage of an empty theater', 'a tasting menu from three famous chefs at once', 'a dinner for one at a table for forty', 'white truffles, Wagyu and a 1961 Bordeaux', 'a chef flown in from Paris for one night', 'a dinner served under the stars at a private villa', 'a ten-course feast on the casino’s top floor, closed for you'],
   ],
 };
+// How each meal is set (Mike, 2026-12-05: "Flavor the message with things like a lovely meal at, or a leisurely dinner at,
+// or a quick bite at"): a few openers per place and meal, [breakfast, lunch, dinner], one picked at random.
+const MEAL_MOOD = {
+  'the fast-food counter': [['A quick breakfast at', 'Breakfast on the go at', 'A grab-and-go breakfast at'], ['A quick bite at', 'A fast lunch at', 'Lunch on the run at'], ['A cheap dinner at', 'A late-night bite at', 'Dinner from the counter at']],
+  'the casino food court': [['A coffee and a bite at', 'An easy breakfast at', 'A quick breakfast at'], ['A quick lunch at', 'A bite between hands at', 'An easy lunch at'], ['A casual dinner at', 'A quick dinner at', 'An easy dinner at']],
+  'the casino’s diner': [['A hearty breakfast at', 'A big diner breakfast at', 'A slow breakfast at'], ['A filling lunch at', 'A comfort-food lunch at', 'A booth and a lunch at'], ['A comfort-food dinner at', 'A hearty dinner at', 'A late dinner at']],
+  'a café': [['A relaxed breakfast at', 'A lovely brunch at', 'A sunny breakfast at'], ['A pleasant lunch at', 'A lovely lunch at', 'A long lunch at'], ['A pleasant dinner at', 'A lovely meal at', 'A relaxed dinner at']],
+  'fine dining': [['An elegant breakfast at', 'A champagne brunch at', 'A lavish brunch at'], ['A long, lovely lunch at', 'An elegant lunch at', 'A white-tablecloth lunch at'], ['A leisurely dinner at', 'An elegant dinner at', 'A memorable dinner at']],
+  'the chef’s table': [['A private breakfast at', 'A breakfast to remember at', 'A slow, perfect breakfast at'], ['A chef’s-counter lunch at', 'An extraordinary lunch at', 'A lingering lunch at'], ['An unforgettable dinner at', 'A dazzling dinner at', 'A dinner of many courses at']],
+  'anywhere you like': [['A lavish breakfast at', 'A breakfast fit for royalty at', 'An extravagant brunch at'], ['An extravagant lunch at', 'A no-expense-spared lunch at', 'A lavish lunch at'], ['A once-in-a-lifetime dinner at', 'An opulent dinner at', 'A legendary dinner at']],
+};
 // Meals are always paid, at every rank (Mike, 2026-12-05: "otherwise he should pay. this includes whales rank"), unless
 // the casino comps one: for betting big (your average bet since your last meal at least MEAL_BIG times what your rank
 // usually bets) or, half the time, for being in debt (owing more than the chips you hold).
@@ -4675,10 +4686,11 @@ function stayBill(i, day){
 function mealBill(i, L, d, title, art){
   const n = S.mealN || 0, avg = n ? cents((S.mealW || 0) / n) : 0, need = MEAL_BIG * LIFE[rankNo()].level, price = L.meals[i];
   S.mealW = 0; S.mealN = 0;   // the next meal looks at the bets after this one
-  const [raw, place] = pickDish(L.eat, i), dish = esc(cap1(raw)), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
-  if (covered('meals')) return done(yourOwn('meals') ? dish + ', made by ' + esc(coverName('meals')) + ' from ' + esc(place) + '’s recipe: <b>free</b>.'
-    : dish + ' at ' + esc(place) + ', on ' + esc(coverName('meals')) + ': <b>free</b>.');
-  const where = dish + ' at ' + esc(place) + '.';
+  const [raw, place] = pickDish(L.eat, i), dish = esc(raw), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
+  if (covered('meals')) return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: <b>free</b>.'
+    : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': <b>free</b>.');
+  const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
+  const where = mood + ' ' + esc(place) + ': ' + dish + '.';
   const comp = why => {
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
     done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);

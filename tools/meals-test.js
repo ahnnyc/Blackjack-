@@ -57,7 +57,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // the chef cooks
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => Math.random(); });
   const chef = await bill(1000000, { bankroll: 50000, deals: { chefhire: 1e9 } }, 2, 'chef');
-  check('chefCooks', /^Dinner \| [A-Z][^|]+, made by your hired chef from [^|]+’s recipe: free\.$/.test(chef), chef);
+  check('chefCooks', /^Dinner \| Your hired chef made [^|]+, from [^|]+’s recipe: free\.$/.test(chef), chef);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ml-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();
