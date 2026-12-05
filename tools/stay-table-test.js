@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   const at = (table, chips, extra) => p.evaluate(([t, c, x]) => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
     S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.stay = false; S.fenceLast = 1e9;
     S.playPres = 1e8; S.openSeen = 4; S.table = t; S.settings.decks = [6, 4, 2, 1][t]; S.bankroll = c; S.bet = 0; S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null;
-    S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); }, [table, chips, extra]);
+    S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); S.line = null; S.card = 0; __bj.hideSheets(); __bj.render(); }, [table, chips, extra]);   // no credit: since 2026-12-05 a Super Whale is given the open marker, and this check is about the juice man
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(1000); };
   const table = () => p.evaluate(() => __bj.tableNo());
   const shoe = () => p.evaluate(() => ({ decks: __bj.S.shoeDecks, pos: __bj.S.pos, flag: !!__bj.S.moveShuffle, msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '' }));

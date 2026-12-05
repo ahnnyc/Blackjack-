@@ -3156,11 +3156,13 @@ const RANK_LINE = { 4:'marker', 5:'marker2', 6:'openmarker' };
 function giveRankLine(i){   // words for the sheet, or '' if nothing new
   const id = RANK_LINE[Math.min(i, 6)], o = id && OFFERS.find(x => x.id === id);
   if (!o || (S.line && S.line.limit >= o.limit)) return '';
+  const had = cardLimit();   // a marker given at a rank never lets you borrow less than the credit it replaces
   S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
+  if (had > 0 && isMarker(o.id) && had > cardLimit()) S.line.floor = had;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
-  return isMarker(o.id) ? 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due ' + MARKER_DAYS + ' days after you borrow.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
+  return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due ' + MARKER_DAYS + ' days after you borrow.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
     : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due ' + MARKER_DAYS + ' days after you borrow.';
 }
 function checkLevel(){
@@ -3620,7 +3622,7 @@ function inPlay(){ return S.round && R ? cents(R.hands.reduce((a, h) => a + h.be
 const handsThisGame = () => history.reduce((a, r) => a + (r.s === S.session ? 1 : 0), 0);
 // Credit comes only from a line offered to you; prestige still loosens the juice man.
 const lineName = () => S.line ? S.line.name.replace(/^(a|an) /, 'your ') : 'credit';
-const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.floor(S.line.limit * LUX_TIERS[luxCount()].share) : S.line.limit) : 0;   // a marker follows your luxuries
+const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.max(S.line.floor || 0, Math.floor(S.line.limit * LUX_TIERS[luxCount()].share)) : S.line.limit) : 0;   // a marker follows your luxuries, never below what you could borrow before it (floor)
 const cardRate = () => S.line && !onMarker() ? S.line.rate : 0;   // the casino's marker charges no interest
 const lineFee = a => onMarker() ? 0 : cashFee(a);   // nor a cash fee
 const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
