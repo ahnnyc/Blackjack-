@@ -22,12 +22,12 @@ const { chromium } = require('playwright');
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
   const after = await pg.evaluate(()=>({ p: __bj.prestige(), used: __bj.S.usedPaid, msg: document.getElementById('msg').textContent, pct: document.getElementById('rbN').textContent }));
-  check('treatRaisesRank', after.p === p0 + 40 && after.used === 40 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
+  check('treatRaisesRank', after.p === p0 + 73 && after.used === 73 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
   const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /closer to Minnow/.test(dealOffer), dealOffer);
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
-  check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 160, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
+  check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 193, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
   // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your rank even if you have debt"); debt costs half its size
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
   const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());

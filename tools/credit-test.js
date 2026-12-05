@@ -23,23 +23,23 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 2. the lease offer says what it does for credit
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'condorent'))); await p.waitForTimeout(900);
   const lease = await sheet(); await shot('1-lease');
-  check('leaseSaysCredit', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
+  check('leaseSaysCredit', /^Rent a Veer Towers condo for a month \| From Veer Towers at CityCenter\. \/ Price: \$3,100 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,100, saving \$2,900\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a rented condo\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(525 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a condo at Veer Towers\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(525 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.card = 40000; __bj.creditWatch(); });
   check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
   // 3. the lease runs out: the casino freezes the marker and says why, then offers the lease again
   await p.evaluate(() => { const S = __bj.S; S.deals.condorent = __bj.handsThisGame(); __bj.creditWatch(); }); await p.waitForTimeout(900);
   const cut = await sheet(); await shot('3-cut');
-  check('cutMessage', /^The casino noticed \| Your rented condo is gone\. To the casino, that looks like you’re running out of money\./.test(cut || '') && /Your marker drops to \$25,000\. You owe more than that, so no new borrowing until you pay it down\./.test(cut || '') && !/Interest|%/.test(cut || ''), cut);
+  check('cutMessage', /^The casino noticed \| Your condo at Veer Towers is gone\. To the casino, that looks like you’re running out of money\./.test(cut || '') && /Your marker drops to \$25,000\. You owe more than that, so no new borrowing until you pay it down\./.test(cut || '') && !/Interest|%/.test(cut || ''), cut);
   check('noLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '25000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(900);
   const again = await sheet(); await shot('4-renew');
-  check('renewOffered', /^Rent a condo for a month/.test(again || '') && /The casino will raise your credit\./.test(again || ''), again);
+  check('renewOffered', /^Rent a Veer Towers condo for a month/.test(again || '') && /The casino will raise your credit\./.test(again || ''), again);
   await p.evaluate(() => __bj.hideSheets());
   await p.evaluate(() => { __bj.openCashier('cardH'); document.getElementById('cardStmt').open = true; }); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
@@ -51,7 +51,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 4. lease again: the casino reopens it
   await p.evaluate(() => { const S = __bj.S; S.deals.condorent = __bj.handsThisGame() + 4500; __bj.creditWatch(); }); await p.waitForTimeout(900);
   const back = await sheet(); await shot('7-back');
-  check('reopened', /^Your credit went up \| The casino sees a rented condo\. Your marker is now \$50,000\. With a condo and a chef, it’s \$100,000\.$/.test(back || '') && (await p.evaluate(() => __bj.cardRate())) === 0, back);
+  check('reopened', /^Your credit went up \| The casino sees a condo at Veer Towers\. Your marker is now \$50,000\. With a condo and a chef, it’s \$100,000\.$/.test(back || '') && (await p.evaluate(() => __bj.cardRate())) === 0, back);
   await p.evaluate(() => __bj.hideSheets());
   // 5. a Whale with the bigger marker: selling the penthouse warns, then freezes it
   await p.evaluate(() => { const S = __bj.S; S.playPres = 300000; S.deals = {}; S.stash = [{ id:'l1', oid:'penthouse', item:'a penthouse', art:'🌆', paid:3000000 }]; S.line = { id:'marker2', name:'a bigger casino marker', limit:1000000, rate:0.03 }; S.card = 0; S.luxN = 1; S.luxSeen = ['a penthouse']; __bj.render(); __bj.hideSheets(); __bj.fenceSellOffer(S.stash[0]); }); await p.waitForTimeout(900);
