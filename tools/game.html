@@ -403,6 +403,17 @@ body.still #banner.pop{animation:none}
 .btn.primary{background:var(--gold);color:#22180c;border-color:var(--gold)}
 .btn:disabled{opacity:.45;border-style:dashed;cursor:default}
 .btn.primary:disabled{background:transparent;color:var(--gold)}
+/* Insurance, even money and surrender look nothing like Hit and Stand (Mike, 2026-12-05: "color code the buttons so I don't
+   get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
+   and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
+.btn.offer{border-radius:26px;border-width:2px}
+.btn.ins{border-color:#8dbcf5;background:rgba(8,24,52,.72);color:#e3eeff}
+.btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
+.btn.ins.primary:disabled{background:transparent;color:#e3eeff}
+.btn.ins::before{content:'🛡\FE0F\00A0' / ''}
+.btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
+.btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
+@media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
 #chips{display:flex;justify-content:flex-start;align-items:center;gap:14px;height:52px}   /* grouped from the left, so no chip sits centred over a button (Mike, 2026-11-28) */
 .chip{
   width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
@@ -3237,7 +3248,7 @@ function renderPrint(){
 
 function btn(label, onClick, opts = {}){
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'btn' + (opts.primary ? ' primary' : ''); b.textContent = label;
+  b.type = 'button'; b.className = 'btn' + (opts.primary ? ' primary' : '') + (opts.cls ? ' ' + opts.cls : ''); b.textContent = label;
   b.disabled = !!opts.disabled || busy; b.addEventListener('click', onClick);
   return b;
 }
@@ -3254,17 +3265,17 @@ function renderControls(){
     // top row: the extra moves, always the same buttons in the same places
     const top = row(btn('Double', () => action('double'), { disabled: !playing || !canDouble(h) }),
                     btn('Split', () => action('split'), { disabled: !playing || !canSplit(h) }));
-    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h) }));
+    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h), cls:'offer surr' }));
     a.append(top);
     // bottom row: the main choice, main button always on the right
     if (R.phase === 'insurance'){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
         text = 'You have blackjack and the dealer shows an ace. Take even money (' + signed(R.hands[0].bet) + ' for sure)?';
-        a.append(row(btn('No thanks', () => insuranceChoice('no')), btn('Even money', () => insuranceChoice('em'), { primary:true })));
+        a.append(row(btn('No thanks', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { primary:true, cls:'offer ins' })));
       } else {
         text = 'Dealer shows an ace. Insurance costs ' + money(cost) + ' and pays 2 to 1 if the dealer has blackjack.';
-        a.append(row(btn('No insurance', () => insuranceChoice('no')), btn('Insure ' + money(cost), () => insuranceChoice('take'), { primary:true, disabled: S.bankroll < cost })));
+        a.append(row(btn('No insurance', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
       }
     } else if (playing){
       const up = R.dealer[0].c;
