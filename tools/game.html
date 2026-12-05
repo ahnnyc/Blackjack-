@@ -935,8 +935,8 @@ const MEAL_BIG = 2, MEAL_DEBT_CHANCE = 0.5, MEAL_LUCK = { roll: () => Math.rando
 function pickDish(place, i){
   const list = (MENUS[place] || MENUS['the casino food court'])[i], last = (S.dishLast || (S.dishLast = {}))[i];
   let k = Math.floor(MEAL_LUCK.roll() * list.length) % list.length;
-  if (list[k] === last) k = (k + 1) % list.length;   // never the same dish twice in a row
-  S.dishLast[i] = list[k]; return list[k];
+  if (list[k][0] === last) k = (k + 1) % list.length;   // never the same dish twice in a row
+  S.dishLast[i] = list[k][0]; return list[k];   // [dish, restaurant]
 }
 // Each rank's life: where you stay and eat, its daily costs, who sponsors you, and the average bet the
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
@@ -4675,9 +4675,10 @@ function stayBill(i, day){
 function mealBill(i, L, d, title, art){
   const n = S.mealN || 0, avg = n ? cents((S.mealW || 0) / n) : 0, need = MEAL_BIG * LIFE[rankNo()].level, price = L.meals[i];
   S.mealW = 0; S.mealN = 0;   // the next meal looks at the bets after this one
-  const raw = pickDish(L.eat, i), dish = cap1(raw), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
-  if (covered('meals')) return done(dish + (yourOwn('meals') ? ', made by ' : ', on ') + esc(coverName('meals')) + ': <b>free</b>.');
-  const where = dish + (L.eat === 'anywhere you like' ? ', wherever you like.' : ', at ' + esc(L.eat) + '.');
+  const [raw, place] = pickDish(L.eat, i), dish = esc(cap1(raw)), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
+  if (covered('meals')) return done(yourOwn('meals') ? dish + ', made by ' + esc(coverName('meals')) + ' from ' + esc(place) + '’s recipe: <b>free</b>.'
+    : dish + ' at ' + esc(place) + ', on ' + esc(coverName('meals')) + ': <b>free</b>.');
+  const where = dish + ' at ' + esc(place) + '.';
   const comp = why => {
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
     done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
@@ -4685,7 +4686,7 @@ function mealBill(i, L, d, title, art){
   if (n && avg >= need) return comp('Your average bet since your last meal was ' + money(avg) + ', at least twice what a ' + LEVELS[rankNo()].name + ' usually bets, so the casino is buying.');
   if (debtLeft() > 0 && MEAL_LUCK.roll() < MEAL_DEBT_CHANCE) return comp('You owe more than you have, so the casino picked this one up. Rough night.');
   d.bills = cents((d.bills || 0) + price);
-  const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw });
+  const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw + ' at ' + place });
   render();
   flyChips($('bankAmt'), $('top'), price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);

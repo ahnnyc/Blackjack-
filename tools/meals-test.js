@@ -15,8 +15,8 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   await p.click('#bankStart'); await p.waitForTimeout(400);
   // every place a rank eats has a menu of more than 20 dishes, no repeats
-  const menus = await p.evaluate(() => __bj.LIFE.map(L => { const m = __bj.MENUS[L.eat]; return m ? [L.eat, m.flat().length, new Set(m.flat()).size, m.map(x => x.length).join('/')] : [L.eat, 0]; }));
-  check('menus', menus.every(m => m[1] > 20 && m[1] === m[2]), menus);
+  const menus = await p.evaluate(() => __bj.LIFE.map(L => { const m = __bj.MENUS[L.eat]; if (!m) return [L.eat, 0]; const all = m.flat(); return [L.eat, all.length, new Set(all.map(x => x[0])).size, m.map(x => x.length).join('/'), all.every(x => Array.isArray(x) && x.length === 2 && x[0] && x[1])]; }));
+  check('menus', menus.every(m => m[1] === 24 && m[2] === 24 && m[3] === '8/8/8' && m[4]), menus);
   check('noMealPlans', await p.evaluate(() => !__bj.availableOffers().some(x => ['mealdeal', 'dinerplan'].includes(x.o.id)) && __bj.OFFERS.find(o => o.id === 'chefhire').retired !== true), '');
   const bill = async (pres, set, i, name) => {
     await p.evaluate(([pres, set, i]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.playPres = pres; S.card = 0; S.shark = 0; S.deals = {}; S.stash = []; S.mealW = 0; S.mealN = 0; S.gifted = 0; S.level = 0; Object.assign(S, set); __bj.render(); __bj.hideSheets(); S.day = { ok:0, all:0, bills:0 }; window.__b0 = S.bankroll; __bj.stayBill(i, 1); }, [pres, set, i]);
@@ -28,13 +28,13 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const spent = () => p.evaluate(() => window.__b0 - __bj.S.bankroll);
   // a Guppy pays for fast food
   const g = await bill(0, { bankroll: 1000 }, 1, 'guppy');
-  check('guppyPays', /^Lunch \| [A-Z][^|]+, at the fast-food counter\. \/ \$8, taken from your chips\.$/.test(g) && (await spent()) === 8, [g, await spent()]);
+  check('guppyPays', /^Lunch \| [A-Z][^|]+ at [^|]+\. \/ \$8, taken from your chips\.$/.test(g) && (await spent()) === 8, [g, await spent()]);
   // a Whale pays full price too (no rank comp on meals)
   const w = await bill(2000000, { bankroll: 200000 }, 2, 'whale');
-  check('whalePays', /^Dinner \| [A-Z][^|]+, at the chef’s table\. \/ \$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
+  check('whalePays', /^Dinner \| [A-Z][^|]+ at [^|]+\. \/ \$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
   // a Super Whale pays for meals, not the room
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), room = await bill(6000000, { bankroll: 900000 }, 3);
-  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+, wherever you like\. \/ \$500, taken from your chips\.$/.test(sw), sw);
+  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ at [^|]+\. \/ \$500, taken from your chips\.$/.test(sw), sw);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
   // betting big since the last meal: comped
   const big = await bill(0, { bankroll: 1000, mealW: 200, mealN: 10 }, 2, 'big-bet');
@@ -57,7 +57,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // the chef cooks
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => Math.random(); });
   const chef = await bill(1000000, { bankroll: 50000, deals: { chefhire: 1e9 } }, 2, 'chef');
-  check('chefCooks', /^Dinner \| [A-Z][^|]+, made by your hired chef: free\.$/.test(chef), chef);
+  check('chefCooks', /^Dinner \| [A-Z][^|]+, made by your hired chef from [^|]+’s recipe: free\.$/.test(chef), chef);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ml-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();
