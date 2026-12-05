@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   const btns = () => p.$$eval('#fenceBtns button', bs => bs.map(x => x.innerText));
   const shots = process.argv[2]; const shot = async n => { if (shots && await p.isVisible('#fenceSheet')) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/js-' + n + '.png' }); };
   const start = async extra => p.evaluate(extra => { const S = __bj.S, H = __bj.history; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.stay = false;
-    S.dead = null; S.buyBonus = 8000; S.openSeen = 4; S.playPres = 40000; S.level = 4; S.gifted = 5; S.line = null; S.card = 0; S.shark = 10000; S.sharkRescues = 0; S.bankroll = 0; S.sharkOffer = null;
+    S.dead = null; S.buyBonus = 8000; S.openSeen = 4; S.playPres = 40000; S.level = 4; S.gifted = 4; S.line = null; S.card = 0; S.shark = 10000; S.sharkRescues = 0; S.bankroll = 0; S.sharkOffer = null;
     S.stash = [{ id:'w', oid:'watch', item:'a gold watch', art:'⌚', paid:8000 }, { id:'c', oid:'carlease', item:'a luxury car', art:'🚗', paid:40000 }];
     const last = H[H.length - 1] || { s: S.session, t: Date.now(), n: 0 }; while (H.filter(r => r.s === S.session).length < 20) H.push({ ...last, s: S.session, t: Date.now(), n: 0 });
     Object.assign(S, extra || {}); __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, extra);

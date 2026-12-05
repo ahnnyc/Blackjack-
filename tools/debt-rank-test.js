@@ -1,7 +1,6 @@
-// Debt costs prestige: after your chips and what your things are worth, every $2 owed costs $1. A Whale who borrows
-// and holds the money stays a Whale; losing $200,000 of borrowed money drops to Shark and is told why; winning it back
-// brings Whale back. Things still
-// cancel debt first. Usage: node tools/debt-rank-test.js   (reads tools/game.html)
+// Debt costs prestige: every $2 owed beyond your chips costs $1. A Whale who borrows and holds the money stays a Whale;
+// losing $200,000 of borrowed money takes prestige to a Shark's, but a rank you reach is kept (2026-12-05), so it stays
+// Whale with the bar toward Super Whale at 0%, and no Rank down screen. Paying it back moves the bar again. Usage: node tools/debt-rank-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, prestige, rankNo, hideSheets, render, applyMotion, openCashier };\n";
 fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -31,31 +30,30 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   await lose(0); await p.evaluate(() => __bj.hideSheets());
   check('levelDown', (await pr()).join() === '250000,5', await pr());
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(200);
-  check('cashierSays', /Owing money holds your rank back\./.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
+  check('cashierSays', /Owing money slows your climb to the next rank\./.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
   await p.evaluate(() => __bj.hideSheets());
-  // borrow again and lose it: $200,000 owed, nothing in hand, prestige 200,000, Shark, and the message says why
+  // borrow again and lose it: $200,000 owed, nothing in hand, prestige 200,000 (a Shark's), but a rank you reach is kept
+  // (Mike, 2026-12-05: "once you achieve a rank, you don't drop down"): still a Whale, and no Rank down screen ever
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(900);
-  // the $4,762 fee is debt your chips don't cover, which tips a 250,000 Whale to Shark straight away; the message says why
-  let d2 = await sheet();
-  for (let i = 0; i < 4 && !/^Rank down/.test(d2 || ''); i++){ await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(600); d2 = await sheet(); }
-  await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
-  await lose(0); await p.evaluate(() => __bj.hideSheets());
-  check('marlin', (await pr()).join() === '200000,4', await pr());
-  check('downMessage', /^Rank down \| You are now a Shark\. What you owe is holding you back\. Pay it back to climb again\./.test(d2 || ''), d2);
-  await p.evaluate(() => __bj.hideSheets());
+  const seen = [];
+  for (let i = 0; i < 5; i++){ const sh = await sheet(); if (sh) seen.push(sh); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(500); }
+  await lose(0);
+  for (let i = 0; i < 3; i++){ const sh = await sheet(); if (sh) seen.push(sh); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(500); }
+  check('keptWhale', (await pr()).join() === '200000,5', await pr());
+  check('noRankDown', !seen.some(x => /^Rank down/.test(x)), seen);
+  check('barAtZero', (await p.textContent('#levelBtn')) === 'Whale' && (await p.textContent('#rbN')) === '0%' && (await p.textContent('#rbTo')) === 'Super Whale', [await p.textContent('#levelBtn'), await p.textContent('#rbN')]);
   // what you own counts in full even in debt (Mike, 2026-12-03): $150,000 of things, $200,000 owed costs $100,000
   await p.evaluate(() => { __bj.S.stash = [{ item:'a penthouse', paid:150000, oid:'penthouse' }]; __bj.render(); }); await p.waitForTimeout(300);
   check('thingsCountInFull', (await p.evaluate(() => __bj.prestige())) === 350000, await p.evaluate(() => __bj.prestige()));
   await p.evaluate(() => { __bj.S.stash = []; __bj.render(); }); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets());
-  // win it back: holding $200,000 against $200,000 owed is a Whale again, said as a new rank; paying it back keeps it
-  await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); }); await p.waitForTimeout(900);
-  let up = await sheet();
-  for (let i = 0; i < 4 && up && !/^New rank/.test(up); i++){ await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(600); up = await sheet(); }
-  await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);
+  // win it back and pay it off: still a Whale, and the bar toward Super Whale moves again
+  await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); }); await p.waitForTimeout(900); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);
   await p.evaluate(() => __bj.openCashier('cardPay')); await p.waitForTimeout(200);
   await p.fill('#cardPayIn', '200000'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(700);
-  check('backUp', (await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card])).join() === '300000,5,0' && /^New rank \| You are now a Whale/.test(up || ''), [await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card]), up]);
+  check('paidBack', (await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card])).join() === '300000,5,0', await p.evaluate(() => [__bj.prestige(), __bj.rankNo(), __bj.S.card]));
+  await p.evaluate(() => __bj.hideSheets()); await p.evaluate(() => __bj.render()); await p.waitForTimeout(300);
+  check('barMoves', (await p.textContent('#rbN')) !== '0%', await p.textContent('#rbN'));
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/dr-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

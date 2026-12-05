@@ -1023,7 +1023,12 @@ const LEVELS = [
   { name:'Whale',       at:250000 },
   { name:'Super Whale', at:5000000 },
 ];
-const levelOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
+// lineOf is the rank your prestige alone reaches. levelOf is your rank: once you reach a rank you keep it for the rest of
+// the game (Mike, 2026-12-05: "once you achieve a rank, you don't drop down"; he was bouncing between ranks as chips moved
+// what he owed). S.gifted is the highest rank reached this game; starting over still loses it. Debt still holds back the climb
+// to the NEXT rank, because the bar toward it reads your prestige.
+const lineOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
+const levelOf = v => Math.max(lineOf(v), (S && S.gifted) || 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
@@ -1201,7 +1206,8 @@ function migrate(){
   if (S.line === undefined){ S.line = S.card > 0 ? { id:'card', name:'a credit card', limit: Math.max(10000, S.card), rate: 0.05 } : null; }   // the old credit card becomes a line
   if (!S.deals) S.deals = {};
   if (!S.day) S.day = { ok:0, all:0, bills:0 };
-  if (S.gifted == null) S.gifted = levelOf(prestige());
+  if (S.gifted == null) S.gifted = lineOf(prestige());
+  if (S.level != null && S.level < (S.gifted || 0)) S.level = S.gifted;   // ranks are kept now: a player who had slipped is back at their best, quietly
   // transport went (Mike, 2026-12-04): things already owned take their new names and pictures, and the old
   // getting-around choice is dropped
   stashList().forEach(x => { const o = OFFERS.find(y => y.id === x.oid); if (o && TRANSPORT_GONE.includes(o.id)){ x.item = o.name; x.art = o.art; } });
@@ -1334,6 +1340,8 @@ function rankRise(p0){
   const lp = $('levelPct'); lp.classList.remove('rise'); void lp.offsetWidth; lp.classList.add('rise'); setTimeout(() => lp.classList.remove('rise'), 2600);
   return ' ' + (pc1 > pc0 ? '+' + (pc1 - pc0) + '%' : 'A little closer') + ' toward ' + nx.name + '.';
 }
+// What selling or sending people home does to your rank now that ranks are kept: you stay put, further from the next one
+function fallLine(after){ const r = levelOf(after); return after < LEVELS[r].at || !LEVELS[r + 1] ? 'You stay a <b>' + LEVELS[r].name + '</b>' : 'You fall back to ' + rankStand(after); }
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$100 in free chips, breakfast comped every day and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
@@ -3548,7 +3556,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   if (what === 'candy' || what === 'crew'){
     const x = PEOPLE[what], after = prestige(0, -personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after);
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'They raise your rank, and cost <b>' + money(x.fee) + '</b> a day.<br><br>Sending them home saves that, but you ' +
-      (r1 < r0 ? 'drop to <b>' + LEVELS[r1].name + '</b>.' : 'fall back to ' + rankStand(after) + '.') + ' You can bring them back from this list.',
+      fallLine(after).replace(/^You /, '') + '. You can bring them back from this list.',
       [btn('Keep them', () => back()), btn('Send home', () => { sendHome(what); touch(); saveLocal(); saveCloudState(); render(); back(); }, { primary:true })]);
     return;
   }
@@ -3648,7 +3656,7 @@ function cashierLabels(){
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
     : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due ' + MARKER_DAYS + ' days (' + handNo(MARKER_DAYS * DAY) + ' hands) after you first borrow, when the casino cashes it from your chips.') : '',
-       debtCost() > 0 ? 'Owing money holds your rank back.' : ''].filter(Boolean).join(' ');
+       debtCost() > 0 ? 'Owing money slows your climb to the next rank.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
   if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
@@ -4601,8 +4609,8 @@ function saveLines(o){
   return out;
 }
 // Credit offers all read the same way (Mike, 2026-11-28; "Take out a day"): the line, its interest and the cash fee in one sentence, then
-// that debt costs you perks (debt pulls your rank down, and the perks follow your rank).
-const DEBT_PERKS = 'Debt makes the casino withhold player perks.';
+// that debt slows your climb (a rank you reach is kept, so it can't take perks away).
+const DEBT_PERKS = 'Debt slows your climb to the next rank.';   // ranks are kept now (2026-12-05), so debt can't take perks away
 const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
 const markerTerms = limit => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line with no interest and no fee.';
 const MARKER_DUE = 'What you borrow is due ' + MARKER_DAYS + ' days later (' + handNo(MARKER_DAYS * DAY) + ' hands), when the casino cashes it from your chips.';
@@ -4767,7 +4775,7 @@ function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(
 function sellRankLine(paid, bonus = 0){
   const now = prestige(), after = prestige(-paid - bonus, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
   if (after >= now) return '';
-  return r1 < r0 ? ' You drop to <b>' + LEVELS[r1].name + '</b>.' : ' You fall back to ' + rankStand(after) + '.';
+  return ' ' + fallLine(after) + '.';
 }
 function fenceSellOffer(x){
   x.offer = Math.max(1, Math.floor(x.paid / 2));
