@@ -44,9 +44,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 1\.5% interest, and a 5% cash withdrawal fee\. \/ • Debt slows your climb to the next rank\.$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
-  check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Players club card'
+  check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#cardSub')) === 'Your players club card'
     && JSON.stringify(await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent))) === '["+$1,000","All $1,904"]',
-    { open: await p.isVisible('#cashSheet'), filled: await p.inputValue('#cardInput'), head: await p.textContent('#cardH'), presets: await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent)) });
+    { open: await p.isVisible('#cashSheet'), filled: await p.inputValue('#cardInput'), head: await p.textContent('#cardH'), sub: await p.textContent('#cardSub'), presets: await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent)) });
   check('feeOnButton', (await p.textContent('#cardBorrow')) === 'Borrow $1,904 (+$95 fee)', await p.textContent('#cardBorrow'));
   await p.fill('#cardInput', '1000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(500); await closeAll();
   const s2 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card }));
@@ -116,7 +116,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // with nothing left to take, cut off: he hurts you
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.shark = 2000; S.sharkRescues = 2; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; S.stash = []; __bj.render(); });
   await closeAll(); await playHand(); await p.waitForTimeout(2500);
-  check('grave', /You owed him \$2,000\. He breaks your hand\./.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
+  check('grave', /You owed him \$2,000\. He breaks both your hands\./.test(await p.textContent('#deadText')) && await p.isVisible('#deadSheet'), await p.textContent('#deadText'));
   // 9) start over from game over: the opening message, everything wiped
   await p.click('#deadStart'); await p.waitForTimeout(400); await p.click('#bankStart'); await p.waitForTimeout(300);
   const s9 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card + __bj.S.shark, line: __bj.S.line, stash: __bj.S.stash.length, pres: __bj.prestige(), session: __bj.S.session }));
