@@ -24,7 +24,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     await p.click('#actions button:has-text("Deal")');
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-      if (labels.some(isChip) || labels.includes('Borrow') || labels.includes('Start over')) break;
+      if (labels.some(isChip) || labels.includes('Borrow') || labels.includes('See what happened')) break;
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
