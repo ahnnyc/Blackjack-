@@ -52,7 +52,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   // 4. third default: he hurts you, matched to what you owe, and the game is over
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 0; S.sharkNext = __bj.handsThisGame(); S.debtSeen = -1; __bj.debtsAfterHand(); }); await p.waitForTimeout(1800);
   const dead = (await p.isVisible('#deadSheet')) ? (await p.innerText('#deadSheet')).replace(/\s+/g, ' ') : null;
-  check('hurtsYou', !!dead && /You owed him \$233,600\. You end up in a shallow grave in the desert\./.test(dead) && /GONE/.test(dead), dead);
+  check('hurtsYou', !!dead && /You owed him \$233,600\. You end up in a shallow grave in the desert\./.test(dead) && /BURIED IN THE DESERT/.test(dead), dead);
   if (process.argv[2]) await p.locator('#deadSheet').screenshot({ path: process.argv[2] + '/js-4-dead.png' }).catch(() => {});
 
   // 5. turning his loan down is defaulting: straight to the end
