@@ -3167,7 +3167,9 @@ function renderControls(){
     else text = '';
     if (S.dead){
       text = 'Game over. ' + fateOf(S.dead).say;
-      a.append(row(), row(btn('Start over', () => newGame(true), { primary:true })));
+      // the game-over card arrives a moment later; until then this button only brings it up, so a tap already on its way
+      // to Deal or Rebet can't start a new game unseen (Mike, 2026-12-05: "It skips the final card and goes right to the beginning")
+      a.append(row(), row(btn('See what happened', () => showDead(), { primary:true })));
     } else if (S.bankroll < minBet() && !S.bet && lowerTable() >= 0){   // short for this table only: borrow to stay, or move down
       const to = lowerTable();
       text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to].d) + '.';
@@ -3949,7 +3951,7 @@ function showDead(){
   $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
     + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say;
   try { sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session)); } catch (e) { $('deadStats').innerHTML = ''; }   // the numbers must never stop the game-over screen showing
-  $('deadSheet').hidden = false;
+  $('deadSheet').hidden = false; armSheet($('deadSheet'));   // Start over ignores a tap already on its way
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
