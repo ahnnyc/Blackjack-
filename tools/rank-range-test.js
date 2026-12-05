@@ -1,6 +1,6 @@
 // What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
 // buying rolls a value in that range, the message reveals it ("+7% toward Minnow, out of a possible 3% to 12%"), a low roll
-// gives half, a high one double, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
+// gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
 // exactly what it gave, and eye candy rolls too. Usage: node tools/rank-range-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres };\n";
@@ -26,12 +26,18 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('offerShowsRange', /gets you 7% to 30% closer to Minnow/.test(offer) && /You find out how much when you buy\./.test(offer), offer);
   for (const [luck, pct] of [[0, 7], [1, 30]]){
     await reset(0, luck);
-    await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
+    await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
+    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+    const early = await p.evaluate(() => document.getElementById('reveal').hidden);   // waits for the card flying to your stuff
+    await p.waitForTimeout(1000);
+    const counting = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.querySelector('#reveal .rv-n').textContent);
+    await p.waitForTimeout(2000);
     const r = await p.evaluate(() => ({ p: __bj.prestige(), msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '', x: __bj.stashList()[0] }));
     check('reveal_' + luck, r.p === (luck ? 300 : 75), r);
     const say = await p.evaluate(() => [...document.querySelectorAll('#msg, .msg, #status, #message')].map(e => e.innerText).join(' | ') || document.body.innerText.match(/You bought[^\n]*/)?.[0]);
     const card = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.getElementById('reveal').innerText.replace(/\n+/g, ' / '));
+    check('waitsForCard_' + luck, early, early);
+    check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pct, counting);   // still on its way up a moment after buying
     check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 7% to 30%', card);
     check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 7% to 30%\\.').test(say || ''), say);
     // selling takes back exactly what it gave
