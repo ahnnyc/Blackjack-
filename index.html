@@ -904,45 +904,57 @@ const maxCash = room => room >= CASH_FEE_MIN / CASH_FEE * (1 + CASH_FEE) ? Math.
 const DAY = 75;
 const STAY_STOPS = [ { at:12, i:0 }, { at:37, i:1 }, { at:62, i:2 }, { at:0, i:3 } ];
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪', '🍽️'];
-// Every meal is a named dish from where your rank eats, priced like the place (Mike, 2026-12-05: "be very specific
-// about each dish/meal. Make it interesting", "more than 20 dishes per rank, and they should represent the spend -
-// fast food lower"). [breakfast, lunch, dinner], eight of each; the price is the rank's own (LIFE.meals).
+// Every meal is a real dish at a real restaurant with a Las Vegas location (Mike, 2026-12-05: "replace the generic meals
+// with specialty meals from Las Vegas-based restaurants", then "any chain restaurant or major restaurant that has a
+// restaurant there. And if it goes out of business, it's not a big deal"). Researched against menus and reviews; some
+// have since closed. [breakfast, lunch, dinner], eight of each, as [dish, restaurant]; the price is the rank's own (LIFE.meals).
 const MENUS = {
-  'the fast-food counter': [
-    ['two sausage biscuits and a hash brown patty', 'a bacon, egg and cheese muffin with black coffee', 'a breakfast burrito and three packets of hot sauce', 'three pancakes in a foam box with syrup cups', 'a glazed doughnut and a large coffee', 'an egg-and-cheese croissant from under the heat lamp', 'a sausage, egg and cheese on a toasted bagel', 'two hash browns and an orange drink'],
-    ['a double cheeseburger and small fries', 'a ten-piece chicken nugget meal with honey mustard', 'a footlong cold-cut sub', 'two crunchy tacos and a large cola', 'a corn dog and a cherry slushie', 'a crispy chicken sandwich with extra pickles', 'a chili dog with raw onions', 'a bean-and-cheese burrito and a cup of ice water'],
-    ['a supersized bacon cheeseburger combo', 'three pieces of fried chicken and a biscuit', 'a fish sandwich and onion rings', 'a five-dollar pizza from the drive-through', 'a triple-decker burger and a chocolate shake', 'a chicken quesadilla and a tray of nachos', 'a dozen hot wings and a tub of ranch', 'a roast beef sandwich with curly fries'],
+  "the fast-food counter": [
+    [["an Egg McMuffin and a hash brown", "McDonald's"], ["a Breakfast Jack and a coffee", "Jack in the Box"], ["a Chick-fil-A Chicken Biscuit", "Chick-fil-A"], ["two Original Glazed doughnuts and a coffee", "Krispy Kreme"], ["a Sausage, Egg & Cheese Wake-Up Wrap", "Dunkin'"], ["a Breakfast Crunchwrap", "Taco Bell"], ["a Breakfast Baconator", "Wendy's"], ["two Sausage, Egg & Cheese Sliders", "White Castle"]],
+    [["a Double-Double, Animal Style", "In-N-Out Burger"], ["The Box Combo", "Raising Cane's"], ["a sack of Original Sliders", "White Castle"], ["a hot dog and crinkle-cut fries", "Nathan's Famous"], ["a Big Mac and fries", "McDonald's"], ["a Spicy Chicken Sandwich", "Chick-fil-A"], ["two Original Chili Dogs", "Wienerschnitzel"], ["a Crunchwrap Supreme", "Taco Bell"]],
+    [["an Original Fatburger with Fat Fries", "Fatburger"], ["an 8-count of Chick-fil-A Nuggets with Waffle Potato Fries", "Chick-fil-A"], ["a Dave's Double combo", "Wendy's"], ["a Jumbo Jack with curly fries", "Jack in the Box"], ["The Caniac Combo", "Raising Cane's"], ["a 3-piece Signature Chicken combo", "Popeyes"], ["a 3x3 with fries and a shake", "In-N-Out Burger"], ["Nachos BellGrande and a Twisted Freeze", "Taco Bell Cantina"]],
   ],
-  'the casino food court': [
-    ['a cinnamon roll the size of your head', 'a breakfast sandwich on a pretzel bun', 'a yogurt parfait and a strawberry smoothie', 'a bacon-and-egg bagel with a large latte', 'an açaí bowl with banana and granola', 'churros and a cup of thick hot chocolate', 'an egg-white wrap with spinach', 'a sausage kolache and a cold brew'],
-    ['a slice of pepperoni pizza folded in half, with a lemonade', 'orange chicken over fried rice', 'a gyro with extra tzatziki', 'a Philly cheesesteak with peppers and onions', 'a teriyaki chicken bowl', 'a hot dog on a pretzel bun with spicy mustard', 'a burrito bowl with extra guacamole', 'a chicken Caesar wrap and kettle chips'],
-    ['two slices of supreme pizza and a fountain soda', 'sweet-and-sour pork over chow mein', 'a hot pastrami on rye with a pickle spear', 'a bowl of ramen with a soft-boiled egg', 'fish and chips in a paper boat', 'a loaded baked potato with chili and cheese', 'a BBQ pulled-pork sandwich with coleslaw', 'a chicken shawarma plate with garlic sauce'],
+  "the casino food court": [
+    [["a Fairfax sandwich", "Eggslut"], ["a Bacon, Egg & Cheese sandwich", "Eggslut"], ["an Asiago bagel with a shmear", "Einstein Bros. Bagels"], ["a Nova Lox bagel", "Einstein Bros. Bagels"], ["a Classic Roll", "Cinnabon"], ["a Breakfast Bacon Sandwich", "Bobby's Burgers"], ["an almond croissant", "Bouchon Bakery"], ["a Bacon, Gouda & Egg Sandwich", "Starbucks"]],
+    [["The Original 1762", "Earl of Sandwich"], ["a ShackBurger and fries", "Shake Shack"], ["a slice of white pizza", "Secret Pizza"], ["three adobada tacos", "Tacos El Gordo"], ["a chicken over rice platter", "The Halal Guys"], ["a burrito bowl", "Chipotle"], ["a slice of pepperoni pizza", "Sbarro"], ["a Bacon Chili Cheese Dog", "Pink's"]],
+    [["a plate of The Original Orange Chicken and fried rice", "Panda Express"], ["The Full Montagu", "Earl of Sandwich"], ["a Shack Stack", "Shake Shack"], ["a Crunchburger and fries", "Bobby's Burgers"], ["fish and chips", "Gordon Ramsay Fish & Chips"], ["a Nashville hot chicken plate", "Hattie B's Hot Chicken"], ["two asada mulitas", "Tacos El Gordo"], ["a combo platter", "The Halal Guys"]],
   ],
-  'the casino’s diner': [
-    ['chicken-fried steak and eggs drowned in pepper gravy', 'a short stack of buttermilk pancakes with hash browns', 'a Denver omelet with rye toast', 'corned beef hash with two eggs over easy', 'biscuits smothered in sausage gravy', 'French toast with powdered sugar and a side of bacon', 'a western skillet with peppers, ham and cheddar', 'steak and eggs, the graveyard-shift special'],
-    ['a patty melt on grilled rye', 'a triple-decker club sandwich held with toothpicks', 'a Reuben with steak fries', 'meatloaf and mashed potatoes with brown gravy', 'a tuna melt and a cup of tomato soup', 'a BLT and a chocolate malt', 'a chili cheese dog plate with onion rings', 'a turkey Cobb salad with blue cheese'],
-    ['a hot turkey sandwich under gravy', 'pot roast with carrots and potatoes', 'a T-bone special with a baked potato', 'a fried shrimp basket with cocktail sauce', 'country-fried chicken with mashed potatoes', 'spaghetti and meatballs with garlic bread', 'Salisbury steak, then cherry pie à la mode', 'liver and onions, the way the regulars order it'],
+  "the casino’s diner": [
+    [["a Sage Fried Chicken Benedict", "Hash House A Go Go"], ["an Original Grand Slam", "Denny's"], ["the French Toast Ambrosia", "the Peppermill"], ["the Bigfoot Chicken Fried Steak & Eggs", "Black Bear Diner"], ["Pineapple Upside Down Pancakes", "Snooze, an A.M. Eatery"], ["a Rooty Tooty Fresh 'N Fruity", "IHOP"], ["a Dutch Baby", "The Original Pancake House"], ["a plate of matzoh brei", "Siegel's 1941"]],
+    [["a Single Bypass Burger and Flatliner Fries", "Heart Attack Grill"], ["the famous fresh fruit salad", "the Peppermill"], ["a Moons Over My Hammy", "Denny's"], ["an Original Hamburger and a chocolate shake", "Johnny Rockets"], ["a shrimp cocktail", "the Golden Gate"], ["a Pot Roast Melt", "Black Bear Diner"], ["a patty melt", "Siegel's 1941"], ["a burger stuffed with bacon and mashed potatoes", "Hash House A Go Go"]],
+    [["the steak special and a house root beer", "Ellis Island"], ["sage fried chicken and waffles", "Hash House A Go Go"], ["the Gambler's Special, a steak with grilled shrimp", "Mr. Lucky's"], ["the prime rib dinner", "Siegel's 1941"], ["a Peppermill Burger", "the Peppermill"], ["a New York steak", "Black Bear Diner"], ["a Double Bypass Burger", "Heart Attack Grill"], ["a Super Bird and fries", "Denny's"]],
   ],
-  'a café': [
-    ['eggs Benedict with a Bloody Mary', 'avocado toast with a poached egg and chili flakes', 'smoked salmon on a bagel with capers', 'a croque madame with a fried egg on top', 'shakshuka with warm pita', 'lemon-ricotta pancakes with blueberries', 'a crab cake Benedict', 'a Belgian waffle with berries and a mimosa'],
-    ['a buttered lobster roll with fries', 'a niçoise salad with seared tuna', 'a French dip with a cup of au jus', 'a burger with brie and fig jam', 'a chicken pesto panini', 'French onion soup and half a club sandwich', 'shrimp tacos with mango salsa', 'a grilled steak salad with blue cheese'],
-    ['chicken piccata with lemon and capers', 'steak frites with béarnaise', 'salmon with lemon butter and asparagus', 'fettuccine Alfredo with shrimp', 'a full rack of baby back ribs', 'braised short ribs over polenta', 'a margherita flatbread and a glass of Chianti', 'seared scallops with mushroom risotto'],
+  "a café": [
+    [["Chicken 'N' Watermelon 'N' Waffles", "Yardbird"], ["bénédicte au crabe, the crab Benedict", "Bouchon"], ["Hunter's Waffle with duck confit and poached eggs", "Bardot Brasserie"], ["New Orleans-style beignets", "Grand Lux Cafe"], ["corned beef hash", "Mon Ami Gabi"], ["a mashed potato omelette", "Egg Works"], ["Cinnamon Roll Pancakes", "The Cheesecake Factory"], ["Bruléed French Toast", "The Cheesecake Factory"]],
+    [["khao soi", "Lotus of Siam"], ["a Hell's Kitchen burger", "Gordon Ramsay Burger"], ["a Fried Green Tomato BLT", "Yardbird"], ["Cajun Jambalaya Pasta", "The Cheesecake Factory"], ["pork belly buns", "Momofuku"], ["French onion soup", "Mon Ami Gabi"], ["a croque madame", "Bouchon"], ["Asian Nachos", "Grand Lux Cafe"]],
+    [["steak frites", "Mon Ami Gabi"], ["Lewellyn's Fine Fried Chicken", "Yardbird"], ["garlic prawns", "Lotus of Siam"], ["Poulet Rôti", "Bouchon"], ["Schweinshaxe, the roasted pork knuckle", "Hofbräuhaus Las Vegas"], ["Ocean Trout Amandine", "Bardot Brasserie"], ["5 Spice Roasted Duck", "Momofuku"], ["Braised Pot Roast", "Grand Lux Cafe"]],
   ],
-  'fine dining': [
-    ['a lobster omelet with chives and crème fraîche', 'champagne and caviar on warm blinis', 'filet mignon and eggs with hollandaise', 'brioche French toast with bourbon maple syrup', 'king crab Benedict', 'scrambled eggs under shaved black truffle', 'a smoked salmon tower with a glass of champagne', 'Japanese soufflé pancakes with whipped cream'],
-    ['a dry-aged burger topped with foie gras', 'seared ahi tuna with wasabi mash', 'a dozen oysters on the half shell', 'lobster bisque and a jumbo crab cake', 'Dover sole meunière, boned at the table', 'steak tartare with a quail egg', 'a seafood tower for one', 'a Wagyu French dip with truffle fries'],
-    ['a 40-day dry-aged ribeye with truffle butter', 'a 24-ounce porterhouse', 'rack of lamb with a mint crust', 'Chilean sea bass glazed in miso', 'surf and turf: filet mignon and a lobster tail', 'Beef Wellington, carved at the table', 'prime rib, the king cut, with horseradish', 'osso buco with saffron risotto'],
+  "fine dining": [
+    [["the Tower of smoked fish and bagels", "Sadelle's"], ["lobster eggs Benedict", "Eiffel Tower Restaurant"], ["Oscietra caviar service with tiny waffles", "Delilah"], ["the weekend crab brunch", "Bacchanal Buffet"], ["poached organic eggs with smoked salmon and asparagus", "Spago"], ["the Bellagio Benedict with caviar", "Sadelle's"], ["the weekend brunch with made-to-order crêpes", "The Buffet at Wynn"], ["crème brûlée French toast", "Eiffel Tower Restaurant"]],
+    [["barbecue Pluma Iberico pork", "Mott 32"], ["cotton candy foie gras", "Bazaar Meat by José Andrés"], ["black cod miso", "Nobu"], ["La Caille, quail stuffed with foie gras, with pommes purée", "L'Atelier de Joël Robuchon"], ["New Orleans barbecue shrimp", "Delmonico Steakhouse"], ["a satay of Chilean sea bass with miso glaze", "TAO Asian Bistro"], ["smoked salmon pizza with kaluga caviar", "Spago"], ["a chilled seafood tower", "Mastro's Ocean Club"]],
+    [["beef Wellington", "Gordon Ramsay Hell's Kitchen"], ["spicy rigatoni vodka", "Carbone"], ["Imperial Peking duck, sliced at the table", "Wing Lei"], ["Chateaubriand for two, sliced tableside", "Delmonico Steakhouse"], ["a tomahawk steak", "CUT by Wolfgang Puck"], ["a Kuro Blue Label wagyu rib eye", "Prime Steakhouse"], ["sautéed medallions of fallow deer", "Picasso"], ["jamón ibérico de bellota, hand-cut tableside", "Bazaar Meat by José Andrés"]],
   ],
-  'the chef’s table': [
-    ['Wagyu steak and eggs with white truffle', 'the chef’s five tiny breakfasts, one after another', 'Ossetra caviar over soft scrambled eggs', 'lobster hash with a 1996 champagne', 'a soufflé omelet the chef folds in front of you', 'kaya toast, Wagyu bacon and hand-pulled coffee', 'king crab congee with gold leaf', 'a breakfast tasting of six courses with paired juices'],
-    ['a seven-course omakase', 'hand-rolled pasta with white truffle shaved at the table', 'a whole grilled langoustine and a bottle of Chablis', 'Wagyu sliders on milk bread, made just for you', 'bluefin tuna belly, three ways', 'duck confit and a glass of Burgundy', 'a lobster club the chef invented on the spot', 'a dim sum parade of twelve baskets'],
-    ['Wagyu seared in front of you, and a $300 glass of Bordeaux', 'a twelve-course tasting menu with wine pairings', 'a whole roasted turbot for one', 'A5 Wagyu with a 30-year-old balsamic', 'black truffle risotto and a 1982 Bordeaux', 'king crab legs with brown butter, cracked for you', 'a tomahawk steak flamed at the table', 'a dessert-only tasting of nine courses'],
+  "the chef’s table": [
+    [["the Sunday prix fixe brunch", "Nobu"], ["the limitless dim sum brunch", "Mott 32"], ["the roasted chicken with a bacon-chive waffle", "Bouchon"], ["the lunar new year dim sum brunch", "Wing Lei"], ["the seared foie gras at brunch", "Bouchon"], ["the Sterling champagne brunch with hackleback caviar and Maine lobster", "Bally's Steakhouse"], ["the French omelette with caviar", "Delilah"], ["the caviar deviled eggs", "Bardot Brasserie"]],
+    [["the applewood roasted Peking duck", "Mott 32"], ["the potato-crusted sea bass", "Le Cirque"], ["the Milos special and the three-course lunch", "Estiatorio Milos"], ["the deluxe omakase", "Yui Edomae Sushi"], ["the baked tagliolini with ham and an original Bellini", "Cipriani"], ["the wok-fried Maine lobster", "Wing Lei"], ["the lobster pot pie", "Michael Mina"], ["the omakase", "Wakuda"]],
+    [["le caviar, with king crab under crustacean gelée", "Joël Robuchon"], ["the artichoke and black truffle soup", "Restaurant Guy Savoy"], ["the tasting menu at the eight-seat counter", "é by José Andrés"], ["the degustation and the warm quail salad", "Picasso"], ["the chef's omakase", "Mizumi"], ["the deluxe omakase, opening with house-made tofu", "Aburiya Raku"], ["the nine-course chef's table with wine pairings", "Partage"], ["the seasonal kaiseki", "Kaiseki Yuzu"]],
   ],
-  'anywhere you like': [
-    ['eggs under shaved white truffle, brought to bed by your butler', 'a sunrise breakfast on a private terrace over the Strip', 'a caviar-and-champagne breakfast by the pool', 'pancakes with gold leaf and a $500 mimosa', 'an omelet cooked by a celebrity chef in your suite', 'a private brunch in a closed restaurant', 'a lobster benedict on the penthouse terrace', 'room service of everything on the menu, just to taste'],
-    ['a private lunch on a yacht on Lake Mead', 'a sushi master flown in for the day', 'a picnic of Wagyu and Krug in the desert', 'a whole restaurant booked so you can eat alone', 'a rooftop lobster lunch with a string quartet', 'caviar service and a bottle of 1990 champagne', 'a Kobe beef lunch flown in from Japan that morning', 'oysters, crab and a bottle of rare Chablis by the pool'],
-    ['lobster thermidor in bed, delivered by a butler', 'a private dinner on the stage of an empty theater', 'a tasting menu from three famous chefs at once', 'a dinner for one at a table for forty', 'white truffles, Wagyu and a 1961 Bordeaux', 'a chef flown in from Paris for one night', 'a dinner served under the stars at a private villa', 'a ten-course feast on the casino’s top floor, closed for you'],
+  "anywhere you like": [
+    [["Delilah's Way: Dom Pérignon, vodka and a caviar service", "Delilah"], ["the Grand Plateau with an ounce of Ossetra caviar", "Bouchon"], ["the 125-gram tin of Calvisius caviar at brunch", "Wally's"], ["the caviar service and a seafood tower at brunch", "Caviar Bar"], ["the golden osetra caviar service", "Bardot Brasserie"], ["the Sadelle's Tower with caviar added", "Sadelle's"], ["the caviar service with a bottle of champagne", "Petrossian Bar"], ["the king crab and Maine lobster shellfish platter", "Delilah"]],
+    [["the $777 Kobe and Maine lobster burger with Dom Pérignon Rosé", "Le Burger Brasserie"], ["the colors of caviar with Krug Grande Cuvée", "Restaurant Guy Savoy"], ["the Mott 32 cut Peking duck with Bjørk caviar", "Mott 32"], ["the teppanyaki omakase with lobster and A5 wagyu", "Nobu"], ["the Butcher's Feast and a Kobe ribeye from Hyogo", "Cote"], ["the golden tomahawk", "Nusr-Et Steakhouse"], ["José's Ultimate Tasting with the A5 wagyu tasting", "Bazaar Meat by José Andrés"], ["the top omakase set", "Kame Omakase"]],
+    [["the Krug Chef's Table tasting inside the kitchen", "Restaurant Guy Savoy"], ["the full menu dégustation with wine pairings", "Joël Robuchon"], ["the Beef Case, a 55-ounce Wagyu tomahawk in a briefcase", "Papi Steak"], ["the 48-ounce Japanese Wagyu tomahawk", "Four Sixes Ranch Steakhouse"], ["the whole suckling pig from Salamanca, ordered a day ahead", "Bazaar Meat by José Andrés"], ["the eight-course dégustation", "Le Cirque"], ["the Kobe beef from Hyogo, by the ounce", "SW Steakhouse"], ["the tasting menu with the savory caviar parfait", "Delilah"]],
   ],
+};
+// How each meal is set (Mike, 2026-12-05: "Flavor the message with things like a lovely meal at, or a leisurely dinner at,
+// or a quick bite at"): a few openers per place and meal, [breakfast, lunch, dinner], one picked at random.
+const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a quick bite at, or chowed down at, for fast food places, but enjoyed a long leisurely dinner at, for high-end places")
+  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Had a quick bite at', 'Chowed down at', 'Scarfed down lunch at'], ['Chowed down at', 'Grabbed a cheap dinner at', 'Wolfed down dinner at']],
+  'the casino food court': [['Grabbed a coffee and a bite at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had a bite between hands at', 'Chowed down at'], ['Grabbed dinner at', 'Had a quick dinner at', 'Filled up at']],
+  'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big breakfast at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling lunch at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food dinner at', 'Dug into a hearty dinner at', 'Filled up on dinner at']],
+  'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely meal at', 'Lingered over dinner at']],
+  'fine dining': [['Enjoyed an elegant brunch at', 'Sipped champagne over brunch at', 'Savored a lavish brunch at'], ['Enjoyed a long, lovely lunch at', 'Savored a white-tablecloth lunch at', 'Lingered over an elegant lunch at'], ['Enjoyed a long, leisurely dinner at', 'Savored an elegant dinner at', 'Dined in style at']],
+  'the chef’s table': [['Savored a private brunch at', 'Lingered over a perfect breakfast at', 'Indulged in a slow brunch at'], ['Savored an exquisite lunch at', 'Indulged in a long, extraordinary lunch at', 'Lingered over lunch at'], ['Savored an unforgettable dinner at', 'Indulged in a dinner of many courses at', 'Enjoyed a long, leisurely dinner at']],
+  'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day in grand style at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted in legendary style at']],
 };
 // Meals are always paid, at every rank (Mike, 2026-12-05: "otherwise he should pay. this includes whales rank"), unless
 // the casino comps one: for betting big (your average bet since your last meal at least MEAL_BIG times what your rank
@@ -951,8 +963,8 @@ const MEAL_BIG = 2, MEAL_DEBT_CHANCE = 0.5, MEAL_LUCK = { roll: () => Math.rando
 function pickDish(place, i){
   const list = (MENUS[place] || MENUS['the casino food court'])[i], last = (S.dishLast || (S.dishLast = {}))[i];
   let k = Math.floor(MEAL_LUCK.roll() * list.length) % list.length;
-  if (list[k] === last) k = (k + 1) % list.length;   // never the same dish twice in a row
-  S.dishLast[i] = list[k]; return list[k];
+  if (list[k][0] === last) k = (k + 1) % list.length;   // never the same dish twice in a row
+  S.dishLast[i] = list[k][0]; return list[k];   // [dish, restaurant]
 }
 // Each rank's life: where you stay and eat, its daily costs, who sponsors you, and the average bet the
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
@@ -4691,9 +4703,11 @@ function stayBill(i, day){
 function mealBill(i, L, d, title, art){
   const n = S.mealN || 0, avg = n ? cents((S.mealW || 0) / n) : 0, need = MEAL_BIG * LIFE[rankNo()].level, price = L.meals[i];
   S.mealW = 0; S.mealN = 0;   // the next meal looks at the bets after this one
-  const raw = pickDish(L.eat, i), dish = cap1(raw), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
-  if (covered('meals')) return done(dish + (yourOwn('meals') ? ', made by ' : ', on ') + esc(coverName('meals')) + ': <b>free</b>.');
-  const where = dish + (L.eat === 'anywhere you like' ? ', wherever you like.' : ', at ' + esc(L.eat) + '.');
+  const [raw, place] = pickDish(L.eat, i), dish = esc(raw), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
+  if (covered('meals')) return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: <b>free</b>.'
+    : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': <b>free</b>.');
+  const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
+  const where = mood + ' ' + esc(place) + ': ' + dish + '.';
   const comp = why => {
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
     done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
@@ -4701,7 +4715,7 @@ function mealBill(i, L, d, title, art){
   if (n && avg >= need) return comp('Your average bet since your last meal was ' + money(avg) + ', at least twice what a ' + LEVELS[rankNo()].name + ' usually bets, so the casino is buying.');
   if (debtLeft() > 0 && MEAL_LUCK.roll() < MEAL_DEBT_CHANCE) return comp('You owe more than you have, so the casino picked this one up. Rough night.');
   d.bills = cents((d.bills || 0) + price);
-  const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw });
+  const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw + ' at ' + place });
   render();
   flyChips($('bankAmt'), $('top'), price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
