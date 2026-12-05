@@ -2,7 +2,7 @@
 // paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03). Run: node tools/offer-rank-test.js
 const fs = require('fs'), dir = __dirname;
 { let g = fs.readFileSync(dir + '/game.html', 'utf8');
-  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\n/* ---------- boot ---------- */");
+  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
   fs.writeFileSync(dir + '/offer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + g + '</body></html>'); }
 const { chromium } = require('playwright');
 (async () => {
@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
   const after = await pg.evaluate(()=>({ p: __bj.prestige(), used: __bj.S.usedPaid, msg: document.getElementById('msg').textContent, pct: document.getElementById('rbN').textContent }));
-  check('treatRaisesRank', after.p === p0 + 40 && after.used === 40 && /\+\d+% toward Minnow\./.test(after.msg), after);
+  check('treatRaisesRank', after.p === p0 + 40 && after.used === 40 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
   const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /closer to Minnow/.test(dealOffer), dealOffer);
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
   const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());
-  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /closer to/.test(debtOffer) && dp1 > dp0 && /toward Minnow\./.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
+  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /closer to/.test(debtOffer) && dp1 > dp0 && /toward Minnow, out of a possible /.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
   // 4. the juice man takes your things when your chips can't cover his cut
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 1000; S.sharkRescues = 0; S.bankroll = 10; S.bet = 0;
     S.stash = [{ id:'a', item:'a silk shirt', paid:600, art:'👔' }, { id:'b', item:'a gold watch', paid:2000, art:'⌚' }, { id:'c', item:'a ring', paid:8000, art:'💍' }];

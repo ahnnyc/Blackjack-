@@ -3,7 +3,7 @@
 // half (it never charges interest: no rate goes up), with a message that says why; getting one back reopens it. Selling the last one
 // warns first, and a rental that runs out is offered again. Usage: node tools/credit-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, availableOffers, creditWatch, fenceOffer, OFFERS, cardLimit, cardRate, fenceSellOffer, handsThisGame, stayAfterHand, debtsAfterHand, get history(){ return history; } };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, availableOffers, creditWatch, fenceOffer, OFFERS, cardLimit, cardRate, fenceSellOffer, handsThisGame, stayAfterHand, debtsAfterHand, get history(){ return history; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -23,7 +23,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 2. the lease offer says what it does for credit
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'condorent'))); await p.waitForTimeout(900);
   const lease = await sheet(); await shot('1-lease');
-  check('leaseSaysCredit', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • Impresses the casino: gets you (\d+% |a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
+  check('leaseSaysCredit', /^Rent a condo for a month \| From the casino’s [^/.]+\. \/ Price: \$3,750 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,750, saving \$2,250\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);

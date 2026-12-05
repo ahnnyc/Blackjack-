@@ -4,7 +4,7 @@
 // and that an old save holding candles or an espresso machine keeps its rank and loses the thing.
 // Usage: node tools/tips-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, migrate, OFFERS, fenceOffer, prestige, stashList, cashList, availableOffers, renderRecord };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, migrate, OFFERS, fenceOffer, prestige, stashList, cashList, availableOffers, renderRecord };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 const src = fs.readFileSync(dir + '/game.html', 'utf8');
 fs.writeFileSync(dir + '/tip-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   src.replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');

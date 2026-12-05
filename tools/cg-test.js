@@ -3,7 +3,7 @@
 // (cut, taking stuff, the grave), out of chips, leaving town, the Stuff cards, and the books adding up.
 // Usage: node tools/cg-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, fenceOffer, stayBill, sponsorDay, prestige, minBet, rankNo, availableOffers, hideSheets, openStuff, render, applyMotion, stayAfterHand, debtsAfterHand }; FEATURES.sponsors = true;   /* these checks cover the sponsor, which is on hold in the game */\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, fenceOffer, stayBill, sponsorDay, prestige, minBet, rankNo, availableOffers, hideSheets, openStuff, render, applyMotion, stayAfterHand, debtsAfterHand }; FEATURES.sponsors = true;   /* these checks cover the sponsor, which is on hold in the game */\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 fs.writeFileSync(dir + '/cg-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
@@ -53,7 +53,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtOffer', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you \d+% closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtOffer', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === 151 &&   // the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $150 shirt counts in full
@@ -63,7 +63,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 151, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 15% closer to Minnow, where you can get \$100 in free chips, breakfast comped every day and \$10,000 of casino credit\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtBenefit', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 7% to 30% closer to Minnow, where you can get \$100 in free chips, breakfast comped every day and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 15% of the way to Minnow' && rb.n === '15%' && /15%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
