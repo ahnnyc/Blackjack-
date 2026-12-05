@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/who-page.html', '<!doctype html><html><head><meta chars
   const show = async (name, set) => { await p.evaluate(set); await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.welcomeBack(); }); await p.waitForTimeout(300);
     if (shots) await p.screenshot({ path: shots + '/who-' + name + '.png' });
     return (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); };
-  check('guppy', /^Welcome back \| You’re a Guppy, 0% of the way to Minnow\. \/ You sleep on a friend’s couch for free and eat at the casino food court: \$25 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
+  check('guppy', /^Welcome back \| You’re a Guppy, 0% of the way to Minnow\. \/ You sleep on a friend’s couch for free and eat at the fast-food counter: \$25 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
   check('barracuda', /You’re a Swordfish, 0% of the way to Shark.*You live in the apartment you own and eat at a café: \$95 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
     await show('barracuda', () => { const S = __bj.S; S.playPres = 2000; S.bankroll = 1000; S.card = 3000;   // chips below what's owed, so the debt still holds the rank back (2026-11-30)
       S.line = { id:'card2', name:'a gold card', limit:25000, rate:0.05 };

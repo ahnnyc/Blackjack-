@@ -68,9 +68,9 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   check('noManWoman', !/A man|A woman|a man|a woman/.test(require('fs').readFileSync(dir + '/game.html', 'utf8')), '');
   check('neutralArt', await p.evaluate(() => !/[💃🕺👯]/u.test(JSON.stringify(__bj.PEOPLE))), '');
   await p.evaluate(() => { __bj.S.people = {}; __bj.S.gone = {}; });
-  // Super Whale: nothing to change
+  // Super Whale: the penthouse can't be changed; meals can, now that they're always paid (2026-12-05)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
-  check('superNoChoices', !(await rows()).some(x => x.startsWith('[tap]')), await rows());
+  check('superNoChoices', !(await rows()).some(x => /^\[tap\] Room/.test(x)) && (await rows()).some(x => /^\[tap\] Meals/.test(x)), await rows());
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ch-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

@@ -875,14 +875,63 @@ const maxCash = room => room >= CASH_FEE_MIN / CASH_FEE * (1 + CASH_FEE) ? Math.
 const DAY = 150;
 const STAY_STOPS = [ { at:25, i:0 }, { at:75, i:1 }, { at:125, i:2 }, { at:0, i:3 } ];
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪', '🍽️'];
+// Every meal is a named dish from where your rank eats, priced like the place (Mike, 2026-12-05: "be very specific
+// about each dish/meal. Make it interesting", "more than 20 dishes per rank, and they should represent the spend -
+// fast food lower"). [breakfast, lunch, dinner], eight of each; the price is the rank's own (LIFE.meals).
+const MENUS = {
+  'the fast-food counter': [
+    ['two sausage biscuits and a hash brown patty', 'a bacon, egg and cheese muffin with black coffee', 'a breakfast burrito and three packets of hot sauce', 'three pancakes in a foam box with syrup cups', 'a glazed doughnut and a large coffee', 'an egg-and-cheese croissant from under the heat lamp', 'a sausage, egg and cheese on a toasted bagel', 'two hash browns and an orange drink'],
+    ['a double cheeseburger and small fries', 'a ten-piece chicken nugget meal with honey mustard', 'a footlong cold-cut sub', 'two crunchy tacos and a large cola', 'a corn dog and a cherry slushie', 'a crispy chicken sandwich with extra pickles', 'a chili dog with raw onions', 'a bean-and-cheese burrito and a cup of ice water'],
+    ['a supersized bacon cheeseburger combo', 'three pieces of fried chicken and a biscuit', 'a fish sandwich and onion rings', 'a five-dollar pizza from the drive-through', 'a triple-decker burger and a chocolate shake', 'a chicken quesadilla and a tray of nachos', 'a dozen hot wings and a tub of ranch', 'a roast beef sandwich with curly fries'],
+  ],
+  'the casino food court': [
+    ['a cinnamon roll the size of your head', 'a breakfast sandwich on a pretzel bun', 'a yogurt parfait and a strawberry smoothie', 'a bacon-and-egg bagel with a large latte', 'an açaí bowl with banana and granola', 'churros and a cup of thick hot chocolate', 'an egg-white wrap with spinach', 'a sausage kolache and a cold brew'],
+    ['a slice of pepperoni pizza folded in half, with a lemonade', 'orange chicken over fried rice', 'a gyro with extra tzatziki', 'a Philly cheesesteak with peppers and onions', 'a teriyaki chicken bowl', 'a hot dog on a pretzel bun with spicy mustard', 'a burrito bowl with extra guacamole', 'a chicken Caesar wrap and kettle chips'],
+    ['two slices of supreme pizza and a fountain soda', 'sweet-and-sour pork over chow mein', 'a hot pastrami on rye with a pickle spear', 'a bowl of ramen with a soft-boiled egg', 'fish and chips in a paper boat', 'a loaded baked potato with chili and cheese', 'a BBQ pulled-pork sandwich with coleslaw', 'a chicken shawarma plate with garlic sauce'],
+  ],
+  'the casino’s diner': [
+    ['chicken-fried steak and eggs drowned in pepper gravy', 'a short stack of buttermilk pancakes with hash browns', 'a Denver omelet with rye toast', 'corned beef hash with two eggs over easy', 'biscuits smothered in sausage gravy', 'French toast with powdered sugar and a side of bacon', 'a western skillet with peppers, ham and cheddar', 'steak and eggs, the graveyard-shift special'],
+    ['a patty melt on grilled rye', 'a triple-decker club sandwich held with toothpicks', 'a Reuben with steak fries', 'meatloaf and mashed potatoes with brown gravy', 'a tuna melt and a cup of tomato soup', 'a BLT and a chocolate malt', 'a chili cheese dog plate with onion rings', 'a turkey Cobb salad with blue cheese'],
+    ['a hot turkey sandwich under gravy', 'pot roast with carrots and potatoes', 'a T-bone special with a baked potato', 'a fried shrimp basket with cocktail sauce', 'country-fried chicken with mashed potatoes', 'spaghetti and meatballs with garlic bread', 'Salisbury steak, then cherry pie à la mode', 'liver and onions, the way the regulars order it'],
+  ],
+  'a café': [
+    ['eggs Benedict with a Bloody Mary', 'avocado toast with a poached egg and chili flakes', 'smoked salmon on a bagel with capers', 'a croque madame with a fried egg on top', 'shakshuka with warm pita', 'lemon-ricotta pancakes with blueberries', 'a crab cake Benedict', 'a Belgian waffle with berries and a mimosa'],
+    ['a buttered lobster roll with fries', 'a niçoise salad with seared tuna', 'a French dip with a cup of au jus', 'a burger with brie and fig jam', 'a chicken pesto panini', 'French onion soup and half a club sandwich', 'shrimp tacos with mango salsa', 'a grilled steak salad with blue cheese'],
+    ['chicken piccata with lemon and capers', 'steak frites with béarnaise', 'salmon with lemon butter and asparagus', 'fettuccine Alfredo with shrimp', 'a full rack of baby back ribs', 'braised short ribs over polenta', 'a margherita flatbread and a glass of Chianti', 'seared scallops with mushroom risotto'],
+  ],
+  'fine dining': [
+    ['a lobster omelet with chives and crème fraîche', 'champagne and caviar on warm blinis', 'filet mignon and eggs with hollandaise', 'brioche French toast with bourbon maple syrup', 'king crab Benedict', 'scrambled eggs under shaved black truffle', 'a smoked salmon tower with a glass of champagne', 'Japanese soufflé pancakes with whipped cream'],
+    ['a dry-aged burger topped with foie gras', 'seared ahi tuna with wasabi mash', 'a dozen oysters on the half shell', 'lobster bisque and a jumbo crab cake', 'Dover sole meunière, boned at the table', 'steak tartare with a quail egg', 'a seafood tower for one', 'a Wagyu French dip with truffle fries'],
+    ['a 40-day dry-aged ribeye with truffle butter', 'a 24-ounce porterhouse', 'rack of lamb with a mint crust', 'Chilean sea bass glazed in miso', 'surf and turf: filet mignon and a lobster tail', 'Beef Wellington, carved at the table', 'prime rib, the king cut, with horseradish', 'osso buco with saffron risotto'],
+  ],
+  'the chef’s table': [
+    ['Wagyu steak and eggs with white truffle', 'the chef’s five tiny breakfasts, one after another', 'Ossetra caviar over soft scrambled eggs', 'lobster hash with a 1996 champagne', 'a soufflé omelet the chef folds in front of you', 'kaya toast, Wagyu bacon and hand-pulled coffee', 'king crab congee with gold leaf', 'a breakfast tasting of six courses with paired juices'],
+    ['a seven-course omakase', 'hand-rolled pasta with white truffle shaved at the table', 'a whole grilled langoustine and a bottle of Chablis', 'Wagyu sliders on milk bread, made just for you', 'bluefin tuna belly, three ways', 'duck confit and a glass of Burgundy', 'a lobster club the chef invented on the spot', 'a dim sum parade of twelve baskets'],
+    ['Wagyu seared in front of you, and a $300 glass of Bordeaux', 'a twelve-course tasting menu with wine pairings', 'a whole roasted turbot for one', 'A5 Wagyu with a 30-year-old balsamic', 'black truffle risotto and a 1982 Bordeaux', 'king crab legs with brown butter, cracked for you', 'a tomahawk steak flamed at the table', 'a dessert-only tasting of nine courses'],
+  ],
+  'anywhere you like': [
+    ['eggs under shaved white truffle, brought to bed by your butler', 'a sunrise breakfast on a private terrace over the Strip', 'a caviar-and-champagne breakfast by the pool', 'pancakes with gold leaf and a $500 mimosa', 'an omelet cooked by a celebrity chef in your suite', 'a private brunch in a closed restaurant', 'a lobster benedict on the penthouse terrace', 'room service of everything on the menu, just to taste'],
+    ['a private lunch on a yacht on Lake Mead', 'a sushi master flown in for the day', 'a picnic of Wagyu and Krug in the desert', 'a whole restaurant booked so you can eat alone', 'a rooftop lobster lunch with a string quartet', 'caviar service and a bottle of 1990 champagne', 'a Kobe beef lunch flown in from Japan that morning', 'oysters, crab and a bottle of rare Chablis by the pool'],
+    ['lobster thermidor in bed, delivered by a butler', 'a private dinner on the stage of an empty theater', 'a tasting menu from three famous chefs at once', 'a dinner for one at a table for forty', 'white truffles, Wagyu and a 1961 Bordeaux', 'a chef flown in from Paris for one night', 'a dinner served under the stars at a private villa', 'a ten-course feast on the casino’s top floor, closed for you'],
+  ],
+};
+// Meals are always paid, at every rank (Mike, 2026-12-05: "otherwise he should pay. this includes whales rank"), unless
+// the casino comps one: for betting big (your average bet since your last meal at least MEAL_BIG times what your rank
+// usually bets) or, half the time, for being in debt (owing more than the chips you hold).
+const MEAL_BIG = 2, MEAL_DEBT_CHANCE = 0.5, MEAL_LUCK = { roll: () => Math.random() };
+function pickDish(place, i){
+  const list = (MENUS[place] || MENUS['the casino food court'])[i], last = (S.dishLast || (S.dishLast = {}))[i];
+  let k = Math.floor(MEAL_LUCK.roll() * list.length) % list.length;
+  if (list[k] === last) k = (k + 1) % list.length;   // never the same dish twice in a row
+  S.dishLast[i] = list[k]; return list[k];
+}
 // Each rank's life: where you stay and eat, its daily costs, who sponsors you, and the average bet the
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
-// its small regulars instead: free chips on first reaching Minnow, Barracuda and Swordfish (gift), breakfast comped at Minnow
-// (freeMeal), the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
+// its small regulars instead: free chips on first reaching Minnow, Barracuda and Swordfish (gift), the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
 // and your eye candy and entourage, and the end-of-day message says why. Super Whale prices apply only on such a day.
 const LIFE = [
-  { stay:'a friend’s couch', on:true, eat:'the casino food court', room:0,    meals:[6, 8, 11],   level:5,    sponsor:null },
-  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null, freeMeal:0, gift:100 },
+  { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[6, 8, 11],   level:5,    sponsor:null },
+  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null, gift:100 },
   { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5, gift:500 },
   { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true, gift:1000 },
   { stay:'a tower suite', eat:'fine dining',        room:799,  meals:[100, 150, 250], level:250,  sponsor:'an energy drink', comp:0.75 },
@@ -934,7 +983,7 @@ const PEOPLE = {
 const CIGAR_ART = { svg: '<svg viewBox="2 6 60 56" width="92" height="86" aria-hidden="true"><path d="M13 22c-4-5 2-8-1-13M18 19c-3-4 2-7 0-11" fill="none" stroke="#cfd4d6" stroke-width="2.2" stroke-linecap="round" opacity=".75"/><g transform="rotate(-28 32 36)"><rect x="8" y="30" width="50" height="12" rx="6" fill="#8a5a2b" stroke="#4d2c10" stroke-width="1.5"/><path d="M20 31.5v9M30 31.5v9M48 31.5v9" stroke="#6e4520" stroke-width="1" opacity=".6"/><rect x="38" y="30" width="7" height="12" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><circle cx="41.5" cy="36" r="1.8" fill="#a8282c"/><rect x="5" y="30.5" width="8" height="11" rx="3" fill="#a9a9a9" stroke="#6f6f6f" stroke-width="1"/><ellipse cx="5.5" cy="36" rx="2" ry="4.6" fill="#e8662a"/></g></svg>' };
 const CIGARBOX_ART = { svg: '<svg viewBox="3 10 58 44" width="92" height="70" aria-hidden="true"><rect x="6" y="18" width="52" height="10" rx="2" fill="#4d2c10"/><g fill="#8a5a2b" stroke="#4d2c10" stroke-width="1"><rect x="9" y="14" width="10" height="12" rx="5"/><rect x="20" y="14" width="10" height="12" rx="5"/><rect x="31" y="14" width="10" height="12" rx="5"/><rect x="42" y="14" width="10" height="12" rx="5"/></g><g fill="#c9a347"><rect x="9" y="19" width="10" height="3"/><rect x="20" y="19" width="10" height="3"/><rect x="31" y="19" width="10" height="3"/><rect x="42" y="19" width="10" height="3"/></g><rect x="5" y="26" width="54" height="26" rx="3" fill="#7a4a20" stroke="#4d2c10" stroke-width="2"/><rect x="20" y="33" width="24" height="12" rx="2" fill="#c9a347" stroke="#7a5a12" stroke-width="1"/><path d="M5 31h54" stroke="#4d2c10" stroke-width="1.5"/></svg>' };
 const OFFERS = [
-  { id:'mealdeal',  rank:0, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
+  { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
   { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of designer sunglasses', title:'Designer sunglasses', from:'the casino’s boutique', price:150 },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
   { id:'storecard', rank:0, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a ticket to the comedy club', from:'the casino’s comedy club', price:40 },
@@ -945,7 +994,7 @@ const OFFERS = [
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to the magic show', from:'the casino’s theatre', price:90 },
   { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night at the piano bar', from:'the casino’s piano bar', price:75 },
-  { id:'dinerplan', rank:2, kind:'save',   art:'🍽️', name:'a weekly diner meal plan', from:'the casino’s diner', price:250, covers:'meals', days:7 },
+  { id:'dinerplan', rank:2, retired:true, kind:'save',   art:'🍽️', name:'a weekly diner meal plan', from:'the casino’s diner', price:250, covers:'meals', days:7 },
   { id:'apartment', rank:2, retired:true, kind:'save',   art:'🏢', name:'an apartment',               price:2500,    covers:'room', keep:true },
   { id:'usedcar',   rank:2, retired:true, kind:'rank',   art:'🛋️', name:'a leather armchair',         price:4000 },
   { id:'watch',     rank:2, kind:'rank',   art:'⌚', name:'a gold watch', from:'the casino’s jeweller', price:2500 },
@@ -961,7 +1010,7 @@ const OFFERS = [
   { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a day at the spa', from:'the casino’s spa', price:600 },
   { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a rented condo', title:'Rent a condo for a month', verb:'Rent', thing:'a condo', from:'the casino’s condo tower', price:3750, covers:'room', days:30, anywhere:true },
   { id:'carlease',  rank:4, kind:'rank',   art:'👕', name:'a closet of designer clothes', title:'A closet of designer clothes', from:'the casino’s boutique', price:18000 },   // was a leased luxury car
-  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'the casino’s kitchens', price:2250, covers:'meals', days:30, anywhere:true },
+  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'the casino’s kitchens', price:9000, covers:'meals', days:30, anywhere:true },   // $9,000 since meals stopped being comped (2026-12-05): the same 40% saving as before
   { id:'chef',      rank:4, retired:true, kind:'save',   art:'🧑‍🍳', name:'a personal chef',           price:15000,   covers:'meals', keep:true },
   { id:'luxcar',    rank:4, retired:true, kind:'rank',   art:'🛁', name:'a marble spa bath',          price:90000 },
   { id:'candy',     rank:4, kind:'people' },
@@ -1075,7 +1124,7 @@ const RULES = [
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the casino food court up to a villa and the chef’s table. From Shark up the casino comps 75% of your own room and meals (anything cheaper you choose is full price). Super Whales are comped.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 150 hands is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
 ];
@@ -1422,9 +1471,9 @@ function rangeWords(rr, person, p = prestige(), spend = 0){
 function fallLine(after){ const r = levelOf(after); return after < LEVELS[r].at || !LEVELS[r + 1] ? 'You stay a <b>' + LEVELS[r].name + '</b>' : 'You fall back to ' + rankStand(after); }
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
-const RANK_GETS = ['', '$100 in free chips, breakfast comped every day and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
-  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
-  'a penthouse of your own to buy, a private screening room, an entourage and a $1,000,000 casino marker', 'everything comped: the penthouse and your meals'];
+const RANK_GETS = ['', '$100 in free chips and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
+  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
+  'a penthouse of your own to buy, a private screening room, an entourage and a $1,000,000 casino marker', 'the penthouse, comped'];
 function debtCost(){
   return Math.floor(DEBT_WEIGHT * debtLeft());
 }
@@ -1849,6 +1898,7 @@ function settle(){
   rec.n = cents(rec.h.reduce((a, h) => a + h.n, 0) + (rec.ins ? rec.ins.n : 0));
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
+  S.mealW = cents((S.mealW || 0) + rec.w); S.mealN = (S.mealN || 0) + 1;   // the average bet since your last meal decides a meal comp
   S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $4 bet earns $1 of prestige
   { const d = S.day || (S.day = { ok:0, all:0, bills:0 }); d.bet = cents((d.bet || 0) + rec.w); d.hands = (d.hands || 0) + 1;
     d.lvl = Math.min(d.lvl == null ? Infinity : d.lvl, life().level); }   // rated against the lowest level you held today, so ranking up mid-day costs nothing
@@ -2500,9 +2550,9 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["shirt", "Gift shop’s got designer shades — nice for the sun."], ["shirt", "The boutique sells sunglasses — worth a look."], ["mealdeal", "Food court sells a weekly pass — saves a little."], ["mealdeal", "The weekly food court pass pays for itself."], ["storecard", "Players club card’s at the desk — free to ask."], ["comedy", "Comedy club’s cheap tonight — good for a laugh."], ["comedy", "Try the comedy club — forty bucks, decent show."], ["cigar", "Cigar lounge sells singles — nice for ten minutes."], ["cigar", "Have you tried one from our cigar lounge?"], ["cigar", "A cigar after a long night — lounge is that way."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["shirt", "Gift shop’s got designer shades — nice for the sun."], ["shirt", "The boutique sells sunglasses — worth a look."], ["storecard", "Players club card’s at the desk — free to ask."], ["comedy", "Comedy club’s cheap tonight — good for a laugh."], ["comedy", "Try the comedy club — forty bucks, decent show."], ["cigar", "Cigar lounge sells singles — nice for ten minutes."], ["cigar", "Have you tried one from our cigar lounge?"], ["cigar", "A cigar after a long night — lounge is that way."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, just saying."], ["suit", "The boutique does tailored suits — worth a look."], ["suit", "A real suit for the tables — boutique’s that way."], ["card", "Casino credit comes with a suit, just so you know."], ["magic", "Magic show’s good — things vanish, then come back."], ["magic", "Try the magic show — good tricks, good seats."], ["pianobar", "Piano bar’s nice tonight — good place to unwind."], ["pianobar", "Have you tried the piano bar, easy listening?"], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
-  [["dinerplan", "The diner has a weekly meal plan — saves a few bucks."], ["watch", "The jeweller has gold watches — worth a look."], ["watch", "A gold watch says you’ve arrived — jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch, just saying."], ["musical", "The musical’s getting raves — good night out."], ["massage", "The spa does massages — long nights add up."], ["massage", "Try a massage at the spa — good way to relax."], ["", "Our gift shop is lovely — grab something for home."], ["", "Have you walked the shops, where something wants you?"]],
+  [["watch", "The jeweller has gold watches — worth a look."], ["watch", "A gold watch says you’ve arrived — jeweller’s by the cage."], ["card2", "More casino credit comes with a gold watch, just saying."], ["musical", "The musical’s getting raves — good night out."], ["massage", "The spa does massages — long nights add up."], ["massage", "Try a massage at the spa — good way to relax."], ["", "Our gift shop is lovely — grab something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "The jeweller has diamond rings — a Swordfish should sparkle."], ["ring", "A diamond ring would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "The cigar lounge sells boxes — fitting for your rank."], ["cigarbox", "Try our cigar lounge, and buy the box this time."], ["spaday", "A full spa day — you’ve earned it, almost."], ["spaday", "The spa does whole days — go recharge, then come back."], ["", "Our shops have plenty for a Swordfish."]],
   [["condorent", "The condo tower rents by the month — very Shark."], ["carlease", "The boutique has a closet of designer clothes you’d look good in."], ["chefhire", "Our kitchens can arrange you a personal chef."], ["candy", "A little eye candy at your side impresses the pit, boss."], ["evening", "Boutique eveningwear — made for nights like this."], ["jacket", "The boutique just got designer leather jackets — very you."], ["platwatch", "Platinum watches at the jeweller — gold is for Barracudas."], ["wine", "The wine cellar has vintage sets made for a Shark."], ["painting", "The art gallery has new paintings your walls deserve."], ["bottle", "Bottle service at the nightclub tonight — you’ve earned it."], ["ringside", "Ringside seats for the fight are still open, boss."], ["ringside", "Have you seen an unforgettable fight from ringside?"], ["", "Our boutique holds pieces for players like you."]],
   [["penthouse", "The condo tower has a penthouse for sale — just your size."], ["limo", "A private screening room would suit you — the home store has one ready."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "The gallery has a sculpture worthy of your villa."], ["headliner", "A VIP table at the headliner’s show — I’ll call ahead."], ["headliner", "The headliner sings better with you in the front row."], ["locker", "A private cigar locker — with your name in brass."], ["locker", "Our cigar lounge has your own locker waiting."], ["", "Every shop in the casino would stay open late for you."]],
@@ -3591,16 +3641,16 @@ function expenseRows(){
     if (spon) return 'Keeps your sponsor paying.';
     if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
-    if (w === 'meals') return Lr.freeMeal === 0 ? 'Breakfast is comped by the players’ club.' : 'Three meals a day.';
+    if (w === 'meals') return 'Three meals a day. The casino comps one when you bet big, or sometimes when you’re in debt.';
     return '';
   };
   // what you have for each daily need: something you own, a rental, a deal, or the rank's own
   const has = (w, place) => { const o = coverOffer(w); if (!o) return ''; const bare = o.name.replace(/^(a|an|your own) /, '');
     return o.keep ? 'The ' + bare + ' you own' : o.anywhere ? cap1(o.name) : cap1(place) + ', on ' + coverName(w); };
-  if (L.comped) add('Room and meals', 'The penthouse, anywhere you like', 'comped', '', 'The casino pays for all of it.');
-  else {
+  {
     const mealCost = [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
-    add('Room', has('room', L.stay) || cap1(L.stay),
+    if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for a Super Whale’s room.');
+    else add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
     add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
   }
@@ -3610,7 +3660,7 @@ function expenseRows(){
   if (canBringBack('candy')) rows.push({ what: 'Eye candy', note: 'sent home', amt: '$0', tap: 'candy', off: true, why: 'Brought back, they raise your rank.' });
   if (canBringBack('crew')) rows.push({ what: 'Entourage', note: 'sent home', amt: '$0', tap: 'crew', off: true, why: 'Brought back, they raise your rank.' });
   if (S.card > 0 && cardRate() > 0) add('Interest', pct(cardRate()) + ' a day on the ' + money(S.card) + ' you owe on ' + lineName(), money(cardInterest()), '', 'The price of borrowing. Paying back what you owe ends it.');
-  const total = cents((L.comped ? 0 : (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0)))
+  const total = cents((covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && cardRate() > 0 ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
   if (S.shark > 0) rows.push({ what: 'The juice man’s interest', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
@@ -3651,7 +3701,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   for (const c of list){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
     const here = c.text === nowText;
-    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', a ' + esc(LEVELS[c.k].name) + '’s' : '') + (LIFE[c.k].comp ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
+    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', a ' + esc(LEVELS[c.k].name) + '’s' : '') + (LIFE[c.k].comp && what === 'room' ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
     b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); back(); });
     box.append(b);
   }
@@ -3659,7 +3709,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   fenceSheet(head, what === 'room' ? '🛏️' : what === 'meals' ? '🍽️' : '🚕', '', [btn('Done', () => back(), { primary:true })]);
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
-  const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' && L.freeMeal === 0 ? 'Your breakfast is comped by the players’ club; other choices are full price. ' : '';
+  const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' ? 'The casino comps a meal when you bet big, or sometimes when you’re in debt. ' : '';
   eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like a ' + nm + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
     : perk + 'A cheaper choice just saves money. ') + 'Your rank stays the same whatever you choose, and you can change back any time.';
   t.append(eff);
@@ -4305,14 +4355,14 @@ function lifeLine(i){
     : ro && ro.anywhere ? 'rent ' + (ro.thing || ro.name) + left(ro)
     : ro ? 'stay ' + stayAt(L) + ' on ' + coverName('room') + left(ro)
     : L.room <= 0 ? 'sleep ' + stayAt(L) + ' for free'
-    : L.roomComp ? 'stay ' + stayAt(L) + ', comped'
+    : L.roomComp || L.comped ? 'stay ' + stayAt(L) + ', comped'
     : 'pay ' + money(roomPrice(L)) + ' a night for ' + L.stay + (L.roomRate ? ' (half price)' : compOf(L, 'room') ? ' (' + pct(compOf(L, 'room')) + ' comped)' : '');
   // what you eat
   const mo = coverOffer('meals');
   const eat = mo && mo.keep ? 'have the ' + bare(mo) + ' you employ cook for you'
     : mo && mo.anywhere ? 'have ' + (mo.thing || mo.name) + ' cook for you' + left(mo)
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
-    : 'eat ' + at(L.eat) + (L.freeMeal === 0 ? ' (breakfast comped)' : '');
+    : 'eat ' + at(L.eat);
   const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
   return 'You ' + stay + (/,/.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
 }
@@ -4535,24 +4585,24 @@ const stayAt = L => (L.on ? 'on ' : 'in ') + L.stay;   // in a discount room, on
 // what a rank actually charges, after its own perks
 // Comps: from Shark up the casino comps COMP of a rank's own room and meals (simulated with no sponsor:
 // 65% of starts reach Super Whale, median 116 game days, as the game played with sponsors; full price gave 26%, 232 days).
-const compOf = (L, what) => L.cmp && L.cmp[what] != null ? L.cmp[what] : (L.comp || 0);
+const compOf = (L, what) => what === 'meals' ? 0 : L.cmp && L.cmp[what] != null ? L.cmp[what] : (L.comp || 0);   // rank comps are for the room only; meals are always paid (2026-12-05)
 const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
-const roomFull = L => L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
+const roomFull = L => L.comped || L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
-const mealPrice = (L, i) => L.freeMeal === i ? 0 : compCut(L.meals[i], L, 'meals');
+const mealPrice = (L, i) => L.meals[i];
 const dayCost = L => roomPrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
 // Living below your rank: S.choice can set your room or meals to what a lower rank has, at that rank's
 // full price (a lower rank's perks don't come with it), never to something free. Your rank doesn't change; your sponsor
 // pays back 75% of smaller bills, so on good days you keep about a quarter of the saving. Comped Super Whales can't choose.
 const CHOICE_FIELDS = { room:['stay', 'on', 'room'], meals:['eat', 'meals'] };
 function livingBelow(){ return ['room', 'meals'].filter(w => chosenRank(w) < rankNo() && !covered(w)); }   // cheaper than your rank, and not covered by something you own or rent
-function chosenRank(what){ const r = rankNo(), c = (S.choice || {})[what]; return c != null && c < r && !LIFE[r].comped ? c : r; }
+function chosenRank(what){ const r = rankNo(), c = (S.choice || {})[what]; return c != null && c < r && !(LIFE[r].comped && what === 'room') ? c : r; }
 function livingL(){
   const r = rankNo(), L = Object.assign({}, LIFE[r]);
   for (const what in CHOICE_FIELDS){
     const k = chosenRank(what); if (k === r) continue;
     for (const f of CHOICE_FIELDS[what]) L[f] = LIFE[k][f];
-    if (what === 'room'){ delete L.roomComp; delete L.roomRate; } if (what === 'meals') delete L.freeMeal;
+    if (what === 'room'){ delete L.roomComp; delete L.roomRate; delete L.comped; }
     (L.cmp = L.cmp || {})[what] = LIFE[k].comp || 0;   // the casino comps a Shark's or Whale's room and meals, never a lower rank's
   }
   return L;
@@ -4561,13 +4611,13 @@ function choicesFor(what){   // [{k, text, price}] from the cheapest up to your 
   const r = rankNo(), out = [], seen = {};
   for (let k = r; k >= 0; k--){
     const L = LIFE[k], text = what === 'room' ? L.stay : L.eat;
-    const price = k === r ? dailyCost(what, LIFE[r]) : Math.round((what === 'room' ? L.room : L.meals.reduce((a, b) => a + b, 0)) * (1 - (L.comp || 0)));
+    const price = k === r ? dailyCost(what, LIFE[r]) : what === 'room' ? Math.round(L.room * (1 - (L.comp || 0))) : L.meals.reduce((a, b) => a + b, 0);
     if (seen[text] || (k < r && price <= 0)) continue;
     seen[text] = 1; out.push({ k, text, price, on: L.on });
   }
   return out.sort((a, b) => a.price - b.price);
 }
-const PERK_NOTE = ['', 'Your breakfast is comped from now on.', 'The casino gives you its room rate: half price.', 'Your room is comped from now on.'];
+const PERK_NOTE = ['', '', 'The casino gives you its room rate: half price.', 'Your room is comped from now on.'];
 // one bill: a meal, or the room at the end of the day
 function stayBill(i, day){
   if (!rules().stay || S.dead || S.round) return pumpSheets(0);
@@ -4576,19 +4626,19 @@ function stayBill(i, day){
   if (livingBelow().length) d.below = 1;   // the sponsor only pays on days you live at your rank
   const title = room ? 'End of day ' + day + ': your room' : cap1(MEAL_NAMES[i]);
   const art = room ? '🛏️' : MEAL_ART[i];
-  if (L.comped){
-    const worth = room ? L.room : L.meals[i];
-    d.comped = cents((d.comped || 0) + worth);
-    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: room ? 'the penthouse' : MEAL_NAMES[i], amt: worth, whale: 1 });
+  if (L.comped && room){
+    d.comped = cents((d.comped || 0) + L.room);
+    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: 'the penthouse', amt: L.room, whale: 1 });
     touch(); saveLocal(); saveCloudState();
-    fenceSheet(title, art, (room ? 'The penthouse' : cap1(MEAL_NAMES[i]) + ', anywhere you like') + ': <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet(title, art, 'The penthouse: <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
+  if (!room) return mealBill(i, L, d, title, art);
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
     parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
       : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : roomPrice(L), covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - roomPrice(L)]);
-  } else parts.push(L.freeMeal === i && !covered('meals') ? [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, L.meals[i], '', 'the players’ club'] : [cap1(MEAL_NAMES[i]) + ' at ' + L.eat, covered('meals') ? L.meals[i] : mealPrice(L, i), covered('meals') ? coverName('meals') : '', '', covered('meals') ? 0 : L.meals[i] - mealPrice(L, i)]);
+  }
   const due = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[1]), 0);
   const compd = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[4] || 0), 0);
   if (compd > 0) d.comped = cents((d.comped || 0) + compd);   // a low-bet day takes comps back
@@ -4607,6 +4657,26 @@ function stayBill(i, day){
   flyChips($('bankAmt'), $('top'), due, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   fenceSheet(title, art, lines.join('<br>') + (parts.length > 1 ? '<br>Total <b>' + money(due) + '</b>' : '') + ', taken from your chips.', [btn('OK', () => hideSheets(), { primary:true })]);
+}
+// A meal: a named dish from where you eat, at its price, unless your chef cooks it or the casino comps it (2026-12-05)
+function mealBill(i, L, d, title, art){
+  const n = S.mealN || 0, avg = n ? cents((S.mealW || 0) / n) : 0, need = MEAL_BIG * LIFE[rankNo()].level, price = L.meals[i];
+  S.mealW = 0; S.mealN = 0;   // the next meal looks at the bets after this one
+  const raw = pickDish(L.eat, i), dish = cap1(raw), done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
+  if (covered('meals')) return done(dish + (yourOwn('meals') ? ', made by ' : ', on ') + esc(coverName('meals')) + ': <b>free</b>.');
+  const where = dish + (L.eat === 'anywhere you like' ? ', wherever you like.' : ', at ' + esc(L.eat) + '.');
+  const comp = why => {
+    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
+    done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
+  };
+  if (n && avg >= need) return comp('Your average bet since your last meal was ' + money(avg) + ', at least twice what a ' + LEVELS[rankNo()].name + ' usually bets, so the casino is buying.');
+  if (debtLeft() > 0 && MEAL_LUCK.roll() < MEAL_DEBT_CHANCE) return comp('You owe more than you have, so the casino picked this one up. Rough night.');
+  d.bills = cents((d.bills || 0) + price);
+  const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw });
+  render();
+  flyChips($('bankAmt'), $('top'), price, { fade: true });
+  if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
+  fenceSheet(title, art, where + '<br><b>' + money(price) + '</b>, taken from your chips.', [okBtn()]);
 }
 // the sponsor: at the end of each day, pays a share of the day's bills if you played well
 function sponsorDay(day){

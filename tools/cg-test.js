@@ -63,7 +63,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 151, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 7% to 30% closer to Minnow, where you can get \$100 in free chips, breakfast comped every day and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtBenefit', /^Designer sunglasses \| From the casino’s [^/.]+\. \/ Price: \$150\. \/ • Impresses the casino: gets you 7% to 30% closer to Minnow, where you can get \$100 in free chips and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 15% of the way to Minnow' && rb.n === '15%' && /15%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
@@ -72,7 +72,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('dealOffer', /Covers your meals for 7 days: \$175 of bills for \$120, saving \$55/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); await closeAll();
   await p.evaluate(() => { __bj.S.settings.rules.stay = true; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(2, 1); }); await p.waitForTimeout(200);
-  check('mealFree', /free \(your weekly food court pass\)/.test(await sheet() || ''), await sheet());
+  check('mealFree', /, on your weekly food court pass: free\./.test(await sheet() || ''), await sheet());
   await closeAll();
   // 5) the room on a friend's couch is free; once the deal is gone a meal is charged; no sponsor below Shark
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(3, 1); }); await p.waitForTimeout(200);
