@@ -1075,8 +1075,9 @@ const OFFERS = [
   { id:'xsstage',   rank:6, kind:'treat',  art:'🎧', name:'the stage table at XS on a Saturday', from:'Wynn Las Vegas', price:60000 },
 ];
 // Luxury and the casino's credit: more luxuries, more credit. The casino's marker (Shark $100,000, Whale $1,000,000) is
-// offered once you have one luxury: a condo or a chef, rented or owned (a penthouse counts as a home). How much of it
-// you can use follows how many of the two you have (LUX_TIERS: one opens half, both all of it; a car was the third
+// given when you reach the rank (Mike, 2026-12-05: "The casino should give you credit from shark and up", then "Do it your
+// way"; before that it was offered once you had one luxury). How much of it you can use follows how many luxuries you have,
+// a condo or a chef, rented or owned, a penthouse counting as a home (LUX_TIERS: none opens a quarter, one half, both all of it; a car was the third
 // luxury until transport went, 2026-12-04, and the simulation below was run with three); lose
 // one and the casino cuts it back, get one and it raises it. Simulated with no sponsor and comped bills (300 players who
 // keep their luxuries): 58% of starts reach Super Whale, median 118 game days (65%, 116 without the rule; requiring all
@@ -3133,18 +3134,35 @@ function levelNote(i){
   const L = LIFE[i], nx = LEVELS[i + 1];
   return ' ' + lifeLine(i) + (nx ? ' Next rank: ' + nx.name + '.' : ' This is the top rank.');
 }
+// From Shark up the casino opens its credit as you reach each rank (see LUX_TIERS above): the Shark's marker, the
+// Whale's bigger one, the Super Whale's open marker. A game already past Shark gets it once, the next time it loads.
+const RANK_LINE = { 4:'marker', 5:'marker2', 6:'openmarker' };
+function giveRankLine(i){   // words for the sheet, or '' if nothing new
+  const id = RANK_LINE[Math.min(i, 6)], o = id && OFFERS.find(x => x.id === id);
+  if (!o || (S.line && S.line.limit >= o.limit)) return '';
+  S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
+  markerClock();   // what you owe carries over onto the marker: its clock starts now
+  S.luxN = luxCount(); S.luxSeen = luxuryHeld();
+  return isMarker(o.id) ? 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due ' + MARKER_DAYS + ' days after you borrow.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
+    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due ' + MARKER_DAYS + ' days after you borrow.';
+}
 function checkLevel(){
   const i = levelOf(prestige());
   if (S.level == null){ S.level = i; return; }
-  if (i === S.level) return;
+  if (i === S.level){
+    if (!S.lineChecked){ S.lineChecked = 1; const t = giveRankLine(Math.max(i, S.gifted || 0)); if (t){ touch(); saveLocal(); queueSheet(() => { guyOffer = false; fenceSheet('New credit', '📜', t, [okBtn()]); }); } }
+    return;
+  }
   const up = i > S.level; S.level = i;
   let gift = 0; if (up) for (let r = (S.gifted || 0) + 1; r <= i; r++) gift += LIFE[r].gift || 0;
   if (up && i > (S.gifted || 0)) S.gifted = i;
   if (gift){ const before = moneyMove(gift, 'gift', { what: LEVELS[i].name }); showMove(before, $('levelBtn'), $('bankAmt')); }
+  const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 1;
   touch(); saveLocal();
   queueSheet(() => { guyOffer = false; fenceSheet(up ? 'New rank' : 'Rank down', { rank: i },
     ['You are now a <b>' + LEVELS[i].name + '</b>.' + (!up && debtCost() > 0 ? ' What you owe is holding you back. Pay it back to climb again.' : ''),
-     ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '')).trim(),
+     ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
 }
 function render(){
