@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   const st = () => p.evaluate(() => { const S = __bj.S; return { rank: __bj.LEVELS[__bj.levelOf(__bj.prestige())].name, chips: S.bankroll, owes: S.shark, rate: Math.round(__bj.sharkRate() * 100) / 100, rescues: S.sharkRescues || 0 }; });
   const rescueButtons = async () => { await p.evaluate(() => __bj.sharkRescue()); await p.waitForTimeout(700); return { text: (await p.innerText('#fenceText')).replace(/\n+/g, ' / '), btns: await p.$$eval('#fenceBtns button', bs => bs.map(x => x.innerText)) }; };
   // Mike's case: a Whale who owed $100,000 and lost every chip
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.buyBonus = 8000; S.openSeen = 4; S.playPres = 400000; S.level = 5; S.gifted = 6; S.bankroll = 0; S.shark = 100000; S.sharkNext = 0; S.sharkRescues = 0; S.stash = []; S.line = null; S.card = 0; S.sharkOffer = { cut: 20000, broke: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.buyBonus = 8000; S.openSeen = 4; S.playPres = 400000; S.level = 5; S.gifted = 5; S.bankroll = 0; S.shark = 100000; S.sharkNext = 0; S.sharkRescues = 0; S.stash = []; S.line = null; S.card = 0; S.sharkOffer = { cut: 20000, broke: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
   const before = await st();
   check('sameRateAtWhale', before.rate === 0.2, before);
   const r1 = await rescueButtons();
@@ -24,10 +24,11 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   const after = await st();
   check('staysWhaleHoldingLoan', after.rank === 'Whale' && after.chips === 400000 && after.owes === 520000, after);
   check('rateAfterOneRescue', after.rate === 0.3, after);
-  // losing the borrowed money drops the rank: owing $520,000 with nothing in hand costs $260,000 of the $400,000
+  // losing the borrowed money costs prestige (owing $520,000 with nothing in hand costs $260,000 of the $400,000, a Shark's),
+  // but a rank you reach is kept (2026-12-05): still a Whale
   await p.evaluate(() => { __bj.S.bankroll = 0; });
   const lost = await st();
-  check('losingItDrops', lost.rank === 'Shark', lost);
+  check('losingItKeepsRank', lost.rank === 'Whale' && (await p.evaluate(() => __bj.prestige())) === 140000, lost);
   // second rescue: says it's the last; after it he's cut off
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkOffer = { cut: 30000, broke: true }; });
   const r2 = await rescueButtons();
@@ -35,7 +36,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:nth-child(1)'); await p.waitForTimeout(700);
   check('cutOffAfterTwo', await p.evaluate(() => __bj.sharkCutOff()) && (await st()).rescues === 2, await st());
   // rank doesn't change his rate: a Guppy pays the same base as a Whale
-  await p.evaluate(() => { const S = __bj.S; S.sharkRescues = 0; S.playPres = 0; S.shark = 500; S.bankroll = 0; });
+  await p.evaluate(() => { const S = __bj.S; S.sharkRescues = 0; S.playPres = 0; S.gifted = 0; S.level = 0; S.shark = 500; S.bankroll = 0; });
   check('guppySameRate', (await st()).rate === 0.2 && (await st()).rank === 'Guppy', await st());
   // a purchase preview while in debt: spending chips on a thing is a swap, not a gain or a loss
   await p.evaluate(() => { const S = __bj.S; S.playPres = 400000; S.shark = 0; S.card = 0; S.bankroll = 4000000; S.stash = []; });

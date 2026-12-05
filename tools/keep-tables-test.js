@@ -21,10 +21,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
     S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null; S.card = 0; S.line = null; Object.assign(S, x); __bj.render(); __bj.sheetQueue.length = 0; __bj.hideSheets(); }, x);
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(700); return { table: await p.evaluate(() => __bj.tableNo()), rank: await p.evaluate(() => __bj.rankNo()), sheet: await sheet() }; };
 
-  // 1) a Whale who owes far more than the chips held: the rank falls, the seat stays
+  // 1) a Whale who owes far more than the chips held: the rank is kept (2026-12-05), and so is the seat
   await setup({ bankroll: 50000, shark: 1000000, sharkRescues: 1 });
   let r = await after();
-  check('rankFellSeatKept', r.rank < 5 && r.table === 3 && !/Moved down/.test(r.sheet), r);
+  check('rankKeptSeatKept', r.rank === 5 && r.table === 3 && !/Moved down/.test(r.sheet), r);
 
   // 2) short of the $2,500 minimum, with casino credit left: asked, not moved
   await setup({ bankroll: 1000, line: { id: 'card', name: 'a credit card', limit: 100000, rate: 0.05 }, shark: 600000, sharkRescues: 2 });
