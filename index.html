@@ -1604,16 +1604,20 @@ function run(fn){
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
 // It waits for any pop-up after the hand to be dealt with (pumpSheets starts it once there are none), so you see it happen.
-// A shoe of another size (a move to another table, or the decks setting) and Shuffle after every hand still shuffle at the deal.
+// When the game moves you to another table (Moved up, Moved down, Cut off), the new table's dealer shuffles its shoe as
+// soon as that message is closed, before you bet (Mike, 2026-12-05: "Dealer should shuffle first before I bet", "When game
+// moves me"). A table you pick yourself, the decks setting and Shuffle after every hand still shuffle at the deal.
 async function shuffleAfterHand(){
-  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !S.shoe || !R || R.phase !== 'done' || rules().csm || S.shoeDecks !== S.settings.decks || !needShuffle()) return;
+  const moved = S.moveShuffle && S.shoeDecks !== S.settings.decks;
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !R || R.phase !== 'done' || rules().csm) return;
+  if (!moved && (!S.shoe || S.shoeDecks !== S.settings.decks || !needShuffle())) return;
   busy = true;
   try {
     const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    newShoe(); R.shuffling = true; render();
+    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     if (talkOn()) dealerSay(dealerPick('shuffle'));
     await shuffleAnim();
     R.shuffling = false; R.fresh = true;
@@ -4085,7 +4089,7 @@ const tableRankName = i => LEVELS[TABLE_RANK[i]].name;
 function canSit(i){ return tableOpen(i) && S.bankroll + S.bet >= buyIn(i); }
 function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
-  S.table = i; S.settings.decks = TABLES[i].d;
+  S.table = i; S.settings.decks = TABLES[i].d; S.moveShuffle = false;   // the game's own moves set it again (shuffleAfterHand)
   S.bet = 0; S.shortAt = null; S.upTold = bestUp();   // a table you were already ready for when you sat here isn't news
   if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
@@ -4164,7 +4168,7 @@ function tablesAfterHand(){
   if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
-    moveTo(to, true); render();
+    moveTo(to, true); S.moveShuffle = true; render();
     queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from.d) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
     dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
     return true;
@@ -4176,7 +4180,7 @@ function tablesAfterHand(){
     S.shortAt = here;
     const from = tbl();
     if (!canBorrow()){   // nothing to borrow: moved down, as before
-      moveTo(to, true); render();
+      moveTo(to, true); S.moveShuffle = true; render();
       queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
       return true;
     }
@@ -4194,7 +4198,7 @@ function tablesAfterHand(){
     const from = here, t = TABLES[best];
     if (opened === best){ moveTo(best, true); dealerEvent('tableOpen', { table: 'the ' + deckTable(t.d) }, 2); }   // a table just opened: its own remark
     else moveTo(best);
-    render();
+    S.moveShuffle = true; render();
     queueSheet(() => { guyOffer = false;
       fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
         [btn('Stay on the ' + deckTable(TABLES[from].d).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t.d), () => hideSheets(), { primary:true })]); });

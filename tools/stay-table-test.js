@@ -21,6 +21,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
     S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); }, [table, chips, extra]);
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(1000); };
   const table = () => p.evaluate(() => __bj.tableNo());
+  const shoe = () => p.evaluate(() => ({ decks: __bj.S.shoeDecks, pos: __bj.S.pos, flag: !!__bj.S.moveShuffle, msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '' }));
   const btns = () => p.$$eval('#fenceBtns button', bs => bs.map(x => x.textContent));
 
   // 1) a real hand lost at the 1-deck table leaves you short: asked, not moved
@@ -68,7 +69,13 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   // the button names the table you're going to, not OK (Mike, 2026-12-05: "go to x deck table")
   check('cutOffButton', JSON.stringify(await btns()) === JSON.stringify(['Go to the 2\u2011deck table']), await btns());
   if (shots) await p.screenshot({ path: shots + '/cut-off.png' });
+  check('noShuffleWhileMessageOpen', (await shoe()).decks !== 2, await shoe());
   await tap('Go to the 2\u2011deck table'); check('cutOffButtonCloses', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
+  // moved by the game: the new table's dealer shuffles before you bet (Mike, 2026-12-05: "Dealer should shuffle first before I bet", "When game moves me")
+  await p.waitForTimeout(400); if (shots) await p.screenshot({ path: shots + '/shuffling.png' });
+  await p.waitForFunction(() => __bj.S.shoeDecks === 2, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+  { const sh = await shoe(); check('shuffledAfterCutOff', sh.decks === 2 && sh.pos === 0 && !sh.flag && /Fresh shoe\. Place your next bet\./.test(sh.msg), sh); }
+  if (shots) await p.screenshot({ path: shots + '/fresh-shoe.png' });
   // 7) owing the juice man, short for this table only: he doesn't come
   await at(3, 2000, { shark: 500, sharkNext: 99999 }); await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); }); await p.waitForTimeout(1000);
   check('juiceStaysAway', !(await p.evaluate(() => __bj.S.sharkOffer)) && /^Short for this table/.test((await sheet()) || ''), [await p.evaluate(() => __bj.S.sharkOffer), await sheet()]);
@@ -85,12 +92,17 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('pushedUp', (await table()) === 3 && /^Moved up \| You have \$25,000, enough for 10 bets at the 1-deck table, so you’re there now: bets \$2,500 to \$100,000\./.test(s9 || ''), [await table(), s9]);
   check('movedUpButtons', JSON.stringify(await btns()) === JSON.stringify(['Stay on the 2\u2011deck table', 'Go to the 1\u2011deck table']), await btns());
   if (shots) await p.screenshot({ path: shots + '/move-up.png' });
-  await tap('Stay on the 2\u2011deck table'); await after();
+  await p.evaluate(() => { window.__shoeBefore = __bj.S.shoe; });
+  await tap('Stay on the 2\u2011deck table'); await p.waitForTimeout(2500);
+  { const sh = await shoe(), same = await p.evaluate(() => __bj.S.shoe === window.__shoeBefore); check('stayNoShuffle', !sh.flag && same && !/Shuffling/.test(sh.msg), [sh, same]); }
+  await after();
   check('backNotPushedAgain', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   await p.evaluate(() => { __bj.S.bankroll = 20000; }); await after();
   await p.evaluate(() => { __bj.S.bankroll = 26000; }); await after();
   check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
   await tap('Go to the 1\u2011deck table');
+  await p.waitForFunction(() => __bj.S.shoeDecks === 1 && !__bj.S.moveShuffle, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+  { const sh = await shoe(); check('shuffledAfterMoveUp', sh.decks === 1 && sh.pos === 0 && /Fresh shoe/.test(sh.msg), sh); }
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
   // the bounce is gone: down to a few bets at the 1-deck table you stay; short of one bet you're asked; back to 3 bets you're not moved up
   await p.evaluate(() => { __bj.S.bankroll = 7500; }); await after();
@@ -110,6 +122,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.sheetQueue.length = 0; }); 
   await p.click('#limits'); await p.waitForTimeout(300); await p.click('#tablesList .trow:nth-child(1) button'); await p.waitForTimeout(300); await after();
   check('ownChoiceNoNag', (await table()) === 0 && !(await sheet()), [await table(), await sheet()]);
+  await p.waitForTimeout(2500); { const sh = await shoe(); check('ownChoiceShufflesAtDeal', sh.decks !== 6 && !sh.flag, sh); }
   // 11) borrowing past a table's minimum after being cut off: told you can move back up
   await at(3, 1000, { sharkRescues: 2 }); await after(); await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkRescues = 0; __bj.render(); });
   await p.evaluate(() => { document.getElementById('sharkInput').value = 0; }); await p.click('#actions button:has-text("Borrow")').catch(() => {});
