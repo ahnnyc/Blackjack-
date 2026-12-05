@@ -876,6 +876,7 @@ const DENOMS = [100000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
 const deckWord = d => d + (d === 1 ? ' deck' : ' decks');
 const deckTable = d => d + '-deck table';
+const goToTable = d => 'Go to the ' + deckTable(d).replace('-', '\u2011');   // the button that closes a table-change message names where you're going (Mike, 2026-12-05)
 // Money: you walk in with $1,000. Credit only comes as one of Offers (a line with interest once a day);
 // when there is no room left on it, the juice man.
 const START = 1000;
@@ -4164,7 +4165,7 @@ function tablesAfterHand(){
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
     moveTo(to, true); render();
-    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from.d) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn('OK', () => hideSheets(), { primary:true })]); });
+    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from.d) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
     dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
     return true;
   }
@@ -4176,7 +4177,7 @@ function tablesAfterHand(){
     const from = tbl();
     if (!canBorrow()){   // nothing to borrow: moved down, as before
       moveTo(to, true); render();
-      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn('OK', () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
       return true;
     }
     queueSheet(() => {
@@ -4196,7 +4197,7 @@ function tablesAfterHand(){
     render();
     queueSheet(() => { guyOffer = false;
       fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
-        [btn('Stay on the ' + deckTable(TABLES[from].d).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn('OK', () => hideSheets(), { primary:true })]); });
+        [btn('Stay on the ' + deckTable(TABLES[from].d).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t.d), () => hideSheets(), { primary:true })]); });
     return true;
   }
   S.upTold = best >= 0 ? best : null;   // fell back below a table: qualifying for it again is news again

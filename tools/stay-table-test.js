@@ -21,6 +21,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
     S.shortAt = null; S.upTold = null; Object.assign(S, x || {}); __bj.render(); }, [table, chips, extra]);
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(1000); };
   const table = () => p.evaluate(() => __bj.tableNo());
+  const btns = () => p.$$eval('#fenceBtns button', bs => bs.map(x => x.textContent));
 
   // 1) a real hand lost at the 1-deck table leaves you short: asked, not moved
   for (let i = 0; i < 40; i++){
@@ -64,6 +65,10 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await at(3, 1000, { sharkRescues: 2 }); await after();
   const s6 = await sheet();
   check('cutOffWhenNoCredit', (await table()) === 2 && /^Cut off \|.*nothing left to borrow\. You’re now at the 2-deck table/.test(s6 || ''), [await table(), s6]);
+  // the button names the table you're going to, not OK (Mike, 2026-12-05: "go to x deck table")
+  check('cutOffButton', JSON.stringify(await btns()) === JSON.stringify(['Go to the 2\u2011deck table']), await btns());
+  if (shots) await p.screenshot({ path: shots + '/cut-off.png' });
+  await tap('Go to the 2\u2011deck table'); check('cutOffButtonCloses', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   // 7) owing the juice man, short for this table only: he doesn't come
   await at(3, 2000, { shark: 500, sharkNext: 99999 }); await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); }); await p.waitForTimeout(1000);
   check('juiceStaysAway', !(await p.evaluate(() => __bj.S.sharkOffer)) && /^Short for this table/.test((await sheet()) || ''), [await p.evaluate(() => __bj.S.sharkOffer), await sheet()]);
@@ -78,13 +83,14 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bankroll = 25000; }); await after();
   const s9 = await sheet();
   check('pushedUp', (await table()) === 3 && /^Moved up \| You have \$25,000, enough for 10 bets at the 1-deck table, so you’re there now: bets \$2,500 to \$100,000\./.test(s9 || ''), [await table(), s9]);
+  check('movedUpButtons', JSON.stringify(await btns()) === JSON.stringify(['Stay on the 2\u2011deck table', 'Go to the 1\u2011deck table']), await btns());
   if (shots) await p.screenshot({ path: shots + '/move-up.png' });
   await tap('Stay on the 2\u2011deck table'); await after();
   check('backNotPushedAgain', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   await p.evaluate(() => { __bj.S.bankroll = 20000; }); await after();
   await p.evaluate(() => { __bj.S.bankroll = 26000; }); await after();
   check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
-  await tap('OK');
+  await tap('Go to the 1\u2011deck table');
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
   // the bounce is gone: down to a few bets at the 1-deck table you stay; short of one bet you're asked; back to 3 bets you're not moved up
   await p.evaluate(() => { __bj.S.bankroll = 7500; }); await after();
@@ -119,6 +125,12 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('wayBack', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   await after();
   check('noNagAfterBack', !(await sheet()), await sheet());
+  // 12) Moved down (a table this game never opened): its button names where you're going too
+  await at(3, 50000, { playPres: 0, level: 0, gifted: 0, openSeen: 1 }); await after();
+  const s12 = await sheet();
+  if (/^Moved down/.test(s12 || '')){ check('movedDownButton', /^Go to the \d\u2011deck table$/.test((await btns()).join('|')) && (await btns()).length === 1, [s12, await btns()]);
+    if (shots) await p.screenshot({ path: shots + '/moved-down.png' }); }
+  else check('movedDownShown', false, s12);
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); await b.close();
   fs.unlinkSync(dir + '/st-page.html');
