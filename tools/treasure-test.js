@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   // the set: seven things, about $20M together, all at Super Whale, none sold anywhere else under the same name
   const set = await p.evaluate(() => { const x = __bj.EXCL(); return { n: x.length, total: x.reduce((a, o) => a + o.price, 0), ranks: [...new Set(x.map(o => o.rank))], kinds: [...new Set(x.map(o => o.kind))],
     dup: x.filter(o => __bj.OFFERS.some(y => y !== o && !y.excl && y.name && y.name.toLowerCase() === o.name.toLowerCase())).map(o => o.name) }; });
-  check('set', set.n === 7 && set.total === 19500794 && set.ranks.join() === '6' && set.kinds.join() === 'rank' && !set.dup.length, set);
+  check('set', set.n === 7 && set.total === 22350794 && set.ranks.join() === '6' && set.kinds.join() === 'rank' && !set.dup.length, set);
 
   // offered only at Super Whale
   const at = async r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 3e7; S.card = 0; S.shark = 0; S.stash = []; S.gifted = r; S.level = r; S.playPres = 0; __bj.render(); return { rank: __bj.rankNo(), excl: __bj.availableOffers().filter(x => x.o.excl).length }; }, r);

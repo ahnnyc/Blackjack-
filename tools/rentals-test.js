@@ -33,7 +33,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| From Mahler Private Staffing\. \/ Price: \$10,833 for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());
-  check('carLease', /^A closet of Gucci clothes \| From the Gucci boutique at Bellagio\. \/ Price: \$18,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $18,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('carLease', /^An Addams Family pinball machine \| The best-selling pinball machine ever made, from 1992: Thing pops out of his box, and the bookcase spins\. \/ From a pinball restorer\. \/ Price: \$12,000\./.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $12,000', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
   await p.evaluate(() => { __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
   check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
@@ -42,7 +42,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   const pent = await offer('penthouse', 'offer-penthouse');
   check('penthouseBuy', /^Buy a penthouse at Turnberry Place \| From Turnberry Place, just off the Strip\. \/ Price: \$3,700,000\. \/ • Impresses the casino: gets you (at least )?\d+%( to \d+%)? closer to Super Whale(, and could make you one)?, where you can get the penthouse, comped[^/]*\/ • A penthouse tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Also: no more paying for your room \(\$375 a day now\)\.( \/ • (Counts as [\d,]+ hands|Opens the |Could make you a Super Whale, which opens the Super Whale table)[^/]*)?$/.test(pent || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $3,700,000', pent);
   await p.evaluate(() => __bj.hideSheets());
-  check('limoBuy', /^A 16-seat screening room \| From Barco, who build them for Las Vegas mansions\. \/ Price: \$500,000\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Super Whale/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('limoBuy', /^A classic Riva speedboat \| A 1970s varnished-mahogany Riva with twin engines, for Lake Mead\. \/ From a collector, through RM Sotheby’s\. \/ Price: \$500,000\. \/ • Impresses the casino: gets you \d+%( to \d+%)? closer to Super Whale/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
   // a rental skipped at Shark comes back at Whale, re-priced for a Whale's villa (meals are no longer comped since 2026-12-05)
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.stash = []; });
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
