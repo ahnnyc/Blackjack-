@@ -4543,6 +4543,7 @@ function hostOffer(k){
     'Your casino host can arrange a group of friends who follow you around the casino.' + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
 }
+const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
   const p = people(); if (!p[k] || S.dead || S.round) return pumpSheets(0);
   guyOffer = false;
@@ -4555,8 +4556,9 @@ function peopleFee(k, day){
   }
   const before = moneyMove(-x.fee, 'fee', { what: x.name });
   // each day you keep them counts toward your rank like anything you pay for (Mike, 2026-12-06: "The eye candy and
-  // entourage should give you points to new rank every day"): the fee, at least 3% of the way, rolled like an offer
-  const p0 = prestige(), got = rollRank(rankRange(x.fee, p0));
+  // entourage should give you points to new rank every day"): half of what paying the fee for an offer would give (Mike, same
+  // day: "make it half"), so at least 1.5% of the way, rolled like an offer
+  const p0 = prestige(), got = Math.round(rollRank(rankRange(x.fee, p0)) * PEOPLE_DAY_SHARE);
   S.usedPaid = cents((S.usedPaid || 0) + x.fee); S.rankBonus = cents((S.rankBonus || 0) + got - x.fee);
   const p1 = prestige(), nx = LEVELS[levelOf(p0) + 1], up = nx && levelOf(p1) === levelOf(p0) ? rankPct(p1) - rankPct(p0) : 0;
   touch(); saveLocal(); saveCloudState();
