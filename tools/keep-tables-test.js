@@ -40,7 +40,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   await setup({ bankroll: 50000, shark: 1000000, sharkRescues: 1 });
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.click('#limits'); await p.waitForTimeout(500);
   r = await p.evaluate(() => { const rows = [...document.querySelectorAll('#tablesList .trow')]; return { n: rows.length, last: rows[3] && rows[3].innerText.replace(/\n/g, ' / '), locked: rows[3] && rows[3].classList.contains('locked'), note: document.getElementById('tablesNote').textContent }; });
-  check('tablesScreenOpen', r.n === 4 && !r.locked && /stays open if your rank falls/.test(r.note), r);
+  check('tablesScreenOpen', r.n === 5 && !r.locked && /stays open if your rank falls/.test(r.note), r);
 
   // 5) a game that only reached Swordfish: the 1-deck is still locked
   await setup({ playPres: 12000, level: 3, gifted: 3, table: 2, bankroll: 50000 });
