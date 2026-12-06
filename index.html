@@ -4551,7 +4551,7 @@ function hostOffer(k){
   const hire = who => { const p0 = prestige(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const range = () => { const p = prestige(), base = Math.max(x.prestige, rankValue(0, p)), rr = rankRange(0, p); return { base, lo: Math.max(rr.lo, Math.round(base * RANGE_LO)), hi: Math.max(rr.hi, Math.round(base * RANGE_HI)) }; };
-  const lines = [money(x.fee) + ' a day, charged at the end of each day.'].concat(prestigeLines(range(), true));
+  const lines = [money(x.fee) + ' a day, charged at the end of each day. Each day you pay it also moves you toward your next rank.'].concat(prestigeLines(range(), true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
     'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
@@ -4559,6 +4559,7 @@ function hostOffer(k){
     'Your casino host can arrange a group of friends who follow you around the casino.' + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
 }
+const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
   const p = people(); if (!p[k] || S.dead || S.round) return pumpSheets(0);
   guyOffer = false;
@@ -4570,9 +4571,17 @@ function peopleFee(k, day){
     return;
   }
   const before = moneyMove(-x.fee, 'fee', { what: x.name });
+  // each day you keep them counts toward your rank like anything you pay for (Mike, 2026-12-06: "The eye candy and
+  // entourage should give you points to new rank every day"): half of what paying the fee for an offer would give (Mike, same
+  // day: "make it half"), so at least 1.5% of the way, rolled like an offer
+  const p0 = prestige(), got = Math.round(rollRank(rankRange(x.fee, p0)) * PEOPLE_DAY_SHARE);
+  S.usedPaid = cents((S.usedPaid || 0) + x.fee); S.rankBonus = cents((S.rankBonus || 0) + got - x.fee);
+  const p1 = prestige(), nx = LEVELS[levelOf(p0) + 1], up = nx && levelOf(p1) === levelOf(p0) ? rankPct(p1) - rankPct(p0) : 0;
+  touch(); saveLocal(); saveCloudState();
   render(); flyChips($('bankAmt'), $('top'), x.fee, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-  fenceSheet('End of day ' + day, x.art, label + '’s fee for the day: <b>' + money(x.fee) + '</b>, taken from your chips.',
+  fenceSheet('End of day ' + day, x.art, label + '’s fee for the day: <b>' + money(x.fee) + '</b>, taken from your chips.'
+    + (up > 0 ? '<br><br>Having them with you impressed the casino: <b>+' + up + '%</b> toward ' + nx.name + '.' : nx && levelOf(p1) > levelOf(p0) ? '<br><br>Having them with you impressed the casino.' : ''),
     [btn('Send home', () => { sendHome(k); touch(); saveLocal(); saveCloudState(); hideSheets(); render(); say((k === 'candy' ? 'Your eye candy went home.' : 'Your entourage went home.')); }),
      btn('OK', () => hideSheets(), { primary:true })]);
 }
