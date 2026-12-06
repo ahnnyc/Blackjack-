@@ -32,7 +32,7 @@ check('noTransportWords', shown.length === 0, shown);
     S.cash = [{ t:1, s:1, a:0, b:0, k:'buy', item:'a rental car', amt:900 }, { t:2, s:1, a:0, b:0, k:'comp', what:'the penthouse and your car', amt:6500, whale:1 }];
     S.choice = { ride: 0, room: 4 }; __bj.migrate();
     return { stash: __bj.stashList().map(x => x.item + ' ' + x.art), cash: __bj.cashList().map(c => c.item || c.what), choice: S.choice, lux: Object.keys(__bj.luxuryKinds()) }; });
-  check('oldSaveRenamed', old.stash.join('|') === 'a 16-seat private screening room 🎬|a leather armchair 🛋️' && old.cash.join('|') === 'a big tip for the dealer|the penthouse' && !('ride' in old.choice) && old.choice.room === 4, old);
+  check('oldSaveRenamed', old.stash.join('|') === 'a classic Riva Aquarama speedboat 🚤|a leather armchair 🛋️' && old.cash.join('|') === 'a big tip for the dealer|the penthouse' && !('ride' in old.choice) && old.choice.room === 4, old);
   check('limoNoLongerLuxury', old.lux.length === 0, old.lux);
   // the end-of-day bill is the room alone, and the day's expenses have no travel row
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.choice = {}; S.playPres = 12000; S.settings.rules.stay = true; __bj.render(); __bj.hideSheets(); __bj.queueSheet(() => __bj.stayBill(3, 1)); }); await p.waitForTimeout(500);
