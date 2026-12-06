@@ -61,13 +61,13 @@ const { chromium } = require('playwright');
   await pg.click('#sharkPayTab'); await pg.click('.payopts button:has-text("Pay his interest now")'); await pg.waitForTimeout(500);
   const pc = await pg.evaluate(()=>({ chips: __bj.S.bankroll, shark: __bj.S.shark, next: __bj.S.sharkNext, msg: document.getElementById('msg').textContent }));
   check('prepayCut', pc.chips === 2800 && pc.shark === 1000 && pc.next === nb + 5, pc);
-  // marker: pay half moves the due date back 7 days
+  // marker: pay half moves the due date back a day (7 days until 2026-12-06)
   await pg.evaluate(()=>{ const S=__bj.S; __bj.hideSheets(); S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 20000; S.bankroll = 30000; S.mDue = null; S.mStop = false; __bj.render(); __bj.openCashier('cardPay'); }); await pg.waitForTimeout(400);
   const mopts = await pg.evaluate(()=>[...document.querySelectorAll('#cardPayOpts button')].map(b=>b.innerText.replace(/\n/g,' / ')));
   const due0 = await pg.evaluate(()=>__bj.S.mDue);
   await pg.click('#cardPayOpts button:has-text("Pay half")'); await pg.waitForTimeout(400);
   const m = await pg.evaluate(()=>({ card: __bj.S.card, chips: __bj.S.bankroll, due: __bj.S.mDue, msg: document.getElementById('msg').textContent }));
-  check('markerHalf', /Pay half: \$10,000/.test(mopts[0]) && m.card === 10000 && m.chips === 20000 && m.due === due0 + 7 && /now due/.test(m.msg), [mopts, due0, m]);
+  check('markerHalf', /Pay half: \$10,000/.test(mopts[0]) && m.card === 10000 && m.chips === 20000 && m.due === due0 + 1 && /now due/.test(m.msg), [mopts, due0, m]);
   check('noErrors', !errs.length, errs);
   console.log(JSON.stringify({ fails, out }, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);
 })();

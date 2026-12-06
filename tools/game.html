@@ -1095,13 +1095,14 @@ const TRANSPORT_NAMES = { 'a monthly bus pass':'a big tip for the server', 'a us
 const LUX_RENT = ['condorent', 'chefhire'], LUX_BIG = ['penthouse'];
 const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of the marker your luxuries open (its rates went 2026-11-30)
 // The casino's marker works like a real one (Mike, 2026-11-30: "build the interest-free marker version"): no interest and
-// no cash fee. What you owe on it falls due MARKER_DAYS game days after you first borrow; borrowing more doesn't move the
+// no cash fee. What you owe on it falls due at the end of the next game day after you first borrow (MARKER_DAYS = 1 since
+// 2026-12-06, Mike: "closer to what the juice man offers", then "One day"; it was 7 days); borrowing more doesn't move the
 // date, paying it all back clears it. On the day it's due the casino cashes it from your chips. If your chips can't cover
 // it, it bounces: your credit is stopped and you have one more day to pay. Then the casino takes your chips and then your
 // things, most valuable first, counted at MARKER_TAKE of what you paid (the buyback rate), and gives back anything over;
 // whatever is still owed stays owed, with no interest, and the credit stays stopped until you owe nothing.
 // Applies to all three: the Shark's marker, the Whale's bigger one and the Super Whale's open marker.
-const MARKER_DAYS = 7, MARKER_TAKE = 0.5, CASINO_MARKERS = ['marker', 'marker2', 'openmarker'];
+const MARKER_DAYS = 1, MARKER_TAKE = 0.5, CASINO_MARKERS = ['marker', 'marker2', 'openmarker'];
 const isCasinoMarker = id => CASINO_MARKERS.includes(id);
 const onMarker = () => !!(S.line && isCasinoMarker(S.line.id));
 const handNo = n => n.toLocaleString('en-US');
@@ -3146,8 +3147,8 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 ? 0 : o.limit });
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
-  return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due ' + MARKER_DAYS + ' days after you borrow.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due ' + MARKER_DAYS + ' days after you borrow.';
+  return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
+    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due at the end of the next day.';
 }
 function checkLevel(){
   const i = levelOf(prestige());
@@ -3860,7 +3861,7 @@ function cashierLabels(){
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
     : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
-       onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due ' + MARKER_DAYS + ' days (' + handNo(MARKER_DAYS * DAY) + ' hands) after you first borrow, when the casino cashes it from your chips.') : '',
+       onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.') : '',
        debtCost() > 0 ? 'Owing money slows your climb to the next rank.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
@@ -3896,7 +3897,7 @@ function cashierLabels(){
 }
 // Paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03: "make the options whatever is
 // partial to buy time, the full amount, or custom"). The juice man: his next cut paid now holds him off SHARK_EVERY more
-// hands. A casino marker: half of it moves the due date back MARKER_DAYS days. A card: today's interest keeps it from growing.
+// hands. A casino marker: half of it moves the due date back MARKER_DAYS day. A card: today's interest keeps it from growing.
 function payOpts(){
   const opt = (box, label, sub, amt, can, go) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
@@ -3910,7 +3911,7 @@ function payOpts(){
     if (onMarker() && S.mDue == null) markerClock();
     if (onMarker() && !S.mStop && S.mDue != null){
       const half = cents(Math.ceil(S.card / 2));
-      opt(c, 'Pay half', 'Moves your due date back ' + MARKER_DAYS + ' days.', half, S.bankroll >= half, () => payBack('card', half, true));
+      opt(c, 'Pay half', 'Moves your due date back a day.', half, S.bankroll >= half, () => payBack('card', half, true));
     } else if (cardRate() > 0 && cardInterest() >= 0.01){
       const i = cardInterest();
       opt(c, 'Pay today’s interest', 'Keeps what you owe from growing.', i, S.bankroll >= i, () => payBack('card', i));
@@ -4844,7 +4845,7 @@ function saveLines(o){
 const DEBT_PERKS = 'Debt slows your climb to the next rank.';   // ranks are kept now (2026-12-05), so debt can't take perks away
 const lineTerms = (limit, rate) => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line at ' + pct(rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.';
 const markerTerms = limit => (limit >= 1e11 ? 'No-limit' : money(limit)) + ' credit line with no interest and no fee.';
-const MARKER_DUE = 'What you borrow is due ' + MARKER_DAYS + ' days later (' + handNo(MARKER_DAYS * DAY) + ' hands), when the casino cashes it from your chips.';
+const MARKER_DUE = 'What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.';
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']

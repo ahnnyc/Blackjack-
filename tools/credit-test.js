@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a condo at Veer Towers\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due 7 days later \(525 hands\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| The casino has been watching how you live: a condo at Veer Towers\. It’s offering you credit\. \/ • \$50,000 credit line with no interest and no fee\. \/ • What you borrow is due at the end of the next day \(75 hands a day\), when the casino cashes it from your chips\. \/ • More luxuries raise it\. With a condo and a chef: \$100,000\. \/ • Debt slows your climb to the next rank\./.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.card = 40000; __bj.creditWatch(); });
   check('oneLuxury', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0', await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()]));
