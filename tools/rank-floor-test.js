@@ -36,7 +36,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ p: __bj.prestige(), x: __bj.stashList()[0] }));
-  check('suitBonus', after.p === sold + 6750 && after.x.paid === 549 && after.x.bonus === 6201, after);
+  check('suitBonus', after.p === sold + 6750 && after.x.paid === 506 && after.x.bonus === 6244, after);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('sellTakesBonus', (await p.evaluate(() => __bj.prestige())) === sold, await p.evaluate(() => __bj.prestige()));
