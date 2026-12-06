@@ -21,6 +21,7 @@
 :root.t2{--felt:#2c2c30;--felt-deep:#0c0c0e;--rail-felt:#050506;--panel:#17171a;--line:#5a5a62;--muted:#d8d8dc;--gold:#e8cb82;--rail-line:#6b6b74}
 :root.t3{--felt:#8f1d26;--felt-deep:#3a080d;--rail-felt:#200508;--panel:#2c0b10;--line:#a8823a;--muted:#f2dfd8;--gold:#f4d070;--rail-line:#c9a347}
 :root.t3 #ctl{border-top-color:var(--gold)}
+:root.t4{--felt:#4b2380;--felt-deep:#1d0b3a;--rail-felt:#110622;--panel:#22103f;--line:#a8823a;--muted:#ece2f7;--gold:#f4d070;--rail-line:#c9a347}   /* the Super Whale table: the Whale table's dress in royal purple */
 /* ---------- the tables get richer as you climb (Mike, 2026-11-30: "I want the tables to get nicer and more impressive") ----------
    Told apart by material and ornament, never by colour alone: worn felt and a plain wood rail; fresh woven felt, a brass
    pinstripe and a crest; a spotlit high-limit table with a double gold line, a woven pattern and padded leather; a private
@@ -73,6 +74,7 @@
 body.still :root.t3 #print svg, body.still #print svg{animation:none}
 @media (prefers-reduced-motion: reduce){ #print svg{animation:none !important} }
 :root.t3 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 7px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#3a0b12, #1a0408)}
+:root.t4 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 7px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#2a1050, #12061f)}   /* the Super Whale rail: the same gold studs on deep purple */
 :root.t3 #ctl::before{height:3px;top:-3px;background:linear-gradient(90deg, #8a6a2e, #fbe7a4 50%, #8a6a2e)}
 /* round two (Mike, same day: "The tables are too similar. The first table should have stains and burns. Make the cards plain to beautiful") */
 /* the floor table: drink rings, a spill, cigarette burns, bald patches in the felt */
@@ -288,6 +290,7 @@ body.still #countBox .cbar-knob{transition:none}
 #insSpot[hidden]{display:none}
 #limits{justify-self:start;display:flex;flex-direction:column;align-items:center;padding:3px 8px;border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);font-size:16px;line-height:1.2;background:rgba(0,0,0,.15)}
 #limits .lt{letter-spacing:.08em;text-transform:uppercase}
+.trow .dk{font-size:16px;margin-top:4px;color:var(--muted)}
 #limits #limitsV{font-weight:700;white-space:nowrap}
 /* the daily costs screen (opened from Your story): what each day costs, line by line; a line you can change is a button with an arrow */
 .exp button.er{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px;cursor:pointer;width:100%}
@@ -428,7 +431,7 @@ body.still #banner.pop{animation:none}
 #actions .row.betrow > button{flex:0 0 calc((100% - 8px) / 2)}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
-.c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}
+.c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
 .chip.long{font-size:14px} .stack i.long{font-size:12px}
 
 /* sheets */
@@ -859,19 +862,22 @@ body.still .card.flip{animation:none}
 (() => {
 'use strict';
 /* ---------- constants ---------- */
-// Four tables. Fewer decks, bigger bets, better odds. To sit at one you need its minimum bet in chips, and falling
+// Five tables. Fewer decks (the Super Whale table is single-deck like the Whale one, with bigger bets), bigger bets, better odds. To sit at one you need its minimum bet in chips, and falling
 // below it moves you down after the hand.
 const TABLES = [
   { d: 6, min: 5,   max: 250,    chips: [5, 25, 100] },
   { d: 4, min: 25,  max: 5000,   chips: [25, 100, 500, 1000, 5000] },
   { d: 2, min: 500, max: 25000,  chips: [500, 1000, 5000, 25000] },
   { d: 1, min: 2500, max: 100000, chips: [500, 1000, 5000, 25000, 100000] },
+  { d: 1, min: 5000, max: 250000, chips: [5000, 25000, 100000, 250000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"
 ];
-const DENOMS = [100000, 25000, 5000, 1000, 500, 100, 25, 5];
+const DENOMS = [250000, 100000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
 const deckWord = d => d + (d === 1 ? ' deck' : ' decks');
-const deckTable = d => d + '-deck table';
-const goToTable = d => 'Go to the ' + deckTable(d).replace('-', '\u2011');   // the button that closes a table-change message names where you're going (Mike, 2026-12-05)
+const deckTable = t => typeof t === 'object' ? (t.name || t.d + '-deck table') : t + '-deck table';   // a table, or a deck count
+const betterWhy = i => i > 0 && TABLES[i].d < TABLES[i - 1].d ? 'Fewer decks, better odds.' : 'Bigger bets.';
+const tableShort = t => t.short || t.d + '-deck';
+const goToTable = t => 'Go to the ' + deckTable(t).replace('-', '\u2011');   // the button that closes a table-change message names where you're going (Mike, 2026-12-05)
 // Money: you walk in with $1,000. Credit only comes as one of Offers (a line with interest once a day);
 // when there is no room left on it, the juice man.
 const START = 1000;
@@ -1416,7 +1422,7 @@ function draw(){
 }
 
 /* ---------- rules checks ---------- */
-const tableNo = () => Math.max(0, Math.min(3, S.table || 0));
+const tableNo = () => Math.max(0, Math.min(TABLES.length - 1, S.table || 0));
 const tbl = () => TABLES[tableNo()];
 const maxBet = () => tbl().max;
 const tableMin = () => tbl().min;
@@ -2859,8 +2865,8 @@ function dealerEvent(key, vars = {}, pri = 1){
 // Which messages the dealer reacts to, by their title
 function dealerSheet(title, art){
   if (title === 'New rank' || title === 'Rank down') dealerEvent(title === 'New rank' ? 'rankUp' : 'rankDown', { rank: LEVELS[art.rank].name }, 3);
-  else if (title === 'A new table is open') dealerEvent('tableOpen', { table: 'the ' + deckTable(TABLES[Math.max(0, (S.openSeen || 1) - 1)].d) }, 2);
-  else if (title === 'Cut off') dealerEvent('cutOff', { table: 'the ' + deckTable(tbl().d) }, 2);
+  else if (title === 'A new table is open') dealerEvent('tableOpen', { table: 'the ' + deckTable(TABLES[Math.max(0, (S.openSeen || 1) - 1)]) }, 2);
+  else if (title === 'Cut off') dealerEvent('cutOff', { table: 'the ' + deckTable(tbl()) }, 2);
   else if (title === 'Out of chips') dealerEvent('lowChips', {}, 2);
   else if (title === 'Low bets today') dealerEvent('lowDay', {}, 2);
   else if (title === 'Welcome back') dealerEvent('welcomeBack', {}, 1);
@@ -3212,7 +3218,7 @@ function render(){
   { const li = levelOf(prestige()), nx = LEVELS[li + 1];
     rankBar(li, nx); $('levelBtn').setAttribute('aria-label', 'Rank: ' + LEVELS[li].name + (nx ? ', ' + rankStand() : '')); }
   checkLevel();
-  const root = document.documentElement; for (let i = 0; i < 4; i++) root.classList.toggle('t' + i, i === tableNo());
+  const root = document.documentElement; for (let i = 0; i < TABLES.length; i++) root.classList.toggle('t' + i, i === tableNo()); root.classList.toggle('t3', tableNo() >= 3);   // the Super Whale table dresses like the Whale table, in its own colours
   if (S.round && !R) R = S.round;
   $('bankAmt').textContent = money(R && R.countFrom != null ? R.countFrom : S.bankroll);
   renderPrint();
@@ -3389,7 +3395,7 @@ function renderControls(){
       a.append(row(), row(btn('See what happened', () => showDead(), { primary:true })));
     } else if (S.bankroll < minBet() && !S.bet && lowerTable() >= 0){   // short for this table only: borrow to stay, or move down
       const to = lowerTable();
-      text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to].d) + '.';
+      text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to]) + '.';
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
@@ -3430,7 +3436,7 @@ function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
   const d = S.settings.decks;
-  $('tableNote').textContent = 'You’re at the ' + deckTable(d) + ': bets ' + money(minBet()) + ' to ' + money(maxBet()) + '.';
+  $('tableNote').textContent = 'You’re at the ' + deckTable(tbl()) + ': bets ' + money(minBet()) + ' to ' + money(maxBet()) + '.';
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
   $('settingsNote').textContent = $('rulesNote').textContent;
@@ -3927,7 +3933,7 @@ function cashierLabels(){
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   // The loan's terms, said once, before you borrow (Mike, 2026-12-04: "Explain the loan terms before player accepts").
   const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' interest on what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you.';
-  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()].d) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
+  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()]) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
   const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
   const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
@@ -4219,7 +4225,7 @@ const buyIn = i => TABLES[i].min;
 // table's rank and you're moved down after the hand. Until then (2026-11-28 to 2026-12-03) tables opened after 100, 750
 // and 7,500 hands, with every $10 spent counting as a hand. STANDING RULE (Mike, 2026-11-28): starting over loses
 // everything, rank and tables included.
-const TABLE_RANK = [0, 1, 3, 5];
+const TABLE_RANK = [0, 1, 3, 5, 6];
 // A table your rank has opened stays open this game, even if the rank falls (Mike, 2026-12-04: "Once I make whale, I
 // shouldn't be forced to move down because I'll have credit to borrow and stay there"): S.gifted is the highest rank
 // reached. You still need its minimum in chips, or something to borrow, to stay (tablesAfterHand).
@@ -4239,21 +4245,22 @@ function dealerWelcome(i, tries = 0){
   if (!talkOn()) return;
   if (tries === 0) dealerHush();
   if (sheetOpen() && tries < 20){ setTimeout(() => dealerWelcome(i, tries + 1), 300); return; }
-  setTimeout(() => { if (talkOn() && tableNo() === i && !S.round) dealerSay(dealerPick('newTable', { table: 'the ' + deckTable(TABLES[i].d), min: money(TABLES[i].min) })); }, tries ? 250 : 450);
+  setTimeout(() => { if (talkOn() && tableNo() === i && !S.round) dealerSay(dealerPick('newTable', { table: 'the ' + deckTable(TABLES[i]), min: money(TABLES[i].min) })); }, tries ? 250 : 450);
 }
 function openTables(){
   hideSheets(); renderTables(); $('tablesSheet').hidden = false;
 }
 function renderTables(){
   const here = tableNo(), list = $('tablesList'); list.replaceChildren();
-  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale. Once open, a table stays open if your rank falls. Starting over starts everything from zero.';
+  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale. Once open, a table stays open if your rank falls. Starting over starts everything from zero.';
   TABLES.forEach((t, i) => {
     const open = tableOpen(i), row = document.createElement('div');
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
     const th = document.createElement('div'); th.className = 'th';
-    const b = document.createElement('b'); b.textContent = deckWord(t.d);
+    const b = document.createElement('b'); b.textContent = t.short || deckWord(t.d);
     const sp = document.createElement('span'); sp.className = 'num'; sp.textContent = money(t.min) + ' to ' + money(t.max);
     th.append(b, sp); row.append(th);
+    if (t.name){ const dk = document.createElement('div'); dk.className = 'dk'; dk.textContent = 'Single deck, like the Whale table, with bigger bets.'; row.append(dk); }
     if (i === here){ const st = document.createElement('div'); st.className = 'st'; st.textContent = '✓ You’re here'; row.append(st); }
     if (!open){   // how far along you are, toward the rank that opens it
       const goal = LEVELS[TABLE_RANK[i]].at, done = Math.min(prestige(), goal), bar = document.createElement('div'); bar.className = 'prog';
@@ -4287,7 +4294,7 @@ function bestUp(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (upRea
 function moveDown(){
   const to = lowerTable(); if (to < 0 || S.round) return;
   hideSheets(); moveTo(to, true); render();
-  dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
+  dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
 }
 function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardBor' : 'sharkBor'); }
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
@@ -4301,15 +4308,15 @@ function tablesAfterHand(){
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
     if (upReady(k)) opened = k;   // chips for 10 bets there: you're moved there below, and that message says it opened
-    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t.d) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.' + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
+    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. ' + betterWhy(TABLES.indexOf(t)) + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
   if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
     moveTo(to, true); S.moveShuffle = true; render();
-    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from.d) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
-    dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to].d) }, 2);
+    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
+    dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
     return true;
   }
   if (here > 0 && chips < buyIn(here)){   // can't cover the minimum here
@@ -4320,13 +4327,13 @@ function tablesAfterHand(){
     const from = tbl();
     if (!canBorrow()){   // nothing to borrow: moved down, as before
       moveTo(to, true); S.moveShuffle = true; render();
-      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to].d) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn(goToTable(TABLES[to].d), () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
       return true;
     }
     queueSheet(() => {
       if (S.round || S.dead || tableNo() !== here || S.bankroll + S.bet >= buyIn(here) || lowerTable() < 0) return pumpSheets(0);
       guyOffer = false; const t = TABLES[lowerTable()];
-      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from.d) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t.d) + '</b>: bets ' + money(t.min) + ' to ' + money(t.max) + '.',
+      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + money(t.min) + ' to ' + money(t.max) + '.',
         [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]);
     });
     return true;
@@ -4335,12 +4342,12 @@ function tablesAfterHand(){
   const best = bestUp(), told = S.upTold ?? -1;
   if (best > told){   // always pushed to the biggest table your chips cover (Mike, 2026-12-02: "Always push to the biggest tables"), with a way back
     const from = here, t = TABLES[best];
-    if (opened === best){ moveTo(best, true); dealerEvent('tableOpen', { table: 'the ' + deckTable(t.d) }, 2); }   // a table just opened: its own remark
+    if (opened === best){ moveTo(best, true); dealerEvent('tableOpen', { table: 'the ' + deckTable(t) }, 2); }   // a table just opened: its own remark
     else moveTo(best);
     S.moveShuffle = true; render();
     queueSheet(() => { guyOffer = false;
-      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t.d) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t.d) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. Fewer decks, better odds.',
-        [btn('Stay on the ' + deckTable(TABLES[from].d).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t.d), () => hideSheets(), { primary:true })]); });
+      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. ' + betterWhy(TABLES.indexOf(t)),
+        [btn('Stay on the ' + deckTable(TABLES[from]).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t), () => hideSheets(), { primary:true })]); });
     return true;
   }
   S.upTold = best >= 0 ? best : null;   // fell back below a table: qualifying for it again is news again
@@ -4351,7 +4358,7 @@ function tablesAfterHand(){
 function nextGoal(){
   const i = rankNo(), nx = LEVELS[i + 1];
   const t = TABLE_RANK.indexOf(i + 1);
-  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t].d) : '') + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
+  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
 }
 // "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
 function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
@@ -4512,9 +4519,9 @@ function openBank(first, leave){
 // your rank and the table it is climbing toward first, then the tables opened, stuff and people.
 function loseList(){
   const out = [], next = TABLES.findIndex((t, i) => !tableOpen(i));
-  const opened = TABLES.map((t, i) => i).filter(i => i > 0 && tableOpen(i)).map(i => TABLES[i].d + '-deck');
+  const opened = TABLES.map((t, i) => i).filter(i => i > 0 && tableOpen(i)).map(i => tableShort(TABLES[i]));
   const r = rankNo();
-  if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>' + (next > 0 ? ', on your way to ' + tableRankName(next) + ', which opens the <b>' + deckTable(TABLES[next].d) + '</b>.' : '.'));
+  if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>' + (next > 0 ? ', on your way to ' + tableRankName(next) + ', which opens the <b>' + deckTable(TABLES[next]) + '</b>.' : '.'));
   if (opened.length) out.push('The ' + andList(opened) + ' table' + (opened.length > 1 ? 's' : '') + ' you’ve opened.');
   const things = [...new Set(stashList().map(x => x.item))];
   if (things.length) out.push('Your stuff: ' + esc(things.length > 4 ? things.length + ' things worth ' + money(cents(stashList().reduce((a, x) => a + (x.paid || 0), 0))) : andList(things)) + '.');
@@ -5009,7 +5016,7 @@ function fenceOffer(o){
   }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
     const rr = rankRange(o.price), nl = levelOf(prestige(rr.lo, 0, -o.price)), nr = levelOf(prestige(rr.hi, 0, -o.price));
-    const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => TABLES[i].d + '-deck');
+    const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => tableShort(TABLES[i]));
     if (opens.length) lines.push((nl >= nr ? 'Makes' : 'Could make') + ' you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), o.art, (o.blurb ? esc(o.blurb) + '<br>' : '') + (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.' + bullets(lines),
