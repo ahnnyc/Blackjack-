@@ -1,4 +1,4 @@
-// The Super Whale table (Mike, 2026-12-06: "super whale is 5k to 250k"): a fifth table, single-deck, bets $5,000 to
+// The Super Whale table (Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: no maximum, minimum $25,000): a fifth table, single-deck, bets $5,000 to
 // $250,000 (no maximum since 2026-12-07), open only at Super Whale, in its own colours, with a $250K chip. Usage: node tools/superwhale-table-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, TABLES, tableOpen, canSit, moveTo, maxBet, minBet, openTables, tableNo, deckTable, rankNo, nextGoal };\n";
@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   await p.click('#bankStart'); await p.waitForTimeout(400);
   const t = await p.evaluate(() => __bj.TABLES.map(x => [x.d, x.min, x.max, x.chips.join('/'), __bj.deckTable(x)]));
-  check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 5000, 250000, '5000/25000/100000/250000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
+  check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 25000, 250000, '5000/25000/100000/250000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
   // no maximum bet at the Super Whale table (Mike, 2026-12-07: "Don't cap limits at super whale", "Just table")
   check('noMax', await p.evaluate(() => __bj.TABLES[4].open === true && __bj.TABLES.slice(0, 4).every(x => !x.open)), true);
   const at = r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.gifted = r; S.level = r; S.bankroll = 2e6; S.card = 0; S.shark = 0; __bj.render(); return { open: __bj.tableOpen(4), sit: __bj.canSit(4), whale: __bj.tableOpen(3) }; }, r);
@@ -22,17 +22,17 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   // the tables screen names it and its limits
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.gifted = 5; __bj.S.level = 5; __bj.render(); __bj.openTables(); }); await p.waitForTimeout(300);
   const locked = await p.innerText('#tablesList');
-  check('listedLocked', /Super Whale\s+\$5,000/.test(locked) && /Single deck, like the Whale table, with bigger bets\./.test(locked) && /\$5,000 and up, no maximum/.test(locked) && /Opens at Super Whale/.test(locked), locked.replace(/\n+/g, ' / '));
+  check('listedLocked', /Super Whale\s+\$25,000/.test(locked) && /Single deck, like the Whale table, with bigger bets\./.test(locked) && /\$25,000 and up, no maximum/.test(locked) && /Opens at Super Whale/.test(locked), locked.replace(/\n+/g, ' / '));
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/sw-tables.png' });
   check('nextGoal', /opens the Super Whale table/.test(await p.evaluate(() => __bj.nextGoal())), await p.evaluate(() => __bj.nextGoal()));
   // sitting there: limits, chips and its own colours
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.gifted = 6; S.level = 6; S.bankroll = 2e6; __bj.moveTo(4, true); __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(700);
   const seat = await p.evaluate(() => ({ no: __bj.tableNo(), min: __bj.minBet(), max: __bj.maxBet(), cls: document.documentElement.className, chips: [...document.querySelectorAll('#chips .chip')].map(c => c.textContent.trim()), limits: document.getElementById('limitsV').textContent,
     felt: getComputedStyle(document.documentElement).getPropertyValue('--felt').trim() }));
-  check('seated', seat.no === 4 && seat.min === 5000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.includes('250K') && seat.limits === '$5,000+', seat);
+  check('seated', seat.no === 4 && seat.min === 25000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.includes('250K') && seat.limits === '$25K+', seat);
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200);
   if (shots) await p.screenshot({ path: shots + '/sw-seat.png' });
-  // no maximum any more: a bet goes past the old $250,000 cap, and the limits read 5K+
+  // no maximum any more: a bet goes past the old $250,000 cap, and the limits read 25K+
   await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 250000; __bj.render(); }); await p.click('#chips .chip >> text=5K').catch(() => {}); await p.waitForTimeout(200);
   check('pastOldCap', await p.evaluate(() => __bj.S.bet) === 255000, await p.evaluate(() => __bj.S.bet));
   // a Whale save sitting at the old top table still loads there
