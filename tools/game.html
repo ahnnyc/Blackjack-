@@ -4976,9 +4976,13 @@ function offerAtRank(o, r){
   return Object.assign({}, o, { price: niceRound(dailyCost(o.covers) * o.days * RERENT_SHARE), repriced: true });
 }
 function availableOffers(){
-  const r = rankNo();
+  const r = rankNo(), top = !LEVELS[r + 1];
   return OFFERS.filter(o => {
     if (o.rank > r || o.retired) return false;
+    // At the top rank there is nothing to climb to, so nothing whose only use is climbing (Mike, 2026-12-07: eye candy and
+    // the entourage "doesn't help you advance to the next level. Because there is no next level. Don't offer any services
+    // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
+    if (top && (o.kind === 'people' || isTip(o))) return false;
     if (o.kind === 'people') return rules().host && !people()[o.id];
     if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && (!o.needs || owns(o.needs));   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
