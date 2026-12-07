@@ -3822,7 +3822,7 @@ function renderExpenses(){
 function openChoice(what, back = () => openCashier('expTop')){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
     const x = PEOPLE[what], after = prestige(0, personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
-    fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br><br>With them back, you ' +
+    fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', x.art, 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br>' + cashLine() + '<br><br>With them back, you ' +
       (r1 > r0 ? 'rise to <b>' + LEVELS[r1].name + '</b>.' : 'move up to ' + rankStand(after) + '.') + (short ? '<br><br>You need ' + money(x.fee) + ' in chips to bring them back.' : ''),
       [btn('Not now', () => back()), btn('Bring back', () => { bringBack(what); back(); }, { primary:true, disabled: short })]);
     return;
@@ -4620,10 +4620,10 @@ function hostOffer(k){
   const range = () => { const p = prestige(), base = Math.max(x.prestige, rankValue(0, p)), rr = rankRange(0, p); return { base, lo: Math.max(rr.lo, Math.round(base * RANGE_LO)), hi: Math.max(rr.hi, Math.round(base * RANGE_HI)) }; };
   const lines = [money(x.fee) + ' a day, charged at the end of each day. Each day you pay it also moves you toward your next rank.'].concat(prestigeLines(range(), true));
   if (k === 'candy') fenceSheet('Eye candy', x.art,
-    'Your casino host can arrange a companion at your side at the table.' + bullets(lines),
+    'Your casino host can arrange a companion at your side at the table.<br>' + cashLine() + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
   else fenceSheet('An entourage', x.art,
-    'Your casino host can arrange a group of friends who follow you around the casino.' + bullets(lines),
+    'Your casino host can arrange a group of friends who follow you around the casino.<br>' + cashLine() + bullets(lines),
     [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
 }
 const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
@@ -4954,6 +4954,14 @@ function creditLines(o){
 const RERENT_SHARE = 0.65;
 function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0); }
 const niceRound = v => v >= 10000 ? Math.round(v / 500) * 500 : v >= 1000 ? Math.round(v / 50) * 50 : Math.round(v / 10) * 10;
+// Every offer of something for sale shows the chips you have (Mike, 2026-12-07: "show the current amount of money the player has").
+const cashLine = () => 'Your cash: <b>' + money(S.bankroll) + '</b>.';
+// A Super Whale treasure costs 5% more each time it comes back unsold (Mike, 2026-12-07: "have the price go up 5% each time it
+// cycles through and is offered again ... incentivize the player to buy items and not wait"). Counted per game.
+const EXCL_RISE = 1.05;
+const exclTimes = () => S.exclTimes || (S.exclTimes = {});
+const exclPriceAt = (o, n) => Math.round(o.price * Math.pow(EXCL_RISE, n));
+const exclPrice = o => exclPriceAt(o, exclTimes()[o.id] || 0);
 function offerAtRank(o, r){
   if (!(o.kind === 'save' && o.anywhere && o.rank < r)) return o;
   return Object.assign({}, o, { price: niceRound(dailyCost(o.covers) * o.days * RERENT_SHARE), repriced: true });
@@ -4971,7 +4979,7 @@ function availableOffers(){
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
       return offerAtRank(o, r).price <= S.bankroll;
     }
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && o.price <= S.bankroll;
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) : o.price) <= S.bankroll;
     if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
@@ -5034,6 +5042,8 @@ const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', 
 function fenceOffer(o){
   if (!rules().fence || S.round || S.dead) return pumpSheets(0);
   if (o.kind === 'people') return hostOffer(o.id);
+  const times = o.excl ? exclTimes()[o.id] || 0 : 0;
+  if (o.excl) o = Object.assign({}, o, { price: exclPriceAt(o, times) });   // this showing's price
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
   guyOffer = true;
   const nm = esc(o.name);
@@ -5046,13 +5056,15 @@ function fenceOffer(o){
     const n = EXCL().length, have = exclOwned();
     lines.unshift('One of ' + n + ' treasures sold only to Super Whales. You own ' + have + ' of ' + n + '.');
     lines.push(have === n - 1 ? 'It’s the last one: buy it and you’ve bought everything Vegas has to sell. You win the game.' : 'Own all ' + n + ' and you’ve bought everything Vegas has to sell. You win the game.');
+    lines.push(times ? 'Up 5% since it was last offered (it was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + '). Pass again and it goes up another 5%.' : 'Pass and the price goes up 5% each time it comes back.');
+    exclTimes()[o.id] = times + 1; touch(); saveLocal();   // shown once more: the next showing costs 5% more
   }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
     const rr = rankRange(o.price), nl = levelOf(prestige(rr.lo, 0, -o.price)), nr = levelOf(prestige(rr.hi, 0, -o.price));
     const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => tableShort(TABLES[i]));
     if (opens.length) lines.push((nl >= nr ? 'Makes' : 'Could make') + ' you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
-  fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), (o.blurb ? esc(o.blurb) + '<br>' : '') + (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.' + bullets(lines),
+  fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), (o.blurb ? esc(o.blurb) + '<br>' : '') + (o.from ? 'From ' + esc(o.from) + '.<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.<br>' + cashLine() + bullets(lines),
     [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }

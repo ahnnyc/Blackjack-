@@ -23,7 +23,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 2. the lease offer says what it does for credit
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'condorent'))); await p.waitForTimeout(900);
   const lease = await sheet(); await shot('1-lease');
-  check('leaseSaysCredit', /^Rent a Veer Towers condo for a month \| From Veer Towers at CityCenter\. \/ Price: \$3,100 for 30 days\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,100, saving \$2,900\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
+  check('leaseSaysCredit', /^Rent a Veer Towers condo for a month \| From Veer Towers at CityCenter\. \/ Price: \$3,100 for 30 days\. \/ Your cash: \$[\d,]+\. \/ • Impresses the casino: gets you (\d+% (to \d+% )?|a little )closer to [A-Za-z ]+, where you can get [^/]+\. \/ • A condo tells the casino you’re a big player, so it may offer you more credit, with no interest\. \/ • Covers your room for 30 days: \$6,000 of bills for \$3,100, saving \$2,900\.( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(lease || ''), lease);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
