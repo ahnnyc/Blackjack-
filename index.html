@@ -889,7 +889,7 @@ const TABLES = [
   { d: 4, min: 25,  max: 5000,   chips: [25, 100, 500, 1000, 5000] },
   { d: 2, min: 500, max: 25000,  chips: [500, 1000, 5000, 25000] },
   { d: 1, min: 2500, max: 100000, chips: [500, 1000, 5000, 25000, 100000] },
-  { d: 1, min: 5000, max: 250000, chips: [5000, 25000, 100000, 250000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"
+  { d: 1, min: 5000, max: 250000, open: true, chips: [5000, 25000, 100000, 250000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)
 ];
 const DENOMS = [250000, 100000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
@@ -1470,7 +1470,8 @@ function draw(){
 /* ---------- rules checks ---------- */
 const tableNo = () => Math.max(0, Math.min(TABLES.length - 1, S.table || 0));
 const tbl = () => TABLES[tableNo()];
-const maxBet = () => tbl().max;
+const maxBet = () => tbl().open ? Infinity : tbl().max;
+const betRange = t => money(t.min) + (t.open ? ' and up, no maximum' : ' to ' + money(t.max));
 const tableMin = () => tbl().min;
 const rankNo = () => levelOf(prestige());
 const life = () => LIFE[rankNo()];
@@ -3324,11 +3325,11 @@ function render(){
   // decks in the shoe
   $('shoeLabel').textContent = S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks');
   const short = v => v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v;
-  $('limitsV').textContent = shortMoney(minBet()) + '–' + shortMoney(maxBet());
+  $('limitsV').textContent = shortMoney(minBet()) + (tbl().open ? '+' : '–' + shortMoney(maxBet()));
   const owe = cents(S.card + S.shark);
   $('oweV').hidden = !owe; $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
   { const net = cents(S.bankroll - owe); $('netV').hidden = !owe; $('netV').textContent = 'Net worth ' + (net < 0 ? 'minus ' + money(-net) : money(net)); $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + (net < 0 ? 'minus ' : '') + money(Math.abs(net))); }
-  $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + money(minBet()) + ' to ' + money(maxBet()) + '. Tap to change table.');
+  $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
   // the result, big
   const ban = $('banner');
   if (R && R.phase === 'done' && R.net !== undefined){
@@ -3486,7 +3487,7 @@ function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
   const d = S.settings.decks;
-  $('tableNote').textContent = 'You’re at the ' + deckTable(tbl()) + ': bets ' + money(minBet()) + ' to ' + money(maxBet()) + '.';
+  $('tableNote').textContent = 'You’re at the ' + deckTable(tbl()) + ': bets ' + betRange(tbl()) + '.';
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
   $('settingsNote').textContent = $('rulesNote').textContent;
@@ -4286,7 +4287,7 @@ function moveTo(i, quiet){
   if (S.round || i === tableNo()) return;
   S.table = i; S.settings.decks = TABLES[i].d; S.moveShuffle = false;   // the game's own moves set it again (shuffleAfterHand)
   S.bet = 0; S.shortAt = null; S.upTold = bestUp();   // a table you were already ready for when you sat here isn't news
-  if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].max, S.lastBet));   // Rebet fits the new table
+  if (S.lastBet) S.lastBet = Math.max(TABLES[i].min, Math.min(TABLES[i].open ? Infinity : TABLES[i].max, S.lastBet));   // Rebet fits the new table
   touch(); saveLocal(); saveCloudState();
   if (!quiet) dealerWelcome(i);   // cut off to a cheaper table: the Cut off remark speaks instead
 }
@@ -4308,7 +4309,7 @@ function renderTables(){
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
     const th = document.createElement('div'); th.className = 'th';
     const b = document.createElement('b'); b.textContent = t.short || deckWord(t.d);
-    const sp = document.createElement('span'); sp.className = 'num'; sp.textContent = money(t.min) + ' to ' + money(t.max);
+    const sp = document.createElement('span'); sp.className = 'num'; sp.textContent = betRange(t);
     th.append(b, sp); row.append(th);
     if (t.name){ const dk = document.createElement('div'); dk.className = 'dk'; dk.textContent = 'Single deck, like the Whale table, with bigger bets.'; row.append(dk); }
     if (i === here){ const st = document.createElement('div'); st.className = 'st'; st.textContent = '✓ You’re here'; row.append(st); }
@@ -4358,14 +4359,14 @@ function tablesAfterHand(){
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
     if (upReady(k)) opened = k;   // chips for 10 bets there: you're moved there below, and that message says it opened
-    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t) + '</b> is open to you: bets ' + money(t.min) + ' to ' + money(t.max) + '. ' + betterWhy(TABLES.indexOf(t)) + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
+    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t) + '</b> is open to you: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)) + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
   if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
     let to = here - 1; while (to > 0 && !tableOpen(to)) to--;
     const from = tbl();
     moveTo(to, true); S.moveShuffle = true; render();
-    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
+    queueSheet(() => { guyOffer = false; fenceSheet('Moved down', '🎩', 'The ' + deckTable(from) + ' is for ' + tableRankName(here) + ' and up, and you’re ' + aRank(rankNo()) + ' now. You’re at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + betRange(TABLES[to]) + '. Climb back to ' + tableRankName(here) + ' and it opens again.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
     dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
     return true;
   }
@@ -4377,13 +4378,13 @@ function tablesAfterHand(){
     const from = tbl();
     if (!canBorrow()){   // nothing to borrow: moved down, as before
       moveTo(to, true); S.moveShuffle = true; render();
-      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + money(TABLES[to].min) + ' to ' + money(TABLES[to].max) + '.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + betRange(TABLES[to]) + '.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
       return true;
     }
     queueSheet(() => {
       if (S.round || S.dead || tableNo() !== here || S.bankroll + S.bet >= buyIn(here) || lowerTable() < 0) return pumpSheets(0);
       guyOffer = false; const t = TABLES[lowerTable()];
-      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + money(t.min) + ' to ' + money(t.max) + '.',
+      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + betRange(t) + '.',
         [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]);
     });
     return true;
@@ -4396,7 +4397,7 @@ function tablesAfterHand(){
     else moveTo(best);
     S.moveShuffle = true; render();
     queueSheet(() => { guyOffer = false;
-      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t) + '</b>, so you’re there now: bets ' + money(t.min) + ' to ' + money(t.max) + '. ' + betterWhy(TABLES.indexOf(t)),
+      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t) + '</b>, so you’re there now: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)),
         [btn('Stay on the ' + deckTable(TABLES[from]).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t), () => hideSheets(), { primary:true })]); });
     return true;
   }
