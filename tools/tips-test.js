@@ -17,7 +17,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.playPres = 1200; __bj.render(); __bj.hideSheets(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'buspass'))); await p.waitForTimeout(300);
   const sheet = (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
-  check('sheet', /^Tip the server big \| Price: \$60\. \/ .*Impresses the casino.* \/ • A tip can’t be sold back\.$/.test(sheet) && !/candle/i.test(sheet), sheet);
+  check('sheet', /^Tip the server big \| (?:[^/|]+ \/ )?Price: \$60\. \/ .*Impresses the casino.* \/ • A tip can’t be sold back\.$/.test(sheet) && !/candle/i.test(sheet), sheet);
   check('button', (await p.textContent('#fenceBtns button:last-child')) === 'Tip $60', await p.textContent('#fenceBtns button:last-child'));
   const pres0 = await p.evaluate(() => __bj.prestige());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
