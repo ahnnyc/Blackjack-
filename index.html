@@ -447,6 +447,7 @@ body.still #banner.pop{animation:none}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
+.c1000000{background:#6e0f2a;border-color:#f4d070;box-shadow:inset 0 0 0 3px #f4d070} .stack i.c1000000{border-color:#f4d070}   /* the $1M chip (Mike, 2026-12-07): burgundy, gold edge and gold dashes */
 .chip.long{font-size:14px} .stack i.long{font-size:12px}
 
 /* sheets */
@@ -889,10 +890,10 @@ const TABLES = [
   { d: 4, min: 25,  max: 5000,   chips: [25, 100, 500, 1000, 5000] },
   { d: 2, min: 500, max: 25000,  chips: [500, 1000, 5000, 25000] },
   { d: 1, min: 2500, max: 100000, chips: [500, 1000, 5000, 25000, 100000] },
-  { d: 1, min: 25000, max: 250000, open: true, chips: [5000, 25000, 100000, 250000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"
+  { d: 1, min: 25000, max: 250000, open: true, chips: [25000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
 ];
-const DENOMS = [250000, 100000, 25000, 5000, 1000, 500, 100, 25, 5];
-const chipLabel = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
+const DENOMS = [1000000, 250000, 100000, 25000, 5000, 1000, 500, 100, 25, 5];
+const chipLabel = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v);   // 1M chip: Mike, 2026-12-07 "Add a $1 million chip"
 const deckWord = d => d + (d === 1 ? ' deck' : ' decks');
 const deckTable = t => typeof t === 'object' ? (t.name || t.d + '-deck table') : t + '-deck table';   // a table, or a deck count
 const betterWhy = i => i > 0 && TABLES[i].d < TABLES[i - 1].d ? 'Fewer decks, better odds.' : 'Bigger bets.';
