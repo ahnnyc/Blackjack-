@@ -102,7 +102,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('pushedAgainAfterDropping', (await table()) === 3 && /^Moved up/.test((await sheet()) || ''), [await table(), await sheet()]);
   await tap('Go to the 1\u2011deck table');
   await p.waitForFunction(() => __bj.S.shoeDecks === 1 && !__bj.S.moveShuffle, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
-  { const sh = await shoe(); check('shuffledAfterMoveUp', sh.decks === 1 && sh.pos === 0 && /Fresh shoe/.test(sh.msg), sh); }
+  { const sh = await shoe(); check('shuffledAfterMoveUp', sh.decks === 1 && sh.pos === 0 && /Fresh deck/.test(sh.msg) && !/shoe/i.test(sh.msg), sh); }   // one deck: "deck", never "shoe" (Mike, 2026-12-07)
   check('okStays', (await table()) === 3 && !(await sheet()), [await table(), await sheet()]);
   // the bounce is gone: down to a few bets at the 1-deck table you stay; short of one bet you're asked; back to 3 bets you're not moved up
   await p.evaluate(() => { __bj.S.bankroll = 7500; }); await after();
