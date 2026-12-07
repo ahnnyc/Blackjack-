@@ -71,9 +71,10 @@ const shots = process.argv[2];
   await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay('Tap test.'); }); await p.click('#dealerSay'); await p.waitForTimeout(500);
   const closed = await p.evaluate(() => document.getElementById('dealerSay').hidden);
   // switch off: no more remarks
+  // the shuffle notice shows even with talk off (Mike, 2026-12-07), so it does not count here
   const before = await p.evaluate(() => window.__said.length);
   await play(60, () => { __bj.S.settings.rules.dealerTalk = false; });
-  const afterOff = (await p.evaluate(() => window.__said.length)) - before;
+  const afterOff = await p.evaluate(n => window.__said.slice(n).filter(x => !/shuffl/i.test(typeof x === 'string' ? x : x.t)).length, before);
   const perHand = {}; all.forEach(x => perHand[x.hand] = (perHand[x.hand] || 0) + 1);
   const twice = Object.values(perHand).filter(v => v > 1).length;
   console.log(JSON.stringify({ handsLow, deadLow, handsHigh, lowRemarks: low.length, lowRanks: [...new Set(low.map(x => x.rank))], highRemarks: high.length, highRanks: [...new Set(high.map(x => x.rank))],
