@@ -2,7 +2,7 @@
 // them all ends the game in a win. Also checks that every meal's picture is the dish itself, or a covered plate or
 // takeout bag. Usage: node tools/treasure-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, availableOffers, OFFERS, EXCL, exclOwned, fenceOffer, fenceBuy, showDead, newGame, rankNo, dishArt, MENUS, stayBill, LIFE, MEAL_LUCK, CLOCHE_ART, TAKEOUT_ART };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, availableOffers, OFFERS, EXCL, exclOwned, fenceOffer, fenceBuy, showDead, newGame, rankNo, MENUS, stayBill, LIFE, MEAL_LUCK, FOOD_OF, LIFE_ART };\n";
 fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -53,21 +53,19 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   const fresh = await p.evaluate(() => ({ dead: !!__bj.S.dead, bank: __bj.S.bankroll, owned: __bj.exclOwned() }));
   check('newGame', !fresh.dead && fresh.bank === 1000 && fresh.owned === 0, fresh);
 
-  // every dish's picture: an emoji of the dish, or a covered plate / takeout bag; takeout only where you eat on the run
-  const arts = await p.evaluate(() => Object.entries(__bj.MENUS).flatMap(([place, m]) => m.flat().map(([d]) => { const a = __bj.dishArt(d, place); return [place, d, a === __bj.CLOCHE_ART ? 'plate' : a === __bj.TAKEOUT_ART ? 'bag' : a]; })));
-  const want = { 'a 10-ounce top sirloin with a salad, mashed potatoes, green beans and a house root beer': '🥩', 'an 8-ounce steak with three grilled jumbo shrimp, a salad and a baked potato': '🥩', 'the wok-fried Maine lobster with ginger and scallions, and a glass of white Burgundy': '🦞', 'The Original 1762, hot roast beef with sharp cheddar and creamy horseradish sauce on warm bread, with chips and a lemonade': '🥪', 'bluefin otoro nigiri, fatty tuna brushed with soy on seasoned rice, and a cup of green tea': '🍣',
-    'an 8-count of Chick-fil-A Nuggets with Polynesian sauce, Waffle Potato Fries and a Frosted Lemonade': '🍗', 'Oscietra caviar service with tiny waffles, crème fraîche and chives, and a glass of champagne': 'plate', 'a warm Classic Roll dripping with cream cheese frosting, and a cold brew': 'bag', 'Imperial Peking duck, sliced at the table and rolled in thin wrappers with scallion, cucumber and hoisin, and jasmine tea': 'plate', 'the famous fresh fruit salad, a heaped plate of melon, pineapple, strawberries and grapes, and an iced tea': 'plate' };
-  const bad = Object.entries(want).filter(([d, a]) => (arts.find(x => x[1] === d) || [])[2] !== a);
-  const bagOff = arts.filter(x => x[2] === 'bag' && !['the fast-food counter', 'the casino food court'].includes(x[0]));
-  check('dishArt', !bad.length && !bagOff.length && arts.length === 168, { bad, bagOff, n: arts.length });
+  // every place a rank eats has its own food icon (Mike, 2026-12-07), on the ladder too
+  const icons = await p.evaluate(() => ({ places: __bj.LIFE.map(L => __bj.FOOD_OF[L.eat] || null), distinct: new Set(__bj.LIFE.map(L => __bj.FOOD_OF[L.eat])).size,
+    ladder: __bj.LIFE_ART.map(a => !!(a[1][0] && a[1][0].svg && /<svg/.test(a[1][0].svg))) }));
+  check('foodIcons', icons.places.every(Boolean) && icons.distinct === 7 && icons.ladder.every(Boolean), icons);
+  const arts = await p.evaluate(() => Object.values(__bj.MENUS).flatMap(m => m.flat()));
   // no vague dish names left
-  const vague = arts.map(x => x[1]).filter(d => /special\b|combo platter|seafood (platter|tower)|tasting menu|omakase$|dégustation|prix fixe|Box Combo|Caniac Combo/i.test(d) && !/Milos Special/.test(d));
+  const vague = arts.map(x => x[0]).filter(d => /special\b|combo platter|seafood (platter|tower)|tasting menu|omakase$|dégustation|prix fixe|Box Combo|Caniac Combo/i.test(d) && !/Milos Special/.test(d));
   check('noVague', !vague.length, vague);
   // the meal message shows the dish's picture
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.stay = true; S.gifted = 4; S.level = 4; S.bankroll = 5e5; __bj.MEAL_LUCK.roll = () => 0.55; S.dishLast = {}; __bj.render(); __bj.hideSheets(); S.day = { ok:0, all:0, bills:0 }; __bj.stayBill(2, 1); });
   await p.waitForTimeout(300);
-  const meal = await p.evaluate(() => ({ art: document.getElementById('fenceArt').textContent, text: document.getElementById('fenceText').textContent }));
-  check('mealPicture', meal.art === '🥩' && /tomahawk/.test(meal.text), meal);
+  const meal = await p.evaluate(() => ({ icon: !!document.querySelector('#fenceArt svg [id^="ffine"]'), text: document.getElementById('fenceText').textContent }));
+  check('mealPicture', meal.icon && /tomahawk/.test(meal.text), meal);
   await shot('meal-picture');
 
   check('noErrors', !errs.length, errs);
