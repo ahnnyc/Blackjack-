@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   await p.click('#bankStart'); await p.waitForTimeout(400);
   const t = await p.evaluate(() => __bj.TABLES.map(x => [x.d, x.min, x.max, x.chips.join('/'), __bj.deckTable(x)]));
-  check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 25000, 250000, '5000/25000/100000/250000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
+  check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 25000, 250000, '5000/25000/100000/250000/1000000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
   // no maximum bet at the Super Whale table (Mike, 2026-12-07: "Don't cap limits at super whale", "Just table")
   check('noMax', await p.evaluate(() => __bj.TABLES[4].open === true && __bj.TABLES.slice(0, 4).every(x => !x.open)), true);
   const at = r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.gifted = r; S.level = r; S.bankroll = 2e6; S.card = 0; S.shark = 0; __bj.render(); return { open: __bj.tableOpen(4), sit: __bj.canSit(4), whale: __bj.tableOpen(3) }; }, r);
@@ -29,12 +29,17 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.gifted = 6; S.level = 6; S.bankroll = 2e6; __bj.moveTo(4, true); __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(700);
   const seat = await p.evaluate(() => ({ no: __bj.tableNo(), min: __bj.minBet(), max: __bj.maxBet(), cls: document.documentElement.className, chips: [...document.querySelectorAll('#chips .chip')].map(c => c.textContent.trim()), limits: document.getElementById('limitsV').textContent,
     felt: getComputedStyle(document.documentElement).getPropertyValue('--felt').trim() }));
-  check('seated', seat.no === 4 && seat.min === 25000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.includes('250K') && seat.limits === '$25K+', seat);
+  check('seated', seat.no === 4 && seat.min === 25000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.includes('250K') && seat.chips.includes('1M') && seat.limits === '$25K+', seat);
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200);
   if (shots) await p.screenshot({ path: shots + '/sw-seat.png' });
   // no maximum any more: a bet goes past the old $250,000 cap, and the limits read 25K+
   await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 250000; __bj.render(); }); await p.click('#chips .chip >> text=5K').catch(() => {}); await p.waitForTimeout(200);
   check('pastOldCap', await p.evaluate(() => __bj.S.bet) === 255000, await p.evaluate(() => __bj.S.bet));
+  // the $1 million chip (Mike, 2026-12-07: "Add a $1 million chip"): one tap bets $1,000,000 and the bet shows a 1M chip
+  await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 0; __bj.render(); }); await p.click('#chips .chip >> text=1M').catch(() => {}); await p.click('#chips .chip >> text=250K').catch(() => {}); await p.waitForTimeout(300);
+  const mil = await p.evaluate(() => ({ bet: __bj.S.bet, spot: [...document.querySelectorAll('#spot .stack i')].map(i => i.textContent) }));
+  check('millionChip', mil.bet === 1250000 && mil.spot[0] === '1M' && mil.spot.includes('250K'), mil);
+  if (shots){ await p.waitForTimeout(1500); await p.screenshot({ path: shots + '/sw-million.png' }); }
   // a Whale save sitting at the old top table still loads there
   await p.evaluate(() => { const S = __bj.S; S.gifted = 5; S.level = 5; __bj.moveTo(3, true); __bj.hideSheets(); __bj.render(); });
   check('whaleSeat', await p.evaluate(() => __bj.tableNo() === 3 && __bj.maxBet() === 100000 && !document.documentElement.classList.contains('t4')), true);
