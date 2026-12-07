@@ -465,6 +465,7 @@ body.still #banner.pop{animation:none}
 .sheet.arming .panel button{pointer-events:none}   /* a tap already on its way can't answer a message that just appeared */
 .panel > *, #sharkCtl > *, #cardCtl > *, .lender > *, .lender .act > *{flex-shrink:0}   /* a long sheet scrolls; nothing in it gets squashed */
 .phead{display:flex;align-items:center;gap:10px}
+.fence-cat{text-align:right;font-size:16px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#cfc3a0;margin:-6px -4px 2px 0;line-height:1.2}   /* the kind of offer, small, in the top corner (Mike, 2026-12-07) */
 .phead h2{flex:1;margin:0;font-family:var(--f-display);font-size:26px;font-weight:700;color:var(--gold);text-wrap:balance}
 .note{color:var(--muted);font-size:16px;margin:0}
 .group{display:flex;flex-direction:column;gap:2px}
@@ -842,6 +843,7 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="fenceSheet" hidden>
   <canvas id="fwCanvas" aria-hidden="true"></canvas>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="fenceH" aria-describedby="fenceText">
+    <div class="fence-cat" id="fenceCat" hidden></div>
     <div class="phead"><h2 id="fenceH">Offer</h2></div>
     <div class="fence-art" id="fenceArt" aria-hidden="true"></div>
     <p class="fence-say" id="fenceText"></p>
@@ -1085,7 +1087,8 @@ const CAT_ICONS = {"ent": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96
 const CAT_OF = {"comedy": "ent", "mob": "ent", "eiffel": "ent", "magic": "ent", "pianobar": "ent", "highroller": "ent", "musical": "ent", "sphereoz": "ent", "absinthe": "ent", "shadowcreek": "ent", "bottle": "ent", "ringside": "ent", "cabin": "ent", "cabana": "ent", "headliner": "ent", "buyout": "ent", "xsstage": "ent", "cigar": "food", "kings": "food", "robuchon": "food", "cigarbox": "food", "wine": "food", "locker": "food", "mealdeal": "food", "dinerplan": "food", "shirt": "lux", "suit": "lux", "watch": "lux", "ring": "lux", "carlease": "lux", "evening": "lux", "jacket": "lux", "platwatch": "lux", "painting": "lux", "limo": "lux", "birkin": "lux", "sculpture": "lux", "penthouse": "lux", "nobuvilla": "lux", "palacevilla": "lux", "empathy": "lux", "piano": "lux", "db5": "lux", "g4": "lux", "space": "lux", "lambo": "lux", "elvis": "lux", "warhol": "lux", "usedcar": "lux", "newcar": "lux", "luxcar": "lux", "jet": "lux", "apartment": "lux", "condo": "lux", "extstay": "bell", "buspass": "bell", "carrental": "bell", "massage": "bell", "spaday": "bell", "condorent": "bell", "chefhire": "bell", "chef": "bell", "candy": "bell", "crew": "bell"};
 let catN = 0;   // each copy on the page gets its own ids, so a hidden copy can't take another's colours away
 const catSvg = k => CAT_ICONS[k].replaceAll('c' + k + '-', 'c' + k + (++catN) + '-');
-const picOf = (id, art) => CAT_OF[id] ? { svg: catSvg(CAT_OF[id]) } : art;
+const CAT_NAMES = { ent:'Entertainment', food:'Food and drink', lux:'Luxury', bell:'Concierge' };
+const picOf = (id, art) => CAT_OF[id] ? { svg: catSvg(CAT_OF[id]), cat: CAT_NAMES[CAT_OF[id]] } : art;
 const OFFERS = [
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
   { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The classic black sunglasses Ray-Ban has made since 1956.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
@@ -5050,6 +5053,7 @@ function fenceSheet(title, art, html, buttons){
   else dealerSheet(title, art);
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = html;
+  { const c = art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
   if (typeof art === 'object' && art && art.rank != null){   // your rank's name, large, instead of a picture
     const f = document.createElement('span'); f.className = 'rankword'; f.textContent = LEVELS[art.rank].name;
