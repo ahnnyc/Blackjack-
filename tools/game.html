@@ -1781,7 +1781,7 @@ async function shuffleAfterHand(){
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
     S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
-    if (talkOn()) dealerSay(dealerPick('shuffle'));
+    dealerSay(dealerPick('shuffle'), true);   // always, talk or no talk
     await shuffleAnim();
     R.shuffling = false; R.fresh = true;
   } catch (e) { console.error(e); }
@@ -1795,11 +1795,11 @@ async function deal(){
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
   if (bet > maxBet()){ say('That is over the table maximum of ' + money(maxBet()) + '.'); return; }
   // A shuffle's call would replace a remark you haven't had time to read: give it a beat first (Mike, 2026-11-30)
-  if (needShuffle() && talkOn() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
+  if (needShuffle() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
   const spotBox = $('spot').getBoundingClientRect();
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
-  if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (talkOn() && !rules().csm){ dealerSay(dealerPick('shuffle')); R.spoke = true; } await shuffleAnim(); }
+  if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true); R.spoke = true; } await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
@@ -2670,7 +2670,8 @@ const DEALER_LINES = {
     ["That card is banished forever.", "A heroic bet — the deck has no shame!", "I’ll have this shoe arrested at once.", "The casino weeps for that bet.", "Unacceptable — I apologize on its behalf!", "Your courage was truly magnificent.", "I wish I’d busted for you — so sorry.", "That loss is the deck’s disgrace."],
   ],
   // the dealer's table calls (Mike, 2026-11-29: "casino expressions like announcing a shuffle or check change"): the same at every rank, so one list each
-  shuffle: [['Shuffle up and deal.', 'Shuffling — fresh shoe coming up.', 'New shoe — hands off the felt, please.', 'Shuffle — cut card’s going in!', 'Fresh shoe — good luck, everybody.', 'Shuffling up — bets down when I’m done.', 'New shoe in play.', 'Shuffle check — bets after the cut.', 'Fresh cards — let’s see who they like.', 'Shoe’s done — shuffling up.']],
+  // every one says plainly that the dealer is shuffling (Mike, 2026-12-07)
+  shuffle: [['I’m shuffling — fresh shoe coming up.', 'Shuffling the cards — one moment.', 'Hang on, I’m shuffling a new shoe.', 'Shuffling up — bets down when I’m done.', 'Shoe’s done — I’m shuffling.', 'Time to shuffle — fresh cards coming.', 'I’m shuffling — hands off the felt, please.', 'Shuffling now — good luck with the new shoe.', 'Cut card’s out — I’m shuffling.', 'Give me a moment, I’m shuffling.']],
   checksPlay: [['Checks play — {bet} going down!', 'Checks play, {bet} — pit’s been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play — big bet on the table!', 'Watch the table, pit — checks play, {bet}.', 'Checks play — eye in the sky, look alive!']],
   colorPlay: [['{color} action — checks play!', 'Checks play, {color} action — {bet}!', 'Pit, {color} action on my table.', '{color} action — {bet} going down!']],
   insOpen: [['Insurance is open.', 'Insurance, anyone, half your bet?', 'Ace up — insurance is open.', 'Ace showing — insurance?', 'Insurance open — pays 2 to 1.', 'Ace up top — insurance, folks?']],
@@ -2730,16 +2731,18 @@ function dealerReadWait(){
 // A remark waits for any card in flight to land, and after a hand lets the result show for a moment and a half first
 // (Mike, 2026-11-30: the middle of the screen, between animations).
 let dealerPend = 0, cardsLandAt = 0, bannerAt = 0;
-function dealerSay(text){
+// always: a line that tells you something about the game, shown even with the dealer's talk switched off (the shuffle:
+// Mike, 2026-12-07: "When the dealer shuffles, put a message up from the dealer saying that they're shuffling")
+function dealerSay(text, always = false){
   const box = $('dealerSay'); if (!text || !box) return;
   clearTimeout(dealerPend);
   const now = Date.now(), ban = $('banner');
   const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
-  if (wait > 30){ dealerPend = setTimeout(() => dealerShow(text), wait); return; }
-  dealerShow(text);
+  if (wait > 30){ dealerPend = setTimeout(() => dealerShow(text, always), wait); return; }
+  dealerShow(text, always);
 }
-function dealerShow(text){
-  const box = $('dealerSay'); if (!talkOn()) return;   // switched off while it waited
+function dealerShow(text, always = false){
+  const box = $('dealerSay'); if (!talkOn() && !always) return;   // switched off while it waited
   dealerShownAt = Date.now(); dealerShownLen = text.length;
   clearTimeout(dealerHide);
   $('dealerSayT').textContent = text;
