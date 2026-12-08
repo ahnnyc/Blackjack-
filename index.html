@@ -1805,7 +1805,7 @@ async function deal(){
   const spotBox = $('spot').getBoundingClientRect();
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
-  if (needShuffle()){ newShoe(); R.msg = 'Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks') + '.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true); R.spoke = true; } await shuffleAnim(); }
+  if (needShuffle()){ newShoe(); R.msg = S.settings.decks === 1 ? 'Shuffling the deck.' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true); R.spoke = true; } await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
@@ -2709,12 +2709,16 @@ const talkOn = () => talkLevel() > 0;
 // Every line in a list is said once, in a random order, before any line comes round again; the order is kept with the
 // game, so closing the app doesn't start the list over. Lists hold 6 to 30 lines per rank, so over thousands of hands
 // the same line is rare (Mike, 2026-11-29: "the player doesn't hear the same stuff over and over").
+// A single deck is dealt from the hand, not a shoe, so at a 1-deck table the dealer says "deck" (Mike, 2026-12-07:
+// "Don't say shoe with single deck"). Footwear ("good shoes", "shaking in its shoes") and the Horseshoe are left alone.
+const noShoe = t => S.settings.decks !== 1 ? t : t.replace(/\bof shoe left/g, 'of cards left').replace(/\bshoes pay\b/g, 'decks pay')
+  .replace(/\bShoe\b/g, 'Deck').replace(/\bshoe\b/g, 'deck');
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
   const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];
   if (key === 'dealerBustBig' && vars.up){   // a line naming the card the dealer showed is said only when it's that card
     const other = vars.up === 'ace' ? /\bten\b/i : /\bace\b/i;
-    const ok = opts.filter(t => !other.test(t)); if (ok.length) return (t => t.charAt(0).toUpperCase() + t.slice(1))(pickOne(ok));
+    const ok = opts.filter(t => !other.test(t)); if (ok.length) return noShoe((t => t.charAt(0).toUpperCase() + t.slice(1))(pickOne(ok)));
   }
   if (!opts.length) return '';
   const m = dealerMem(), bags = m.bag || (m.bag = {}), id = key + r;
@@ -2727,7 +2731,7 @@ function dealerPick(key, vars = {}){
   const x = bag.shift(); bags[id] = bag; (m.last || (m.last = {}))[id] = x;
   const t = opts[x];
   const said = t.replace(/\{(\w+)\}/g, (mm, k) => vars[k] != null ? vars[k] : mm);
-  return said.charAt(0).toUpperCase() + said.slice(1);
+  return noShoe(said.charAt(0).toUpperCase() + said.slice(1));
 }
 // how much longer the remark on screen needs to be read: about 1.5 to 3 seconds in all, by its length
 let dealerShownAt = 0, dealerShownLen = 0;
@@ -3437,7 +3441,7 @@ function renderControls(){
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
       text = n > 0 ? 'You won ' + money(n) + ' this hand.' : n < 0 ? 'You lost ' + money(-n) + ' this hand.' : 'Even this hand. Your money is back.';
-      text += R.shuffling ? ' Shuffling a fresh shoe of ' + S.settings.decks + (S.settings.decks === 1 ? ' deck…' : ' decks…') : R.fresh ? ' Fresh shoe. Place your next bet.' : ' Place your next bet.';
+      text += R.shuffling ? (S.settings.decks === 1 ? ' Shuffling the deck…' : ' Shuffling a fresh shoe of ' + S.settings.decks + ' decks…') : R.fresh ? (S.settings.decks === 1 ? ' Fresh deck. Place your next bet.' : ' Fresh shoe. Place your next bet.') : ' Place your next bet.';
     } else if (R && R.msg) text = R.msg;
     else text = '';
     if (S.dead){
