@@ -58,7 +58,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === 192 &&   // the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $191 sunglasses count in full
     s3.stash.includes('a pair of Ray-Ban Wayfarers'), s3);
-  await p.click('#openCredit'); await p.waitForTimeout(200); await p.click('#cardPayTab'); await p.fill('#cardPayIn', '1050'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(500); await closeAll();
+  await p.click('#openCredit'); await p.waitForTimeout(200); await p.fill('#cardPayIn', '1050'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(500); await closeAll();
   check('books', await books(), await books());   // start + hands + borrowing, paying back and buying (before the test sets any amounts by hand)
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 192, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you

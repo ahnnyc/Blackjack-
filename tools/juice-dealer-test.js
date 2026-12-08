@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/jd-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { fence:false, warn:false, motion:false, stay:false }); __bj.render(); });
   // 1. borrowing from him through the Credit button (the Expenses screen and its button are gone)
   await p.click('#openCredit'); await p.waitForTimeout(300);
-  await p.click('#sharkBorTab'); await p.waitForTimeout(200);   // the Credit screen opens with each part closed: tap the juice man's Borrow
+  await p.waitForTimeout(200);   // the Credit screen shows every part open (Mike, 2026-12-08)
   await p.fill('#sharkInput', '200'); await p.dispatchEvent('#sharkInput', 'input'); await p.waitForTimeout(100);
   await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
   const onBorrow = await p.textContent('#dealerSayT');

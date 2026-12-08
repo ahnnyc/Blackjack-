@@ -487,17 +487,29 @@ body.still #banner.pop{animation:none}
 .lender .gtitle{margin:0}
 /* Each lender is headed by name in big type, so the casino's credit and the juice man can't be mistaken for each other
    (Mike, 2026-12-05: "It's not clear which is the casino credit and which is the juice man") */
-.lhead{margin:0;font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.15;color:var(--gold)}
-.lsub{margin:-6px 0 0;font-size:16px;color:var(--muted)}
+.lhead{margin:-10px -14px 2px;padding:12px 14px;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:10px}
+/* The debt screen's two lenders look different (Mike, 2026-12-08: "make it clear between the casino and the loan shark, their
+   sections being different, and make the headed section look more like a headed section"): each opens on a full-width band
+   with its own picture and name. The casino's band is filled light gold with dark letters inside a solid gold frame; the juice
+   man's is dark with light letters, a thick bar down its left side and a double frame. Told apart by picture, name, fill and
+   frame, never by colour alone. */
+.lhead::before{font-size:28px;line-height:1}
+#cardBox{border:2px solid var(--gold)}
+#cardH{background:var(--gold);color:#1a1408;border-radius:12px 12px 0 0}
+#cardH::before{content:"🎰"}
+#sharkBox{border:5px double var(--text)}
+#sharkH{background:rgba(0,0,0,.45);color:var(--text);border-left:10px solid var(--text);border-radius:10px 10px 0 0;margin:-10px -14px 2px}
+#sharkH::before{content:"🕴️"}
+.lsub{margin:0;font-size:17px;color:var(--text)}
 .lsub:empty{display:none}
 .lender .exp .er:last-child{border-bottom:0}
-.lender .act{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.lender .act{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:12px;margin-top:4px}
 .lender .act .payopts{margin-bottom:0}
-.lender .acth{display:none}
+.lender .acth{font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
 .lender .tabs .btn{flex:1}
 .lender .tabs .btn[aria-expanded="true"]{border:2px solid var(--gold);font-weight:700}
 .lender .tabs .btn[hidden]{display:none}
-.lender .stmt summary{font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.lender .tabs{display:none}   /* Pay back and Borrow are always shown, each under its own heading (Mike, 2026-12-08: "Don't make the sections hideable") */
 #cashErr{font-weight:700}
 .payopts:empty{display:none}
 .payopts .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;min-height:56px}
@@ -796,7 +808,7 @@ body.still .card.flip{animation:none}
         <button class="btn primary" type="button" id="cardBorrow">Borrow</button>
       </div>
       </div>
-      <details class="stmt" id="cardStmt"><summary>Full statement</summary><div class="exp ledger" id="cardLedger"></div></details>
+      <div class="stmt act" id="cardStmt"><div class="acth">Statement</div><div class="exp ledger" id="cardLedger"></div></div>
     </section>
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <h3 class="lhead" id="sharkH">Juice man</h3>
@@ -3798,7 +3810,8 @@ function openCashier(at){
   payOpts();
   cashierLabels();
   $('cashSheet').hidden = false;
-  if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
+  if (credOpen && !costs) credShow(w);   // came to borrow or pay back: that part is brought onto the screen
+  else if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];
@@ -3934,25 +3947,23 @@ function dueRows(){
   }
   return rows;
 }
-// Pay back and Borrow sit behind a button each, one open at a time, so the screen stays short (2026-12-03)
+// Pay back and Borrow are both always shown, each under its own heading, whenever they can be used (Mike, 2026-12-08:
+// "Don't make the sections hideable"); they used to sit behind a button each, one open at a time (2026-12-03).
+// credOpen now only says which part to bring onto the screen when the Credit screen opens.
 let credOpen = null;
 // What a Pay back or Borrow button opens is brought onto the screen (Mike, 2026-12-05: "it's hard to scroll down after
 // clicking an option to borrow or pay back"): the lender's whole box if it fits, else from its two buttons down.
 function credShow(w){
-  const pn = $('cashSheet').querySelector('.panel'), box = $(w + 'Box'), act = [$(w + 'PayAct'), $(w + 'BorAct')].find(a => !a.hidden);
-  if (!act) return;
+  const pn = $('cashSheet').querySelector('.panel'), box = $(w + 'Box'), act = credOpen && credOpen.startsWith(w) ? $(credOpen + 'Act') : null;
+  if (!act || act.hidden) return;
   const top = el => el.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop, pad = 12;
   const boxTop = top(box), end = top(act) + act.offsetHeight + pad;
-  const to = end - boxTop + pad <= pn.clientHeight ? boxTop - pad : Math.min(top($(w + 'PayTab').parentNode) - pad, end - pn.clientHeight);
-  pn.scrollTo({ top: Math.max(0, to), behavior: reduced ? 'auto' : 'smooth' });
+  const to = end - boxTop + pad <= pn.clientHeight ? boxTop - pad : Math.min(top(act) - pad, end - pn.clientHeight);   // the lender's whole box if it fits, else from the part you came for
+  pn.scrollTo({ top: Math.max(0, to), behavior: 'auto' });
 }
 function credTabs(w, canPay, canBor){
   if (credOpen === w + 'Pay' && !canPay || credOpen === w + 'Bor' && !canBor) credOpen = null;
-  [['Pay', canPay, 'Pay back'], ['Bor', canBor, 'Borrow']].forEach(([k, can, label]) => {
-    const t = $(w + k + 'Tab'), open = credOpen === w + k;
-    t.hidden = !can; t.setAttribute('aria-expanded', open ? 'true' : 'false'); t.textContent = (open ? '▾ ' : '') + label + (open ? '' : ' ›');
-    $(w + k + 'Act').hidden = !open;
-  });
+  [['Pay', canPay], ['Bor', canBor]].forEach(([k, can]) => { $(w + k + 'Tab').hidden = true; $(w + k + 'Act').hidden = !can; });
 }
 function cashierLabels(){
   renderExpenses();
@@ -3969,7 +3980,7 @@ function cashierLabels(){
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
-    : [backed() ? BACKED + capWords(S.line.id) + ' (' + money(cardLimit()) + ').' : '',
+    : [backed() ? BACKED + capWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.') : '',
        S.line.id === 'openmarker' ? NO_TREASURE : '',

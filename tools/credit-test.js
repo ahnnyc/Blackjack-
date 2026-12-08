@@ -49,7 +49,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 5. the credit screen says what sets it
   await p.evaluate(() => { __bj.openCashier('cardH'); }); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
-  check('screenSays', /^You can borrow half of what you paid for your things, never more than \$100,000 \(\$100,000\)\. No interest and no fee\./.test(note) && !/luxur/i.test(note), note);
+  check('screenSays', /^You can borrow half of what you paid for your things, never more than \$100,000\. No interest and no fee\./.test(note) && !/luxur/i.test(note), note);
   await p.evaluate(() => __bj.hideSheets());
   // 6. the Whale's marker at rank-up: same rule, bigger cap
   const whale = await p.evaluate(() => { const t = __bj.giveRankLine(5); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });

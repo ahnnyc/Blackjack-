@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
   await pg.evaluate(()=>{ const p=document.querySelector('#cashSheet .panel'); p.scrollTop = document.getElementById('sharkH').offsetTop - 60; }); await pg.waitForTimeout(200);
   // pay his cut now: chips down $200, next collection 5 hands later than before
   const nb = await pg.evaluate(()=>__bj.S.sharkNext);
-  await pg.click('#sharkPayTab'); await pg.click('.payopts button:has-text("Pay his interest now")'); await pg.waitForTimeout(500);
+  await pg.click('.payopts button:has-text("Pay his interest now")'); await pg.waitForTimeout(500);
   const pc = await pg.evaluate(()=>({ chips: __bj.S.bankroll, shark: __bj.S.shark, next: __bj.S.sharkNext, msg: document.getElementById('msg').textContent }));
   check('prepayCut', pc.chips === 2800 && pc.shark === 1000 && pc.next === nb + 5, pc);
   // marker: pay half moves the due date back a day (7 days until 2026-12-06)
