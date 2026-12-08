@@ -3815,7 +3815,8 @@ function expenseRows(){
     if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for a Super Whale’s room.');
     else add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
-    add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
+    if (L.comped && !covered('meals')) add('Meals', cap1(L.eat), 'comped', '', 'The casino pays for a Super Whale’s meals.');
+    else add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
   }
   const p = people();
   if (p.candy) add('Eye candy', 'with you', money(PEOPLE.candy.fee), 'candy', 'Raises your rank.');
@@ -4766,7 +4767,7 @@ const compOf = (L, what) => what === 'meals' ? 0 : L.cmp && L.cmp[what] != null 
 const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
 const roomFull = L => L.comped || L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
-const mealPrice = (L, i) => L.meals[i];
+const mealPrice = (L, i) => L.comped ? 0 : L.meals[i];   // a Super Whale's meals are comped by the casino, like the penthouse (Mike, 2026-12-08)
 const dayCost = L => roomPrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
 // Living below your rank: S.choice can set your room or meals to what a lower rank has, at that rank's
 // full price (a lower rank's perks don't come with it), never to something free. Your rank doesn't change; your sponsor
@@ -4850,6 +4851,13 @@ function mealBill(i, L, d, title, art){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
     done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
   };
+  // A Super Whale eats on the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino"); a low-bet day
+  // takes it back with the penthouse
+  if (L.comped){
+    d.comped = cents((d.comped || 0) + price);
+    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
+    return done(where + '<br><b>Comped</b> by the casino.');
+  }
   if (n && avg >= need) return comp('Your average bet since your last meal was ' + money(avg) + ', at least twice what a ' + LEVELS[rankNo()].name + ' usually bets, so the casino is buying.');
   if (debtLeft() > 0 && MEAL_LUCK.roll() < MEAL_DEBT_CHANCE) return comp('You owe more than you have, so the casino picked this one up. Rough night.');
   d.bills = cents((d.bills || 0) + price);

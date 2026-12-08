@@ -32,9 +32,9 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // a Whale pays full price too (no rank comp on meals)
   const w = await bill(2000000, { bankroll: 200000 }, 2, 'whale');
   check('whalePays', /^Dinner \| [A-Z][^|]+ at [^|]+\. \/ \$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
-  // a Super Whale pays for meals, not the room
-  const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), room = await bill(6000000, { bankroll: 900000 }, 3);
-  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ at [^|]+\. \/ \$500, taken from your chips\.$/.test(sw), sw);
+  // a Super Whale's meals and room are both comped by the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino")
+  const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
+  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ at [^|]+\. \/ Comped by the casino\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
   // betting big since the last meal: comped
   const big = await bill(0, { bankroll: 1000, mealW: 200, mealN: 10 }, 2, 'big-bet');
