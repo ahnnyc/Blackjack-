@@ -1153,7 +1153,7 @@ const OFFERS = [
   { id:'lambo',     rank:6, excl:true, kind:'rank', art:'🏎️', name:'a Lamborghini Revuelto', title:'A Lamborghini Revuelto', from:'a Lamborghini dealer in Las Vegas', price:673294, blurb:'A V12 and three electric motors, over 1,000 horsepower, and doors that swing up.' },
   { id:'elvis',     rank:6, excl:true, kind:'rank', art:'🕺', name:'Elvis Presley’s eyelet jumpsuit and cape', title:'Elvis’s jumpsuit and cape', from:'the collector who bought it at Kruse GWS Auctions', price:1012500, blurb:'The white jumpsuit and cape the King wore at Madison Square Garden in 1972.' },
   { id:'warhol',    rank:6, excl:true, kind:'rank', art:'📖', name:'Galileo’s first book', title:'Galileo’s first book', from:'the collector who bought it at Christie’s in London', price:1534171, blurb:'Galileo’s first published book, from 1605: only twelve copies are known.' },   // was Andy Warhol’s Dollar Sign, $1,580,000 (Mike, 2026-12-06: "change warhol to collectible", then "galileo book"); Christie’s London sold it on 9 July 2025 for £1,129,000, $1,534,171
-  { id:'openmarker',rank:6, kind:'credit', art:'📜', name:'an open marker', from:'the casino cage', limit:1e12, rate:0.006 },
+  { id:'openmarker',rank:6, kind:'credit', art:'📜', name:'an open marker', from:'the casino cage', limit:10000000, rate:0.006 },   // capped at $10,000,000 (Mike, 2026-12-08: "Place a $10M casino borrowing cap on super whale"); it had no limit
   { id:'buyout',    rank:6, kind:'treat',  art:'🪩', name:'a private buyout of Omnia for one night', from:'Caesars Palace', price:250000, blurb:'A whole nightclub at Caesars Palace, just for you and your friends, for one night.' },
   { id:'empathy',   rank:6, kind:'treat',  art:'💎', name:'a night in the Empathy Suite', from:'the Palms', price:100000, blurb:'A night in the suite designed by the artist Damien Hirst.' },
   { id:'xsstage',   rank:6, kind:'treat',  art:'🎧', name:'the stage table at XS on a Saturday', from:'Wynn Las Vegas', price:60000, blurb:'The table on the stage at XS on its busiest night.' },
@@ -1405,6 +1405,7 @@ function migrate(){
   if (S.settings && TABLES[tableNo()] && S.settings.decks !== TABLES[tableNo()].d){ S.settings.decks = TABLES[tableNo()].d; }   // the tables changed (no more 8 decks): your seat's decks
   if (S.line === undefined){ S.line = S.card > 0 ? { id:'card', name:'a credit card', limit: Math.max(10000, S.card), rate: 0.05 } : null; }   // the old credit card becomes a line
   if (!S.deals) S.deals = {};
+  { const om = OFFERS.find(o => o.id === 'openmarker'); if (S.line && S.line.id === 'openmarker' && S.line.limit > om.limit) S.line.limit = om.limit; }   // the open marker's $10M cap reaches games that had it with no limit (2026-12-08)
   if (!S.day) S.day = { ok:0, all:0, bills:0 };
   if (S.gifted == null) S.gifted = lineOf(prestige());
   if (S.level != null && S.level < (S.gifted || 0)) S.level = S.gifted;   // ranks are kept now: a player who had slipped is back at their best, quietly
@@ -3249,7 +3250,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due at the end of the next day.';
+    : 'The casino opens ' + o.name + ' for you: ' + (o.limit >= 1e11 ? 'borrow as much as you like' : 'borrow up to <b>' + money(o.limit) + '</b>') + ', with no interest, due at the end of the next day.';
 }
 function checkLevel(){
   const i = levelOf(prestige());
