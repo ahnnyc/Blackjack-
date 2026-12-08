@@ -37,10 +37,10 @@ fs.writeFileSync(dir + '/ntc-page.html', '<!doctype html><html><head><meta chars
 
   // the open marker says so when it's given, and on the credit screen
   const given = await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.mDue = null; return __bj.giveRankLine(6); });
-  check('rankLineSays', /borrow as much as you like/.test(given) && /You can’t buy a treasure while you owe on it\./.test(given), given);
+  check('rankLineSays', /backed by your things: borrow up to <b>\$0<\/b>, half of what you paid for them/.test(given) && /You can’t buy a treasure while you owe on it\./.test(given), given);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 1000; __bj.render(); __bj.openCashier('cardBor'); }); await p.waitForTimeout(400);
   const note = await p.evaluate(() => document.getElementById('cardNote').textContent);
-  check('creditScreenSays', /You can’t buy a treasure while you owe on it\./.test(note), note);
+  check('creditScreenSays', /You can’t buy a treasure while you owe on it\./.test(note) && /You can borrow half of what you paid for your things \(\$0\)\./.test(note), note);
   if (shots) await p.screenshot({ path: shots + '/no-treasure-credit.png' });
 
   check('noErrors', !errs.length, errs);
