@@ -4774,7 +4774,7 @@ const dayCost = L => roomPrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, 
 // pays back 75% of smaller bills, so on good days you keep about a quarter of the saving. Comped Super Whales can't choose.
 const CHOICE_FIELDS = { room:['stay', 'on', 'room'], meals:['eat', 'meals'] };
 function livingBelow(){ return ['room', 'meals'].filter(w => chosenRank(w) < rankNo() && !covered(w)); }   // cheaper than your rank, and not covered by something you own or rent
-function chosenRank(what){ const r = rankNo(), c = (S.choice || {})[what]; return c != null && c < r && !(LIFE[r].comped && what === 'room') ? c : r; }
+function chosenRank(what){ const r = rankNo(), c = (S.choice || {})[what]; return c != null && c < r && !(LIFE[r].comped && (what === 'room' || what === 'meals')) ? c : r; }   // a Super Whale's room and meals are comped: no cheaper choice (meals since 2026-12-08)
 function livingL(){
   const r = rankNo(), L = Object.assign({}, LIFE[r]);
   for (const what in CHOICE_FIELDS){
