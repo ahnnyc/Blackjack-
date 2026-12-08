@@ -43,6 +43,9 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement
+  // the open marker is backed by your things (2026-12-08): a $200,000 yacht lets you borrow $100,000
+  const yacht = () => p.evaluate(() => { __bj.S.stash = [{ id:'y1', oid:'yacht', item:'a yacht', art:'🛥️', paid:200000 }]; });
+  await yacht();
   const b1 = await borrow(20000);
   check('noFeeButton', b1.label === 'Borrow $20,000', b1.label);
   check('borrowedNoFee', JSON.stringify(await st()).includes('"card":20000') && (await st()).due === 2, await st());
@@ -64,7 +67,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bankroll = 50000; });
   const d8 = await playTo(150);
   check('cashed', d8.some(s => /^End of day 2 \| Your marker came due\. The casino cashed it: \$25,000 taken from your chips\. You owe nothing on it now\.$/.test(s)), d8);
-  check('cashedState', JSON.stringify(await st()) === JSON.stringify({ card: 0, chips: 25000, due: null, late: null, stop: false, stash: [] }), await st());
+  check('cashedState', JSON.stringify(await st()) === JSON.stringify({ card: 0, chips: 25000, due: null, late: null, stop: false, stash: ['a yacht'] }), await st());
   const led2 = await ledger();
   check('ledgerPaid', led2.includes('Paid back −$25,000') && led2.includes('You owe $0'), led2);
 
@@ -94,6 +97,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bankroll = 20000; });
   await payBack(14950);
   check('paidOff', /Your marker is paid off\.$/.test(await p.evaluate(() => __bj.msg)) && JSON.stringify(await st()) === JSON.stringify({ card: 0, chips: 5050, due: null, late: null, stop: false, stash: [] }), [await p.evaluate(() => __bj.msg), await st()]);
+  await yacht();
   const b3 = await borrow(1000);
   check('borrowAgain', !b3.dis && (await st()).card === 1000, b3);
 
