@@ -21,9 +21,17 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   const lim = await setUp(1000000);
   check('halfOfPaid', lim.limit === 5000000 && lim.left === 4000000 && lim.noLimit === false, lim);
 
-  // the lower markers keep their own limits
+  // the Whale's marker is backed the same way but capped at $1,000,000 (Mike, 2026-12-08: "Yes, cap the Whale at $1M")
   const whale = await setUp(0, 'marker2');
-  check('whaleUnchanged', whale.limit !== 5000000 && whale.limit > 0, whale);
+  const whaleSmall = await p.evaluate(() => { const S = __bj.S; S.stash = [S.stash[0]]; S.stash[0].paid = 600000; __bj.render(); return { limit: __bj.cardLimit(), left: __bj.cardLeft() }; });
+  check('whaleCapped', whale.limit === 1000000 && whaleSmall.limit === 300000 && whaleSmall.left === 300000, { whale, whaleSmall });
+  await setUp(0, 'marker2');
+  const whaleGiven = await p.evaluate(() => { const S = __bj.S; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0.03 }; return __bj.giveRankLine(5); });
+  check('whaleRankLine', /backed by your things: you can borrow half of what you paid for them, never more than \$1,000,000, which is <b>\$1,000,000<\/b> now, with no interest/.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('cardBor'); }); await p.waitForTimeout(400);
+  const whaleNote = await p.evaluate(() => document.getElementById('cardNote').textContent);
+  check('whaleScreen', /You can borrow half of what you paid for your things, never more than \$1,000,000 \(\$1,000,000\)\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
+  if (shots) await p.screenshot({ path: shots + '/whale-marker.png' });
 
   // the borrow screen names the limit and where it comes from, and never says No limit
   await setUp(1000000);
@@ -34,7 +42,7 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
 
   // given at Super Whale: the limit in words
   const given = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.line = null; S.card = 0; S.mDue = null; return __bj.giveRankLine(6); });
-  check('rankLine', /backed by your things: borrow up to <b>\$5,000,000<\/b>, half of what you paid for them, with no interest/.test(given), given);
+  check('rankLine', /backed by your things: you can borrow half of what you paid for them, which is <b>\$5,000,000<\/b> now, with no interest/.test(given), given);
 
   // selling says what the marker drops to
   await setUp(0);

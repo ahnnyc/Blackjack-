@@ -53,13 +53,14 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   const back = await sheet(); await shot('7-back');
   check('reopened', /^Your credit went up \| The casino sees a condo at Veer Towers\. Your marker is now \$50,000\. With a condo and a chef, it’s \$100,000\.$/.test(back || '') && (await p.evaluate(() => __bj.cardRate())) === 0, back);
   await p.evaluate(() => __bj.hideSheets());
-  // 5. a Whale with the bigger marker: selling the penthouse warns, then freezes it
+  // 5. a Whale with the bigger marker: since 2026-12-08 it is backed by your things (half what you paid, up to $1,000,000),
+  // not your luxuries, so selling the penthouse lowers it to what's left ($0) and no luxury message follows
   await p.evaluate(() => { const S = __bj.S; S.playPres = 300000; S.deals = {}; S.stash = [{ id:'l1', oid:'penthouse', item:'a penthouse', art:'🌆', paid:3000000 }]; S.line = { id:'marker2', name:'a bigger casino marker', limit:1000000, rate:0.03 }; S.card = 0; S.luxN = 1; S.luxSeen = ['a penthouse']; __bj.render(); __bj.hideSheets(); __bj.fenceSellOffer(S.stash[0]); }); await p.waitForTimeout(900);
   const sell = await sheet(); await shot('6-sell');
-  check('sellWarns', /The casino will notice\. Selling it lowers your marker to \$250,000\./.test(sell || ''), sell);
+  check('sellWarns', /The casino will notice\. Selling it lowers your marker to \$0\./.test(sell || '') && (await p.evaluate(() => __bj.cardLimit())) === 1000000, sell);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(1200);
   const sold = await sheet(); await shot('8-sold');
-  check('sellFreezes', /^The casino noticed \| Your penthouse is gone\./.test(sold || '') && (await p.evaluate(() => __bj.cardLimit())) === 250000, sold);
+  check('sellFreezes', !/The casino noticed/.test(sold || '') && (await p.evaluate(() => __bj.cardLimit())) === 0, sold);
   await p.evaluate(() => __bj.hideSheets());
   // 6. an old game holding a marker with nothing: the message explains the rule instead of naming something lost
   await p.evaluate(() => { const S = __bj.S; S.playPres = 40000; S.stash = []; S.deals = {}; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0.03 }; delete S.luxN; delete S.luxSeen; __bj.render(); __bj.hideSheets(); __bj.creditWatch(); }); await p.waitForTimeout(900);
