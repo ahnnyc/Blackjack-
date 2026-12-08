@@ -2111,7 +2111,7 @@ function settle(){
   R.phase = 'done'; R.net = rec.n; R.msg = '';
   S.round = null;
   S.bet = 0;
-  touch(); saveHistLocal(); try { localStorage.setItem(LS_STATE, JSON.stringify(S)); } catch (e) {} idbSaveRound(history.length - 1); saveCloudRound();
+  touch(); saveHistLocal(); try { writeState(); } catch (e) {} idbSaveRound(history.length - 1); saveCloudRound();
 }
 
 /* ---------- betting ---------- */
@@ -5466,9 +5466,86 @@ function pumpSheets(delay){
   }, delay);
 }
 
+/* ---------- anti-cheat for the save (Mike, 2026-12-08: "yes to fix", "Do all") ----------
+   1. The save never holds the order of the cards still to come, or the dealer's face-down card. Before saving, the cards
+      left in the shoe are sorted and the face-down card goes back among them; on loading they are shuffled again and the
+      face-down card is drawn fresh (never a blackjack once the dealer has checked). Which cards are left is still kept,
+      because the card count needs it.
+   2. The save is scrambled and carries a check number, so editing it by hand (say, the chips) makes it unreadable; the game
+      then falls back to its other copy, or starts fresh. A plain, unscrambled save is still read once, so a player's game
+      from before this change carries over; after the first scrambled save, plain ones are refused.
+   This stops casual cheating only: someone who digs through the game's code can still get round it. */
+const SEAL_TAG = 'VW1.', SEAL_KEY = 'vegas-whale|guppy>minnow>whale|2026', SEAL_MARK = 'cg.seal';
+function fnv(str){ let h = 0x811c9dc5; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function sealBytes(bytes, nonce){   // the same call scrambles and unscrambles
+  let x = fnv(SEAL_KEY + '#' + nonce) || 1;
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++){ x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out[i] = bytes[i] ^ (x & 255); }
+  return out;
+}
+function hideCards(src){   // a copy of the game with the unseen cards' order and the face-down card left out
+  const s = JSON.parse(JSON.stringify(src));
+  if (Array.isArray(s.shoe)){
+    const pos = Math.max(0, Math.min(s.pos || 0, s.shoe.length)), dealt = s.shoe.slice(0, pos), left = s.shoe.slice(pos);
+    const r = s.round;
+    if (r && r.hole && r.dealer && r.dealer[1] && r.dealer[1].c >= 0){
+      const c = r.dealer[1].c, k = dealt.lastIndexOf(c);
+      if (k >= 0) dealt.splice(k, 1);
+      left.push(c); r.dealer[1].c = -1;
+    }
+    left.sort((a, b) => a - b);
+    s.shoe = dealt.concat(left); s.pos = dealt.length;
+  } else if (s.round && s.round.hole && s.round.dealer && s.round.dealer[1]) s.round.dealer[1].c = -1;
+  return s;
+}
+function showCards(s){   // on loading: shuffle the cards left, and deal the face-down card again
+  if (Array.isArray(s.shoe)){
+    const pos = Math.max(0, Math.min(s.pos || 0, s.shoe.length)), left = s.shoe.slice(pos);
+    for (let i = left.length - 1; i > 0; i--){ const j = rnd(i + 1); [left[i], left[j]] = [left[j], left[i]]; }
+    s.shoe = s.shoe.slice(0, pos).concat(left); s.pos = pos;
+  }
+  const r = s.round;
+  if (r && r.dealer && r.dealer[1] && !(r.dealer[1].c >= 0)){
+    const up = r.dealer[0] ? r.dealer[0].c : -1;
+    const ok = c => !(r.peekDone && up >= 0 && ((rk(up) === 0 && cv(c) === 10) || (cv(up) === 10 && rk(c) === 0)));   // checked already: no blackjack
+    if (Array.isArray(s.shoe) && s.pos < s.shoe.length){
+      let j = s.pos; while (j < s.shoe.length && !ok(s.shoe[j])) j++;
+      if (j >= s.shoe.length) j = s.pos;
+      [s.shoe[s.pos], s.shoe[j]] = [s.shoe[j], s.shoe[s.pos]];
+      r.dealer[1].c = s.shoe[s.pos++];
+    } else { let c; do { c = rnd(52); } while (!ok(c)); r.dealer[1].c = c; }
+  }
+  return s;
+}
+function sealStr(src){
+  const json = JSON.stringify(hideCards(src)), nonce = rnd(2176782336).toString(36);
+  const b = sealBytes(new TextEncoder().encode(json), nonce);
+  let bin = ''; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+  return SEAL_TAG + nonce + '.' + btoa(bin) + '.' + fnv(SEAL_KEY + '|' + nonce + '|' + json).toString(36);
+}
+function unseal(str){
+  try {
+    const [nonce, b64, sum] = str.slice(SEAL_TAG.length).split('.');
+    const bin = atob(b64), b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(sealBytes(b, nonce));
+    if (fnv(SEAL_KEY + '|' + nonce + '|' + json).toString(36) !== sum) return null;   // changed by hand
+    return JSON.parse(json);
+  } catch (e) { return null; }
+}
+const sealedBefore = () => { try { return localStorage.getItem(SEAL_MARK) === '1'; } catch (e) { return false; } };
+function openSave(raw){   // a saved game from any copy, or null if there's none or it was changed by hand
+  let s = null;
+  if (typeof raw === 'string' && raw.startsWith(SEAL_TAG)) s = unseal(raw);
+  else if (raw && !sealedBefore()){ try { s = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw)); } catch (e) { s = null; } }
+  if (!s || s.v !== 2) return null;
+  return showCards(s);
+}
+function writeState(){ localStorage.setItem(LS_STATE, sealStr(S)); localStorage.setItem(SEAL_MARK, '1'); }
+
 /* ---------- saving ---------- */
 function touch(){ S.updatedAt = Date.now(); }
-function saveLocal(){ if (!S.updatedAt) return; try { localStorage.setItem(LS_STATE, JSON.stringify(S)); } catch (e) {} idbSaveState(); }
+function saveLocal(){ if (!S.updatedAt) return; try { writeState(); } catch (e) {} idbSaveState(); }
 function saveHistLocal(){ try { localStorage.setItem(LS_HIST, JSON.stringify(history)); } catch (e) {} }
 
 /* ---------- sturdier save (IndexedDB): each write is confirmed on disk ---------- */
@@ -5493,8 +5570,8 @@ async function idbTx(stores, fn){
     t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
   });
 }
-function idbSaveState(){ idbTx(['kv'], t => { t.objectStore('kv').put(JSON.parse(JSON.stringify(S)), 'state'); }).catch(e => console.warn('save', e)); }
-function idbSaveRound(i){ const r = history[i]; idbTx(['kv','rounds'], t => { t.objectStore('rounds').put(r, i); t.objectStore('kv').put(JSON.parse(JSON.stringify(S)), 'state'); }).catch(e => console.warn('save', e)); }
+function idbSaveState(){ const st = sealStr(S); idbTx(['kv'], t => { t.objectStore('kv').put(st, 'state'); }).catch(e => console.warn('save', e)); }
+function idbSaveRound(i){ const r = history[i], st = sealStr(S); idbTx(['kv','rounds'], t => { t.objectStore('rounds').put(r, i); t.objectStore('kv').put(st, 'state'); }).catch(e => console.warn('save', e)); }
 async function idbLoad(){
   const d = await idbOpen();
   return new Promise((res, rej) => {
@@ -5508,7 +5585,7 @@ async function idbLoad(){
 async function idbReconcile(){
   try {
     const got = await idbLoad();
-    const s = got.state;
+    const s = openSave(got.state);
     // The bankroll and settings: whichever save is newer wins.
     const idbNewer = s && s.v === 2 && (s.updatedAt || 0) > (S.updatedAt || 0);
     if (idbNewer){ S = s; S.settings.rules = fixRules(S.settings.rules); firstVisit = false; }
@@ -5516,13 +5593,13 @@ async function idbReconcile(){
     const idbMore = got.rounds.length > history.length;
     if (idbMore) history = got.rounds;
     if (idbNewer || idbMore){
-      try { localStorage.setItem(LS_STATE, JSON.stringify(S)); localStorage.setItem(LS_HIST, JSON.stringify(history)); } catch (e) {}
+      try { writeState(); localStorage.setItem(LS_HIST, JSON.stringify(history)); } catch (e) {}
     }
     if (S.updatedAt && (!idbNewer && (!s || (s.updatedAt || 0) < S.updatedAt) || got.rounds.length < history.length)){
       await idbTx(['kv','rounds'], t => {
         const rs = t.objectStore('rounds');
         for (let i = got.rounds.length; i < history.length; i++) rs.put(history[i], i);
-        t.objectStore('kv').put(JSON.parse(JSON.stringify(S)), 'state');
+        t.objectStore('kv').put(sealStr(S), 'state');
       });
     }
   } catch (e) { console.warn('load', e); }
@@ -5530,7 +5607,7 @@ async function idbReconcile(){
 
 function loadLocal(){
   try {
-    const s = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
+    const s = openSave(localStorage.getItem(LS_STATE));
     const h = JSON.parse(localStorage.getItem(LS_HIST) || 'null');
     if (s && s.v === 2 && s.updatedAt){ S = s; S.settings.rules = fixRules(S.settings.rules); }
     else firstVisit = true;
@@ -5542,7 +5619,7 @@ function queue(fn){
   if (!cloud) return;
   chain = chain.then(fn).then(() => { if (sync !== 'cloud'){ sync = 'cloud'; } }).catch(e => { console.warn('save failed', e); sync = 'error'; });
 }
-const stateDoc = () => ({ ...S, histCount: history.length });
+const stateDoc = () => ({ v: 2, updatedAt: S.updatedAt, sealed: sealStr(S), histCount: history.length });
 function saveCloudState(){ queue(() => cloud.col.doc('cg-state').set(stateDoc())); }
 function chunkId(i){ return 'cg-log-' + String(i).padStart(5, '0'); }
 function saveChunk(i){ const part = history.slice(i * CHUNK, (i + 1) * CHUNK); return cloud.col.doc(chunkId(i)).set({ rounds: part }); }
@@ -5564,7 +5641,7 @@ async function initCloud(){
     const snap = await col.get();
     const docs = {}; snap.docs.forEach(d => { docs[d.id] = d.data(); });
     cloud = { col };
-    const cs = docs['cg-state'];
+    const csRaw = docs['cg-state'], cs = csRaw ? openSave(csRaw.sealed || csRaw) : null;
     if (cs && cs.v === 2 && (cs.updatedAt || 0) > (S.updatedAt || 0) && !busy){
       const logIds = Object.keys(docs).filter(k => k.startsWith('cg-log-')).sort();
       const hist = [];

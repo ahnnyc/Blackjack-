@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const dir = __dirname;
   await p.screenshot({ path: dir + '/resplit.png' });
   out.splitStillOfferedAtFour = !!(await p.$('#actions button:not([disabled]):text-is("Split")'));
   // an older saved game, from before this change, with the switch off
-  await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('cg.state.v2')); st.settings.rules.resplitAces = false; delete st.settings.fix; st.round = null; st.updatedAt = Date.now() + 99999; localStorage.setItem('cg.state.v2', JSON.stringify(st)); });
+  await p.evaluate(() => { const st = JSON.parse(JSON.stringify(__bj.S)); st.settings.rules.resplitAces = false; delete st.settings.fix; st.round = null; st.updatedAt = Date.now() + 99999; localStorage.setItem('cg.state.v2', JSON.stringify(st)); localStorage.removeItem('cg.seal'); });   // from before the save was scrambled (2026-12-08)
   const p2 = await ctx.newPage(); await p2.goto('file://' + dir + '/cg-page.html'); await p2.waitForTimeout(2200);
   out.oldGameSwitchTurnedOn = await p2.evaluate(() => [__bj.S.settings.rules.resplitAces, __bj.S.settings.fix]);
   out.errors = errs;

@@ -11,7 +11,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/page.html');
-    await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('cg.state.v2') || 'null'); });
+    await p.evaluate(() => { const r = localStorage.getItem('cg.state.v2'); });   // the save is scrambled since 2026-12-08
     await p.click('#bankStart');
     const rail = new Set(), slots = {}, phasesSeen = new Set(); let shots = 0;
     const snap = async tag => {
