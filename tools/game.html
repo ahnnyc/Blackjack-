@@ -1180,7 +1180,7 @@ const isCasinoMarker = id => CASINO_MARKERS.includes(id);
 const onMarker = () => !!(S.line && isCasinoMarker(S.line.id));
 const handNo = n => n.toLocaleString('en-US');
 const markerDueText = () => { if (S.mDue == null) markerClock(); return 'after hand ' + handNo((S.mStop ? S.mLate : S.mDue) * DAY); };
-const MARKER_NEEDS = { marker: 'lux' };   // only the Shark's marker follows your luxuries; the Whale's and Super Whale's are backed by your things (2026-12-08)
+const MARKER_NEEDS = {};   // no marker follows your luxuries any more: all three are backed by your things (2026-12-08); the luxury code below stays for old saves and does nothing
 const isMarker = id => !!MARKER_NEEDS[id];
 const isLuxOwned = x => { const o = OFFERS.find(y => y.id === x.oid); return !!o && o.kind === 'save' && o.keep && o.rank >= 4; };
 // which of the two (room, meals) a luxury covers, and the name of what covers it
@@ -1203,12 +1203,13 @@ const lastOnCredit = o => !!o.excl && onCredit() && !owns(o.id) && exclOwned() =
 // then yes to half what you paid, open marker only): you can borrow half of what you paid for everything you own, which is
 // what the casino gives for them if it has to collect, so a bounced open marker is always covered and nothing is left owing.
 const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cents((x.paid || 0) * MARKER_TAKE), 0));
-// The Whale's marker works the same way (Mike, 2026-12-08: "2", that is, the Whale's marker also follows his things): it
-// no longer follows the condo and chef. Only the Shark's marker still does.
-const BACKED_IDS = ['marker2', 'openmarker'];
+// The Whale's marker works the same way (Mike, 2026-12-08: "2", that is, the Whale's marker also follows his things), and
+// so does the Shark's (Mike, same day: "why don't we apply the same rules for borrowing to the shark status as well?",
+// then "Yes, cap the Shark at $100,000"): condos and chefs no longer set any marker.
+const BACKED_IDS = ['marker', 'marker2', 'openmarker'];
 const backed = () => !!S.line && BACKED_IDS.includes(S.line.id);
 // the Whale's stays capped at $1,000,000 (Mike, 2026-12-08: "Yes, cap the Whale at $1M"); the Super Whale's has no cap
-const BACKED_CAP = { marker2: 1000000 };
+const BACKED_CAP = { marker: 100000, marker2: 1000000 };
 const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, collateral(stash));
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const BACKED = 'You can borrow half of what you paid for your things';
@@ -1262,7 +1263,7 @@ const RULES = [
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino gives you a marker from Shark up. The Shark’s marker follows your luxuries: a condo or a chef, rented or owned; one opens half of it, both open all of it, and losing one lowers it. The Whale’s and Super Whale’s markers are backed by your things: you can borrow half of what you paid for them, up to $1,000,000 for a Whale and with no cap for a Super Whale. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino gives you a marker from Shark up, backed by your things: you can borrow half of what you paid for them, up to $100,000 for a Shark and $1,000,000 for a Whale, and with no cap for a Super Whale. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -3248,6 +3249,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   const id = RANK_LINE[Math.min(i, 6)], o = id && OFFERS.find(x => x.id === id);
   if (!o || (S.line && S.line.limit >= o.limit)) return '';
   const had = cardLimit();   // a marker given at a rank never lets you borrow less than the credit it replaces
+  if (BACKED_IDS.includes(o.id) && S.line && backedLimit(o.id) < had) return '';   // it would lower your credit: you keep what you have, and it's offered once your things cover it
   S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
   if (had > 0 && isMarker(o.id) && had > cardLimit()) S.line.floor = had;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: o.name, amt: o.limit >= 1e11 || BACKED_IDS.includes(o.id) ? 0 : o.limit });
@@ -4953,7 +4955,7 @@ function prestigeLines(rr, person, spend = 0){
 // what a money-saving offer saves, in plain numbers
 // what a luxury item does for the casino's credit, for its offer
 function creditPerk(o){
-  if (rankNo() >= 5) return '';   // from Whale up the marker follows your things, not your luxuries (2026-12-08)
+  return '';   // no marker follows your luxuries any more (2026-12-08); what you buy still raises a marker as one of your things
   const big = LUX_BIG.includes(o.id), lux = big || LUX_RENT.includes(o.id);
   if (!lux) return '';
   const id = rankNo() >= 5 ? 'marker2' : 'marker', m = OFFERS.find(x => x.id === id);
@@ -5019,7 +5021,7 @@ function availableOffers(){
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
     if (top && (o.kind === 'people' || isTip(o))) return false;
     if (o.kind === 'people') return rules().host && !people()[o.id];
-    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && (!o.needs || owns(o.needs));   // the purchase loop (Mike, 2026-11-28)
+    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && (!o.needs || owns(o.needs)) && !(BACKED_IDS.includes(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
       if (covered(o.covers) || dealOn(o.id)) return false;
       if (o.rank === r) return o.price <= S.bankroll;                 // deals and rentals at their own rank
