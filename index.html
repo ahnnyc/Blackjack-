@@ -483,6 +483,8 @@ body.still #banner.pop{animation:none}
 .sw:disabled{opacity:.5}
 .slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
 .rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
+.warnstop{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}
+.warnstop input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--gold);cursor:pointer}
 .slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
 .slider:disabled{opacity:.5}
 .rule .t .slends{display:flex;justify-content:space-between;font-size:16px;color:var(--muted)}
@@ -799,7 +801,8 @@ body.still .card.flip{animation:none}
     <div class="phead"><h2 id="warnH">Are you sure?</h2></div>
     <p id="warnText"></p>
     <div class="row"><button class="btn" type="button" id="warnGo">Do it anyway</button><button class="btn primary" type="button" id="warnBest"></button></div>
-    <p class="note">Turn these warnings off in Settings, under Help.</p>
+    <label class="warnstop"><input type="checkbox" id="warnStop"> <span id="warnStopL">Don’t ask me again</span></label>
+    <p class="note">Ticked, only this kind of warning stops. You can turn it back on in Settings, under Help.</p>
   </div>
 </div>
 
@@ -986,10 +989,14 @@ const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a 
   'the chef’s table': [['Savored a private brunch at', 'Lingered over a perfect breakfast at', 'Indulged in a slow brunch at'], ['Savored an exquisite lunch at', 'Indulged in a long, extraordinary lunch at', 'Lingered over lunch at'], ['Savored an unforgettable dinner at', 'Indulged in a dinner of many courses at', 'Enjoyed a long, leisurely dinner at']],
   'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day in grand style at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted in legendary style at']],
 };
-// Meals are always paid, at every rank (Mike, 2026-12-05: "otherwise he should pay. this includes whales rank"), unless
-// the casino comps one: for betting big (your average bet since your last meal at least MEAL_BIG times what your rank
-// usually bets) or, half the time, for being in debt (owing more than the chips you hold).
-const MEAL_BIG = 2, MEAL_DEBT_CHANCE = 0.5, MEAL_LUCK = { roll: () => Math.random() };
+// Meal comps follow where you eat (Mike, 2026-12-08: "it seems like I'm getting comped on my meals too quickly and too
+// soon… raise the limits so that it's special when I get comped", "The house shouldn't comp me on fast food meals",
+// "When I become a whale, most of my meals at that point would be comped, but it would be unusual to get comped before
+// that", then "Shark gets about half"). The chance a meal is comped, by the rank whose place you eat at: never at the
+// fast-food counter or the food court, rarely at the casino's diner (2%) and café (4%), about half at fine dining, most
+// (80%) at the chef's table, and every meal for a Super Whale. This replaces the 2026-12-05 comps for betting big or being
+// in debt. Eating somewhere cheaper by choice gets that place's chance.
+const MEAL_COMP = [0, 0, 0.02, 0.04, 0.5, 0.8, 1], MEAL_LUCK = { roll: () => Math.random() };
 // Each meal shows the icon for where your rank eats, not the dish (Mike, 2026-12-07: "the food icons do the same thing
 // as we did with the services. Have general icons for each level of food quality", then "Yes" to the seven drawn icons:
 // a burger, a tray with a soda and fries, a milkshake, a coffee cup, a glass of red wine, a chef's hat, a silver dish cover).
@@ -1270,7 +1277,7 @@ const lineOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 const levelOf = v => Math.max(lineOf(v), (S && S.gifted) || 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
-  charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
+  charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
@@ -1288,13 +1295,23 @@ const RULES = [
   { g:'Surrender', k:'lateSurrender', label:'Late surrender', desc:'Give up half your bet after the dealer checks for blackjack.' },
   { g:'Surrender', k:'earlySurrender', label:'Early surrender', desc:'Give up half before the dealer checks, even against a blackjack.' },
   { g:'Shoe', k:'csm', label:'Shuffle after every hand', desc:'Like a continuous shuffling machine.' },
-  { g:'Help', k:'warn', label:'Warn me about mistakes', desc:'Asks “Are you sure?” when a move or insurance goes against basic strategy for these rules.' },
+  // One switch per kind of "Are you sure?" (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into individual
+  // types so I can turn them on and off in settings"). The old single switch, warn, is kept hidden and always on; a game saved
+  // with it off starts with all of these off (fixRules).
+  { g:'Help', k:'warnHit', label:'Warn me before hitting', desc:'Each of these asks “Are you sure?” when that move goes against basic strategy for these rules (or the count, while it shows).' },
+  { g:'Help', k:'warnStand', label:'Warn me before standing' },
+  { g:'Help', k:'warnDouble', label:'Warn me before doubling' },
+  { g:'Help', k:'warnSplit', label:'Warn me before splitting' },
+  { g:'Help', k:'warnSurrender', label:'Warn me before surrendering' },
+  { g:'Help', k:'warnTake', label:'Warn me before taking insurance' },
+  { g:'Help', k:'warnEm', label:'Warn me before taking even money' },
+  { g:'Help', k:'warnNo', label:'Warn me before turning down insurance or even money', desc:'Only while the card count shows and says to take it.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino gives you a marker from Shark up, backed by your things: you can borrow half of what you paid for them, up to $100,000 for a Shark and $1,000,000 for a Whale, and with no cap for a Super Whale. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
 ];
@@ -1644,8 +1661,8 @@ function fallLine(after){ const r = levelOf(after); return after < LEVELS[r].at 
 function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$100 in free chips and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
-  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
-  'a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse, comped'];
+  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
+  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped'];
 function debtCost(){
   return Math.floor(DEBT_WEIGHT * debtLeft());
 }
@@ -1792,7 +1809,21 @@ function handWords(h){
     : (v.soft ? 'soft ' : '') + v.t;
   return 'You have ' + mine + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.';
 }
-function warnAbout(text, bestLabel, goAnyway, goBest){
+const WARN_KEY = { hit:'warnHit', stand:'warnStand', double:'warnDouble', split:'warnSplit', surrender:'warnSurrender', take:'warnTake', em:'warnEm', no:'warnNo' };
+const WARN_KEYS = Object.values(WARN_KEY);
+const warnOn = kind => rules().warn !== false && rules()[WARN_KEY[kind]] !== false;
+// a game saved before the switches were split keeps its choice: warnings off means every kind starts off
+function fixRules(saved){
+  const r = { ...DEFAULT_RULES, ...(saved || {}) };
+  if (saved && !WARN_KEYS.some(k => k in saved)){ for (const k of WARN_KEYS) r[k] = saved.warn !== false; }
+  r.warn = true;
+  return r;
+}
+let warnKind = '';
+function warnAbout(text, bestLabel, goAnyway, goBest, kind){
+  warnKind = kind || ''; $('warnStop').checked = false;
+  const rl = RULES.find(x => x.k === WARN_KEY[kind]);
+  $('warnStopL').textContent = rl ? 'Don’t w' + rl.label.slice(1) + ' again' : 'Don’t ask me again';   // "Don't warn me before hitting again"
   $('warnText').textContent = text;
   $('warnBest').textContent = bestLabel;
   pendingWarn = { goAnyway, goBest };
@@ -1921,11 +1952,11 @@ function afterSplitCard(h){
 }
 
 function action(kind, sure){
-  if (!sure && !busy && rules().warn && R && R.phase === 'player'){
+  if (!sure && !busy && warnOn(kind) && R && R.phase === 'player'){
     const best = bestMove(cur()), byCount = best !== advise(cur());
     if (best && best !== kind){
       warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
-        () => action(kind, true), () => action(best, true));
+        () => action(kind, true), () => action(best, true), kind);
       return;
     }
   }
@@ -1991,17 +2022,17 @@ function noteMove(best, kind, h){
 // The game-over review: how often you made the right move, your most common mistake, and whether your bets were too big.
 function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
-  if (insure && !sure && !busy && rules().warn && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
+  if (insure && !sure && !busy && warnOn('no') && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
     warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', bjHand ? 'Even money instead' : 'Insure instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true));
+      () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true), 'no');
     return;
   }
-  if (!insure && !sure && !busy && rules().warn && (kind === 'take' || kind === 'em') && R && R.phase === 'insurance'){
+  if (!insure && !sure && !busy && (kind === 'take' || kind === 'em') && warnOn(kind) && R && R.phase === 'insurance'){
     warnAbout(kind === 'em'
       ? 'Basic strategy says turn down even money. Over time, keeping your blackjack bet pays more.'
       : 'Basic strategy says never take insurance. It loses money over time unless you are counting cards and the count is high.',
       kind === 'em' ? 'No thanks instead' : 'No insurance instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice('no', true));
+      () => insuranceChoice(kind, true), () => insuranceChoice('no', true), kind);
     return;
   }
   if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
@@ -2073,7 +2104,6 @@ function settle(){
   rec.n = cents(rec.h.reduce((a, h) => a + h.n, 0) + (rec.ins ? rec.ins.n : 0));
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
-  S.mealW = cents((S.mealW || 0) + rec.w); S.mealN = (S.mealN || 0) + 1;   // the average bet since your last meal decides a meal comp
   S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $4 bet earns $1 of prestige
   { const d = S.day || (S.day = { ok:0, all:0, bills:0 }); d.bet = cents((d.bet || 0) + rec.w); d.hands = (d.hands || 0) + 1;
     d.lvl = Math.min(d.lvl == null ? Infinity : d.lvl, life().level); }   // rated against the lowest level you held today, so ranking up mid-day costs nothing
@@ -2300,7 +2330,7 @@ const DEALER_LINES = {
   ],
   life: [
     ["On a good friend’s couch this trip?", "Food court again — the orange chicken is reliable.", "Walked in tonight — good shoes help.", "Friends who lend a couch are rare.", "The food court has more choices than people think.", "Walking the Strip in July — bring water.", "Staying with a friend — easy way to see Vegas.", "Couch with a cat — good company.", "Walking everywhere — you see more of the city.", "Say thanks to your friend for the couch.", "How’s the couch holding up?", "Food court again — the corn dog line moves fast.", "Walking home tonight — watch for puddles."],
-    ["Is the discount room comfortable?", "Back at the food court — you’re loyal.", "Comped breakfast — best deal in the building.", "Tuesday’s two-for-one food court tacos tonight?", "Discount rooms get the pool too — nice in this heat.", "Food court again — try the famous corn dog.", "The discount rooms are close by — handy late at night.", "The food court knows your order by now.", "The food court has a new taco stand, I hear.", "Neon counts as a room with a view.", "Is the room quiet enough to sleep?", "Your room’s just upstairs — easy.", "Food court again — it’s got range."],
+    ["Is the discount room comfortable?", "Back at the food court — you’re loyal.", "Free coffee refills at the food court — best deal in the building.", "Tuesday’s two-for-one food court tacos tonight?", "Discount rooms get the pool too — nice in this heat.", "Food court again — try the famous corn dog.", "The discount rooms are close by — handy late at night.", "The food court knows your order by now.", "The food court has a new taco stand, I hear.", "Neon counts as a room with a view.", "Is the room quiet enough to sleep?", "Your room’s just upstairs — easy.", "Food court again — it’s got range."],
     ["Half-price standard room — nice deal.", "Diner eggs again — the grill cook knows your order.", "Diner pie tonight — the cherry’s fresh.", "Standard room, half off — good rate.", "The diner’s open 24 hours — just like this table.", "Got the diner menu memorized yet?", "Standard room — good pillows, I hear.", "Half-price room — hard to beat that rate.", "Diner coffee and a slice of pie — classic routine.", "Standard room, diner pie, free soda — good routine.", "At the diner, get the meatloaf — it’s honest.", "Standard room — close to the tables.", "The lounge has a free comedy set on weekends."],
     ["Comped deluxe room — the house likes you now.", "Brunch at the café — that’s the good life.", "Comped deluxe room — nice view of the fountains?", "Café brunch and a lounge show — moving up.", "Deluxe room on the house — earned it.", "No more diner — lattes suit you.", "The café knows your order — that’s status.", "Comped room, café coffee, piano bar — not bad.", "Enjoy the softer deluxe sheets.", "Café now — the diner crowd misses you.", "Deluxe room, fresh robes — look at you.", "At the café, try the croissant — it’s almost French.", "The deluxe rooms have the good towels — enjoy them."],
     ["How’s the tower suite — best view on the Strip?", "The steakhouse upstairs knows your name now.", "Bottle service waiting — that’s the Shark life.", "The casino comps most of it — smart living, boss.", "Suite, dinner, a show, and three-quarters on the house.", "Your host booked you the corner suite, I hear.", "Fine dining every night — the comps love you.", "Nothing like a nightcap back at the tower.", "That’s living, champ — room service at two a.m.", "Seventy-five percent comped — the house adores you.", "The concierge doesn’t even ask your name anymore.", "The tower’s quiet up top — sleep well?", "Fine dining tonight — try the steak, trust me.", "Your table at the steakhouse is ready whenever you are."],
@@ -2567,7 +2597,7 @@ const DEALER_LINES = {
   ],
   rankUp: [
     ["Welcome to {rank} — noted.", "{rank}, first rung — everybody starts here.", "You made {rank} — the climb begins.", "{rank} — it’s official.", "Ranked up to {rank} — there you go.", "{rank} unlocked — walk proud.", "Promoted to {rank} — the badge is yours."],
-    ["Welcome to {rank} — your room key’s at the desk.", "{rank} — a free breakfast comes with it.", "Up to {rank} — the pond is impressed.", "{rank}, moving up — I noticed.", "Promoted to {rank} — don’t let it go to your fins.", "{rank} now — look at you climbing."],
+    ["Welcome to {rank} — your room key’s at the desk.", "{rank} — a real bed comes with it.", "Up to {rank} — the pond is impressed.", "{rank}, moving up — I noticed.", "Promoted to {rank} — don’t let it go to your fins.", "{rank} now — look at you climbing."],
     ["{rank} — okay, you’ve got a little bite.", "Welcome to {rank} — standard room, standard perks.", "{rank} — the diner’s pie case is yours.", "Fine, {rank} — I’m almost impressed.", "Up to {rank} — teeth suit you.", "{rank} — earned fair and square.", "A {rank} now — nicely done.", "Promoted to {rank} — a round of applause."],
     ["{rank} — you earned this one!", "Welcome to {rank} — the deluxe room’s ready.", "{rank}, I’ll admit it — nicely done.", "Up to {rank} — café lattes from here on out.", "A {rank} — the floor is starting to notice.", "{rank} — the café’s got your table reserved!", "Promoted to {rank} — respect, honestly.", "You’re a {rank} — sharp play paid off."],
     ["{rank} — welcome to the high rollers, boss!", "Congrats, boss — {rank} suits you.", "{rank} — tower suite keys coming right up.", "Your suite is ready, {rank} — champagne?", "A {rank} at my table — what an honor.", "{rank} — fine dining is booked for tonight!", "Promoted to {rank} — the pit is buzzing.", "Boss, {rank} looks good on you."],
@@ -3845,7 +3875,7 @@ function expenseRows(){
     if (spon) return 'Keeps your sponsor paying.';
     if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
-    if (w === 'meals') return 'Three meals a day. The casino comps one when you bet big, or sometimes when you’re in debt.';
+    if (w === 'meals') return MEAL_TEXT[r] || 'Three meals a day.';
     return '';
   };
   // what you have for each daily need: something you own, a rental, a deal, or the rank's own
@@ -3914,7 +3944,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   fenceSheet(head, what === 'room' ? '🛏️' : what === 'meals' ? '🍽️' : '🚕', '', [btn('Done', () => back(), { primary:true })]);
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
-  const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' ? 'The casino comps a meal when you bet big, or sometimes when you’re in debt. ' : '';
+  const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' ? (MEAL_TEXT[rankNo()] || '') + ' Eat somewhere cheaper and the casino comps it only as often as it does there. ' : '';
   eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like a ' + nm + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
     : perk + 'A cheaper choice just saves money. ') + 'Your rank stays the same whatever you choose, and you can change back any time.';
   t.append(eff);
@@ -4568,13 +4598,13 @@ function lifeLine(i){
     : L.roomComp || L.comped ? 'stay ' + stayAt(L) + ', comped'
     : 'pay ' + money(roomPrice(L)) + ' a night for ' + L.stay + (L.roomRate ? ' (half price)' : compOf(L, 'room') ? ' (' + pct(compOf(L, 'room')) + ' comped)' : '');
   // what you eat
-  const mo = coverOffer('meals');
+  const mo = coverOffer('meals'), mOdds = mo ? 0 : MEAL_COMP[i === rankNo() ? chosenRank('meals') : i];
   const eat = mo && mo.keep ? 'have the ' + bare(mo) + ' you employ cook for you'
     : mo && mo.anywhere ? 'have ' + (mo.thing || mo.name) + ' cook for you' + left(mo)
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
-    : 'eat ' + at(L.eat);
+    : 'eat ' + at(L.eat) + (mOdds >= 0.75 ? ', mostly comped' : mOdds >= 0.4 ? ', about half of it comped' : '');
   const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
-  return 'You ' + stay + (/,/.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all.' : 'nothing to pay each day.');
+  return 'You ' + stay + (/,/.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all' + (mOdds >= 0.4 ? ' before meal comps.' : '.') : 'nothing to pay each day.');
 }
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
@@ -4836,6 +4866,10 @@ function choicesFor(what){   // [{k, text, price}] from the cheapest up to your 
   }
   return out.sort((a, b) => a.price - b.price);
 }
+// what each rank's meals cost in comps, said the same way on the Expenses screen and the meal choices
+const MEAL_TEXT = ['Three meals a day. The casino never comps fast food.', 'Three meals a day. The casino never comps the food court.',
+  'Three meals a day. Your casino host comps one only now and then.', 'Three meals a day. Your casino host comps one only now and then.',
+  'The casino comps about half your meals.', 'The casino comps most of your meals.', 'The casino pays for every meal.'];
 const PERK_NOTE = ['', '', 'The casino gives you its room rate: half price.', 'Your room is comped from now on.'];
 // one bill: a meal, or the room at the end of the day
 function stayBill(i, day){
@@ -4879,8 +4913,7 @@ function stayBill(i, day){
 }
 // A meal: a named dish from where you eat, at its price, unless your chef cooks it or the casino comps it (2026-12-05)
 function mealBill(i, L, d, title, art){
-  const n = S.mealN || 0, avg = n ? cents((S.mealW || 0) / n) : 0, need = MEAL_BIG * LIFE[rankNo()].level, price = L.meals[i];
-  S.mealW = 0; S.mealN = 0;   // the next meal looks at the bets after this one
+  const price = L.meals[i];
   const [raw, place] = pickDish(L.eat, i), dish = esc(raw);
   art = foodArt(L.eat);   // the icon for where your rank eats
   const done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
@@ -4893,7 +4926,8 @@ function mealBill(i, L, d, title, art){
   }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
   const where = mood + ' ' + esc(place) + ': ' + dish + '.';
-  const comp = why => {
+  const comp = why => {   // a low-bet day takes the day's meal comps back, with the room's
+    d.comped = cents((d.comped || 0) + price);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
     done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
   };
@@ -4904,8 +4938,8 @@ function mealBill(i, L, d, title, art){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
     return done(where + '<br><b>Comped</b> by the casino.');
   }
-  if (n && avg >= need) return comp('Your average bet since your last meal was ' + money(avg) + ', at least twice what a ' + LEVELS[rankNo()].name + ' usually bets, so the casino is buying.');
-  if (debtLeft() > 0 && MEAL_LUCK.roll() < MEAL_DEBT_CHANCE) return comp('You owe more than you have, so the casino picked this one up. Rough night.');
+  const odds = MEAL_COMP[chosenRank('meals')] || 0;
+  if (odds > 0 && MEAL_LUCK.roll() < odds) return comp(odds < 0.1 ? 'Your casino host picked up the check. That doesn’t happen often.' : 'The casino picked up the check.');
   d.bills = cents((d.bills || 0) + price);
   const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw + ' at ' + place });
   render();
@@ -5477,7 +5511,7 @@ async function idbReconcile(){
     const s = got.state;
     // The bankroll and settings: whichever save is newer wins.
     const idbNewer = s && s.v === 2 && (s.updatedAt || 0) > (S.updatedAt || 0);
-    if (idbNewer){ S = s; S.settings.rules = { ...DEFAULT_RULES, ...S.settings.rules }; firstVisit = false; }
+    if (idbNewer){ S = s; S.settings.rules = fixRules(S.settings.rules); firstVisit = false; }
     // Hands are only ever added, never removed: the longer list is the complete one.
     const idbMore = got.rounds.length > history.length;
     if (idbMore) history = got.rounds;
@@ -5498,7 +5532,7 @@ function loadLocal(){
   try {
     const s = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
     const h = JSON.parse(localStorage.getItem(LS_HIST) || 'null');
-    if (s && s.v === 2 && s.updatedAt){ S = s; S.settings.rules = { ...DEFAULT_RULES, ...S.settings.rules }; }
+    if (s && s.v === 2 && s.updatedAt){ S = s; S.settings.rules = fixRules(S.settings.rules); }
     else firstVisit = true;
     if (Array.isArray(h)) history = h;
   } catch (e) { firstVisit = true; }
@@ -5537,7 +5571,7 @@ async function initCloud(){
       logIds.forEach(k => { (docs[k].rounds || []).forEach(r => hist.push(r)); });
       const { histCount, ...rest } = cs;
       S = { ...freshState(), ...rest };
-      S.settings.rules = { ...DEFAULT_RULES, ...(S.settings.rules || {}) };
+      S.settings.rules = fixRules(S.settings.rules);
       migrate();
       history = hist;
       firstVisit = false;
@@ -5575,8 +5609,12 @@ function resumeRound(){
 
 /* ---------- wiring ---------- */
 $('spot').addEventListener('click', clearBet);
-$('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goAnyway(); });
-$('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; hideSheets(); if (w) w.goBest(); });
+function warnStopped(){   // the "Don't ask me again" box turns off only this kind of warning
+  if ($('warnStop').checked && WARN_KEY[warnKind]){ rules()[WARN_KEY[warnKind]] = false; touch(); saveLocal(); saveCloudState(); }
+  $('warnStop').checked = false;
+}
+$('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goAnyway(); });
+$('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goBest(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
@@ -5591,7 +5629,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click
 const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet' || s.id === 'warnSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
 $('bankCancel').addEventListener('click', hideSheets);
-$('resetRules').addEventListener('click', () => { S.settings.rules = { ...DEFAULT_RULES }; settingsChanged(); });
+$('resetRules').addEventListener('click', () => { const keep = {}; for (const k of WARN_KEYS) keep[k] = rules()[k]; S.settings.rules = { ...DEFAULT_RULES, ...keep }; settingsChanged(); });   // the warning switches are yours, not table rules
 $('scopeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.scope; logShown = 50; renderRecord(); });
 $('moreLog').addEventListener('click', () => { logShown += 50; renderRecord(); });
 $('pastPrev').addEventListener('click', () => { pastAt = Math.max(0, pastAt - 1); renderPast(); });
