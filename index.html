@@ -4992,7 +4992,7 @@ const MARKER_DUE = 'What you borrow is due at the end of the next day (' + handN
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
-    : o.id === 'openmarker' ? [BACKED + ': ' + money(collateral()) + ' now, with no interest and no fee.', MARKER_DUE, 'Buying more raises it; selling lowers it.']
+    : o.id === 'openmarker' ? [BACKED + ': ' + money(collateral()) + ' now, with no interest and no fee.', MARKER_DUE, 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
@@ -5204,13 +5204,21 @@ function fenceSellOffer(x){
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art),
-    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
+    (sellKeep(x) > 0 ? 'It sells for <b>' : 'You get <b>') + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })]);
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
+// Selling what backs the open marker (Mike, 2026-12-08: "Yes"): if you'd owe more than what's left can cover, the casino
+// keeps that much of the sale to pay the marker down, the way a lender holds on to what was pledged. Otherwise you could
+// borrow against your things, sell them too, and lose both with nothing left for the casino to take.
+const sellKeep = x => backed() && S.card > 0 ? Math.min(x.offer, Math.max(0, cents(S.card - collateral(stashList().filter(y => y !== x))))) : 0;
 function sellCreditLine(x){
-  if (backed()) return '<br><br><b>The casino will notice.</b> Selling it lowers your marker to ' + money(collateral(stashList().filter(y => y !== x))) + '.';
+  if (backed()){
+    const after = collateral(stashList().filter(y => y !== x)), keep = sellKeep(x);
+    return '<br><br><b>The casino will notice.</b> Selling it lowers your marker to ' + money(after) + '.'
+      + (keep > 0 ? ' You owe ' + money(S.card) + ' on it, so the casino keeps <b>' + money(keep) + '</b> of the sale to pay it down' + (keep < x.offer ? ', and you get ' + money(cents(x.offer - keep)) + '.' : ', and you get nothing in chips.') : '');
+  }
   if (!S.line || !isMarker(S.line.id) || !isLuxOwned(x)) return '';
   const after = Object.keys(luxuryKinds(stashList().filter(y => y !== x))).length;
   if (after >= luxCount()) return '';
@@ -5219,11 +5227,14 @@ function sellCreditLine(x){
 function fenceSell(x){
   const list = stashList(), i = list.indexOf(x);
   if (i < 0) { hideSheets(); return; }
+  x.offer = Math.max(1, Math.floor(x.paid / 2));
+  const keep = sellKeep(x);   // worked out before it leaves your things
   list.splice(i, 1);
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
+  if (keep > 0){ moneyMove(-keep, 'cardpay'); S.card = cents(S.card - keep); markerClock(); }
   hideSheets(); render();
   showMove(before, $('openMenu'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.'); dealerEvent('sold', {}, 1);
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your marker' + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
