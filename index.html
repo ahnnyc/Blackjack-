@@ -3815,7 +3815,7 @@ function expenseRows(){
     if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for a Super Whale’s room.');
     else add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
-    if (L.comped && !covered('meals')) add('Meals', cap1(L.eat), 'comped', '', 'The casino pays for a Super Whale’s meals.');
+    if (L.comped) add('Meals', has('meals', L.eat) || cap1(L.eat), 'comped', '', 'The casino pays for a Super Whale’s meals.');
     else add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
   }
   const p = people();
@@ -4843,8 +4843,13 @@ function mealBill(i, L, d, title, art){
   const [raw, place] = pickDish(L.eat, i), dish = esc(raw);
   art = foodArt(L.eat);   // the icon for where your rank eats
   const done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
-  if (covered('meals')) return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: <b>free</b>.'
-    : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': <b>free</b>.');
+  if (covered('meals')){
+    // a Super Whale's chef cooks on the casino too (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
+    const paid = L.comped ? '<b>comped</b> by the casino' : '<b>free</b>';
+    if (L.comped){ d.comped = cents((d.comped || 0) + price); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 }); }
+    return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: ' + paid + '.'
+      : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': ' + paid + '.');
+  }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
   const where = mood + ' ' + esc(place) + ': ' + dish + '.';
   const comp = why => {
