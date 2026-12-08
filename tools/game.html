@@ -1192,6 +1192,11 @@ function luxuryKinds(stash = stashList()){
 }
 const luxuryHeld = () => Object.values(luxuryKinds());
 const luxCount = () => Object.keys(luxuryKinds()).length;
+// No treasures on credit (Mike, 2026-12-08: "Yes to no treasures"): while you owe anything on a casino marker, the
+// Super Whale treasures aren't offered (so their price doesn't climb) and can't be bought. A marker is for gambling, as in
+// a real casino; without this you could borrow the whole set and win before the marker came due.
+const onCredit = () => onMarker() && S.card > 0;
+const NO_TREASURE = 'You can’t buy a treasure while you owe on it.';
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
 const tierTerms = (limit, n) => money(Math.floor(limit * LUX_TIERS[n].share));
@@ -1241,7 +1246,7 @@ const RULES = [
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy a Super Whale treasure.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -3233,7 +3238,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due at the end of the next day.';
+    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due at the end of the next day. ' + NO_TREASURE;
 }
 function checkLevel(){
   const i = levelOf(prestige());
@@ -3948,6 +3953,7 @@ function cashierLabels(){
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
     : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.') : '',
+       S.line.id === 'openmarker' ? NO_TREASURE : '',
        debtCost() > 0 ? 'Owing money slows your climb to the next rank.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
@@ -5003,6 +5009,7 @@ function availableOffers(){
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
       return offerAtRank(o, r).price <= S.bankroll;
     }
+    if (o.excl && onCredit()) return false;   // no treasures on credit
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) : o.price) <= S.bankroll;
     if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
     return false;
@@ -5067,6 +5074,7 @@ const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', 
 function fenceOffer(o){
   if (!rules().fence || S.round || S.dead) return pumpSheets(0);
   if (o.kind === 'people') return hostOffer(o.id);
+  if (o.excl && onCredit()) return pumpSheets(0);   // no treasures on credit
   const times = o.excl ? exclTimes()[o.id] || 0 : 0;
   if (o.excl) o = Object.assign({}, o, { price: exclPriceAt(o, times) });   // this showing's price
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
@@ -5112,6 +5120,7 @@ function takeLine(o){
 function fenceBuy(o){
   guyOffer = false;
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
+  if (o.excl && onCredit()) { hideSheets(); say('The casino won’t sell you a treasure while you owe on your marker. Pay it back first.'); return; }
   const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const before = moneyMove(-o.price, 'buy', { item: o.name });
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
