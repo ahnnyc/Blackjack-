@@ -128,7 +128,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { document.getElementById('sharkInput').value = 0; }); await p.click('#actions button:has-text("Borrow")').catch(() => {});
   await p.evaluate(() => { __bj.S.bankroll = 24500; __bj.render(); });
   await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#openCredit').catch(() => {}); await p.evaluate(() => __bj.hideSheets());
-  await p.evaluate(() => { document.getElementById('cashSheet').hidden = false; const t = document.getElementById('sharkBorTab'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); const i = document.getElementById('sharkInput'); i.value = 1000; i.dispatchEvent(new Event('input')); });
+  await p.evaluate(() => { document.getElementById('cashSheet').hidden = false; const i = document.getElementById('sharkInput'); i.value = 1000; i.dispatchEvent(new Event('input')); });
   await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
   // borrowing moves you up at once (Mike, 2026-12-02: "Yes"), with a way back
   const s11 = await sheet();

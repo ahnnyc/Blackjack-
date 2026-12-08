@@ -30,14 +30,14 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   check('whaleRankLine', /backed by your things: you can borrow half of what you paid for them, never more than \$1,000,000, which is <b>\$1,000,000<\/b> now, with no interest/.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('cardBor'); }); await p.waitForTimeout(400);
   const whaleNote = await p.evaluate(() => document.getElementById('cardNote').textContent);
-  check('whaleScreen', /You can borrow half of what you paid for your things, never more than \$1,000,000 \(\$1,000,000\)\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
+  check('whaleScreen', /You can borrow half of what you paid for your things, never more than \$1,000,000\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
   if (shots) await p.screenshot({ path: shots + '/whale-marker.png' });
 
   // the borrow screen names the limit and where it comes from, and never says No limit
   await setUp(1000000);
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(400);
   const screen = await p.evaluate(() => document.getElementById('cardSheet') ? document.getElementById('cardSheet').innerText : document.body.innerText);
-  check('screenSays', /You can borrow half of what you paid for your things \(\$5,000,000\)\./.test(screen) && /\$4,000,000/.test(screen) && /All \$4,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
+  check('screenSays', /You can borrow half of what you paid for your things\./.test(screen) && /\$4,000,000/.test(screen) && /All \$4,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
   if (shots) await p.screenshot({ path: shots + '/open-marker-backed.png' });
 
   // given at Super Whale: the limit in words
