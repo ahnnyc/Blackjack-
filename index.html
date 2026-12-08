@@ -512,8 +512,12 @@ body.still #banner.pop{animation:none}
 #cardBox{border:2px solid var(--gold)}
 #cardH{background:var(--gold);color:#1a1408;border-radius:12px 12px 0 0}
 #cardH::before{content:"🎰"}
-#sharkBox{border:5px double var(--text)}
-#sharkH{background:rgba(0,0,0,.45);color:var(--text);border-left:10px solid var(--text);border-radius:10px 10px 0 0;margin:-10px -14px 2px}
+/* The juice man looks dangerous, not only by colour (Mike, 2026-12-08: "make the juice man's section distinctly ominous and
+   warning"): a hazard-striped frame, a near-black box, a blood-red heading band and a written warning under it */
+#sharkBox{border:8px solid transparent;border-radius:0;border-image:repeating-linear-gradient(45deg,#f0c419 0 14px,#0b0b0b 14px 28px) 8;background:#140c0b}
+#sharkH{background:#5a0f0a;color:#fff;border-radius:0;margin:-10px -14px 0;letter-spacing:.02em}
+.warnline{margin:-10px -14px 2px;padding:10px 14px;background:#0b0b0b;color:#fff;font-size:17px;font-weight:700;line-height:1.35;border-bottom:3px solid #f0c419}
+.warnline b{color:#f0c419;letter-spacing:.06em}
 #sharkH::before{content:"🕴️"}
 .lsub{margin:0;font-size:17px;color:var(--text)}
 .lsub:empty{display:none}
@@ -828,6 +832,7 @@ body.still .card.flip{animation:none}
     </section>
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <h3 class="lhead" id="sharkH">Juice man</h3>
+      <p class="warnline" id="sharkWarn"><b>⚠️ WARNING:</b> until you pay him back, he charges interest every few hands. If you can’t pay, he takes your things, and then he hurts you.</p>
       <div class="exp" id="sharkSum"></div>
       <div id="sharkCtl">
       <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
