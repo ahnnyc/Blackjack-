@@ -5082,8 +5082,11 @@ function fenceOffer(o){
   { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06)
     const n = EXCL().length, have = exclOwned();
-    lines.unshift('One of ' + n + ' treasures sold only to Super Whales. You own ' + have + ' of ' + n + '.');
-    lines.push(have === n - 1 ? 'It’s the last one: buy it and you’ve bought everything Vegas has to sell. You win the game.' : 'Own all ' + n + ' and you’ve bought everything Vegas has to sell. You win the game.');
+    // one point, not three (Mike, 2026-12-08: "combine the first and third points and remove the second"): what it is part of
+    // and how to win, with no "Impresses the casino", which says nothing at the top rank
+    lines.length = 0;
+    lines.push(have === n - 1 ? 'The last of ' + n + ' treasures sold only to Super Whales: buy it and you’ve bought everything Vegas has to sell, and you win the game.'
+      : 'One of ' + n + ' treasures sold only to Super Whales: own all ' + n + ' and you’ve bought everything Vegas has to sell, and you win the game. You own ' + have + ' of ' + n + '.');
     exclTimes()[o.id] = times + 1; touch(); saveLocal();   // shown once more: the next showing costs 5% more
   }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)

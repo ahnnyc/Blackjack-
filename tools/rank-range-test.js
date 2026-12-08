@@ -61,7 +61,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   for (const id of ids){
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
-    const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to (\d+)%)? closer/), top = t && /Makes you a|Impresses the casino\.(\n|$)/.test(t);
+    const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to (\d+)%)? closer/), top = t && (/Makes you a|Impresses the casino\.(\n|$)/.test(t) || (/treasures sold only to Super Whales/.test(t) && !/Impresses/.test(t)));   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
     if (!(m ? +m[1] >= 3 : top)) bad.push(id);
   }
