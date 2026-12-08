@@ -1192,6 +1192,20 @@ function luxuryKinds(stash = stashList()){
 }
 const luxuryHeld = () => Object.values(luxuryKinds());
 const luxCount = () => Object.keys(luxuryKinds()).length;
+// The last treasure isn't sold on credit (Mike, 2026-12-08: first "Yes to no treasures", then "Why restrict his buying?
+// It's stupid but it's his choice" and "Yes" to holding back only the last one): treasures can be bought with borrowed
+// money, since the open marker is backed by your things and the casino takes them if you can't pay. But the seventh ends
+// the game, and the marker would never come due, so while you owe anything on a casino marker the last treasure isn't
+// offered (its price doesn't climb) and can't be bought.
+const onCredit = () => onMarker() && S.card > 0;
+const lastOnCredit = o => !!o.excl && onCredit() && !owns(o.id) && exclOwned() === EXCL().length - 1;
+// The open marker is backed by your things (Mike, 2026-12-08: "he can borrow only against the worth of his collection",
+// then yes to half what you paid, open marker only): you can borrow half of what you paid for everything you own, which is
+// what the casino gives for them if it has to collect, so a bounced open marker is always covered and nothing is left owing.
+const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cents((x.paid || 0) * MARKER_TAKE), 0));
+const backed = () => !!S.line && S.line.id === 'openmarker';
+const BACKED = 'You can borrow half of what you paid for your things';
+const NO_TREASURE = 'You can’t buy your last treasure, the one that wins, while you owe on it.';
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
 const tierTerms = (limit, n) => money(Math.floor(limit * LUX_TIERS[n].share));
@@ -1241,7 +1255,7 @@ const RULES = [
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. Meals are always paid, at every rank, unless the casino comps one: when your average bet since your last meal is at least twice what your rank usually bets, or, half the time, when you owe more than you have. From Shark up the casino comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino’s marker (from Shark up) is offered once you have a luxury: a condo or a chef, rented or owned. One opens half the marker, both open all of it; lose one and the casino lowers it. The marker has no interest and no fee, but what you borrow is due 7 days later, when the casino cashes it from your chips; if you can’t cover it, it bounces. The Super Whale’s open marker is backed by your things: you can borrow half of what you paid for them. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -3233,7 +3247,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you: borrow as much as you like, with no interest, due at the end of the next day.';
+    : 'The casino opens ' + o.name + ' for you, backed by your things: borrow up to <b>' + money(cardLimit()) + '</b>, half of what you paid for them, with no interest, due at the end of the next day. ' + NO_TREASURE;
 }
 function checkLevel(){
   const i = levelOf(prestige());
@@ -3692,7 +3706,7 @@ function inPlay(){ return S.round && R ? cents(R.hands.reduce((a, h) => a + h.be
 const handsThisGame = () => history.reduce((a, r) => a + (r.s === S.session ? 1 : 0), 0);
 // Credit comes only from a line offered to you; prestige still loosens the juice man.
 const lineName = () => S.line ? S.line.name.replace(/^(a|an) /, 'your ') : 'credit';
-const cardLimit = () => S.line ? (isMarker(S.line.id) ? Math.max(S.line.floor || 0, Math.floor(S.line.limit * LUX_TIERS[luxCount()].share)) : S.line.limit) : 0;   // a marker follows your luxuries, never below what you could borrow before it (floor)
+const cardLimit = () => S.line ? backed() ? collateral() : (isMarker(S.line.id) ? Math.max(S.line.floor || 0, Math.floor(S.line.limit * LUX_TIERS[luxCount()].share)) : S.line.limit) : 0;   // a marker follows your luxuries, never below what you could borrow before it (floor)
 const cardRate = () => S.line && !onMarker() ? S.line.rate : 0;   // the casino's marker charges no interest
 const lineFee = a => onMarker() ? 0 : cashFee(a);   // nor a cash fee
 const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
@@ -3760,7 +3774,7 @@ function openCashier(at){
       seg.append(all);
     }
   };
-  fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', Math.min(lineMax(cardLeft()), 1000000), S.card);   // an open marker offers up to $1,000,000 at a time
+  fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', noLimit() ? Math.min(lineMax(cardLeft()), 1000000) : lineMax(cardLeft()), S.card);   // a line with no limit offers up to $1,000,000 at a time; the open marker now has a limit (backed by your things), so All is all of it
   fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
   ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn'].forEach(id => $(id).value = 0);
   const costs = at === 'expTop';
@@ -3869,14 +3883,14 @@ function renderLedger(nextDay){
   const borrowed = sum('card'), fees = sum('cardfee', 'amt'), interest = sum('cardint', 'amt'), mk = onMarker();
   const paid = cents(sum('cardpay') + sum('cardcash') + sum('cardtook', 'amt') - sum('cardback'));   // the casino cashing or collecting a marker counts as paying it
   const carried = cents(S.card - (borrowed + fees + interest - paid));   // anything from before this statement was kept
-  const rows = [['Credit limit', S.line.limit >= 1e11 ? 'No limit' : money(cardLimit())]];
+  const rows = [['Credit limit', noLimit() ? 'No limit' : money(cardLimit())]];
   if (Math.abs(carried) >= 0.01) rows.push(['Carried over', money(carried)]);
   rows.push(['Borrowed', money(borrowed)]);
   if (!mk || fees) rows.push(['Withdrawal fees (' + pct(CASH_FEE) + ')', money(fees)]);
   if (!mk || interest) rows.push([mk ? 'Interest' : 'Interest (' + pct(cardRate()) + ' a day)', money(interest)]);   // the marker has neither; an old card's carry over
   rows.push(['Paid back', paid ? '−' + money(paid) : money(0)]);
   rows.push(['You owe', money(S.card), 'total']);
-  rows.push(['Left to borrow', mk && S.mStop ? 'Stopped' : S.line.limit >= 1e11 ? 'No limit' : money(lineMax(cardLeft()))]);
+  rows.push(['Left to borrow', mk && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : money(lineMax(cardLeft()))]);
   if (mk && S.card > 0) rows.push(S.mStop ? [S.mLate * DAY > handsThisGame() ? 'Bounced. Pay it back' : 'Credit stopped until', S.mLate * DAY > handsThisGame() ? markerDueText() : 'paid in full'] : ['Due', markerDueText()]);
   else if (S.card > 0 && cardRate() > 0) rows.push(['Next interest, after hand ' + nextDay, money(cardInterest())]);
   for (const [k, v, t] of rows){
@@ -3898,7 +3912,7 @@ function sumRows(box, rows){
   }
 }
 const handsAway = h => { const k = Math.max(0, h - handsThisGame()); return k <= 1 ? 'after the next hand' : 'in ' + handNo(k) + ' hands'; };
-const noLimit = () => !!S.line && S.line.limit >= 1e11;
+const noLimit = () => !!S.line && S.line.limit >= 1e11 && !backed();
 const cardRoom = () => !S.line || (onMarker() && S.mStop) ? 0 : lineMax(cardLeft());
 // what has to be paid, and when: the juice man's next cut, a marker coming due (a card's interest is added, not collected)
 function dueRows(){
@@ -3946,8 +3960,10 @@ function cashierLabels(){
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
-    : [isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
+    : [backed() ? BACKED + ' (' + money(collateral()) + ').' : '',
+       isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.') : '',
+       backed() ? NO_TREASURE : '',
        debtCost() > 0 ? 'Owing money slows your climb to the next rank.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
@@ -4963,6 +4979,7 @@ const MARKER_DUE = 'What you borrow is due at the end of the next day (' + handN
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
+    : o.id === 'openmarker' ? [BACKED + ': ' + money(collateral()) + ' now, with no interest and no fee.', MARKER_DUE, 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
@@ -5003,6 +5020,7 @@ function availableOffers(){
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
       return offerAtRank(o, r).price <= S.bankroll;
     }
+    if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) : o.price) <= S.bankroll;
     if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
     return false;
@@ -5067,6 +5085,7 @@ const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', 
 function fenceOffer(o){
   if (!rules().fence || S.round || S.dead) return pumpSheets(0);
   if (o.kind === 'people') return hostOffer(o.id);
+  if (lastOnCredit(o)) return pumpSheets(0);   // the winning treasure isn't sold on credit
   const times = o.excl ? exclTimes()[o.id] || 0 : 0;
   if (o.excl) o = Object.assign({}, o, { price: exclPriceAt(o, times) });   // this showing's price
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
@@ -5112,6 +5131,7 @@ function takeLine(o){
 function fenceBuy(o){
   guyOffer = false;
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
+  if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
   const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const before = moneyMove(-o.price, 'buy', { item: o.name });
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
@@ -5171,12 +5191,21 @@ function fenceSellOffer(x){
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art),
-    'You get <b>' + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
+    (sellKeep(x) > 0 ? 'It sells for <b>' : 'You get <b>') + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })]);
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
+// Selling what backs the open marker (Mike, 2026-12-08: "Yes"): if you'd owe more than what's left can cover, the casino
+// keeps that much of the sale to pay the marker down, the way a lender holds on to what was pledged. Otherwise you could
+// borrow against your things, sell them too, and lose both with nothing left for the casino to take.
+const sellKeep = x => backed() && S.card > 0 ? Math.min(x.offer, Math.max(0, cents(S.card - collateral(stashList().filter(y => y !== x))))) : 0;
 function sellCreditLine(x){
+  if (backed()){
+    const after = collateral(stashList().filter(y => y !== x)), keep = sellKeep(x);
+    return '<br><br><b>The casino will notice.</b> Selling it lowers your marker to ' + money(after) + '.'
+      + (keep > 0 ? ' You owe ' + money(S.card) + ' on it, so the casino keeps <b>' + money(keep) + '</b> of the sale to pay it down' + (keep < x.offer ? ', and you get ' + money(cents(x.offer - keep)) + '.' : ', and you get nothing in chips.') : '');
+  }
   if (!S.line || !isMarker(S.line.id) || !isLuxOwned(x)) return '';
   const after = Object.keys(luxuryKinds(stashList().filter(y => y !== x))).length;
   if (after >= luxCount()) return '';
@@ -5185,11 +5214,14 @@ function sellCreditLine(x){
 function fenceSell(x){
   const list = stashList(), i = list.indexOf(x);
   if (i < 0) { hideSheets(); return; }
+  x.offer = Math.max(1, Math.floor(x.paid / 2));
+  const keep = sellKeep(x);   // worked out before it leaves your things
   list.splice(i, 1);
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
+  if (keep > 0){ moneyMove(-keep, 'cardpay'); S.card = cents(S.card - keep); markerClock(); }
   hideSheets(); render();
   showMove(before, $('openMenu'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.'); dealerEvent('sold', {}, 1);
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your marker' + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
