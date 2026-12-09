@@ -56,7 +56,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await cards() === c1 && await p.isVisible('#tablesSheet'), 'a tap on the Limits sign opens the tables, and does not hit');
     await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
     // switch the warnings on and make the next tap a bad one (a hard 19)
-    await p.evaluate(() => { const S = __bj.S, R = __bj.R; R.hands[R.active].cards.push(9); __bj.render(); for (const k in S.settings.rules) if (/^warn/.test(k)) S.settings.rules[k] = true; __bj.render(); });
+    await p.evaluate(() => { const S = __bj.S, R = __bj.R; R.hands[R.active].cards.push({ c: 9, id: R.uid++ }); __bj.render(); for (const k in S.settings.rules) if (/^warn/.test(k)) S.settings.rules[k] = true; __bj.render(); });
     await p.waitForTimeout(300); const c2 = await cards(); s = await spot(); await p.touchscreen.tap(s.x, s.y); await p.waitForTimeout(300);
     const warned = await p.isVisible('#warnSheet');
     ok(warned && await cards() === c2 && await p.evaluate(() => document.getElementById('signal').textContent === 'HIT' ? getComputedStyle(document.getElementById('signal')).opacity < 0.5 || document.getElementById('signal').hidden : true), 'a bad hit asks "Are you sure?" first, with no HIT word');
