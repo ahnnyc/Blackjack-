@@ -5713,10 +5713,16 @@ addEventListener('resize', () => { render(); if (!$('recordSheet').hidden) rende
 addEventListener('bj-fit', () => render());   // sent by the home-screen app after it corrects the screen height
 addEventListener('keydown', e => { if (e.key !== 'Escape' || stuck()) return; if (!$('fenceSheet').hidden && guyOffer) guyDecline(); else hideSheets(); });
 
-// #deck always keeps room for two rows of buttons plus the money on its own line, so the table above never jumps when a
-// hand starts and the chips (with the money beside them) give way to two rows of buttons. Re-measured whenever the money's
-// own box changes size: a debt line under it, or an amount that grows as it counts up.
-function fitDeck(){ $('deck').style.minHeight = (2 * 52 + 2 * 8 + $('bank').offsetHeight) + 'px'; }
+// #deck's least height sits halfway between what betting needs (Deal, then the chips with the money beside them) and what a
+// hand needs (two rows of buttons, then the money on its own line), so the empty rail above Deal is half what it would be if
+// the table never moved, and the table moves only half as far when a hand starts (Mike, 2026-12-09: "make the empty space
+// above Deal smaller", then "halve it", knowing the table now shifts a little). Where the money has its own line while
+// betting too (bigger tables, small phones) both need the same and nothing moves. Re-measured whenever the money's own box
+// changes size: a debt line under it, or an amount that grows as it counts up.
+function fitDeck(){
+  const bh = $('bank').offsetHeight, hand = 2 * 52 + 2 * 8 + bh, bet = 52 + 8 + Math.max(52, bh);
+  $('deck').style.minHeight = Math.round((hand + bet) / 2) + 'px';
+}
 if (typeof ResizeObserver === 'function') new ResizeObserver(fitDeck).observe($('bank'));
 fitDeck();
 
