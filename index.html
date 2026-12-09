@@ -432,7 +432,9 @@ body.still #banner.pop{animation:none}
 #actions{display:contents}
 #actions > .row{flex:0 0 100%;order:0}
 #actions > #chips{flex:0 0 auto;order:1}
-#deck > #bank{flex:1 0 auto;order:2;min-height:52px;justify-content:center}   /* as tall as the chips' row, so the buttons above sit at one height */
+#deck > #bank{flex:1 0 auto;order:2;min-height:52px;justify-content:center}
+#deck.moneyTop > #bank{order:-1;flex-basis:100%}   /* no room beside the chips: up above Deal (see fitDeck) */
+#deck.moneyTop > #actions > #chips{height:var(--mh, 52px)}   /* as tall as the chips' row, so the buttons above sit at one height */
 .row{display:flex;gap:8px;height:52px}
 #fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
@@ -3601,6 +3603,7 @@ function renderControls(){
     }
   }
   msg.textContent = msgOverride || text;
+  fitDeck();
 }
 
 /* ---------- rules sheet ---------- */
@@ -5742,13 +5745,28 @@ addEventListener('resize', () => { render(); if (!$('recordSheet').hidden) rende
 addEventListener('bj-fit', () => render());   // sent by the home-screen app after it corrects the screen height
 addEventListener('keydown', e => { if (e.key !== 'Escape' || stuck()) return; if (!$('fenceSheet').hidden && guyOffer) guyDecline(); else hideSheets(); });
 
-// #deck always keeps room for two rows of buttons plus the money's row, so the table never moves when a hand starts, and the
-// money's row is always at least as tall as the chips' row, so Deal sits exactly where Hit and Stand do (Mike, 2026-12-09:
-// "don't have the buttons shift up and down. they should be at the same level"; this undid "halve it" from earlier that day,
-// which had let the table shift). Re-measured whenever the money's own box changes size: a debt line under it, or an amount
-// that grows as it counts up.
-function fitDeck(){ $('deck').style.minHeight = (2 * 52 + 2 * 8 + Math.max(52, $('bank').offsetHeight)) + 'px'; }
-if (typeof ResizeObserver === 'function') new ResizeObserver(fitDeck).observe($('bank'));
+// Deal always sits exactly where Hit and Stand do, and nothing moves when a hand starts (Mike, 2026-12-09: "don't have the
+// buttons shift up and down. they should be at the same level"; this undid "halve it" from earlier that day). From the bottom:
+// the money's row (as tall as the money's box, at least a chip), then Deal or Hit/Stand, then Double/Split. While betting the
+// chips share the money's row; when the money won't fit beside them (bigger tables, small phones, a debt line under it) it
+// moves up into the empty space above Deal (class moneyTop) and the chips' row takes its height, so Deal still sits level with
+// Hit and Stand (Mike chose this, "2", knowing the money then jumps from the top to the bottom when a hand starts). #deck keeps
+// the taller of the two layouts, so the table above never moves. Run after every redraw of the buttons and whenever the money's
+// box changes size: a debt line, or an amount that grows or shrinks as it counts.
+function fitDeck(){
+  const d = $('deck'), b = $('bank'), ch = $('chips');
+  let top = false;
+  if (ch){
+    const f = b.style.flex, w = b.style.width; b.style.flex = 'none'; b.style.width = 'max-content';
+    const need = b.offsetWidth; b.style.flex = f; b.style.width = w;
+    top = need > d.clientWidth - ch.offsetWidth - 12;
+  }
+  d.classList.toggle('moneyTop', top);
+  const bh = b.offsetHeight;
+  d.style.setProperty('--mh', bh + 'px');
+  d.style.minHeight = (bh + Math.max(2 * 52 + 2 * 8, bh + 52 + 2 * 8)) + 'px';
+}
+if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => requestAnimationFrame(fitDeck)); ['bank', 'bankAmt'].forEach(id => ro.observe($(id))); document.querySelectorAll('#bank .bank-top, #bank .bank-sub').forEach(e => ro.observe(e)); }
 fitDeck();
 
 /* ---------- boot ---------- */
