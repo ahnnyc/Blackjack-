@@ -423,7 +423,16 @@ body.still #banner.pop{animation:none}
 #ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + var(--home-bar, env(safe-area-inset-bottom, 0px)));display:flex;flex-direction:column;gap:8px;position:relative;
   background:var(--rail-felt);box-shadow:0 0 0 100vmax var(--rail-felt), inset 0 10px 14px -12px rgba(0,0,0,.6);clip-path:inset(0 -100vmax -100vmax -100vmax)}
 #msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
-#actions{display:grid;grid-template-rows:52px 52px;gap:8px}
+/* Buttons on top, then the chips with your money beside them, then the count bar (Mike, 2026-12-09: "put the buttons below
+   the chips and above the dollar number", then "Move the buttons above the chips", "put the dollar figure and chips on the
+   same line", and "2": the money drops to its own line when it would not fit beside the chips, on the bigger tables and
+   small phones). #actions lends its rows and chips to #deck, which wraps the money onto its own line by itself, even while
+   the amount counts up. #deck's least height is set in fitDeck() so the table never jumps between betting and a hand. */
+#deck{display:flex;flex-wrap:wrap;align-content:flex-end;align-items:center;gap:8px 12px}
+#actions{display:contents}
+#actions > .row{flex:0 0 100%;order:0}
+#actions > #chips{flex:0 0 auto;order:1}
+#deck > #bank{flex:1 0 auto;order:2}
 .row{display:flex;gap:8px;height:52px}
 #fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
@@ -717,10 +726,12 @@ body.still .card.flip{animation:none}
   </main>
 
   <footer id="ctl">
-    <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+    <div id="deck">
+      <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+      <div id="actions"></div>
+    </div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
-    <div id="actions"></div>
   </footer>
 </div>
 
@@ -5717,6 +5728,13 @@ $('stuffSell').addEventListener('click', () => { const x = stuffOrder()[stuffAt]
 addEventListener('resize', () => { render(); if (!$('recordSheet').hidden) renderRecord(); });
 addEventListener('bj-fit', () => render());   // sent by the home-screen app after it corrects the screen height
 addEventListener('keydown', e => { if (e.key !== 'Escape' || stuck()) return; if (!$('fenceSheet').hidden && guyOffer) guyDecline(); else hideSheets(); });
+
+// #deck always keeps room for two rows of buttons plus the money on its own line, so the table above never jumps when a
+// hand starts and the chips (with the money beside them) give way to two rows of buttons. Re-measured whenever the money's
+// own box changes size: a debt line under it, or an amount that grows as it counts up.
+function fitDeck(){ $('deck').style.minHeight = (2 * 52 + 2 * 8 + $('bank').offsetHeight) + 'px'; }
+if (typeof ResizeObserver === 'function') new ResizeObserver(fitDeck).observe($('bank'));
+fitDeck();
 
 /* ---------- boot ---------- */
 // The game never zooms: no double-tap zoom (the page's zoom setting and touch-action), and no pinch zoom on iPhone, which ignores the setting
