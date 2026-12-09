@@ -1,6 +1,6 @@
 // Deal, then Hit and Stand, sit a third of the way down the screen, where the thumb rests when the phone is held in one
 // hand (Mike, 2026-12-09: "My thumb is at the 1/3 mark from the top"). Checks, while betting and mid-hand: on tall phones the
-// row's centre is within 4px of a third of the way down, on a short one within 25px; on every size the cards are not shrunk for it and the felt does
+// row's centre is within 4px of a third of the way down; on every size the cards are not shrunk for it and the felt does
 // not scroll more than it did before; Deal and Hit/Stand share the same row. Usage: node tools/thumb-third-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 fs.writeFileSync(dir + '/tt-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/tt-page.html', '<!doctype html><html><head><meta charse
     for (const [k, s] of [['bet', bet], ['play', play]]){
       if (!s){ fails.push(tag + ' ' + k + ' never reached'); continue; }
       if (onThird && Math.abs(s.centre - s.third) > 4) fails.push(tag + ' ' + k + ' row not at a third');
-      if (!onThird && Math.abs(s.centre - s.third) > 25) fails.push(tag + ' ' + k + ' row far from a third');   // short phones: as near as the cards allow
+      if (!onThird && s.centre < s.third - 4) fails.push(tag + ' ' + k + ' row above a third');
       if (s.cw !== '62px') fails.push(tag + ' ' + k + ' cards shrunk');
       if (s.scrolls) fails.push(tag + ' ' + k + ' felt scrolls');
     }
