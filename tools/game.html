@@ -4334,7 +4334,7 @@ function showDead(){
   else $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
     + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say;
   try { sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session)); } catch (e) { $('deadStats').innerHTML = ''; }   // the numbers must never stop the game-over screen showing
-  $('deadSheet').hidden = false; armSheet($('deadSheet'));   // Start over ignores a tap already on its way
+  $('deadSheet').hidden = false; armSheet($('deadSheet'), 2000);   // Start over ignores a tap already on its way; 2 seconds here, because since 2026-12-09 it sits right over where Deal is, so a second tap on Deal must not start a new game unseen
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
@@ -5460,9 +5460,9 @@ function cardFly(x){
 // its buttons ignore taps for a moment after it appears, and pop-up messages don't close when you tap outside them.
 const ARM_MS = 700;
 let armTimer = 0;
-function armSheet(sh){
+function armSheet(sh, ms){
   sh.classList.add('arming'); clearTimeout(armTimer);
-  armTimer = setTimeout(() => sh.classList.remove('arming'), ARM_MS);
+  armTimer = setTimeout(() => sh.classList.remove('arming'), ms || ARM_MS);
 }
 function hideSheets(){ fwStop(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); pumpSheets(300); }
 // Things that pop up between hands (offers, bills, sponsors, a new table, the juice man's warning)
