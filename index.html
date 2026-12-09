@@ -432,7 +432,7 @@ body.still #banner.pop{animation:none}
 #actions{display:contents}
 #actions > .row{flex:0 0 100%;order:0}
 #actions > #chips{flex:0 0 auto;order:1}
-#deck > #bank{flex:1 0 auto;order:2}
+#deck > #bank{flex:1 0 auto;order:2;min-height:52px;justify-content:center}   /* as tall as the chips' row, so the buttons above sit at one height */
 .row{display:flex;gap:8px;height:52px}
 #fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
@@ -2180,6 +2180,7 @@ function say(t){ msgOverride = t; render(); }
    The mood follows your rank: one list per rank, Guppy (0) to Super Whale (6). Rough at the bottom (mild swearing, Mike: "Go rough"),
    flattery at the top. Never a he or she: the dealer speaks to "you". {n} = streak length, {bet} = the bet,
    {wear} = your best thing to wear. This is the one place in the game where the "no jokes" rule doesn't apply. */
+const SHOW_IDS = ['comedy', 'magic', 'pianobar', 'kings', 'musical', 'sphereoz', 'absinthe', 'headliner'];   // the treats that are shows: the dealer's remark says so
 const DEALER_LINES = {
   bj: [
     ["Blackjack — noted.", "A natural — three to two as promised.", "Twenty-one on two cards — there it is.", "Blackjack — the deck does that sometimes.", "Ace and a face — paying you now.", "Blackjack — I’ll get the chips.", "Three to two — the math is on your side today.", "Blackjack — the shoe has its moments.", "Blackjack — good way to start the shoe.", "Quiet table, loud hand — a natural.", "Blackjack — that one pays."],
@@ -2474,14 +2475,26 @@ const DEALER_LINES = {
     ["Magnificent generosity — thank you.", "The staff will speak of this for weeks.", "A Whale’s tip — truly gracious.", "Your generosity is legendary."],
     ["The staff will name their children after you.", "A tip for the history books.", "Such generosity — I may weep.", "They’ll build a statue to that tip."],
   ],
+  // Buying a show or a treat: the dealer talks about the thing itself (he's heard it's great, it's a hot ticket), never about
+  // you leaving the table to go (Mike, 2026-12-09: "dont' ahve the dealer comment on the player leaving the game to see the
+  // show... Instead, ahve the dealer comment that he's heard the show is good, it'a a hot ticket"). Shows are SHOW_IDS.
+  buyShow: [
+    ["Heard that one’s good — even for you.", "Hot ticket — how’d you swing that?", "People rave about that show — don’t ask me why.", "Sold out most nights — lucky you.", "That show gets good reviews — surprising.", "Hard ticket to get — fine, I’m impressed."],
+    ["I hear that show is great.", "Hot ticket — nice get.", "People keep telling me about that one.", "Good reviews on that show.", "That one sells out fast.", "My cousin saw it — loved it."],
+    ["Hot ticket — everybody wants one.", "I’ve heard nothing but good things about that show.", "That show’s the talk of the Strip.", "Great pick — it gets rave reviews.", "Tough seat to get — well done.", "The regulars here can’t stop talking about it."],
+    ["Excellent choice — I hear it’s spectacular.", "That one’s the hottest ticket in town.", "The reviews on that show are glowing.", "Good seats for that are hard to find.", "Everyone who sees it comes back raving.", "A classic — I hear it never disappoints."],
+    ["Hot ticket, boss — good get.", "Heard it’s the best show on the Strip, boss.", "Only the best for you, boss — that one’s great.", "The pit boss saw it — says it’s unreal.", "That sells out months ahead, boss — nice.", "Great pick, boss — the buzz is huge."],
+    ["The finest show in town for the finest guest.", "Everyone in the high-limit room is talking about it.", "I hear it’s breathtaking — fitting for a Whale.", "The hottest ticket in Vegas — of course it’s yours.", "They say nothing on the Strip compares.", "A legendary show — I’ve heard only raves."],
+    ["The hottest ticket in town, and they saved the best seat for you.", "I hear it’s the best show in Vegas.", "Everyone who sees it says it’s unforgettable.", "That one sells out for months, so nicely done.", "The whole Strip is talking about that show.", "I’ve heard it’s worth every penny."],
+  ],
   buyTreat: [
-    ["Treating yourself — noted.", "Enjoy it — the cards will wait.", "Night out — Vegas is good at those.", "Go spend it — that’s what it’s for.", "Living it up a little — fair enough.", "Go on, have fun — the table will keep.", "Everybody needs a treat."],
-    ["Enjoy the night out.", "Treat yourself — you’ve earned a break.", "Have fun — come back rested.", "That should be fun.", "Enjoy — I’ll be right here.", "Good, spoil yourself.", "A break from the felt helps."],
-    ["Enjoy yourself — you’ve earned a break.", "Good call — everybody needs a night off.", "Have fun — the table will be here.", "Treat yourself — why not.", "Nice — enjoy it.", "A little fun never hurt.", "Smart — clear your head.", "Have a good time — I’ll keep the cards warm."],
-    ["Enjoy it — you’ve played well.", "Great choice — have a wonderful time.", "That’s a good one — you’ll love it.", "Have fun — come back refreshed.", "Treat yourself — you deserve it.", "Excellent pick.", "Good taste in a night out.", "Enjoy — your seat will be waiting."],
-    ["Enjoy, boss — you’ve earned it.", "Great pick — the host will make it special.", "Have a great time, boss.", "Living the high-roller life — love it.", "That’s how a Shark unwinds.", "Enjoy — the table will miss you.", "Best seats in the house, I hope.", "Have fun, boss — come back hungry."],
-    ["Enjoy every moment — you deserve the world.", "They’ll roll out the red carpet for you.", "A splendid night befitting a Whale.", "Your host has made sure it’s perfect.", "The finest evening for the finest guest.", "I hope they know who’s coming.", "The whole place will light up for you.", "Have a magnificent time."],
-    ["Have a great time tonight.", "That should be a wonderful evening.", "They’ve saved you the best seats in the house.", "You picked a good one, and I hear it’s a great show.", "Enjoy it, and tell me how it was.", "That’s a night you’ll remember.", "Your name is on the list, so just show up.", "A fun night out, and well earned.", "Tonight’s going to be a good one.", "Front-row seats, and the best view in the house.", "The maître d’ just cleared your favorite table.", "You’ll come back with stories for days.", "The best seats in town, held under your name.", "Go enjoy it — the table will keep your spot warm.", "Couldn’t have picked a better night for it.", "They’re expecting you — I hear the dessert alone is worth it."],
+    ["Treating yourself — I hear it’s good.", "People rave about that — who knew.", "Good choice — even I’ve heard of it.", "That one’s popular — fair enough.", "Everybody needs a treat.", "Not bad — I hear it’s worth it."],
+    ["I hear that’s great.", "Good choice — people love that.", "That one gets good reviews.", "Nice — I’ve heard good things.", "Treat yourself — it’s worth it, I hear.", "A friend of mine swears by that one."],
+    ["Great pick — people rave about it.", "I’ve heard nothing but good things.", "That’s a popular one — nice get.", "Good taste — that’s a local favorite.", "Hard to get, that one — well done.", "Everybody here says it’s worth it."],
+    ["Excellent pick — it’s one of the best in town.", "I hear it’s spectacular.", "That’s a favorite with the regulars.", "Good taste — that one’s hard to book.", "People come back raving about it.", "A classic choice — I hear it never disappoints."],
+    ["Great pick, boss — that’s the hot one.", "Heard it’s the best in town, boss.", "Only the best for you, boss.", "The pit boss swears by that one.", "Hard to book, boss — nice get.", "That’s how a Shark does it, boss."],
+    ["The finest in Vegas for the finest guest.", "I hear it’s breathtaking — fitting for a Whale.", "Everyone in the high-limit room envies you.", "They say nothing in Vegas compares.", "A legendary choice — I’ve heard only raves.", "Your host says it’s the best in town."],
+    ["That’s the most sought-after thing in Vegas.", "I hear it’s unforgettable.", "Only a handful of people ever get that, so nicely done.", "Everyone who’s done it says it’s worth every penny.", "The whole Strip would trade places with you.", "I’ve heard it’s the best Vegas has to offer."],
   ],
   // 24 more moments (Mike, 2026-11-29: "All of them except 25"): your play, your money and rank, tables, people and time
   rightRun: [
@@ -5251,7 +5264,7 @@ function fenceBuy(o){
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
-    dealerBought(isTip(o) ? 'buyTip' : 'buyTreat'); tablesAfterHand(); return;
+    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat'); tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
     S.deals[o.id] = handsThisGame() + o.days * DAY;
@@ -5729,16 +5742,12 @@ addEventListener('resize', () => { render(); if (!$('recordSheet').hidden) rende
 addEventListener('bj-fit', () => render());   // sent by the home-screen app after it corrects the screen height
 addEventListener('keydown', e => { if (e.key !== 'Escape' || stuck()) return; if (!$('fenceSheet').hidden && guyOffer) guyDecline(); else hideSheets(); });
 
-// #deck's least height sits halfway between what betting needs (Deal, then the chips with the money beside them) and what a
-// hand needs (two rows of buttons, then the money on its own line), so the empty rail above Deal is half what it would be if
-// the table never moved, and the table moves only half as far when a hand starts (Mike, 2026-12-09: "make the empty space
-// above Deal smaller", then "halve it", knowing the table now shifts a little). Where the money has its own line while
-// betting too (bigger tables, small phones) both need the same and nothing moves. Re-measured whenever the money's own box
-// changes size: a debt line under it, or an amount that grows as it counts up.
-function fitDeck(){
-  const bh = $('bank').offsetHeight, hand = 2 * 52 + 2 * 8 + bh, bet = 52 + 8 + Math.max(52, bh);
-  $('deck').style.minHeight = Math.round((hand + bet) / 2) + 'px';
-}
+// #deck always keeps room for two rows of buttons plus the money's row, so the table never moves when a hand starts, and the
+// money's row is always at least as tall as the chips' row, so Deal sits exactly where Hit and Stand do (Mike, 2026-12-09:
+// "don't have the buttons shift up and down. they should be at the same level"; this undid "halve it" from earlier that day,
+// which had let the table shift). Re-measured whenever the money's own box changes size: a debt line under it, or an amount
+// that grows as it counts up.
+function fitDeck(){ $('deck').style.minHeight = (2 * 52 + 2 * 8 + Math.max(52, $('bank').offsetHeight)) + 'px'; }
 if (typeof ResizeObserver === 'function') new ResizeObserver(fitDeck).observe($('bank'));
 fitDeck();
 
