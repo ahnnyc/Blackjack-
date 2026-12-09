@@ -246,7 +246,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 
 /* table */
 /* the table: dealer row at the top, felt print takes the slack in the middle, player area sits at the bottom */
-#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:auto 1fr auto auto auto 1fr;grid-template-columns:minmax(0,1fr);
+#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:auto var(--lift, 0px) auto auto auto 1fr;grid-template-columns:minmax(0,1fr);
   justify-items:center;align-items:center;row-gap:10px;padding:8px 0 12px}
 #topRow{grid-row:1}
 #print{grid-row:6;align-self:end}   /* the printed rules sit below your cards: the buttons took their place (Mike, 2026-12-09) */
@@ -3446,10 +3446,23 @@ function render(){
 
   renderControls();
   renderCount();
+  $('table').style.setProperty('--lift', '0px');
   fit(cw);
+  liftButtons();
   if (!$('banner').hidden) $('banner').style.top = onPrint($('banner'));
   placeDealerSay();
   flyNewCards();
+}
+// Deal, then Hit and Stand, centred a third of the way down the screen, where the thumb rests when the phone is held in
+// one hand (Mike, 2026-12-09: "My thumb is at the 1/3 mark from the top"). The gap above the dealer's cards grows until the
+// row is there; it only uses spare felt, so the cards never shrink for it, and on a short phone the row sits as high as it can.
+function liftButtons(){
+  const t = $('table'), main = $('actions').firstElementChild;
+  if (!main) return;
+  const r = main.getBoundingClientRect();
+  let lift = Math.max(0, Math.round(innerHeight / 3 - (r.top + r.height / 2)));
+  t.style.setProperty('--lift', lift + 'px');
+  while (lift > 0 && t.scrollHeight > t.clientHeight + 1){ lift = Math.max(0, lift - 4); t.style.setProperty('--lift', lift + 'px'); }
 }
 function fit(cw){
   const t = $('table'), root = document.documentElement;
