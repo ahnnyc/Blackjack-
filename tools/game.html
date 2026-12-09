@@ -319,6 +319,16 @@ body.still #countBox .cbar-knob{transition:none}
   width:max-content;max-width:98%;text-align:center;padding:6px 14px;border-radius:16px;
   background:var(--panel);border:3px solid var(--text);box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #banner[hidden]{display:none}
+/* one-handed play: tap the felt to hit, swipe sideways to stand (Mike, 2026-12-09: "Build tap and swipe only").
+   The felt keeps up-and-down scrolling; a sideways swipe is left to the game. The word shows where the dealer talks. */
+#table{touch-action:pan-y}
+#signal{position:absolute;left:50%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;font-weight:800;letter-spacing:4px;
+  font-size:clamp(28px, 9vw, 38px);color:var(--text);text-shadow:0 2px 10px #000, 0 0 3px #000;opacity:0;transition:opacity .25s ease}
+#signal.on{opacity:1;transition:none}
+#signal[hidden]{display:none}
+#signalSheet .sig{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:18px;text-align:left}
+#signalSheet .sig b{display:block;font-size:19px}
+#signalSheet .ico{flex:0 0 60px;height:50px;border:2px solid currentColor;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
 /* what a purchase did for your rank, shown on the felt for a few seconds (Mike, 2026-12-05: "when the player buys it, you then
    reveal how much it affects the rank"); the message line saying it is for screen readers only. Tap to close. */
 #reveal{position:absolute;left:50%;top:42%;z-index:6;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;
@@ -662,6 +672,7 @@ body.still .card.flip{animation:none}
   <main id="table">
     <div id="dealerSay" hidden role="status" aria-live="polite" aria-label="The dealer says"><span id="dealerSayT"></span></div>
     <div id="reveal" hidden aria-hidden="true"><span class="big" id="revealBig"></span><span class="sub" id="revealSub"></span></div>
+    <div id="signal" hidden aria-hidden="true"></div>
     <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span></div>
     <div id="topRow">
       <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
@@ -787,6 +798,17 @@ body.still .card.flip{animation:none}
     <div class="row"><button class="btn" type="button" id="warnGo">Do it anyway</button><button class="btn primary" type="button" id="warnBest"></button></div>
     <label class="warnstop"><input type="checkbox" id="warnStop"> <span id="warnStopL">Don’t ask me again</span></label>
     <p class="note">Ticked, only this kind of warning stops. You can turn it back on in Settings, under Help.</p>
+  </div>
+</div>
+
+<div class="sheet" id="signalSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="signalH">
+    <div class="phead"><h2 id="signalH">Play with one thumb</h2></div>
+    <p>Signal like at a real casino table. The buttons still work too.</p>
+    <div class="sig"><div class="ico" aria-hidden="true">●</div><div><b>Tap the felt</b>Hit</div></div>
+    <div class="sig"><div class="ico" aria-hidden="true">⟷</div><div><b>Swipe sideways</b>Stand</div></div>
+    <p class="note">Double, Split and Surrender stay as buttons.</p>
+    <div class="row"><button class="btn primary" type="button" id="signalOk">Got it</button></div>
   </div>
 </div>
 
@@ -3487,6 +3509,7 @@ function renderControls(){
         ? (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + ': ' : 'You have ') + totalText(h.cards) + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.'
         : (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + '. ' : '') + 'Your move.');
       a.append(row(btn('Hit', () => action('hit'), { disabled: !canHit(h) }), btn('Stand', () => action('stand'), { primary:true })));
+      if (!busy) setTimeout(showSignalsIntro, 600);
     } else {
       text = R.msg || 'Dealer’s turn…';
       a.append(row(btn('Hit', () => {}, { disabled:true }), btn('Stand', () => {}, { disabled:true, primary:true })));
@@ -5600,7 +5623,40 @@ function warnStopped(){   // the "Don't ask me again" box turns off only this ki
 $('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goAnyway(); });
 $('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goBest(); });
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
-$('dealerSay').addEventListener('click', dealerHush);   // tap the dealer's bubble to close it
+$('dealerSay').addEventListener('click', dealerHush);
+// One-handed play (Mike, 2026-12-09: "Build tap and swipe only"): during your move, a tap on the felt hits and a sideways
+// swipe stands, like the hand signals at a real table. Double, Split and Surrender stay buttons, so a stray touch can never
+// double a bet. A signal goes through action(), so the "Are you sure?" warnings still ask first.
+const LS_SIGNALS = 'vw-signals-seen';
+(() => {
+  const t = $('table'); let st = null, sigTimer = null;
+  const ready = () => S.round && R && R.phase === 'player' && !busy && !sheetOpen() && cur();
+  const skip = el => el.closest('button, a, input, #dealerSay, #insSpot, #limits, #shoeBox, #reveal, .sheet');   // signs and bubbles keep their own taps
+  function flash(word){
+    const f = $('signal'), pr = $('print');
+    f.textContent = word; f.style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px';
+    f.hidden = false; f.classList.add('on'); void f.offsetWidth; clearTimeout(sigTimer);
+    sigTimer = setTimeout(() => { f.classList.remove('on'); sigTimer = setTimeout(() => { f.hidden = true; }, 300); }, 650);
+  }
+  t.addEventListener('pointerdown', e => {
+    st = (e.isPrimary && (e.pointerType !== 'mouse' || e.button === 0) && ready() && !skip(e.target)) ? { x:e.clientX, y:e.clientY, at:Date.now() } : null;
+  });
+  t.addEventListener('pointercancel', () => { st = null; });
+  t.addEventListener('pointerup', e => {
+    if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y, ms = Date.now() - st.at; st = null;
+    if (!ready() || skip(e.target) && Math.abs(dx) < 50) return;
+    // the word shows only if the move went ahead, not when an "Are you sure?" question came up instead
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && ms < 900){ action('stand'); if (!sheetOpen()) flash('STAND'); }
+    else if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && ms < 500 && canHit(cur())){ action('hit'); if (!sheetOpen()) flash('HIT'); }
+  });
+})();
+function showSignalsIntro(){
+  if (navigator.webdriver && !window.__signalsIntro) return;   // the automatic checks play hands without it (tools/signals-test.js turns it on)
+  try { if (localStorage.getItem(LS_SIGNALS)) return; } catch (e) { return; }
+  if (sheetOpen() || busy || !R || R.phase !== 'player') return;
+  $('signalSheet').hidden = false; armSheet($('signalSheet')); $('signalOk').focus();
+}
+$('signalOk').addEventListener('click', () => { try { localStorage.setItem(LS_SIGNALS, '1'); } catch (e) {} $('signalSheet').hidden = true; });   // tap the dealer's bubble to close it
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
 function showHist(on){ $('histBox').hidden = !on; $('histBtn').setAttribute('aria-expanded', String(on)); $('histBtn').textContent = on ? 'Hide Hands Played History' : 'Hands Played History'; }
 $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
