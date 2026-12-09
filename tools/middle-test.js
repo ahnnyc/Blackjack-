@@ -1,6 +1,8 @@
-// The dealer's remarks sit in the middle of the table, on the felt between the dealer's cards and yours (Mike,
-// 2026-11-30: "Move the dealer comments to the middle of the screen between animations ... Otherwise player doesn't
-// notice comments"). Checks, on a tall and a short phone: the bubble is centred on that band; a remark made while a
+// The dealer's remarks sit on the felt where the table's rules are printed (Mike, 2026-11-30: "Move the dealer comments to
+// the middle of the screen ... Otherwise player doesn't notice comments"). Since 2026-12-09 the buttons sit in the middle
+// (Mike: "I want the deal, hit, and hold buttons to be above the blackjack table. Where the text is on the felt"), so the
+// printed rules and the remark moved below your cards. Checks, on a tall and a short phone: the bubble is below the
+// buttons, never over them, and wholly on the felt; a remark made while a
 // card is flying waits for it to land; after a hand the result shows first, steps aside for the remark, and comes back
 // when the remark fades. Usage: node tools/middle-test.js [folder for pictures]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
@@ -21,16 +23,16 @@ const shots = process.argv[2];
       S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 20; __bj.render(); });
     await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     const state = () => p.evaluate(() => { const box = document.getElementById('dealerSay'), ban = document.getElementById('banner');
-      const r = box.getBoundingClientRect(), d = document.getElementById('dealerCards').getBoundingClientRect(), y = document.getElementById('hands').getBoundingClientRect();
+      const r = box.getBoundingClientRect(), a = document.getElementById('actions').getBoundingClientRect(), t = document.getElementById('table').getBoundingClientRect();
       return { shown: !box.hidden && !box.classList.contains('out'), text: document.getElementById('dealerSayT').textContent, mid: Math.round((r.top + r.bottom) / 2),
-        band: [Math.round(d.bottom), Math.round(y.top)], banner: ban.hidden ? 'none' : getComputedStyle(ban).opacity }; });
+        band: [Math.round(a.bottom), Math.round(t.bottom)], top: Math.round(r.top), bottom: Math.round(r.bottom), banner: ban.hidden ? 'none' : getComputedStyle(ban).opacity }; });
     // 1. a remark made as a card leaves the shoe waits for it to land
     await p.click('#actions button:text-is("Hit")');
     await p.evaluate(() => __bj.dealerSay('Another card? Coming right up.'));
     await p.waitForTimeout(250); const inFlight = await state();
     await p.waitForTimeout(900); const landed = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-during-' + tag + '.png' });
-    const centred = landed.mid > landed.band[0] && landed.mid < landed.band[1];
+    const centred = landed.top >= landed.band[0] - 1 && landed.bottom <= landed.band[1] + 1;
     await p.click('#dealerSay'); await p.waitForTimeout(500);
     // 2. after the hand: the result first, then the remark in its place, then the result again
     await p.click('#actions button:text-is("Stand")');
