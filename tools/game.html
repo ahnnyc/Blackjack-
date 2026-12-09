@@ -21,6 +21,7 @@
 :root.t2{--felt:#2c2c30;--felt-deep:#0c0c0e;--rail-felt:#050506;--panel:#17171a;--line:#5a5a62;--muted:#d8d8dc;--gold:#e8cb82;--rail-line:#6b6b74}
 :root.t3{--felt:#8f1d26;--felt-deep:#3a080d;--rail-felt:#200508;--panel:#2c0b10;--line:#a8823a;--muted:#f2dfd8;--gold:#f4d070;--rail-line:#c9a347}
 :root.t3 #ctl{border-top-color:var(--gold)}
+:root.t3 #ctl, :root.t4 #ctl{padding-top:15px}   /* the gold studs sit in this strip, clear of the buttons below (Mike, 2026-12-09: "fix the light bulbs") */
 :root.t4{--felt:#4b2380;--felt-deep:#1d0b3a;--rail-felt:#110622;--panel:#22103f;--line:#a8823a;--muted:#ece2f7;--gold:#f4d070;--rail-line:#c9a347}   /* the Super Whale table: the Whale table's dress in royal purple */
 /* ---------- the tables get richer as you climb (Mike, 2026-11-30: "I want the tables to get nicer and more impressive") ----------
    Told apart by material and ornament, never by colour alone: worn felt and a plain wood rail; fresh woven felt, a brass
@@ -73,8 +74,8 @@
 @keyframes salon{0%{filter:drop-shadow(0 0 0 rgba(244,208,112,0)) brightness(.7)} 45%{filter:drop-shadow(0 0 18px rgba(255,230,160,.95)) brightness(1.5)} 100%{filter:drop-shadow(0 0 6px rgba(244,208,112,.45)) drop-shadow(0 1px 0 rgba(0,0,0,.7)) brightness(1)}}
 body.still :root.t3 #print svg, body.still #print svg{animation:none}
 @media (prefers-reduced-motion: reduce){ #print svg{animation:none !important} }
-:root.t3 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 7px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#3a0b12, #1a0408)}
-:root.t4 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 7px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#2a1050, #12061f)}   /* the Super Whale rail: the same gold studs on deep purple */
+:root.t3 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#3a0b12, #1a0408)}
+:root.t4 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#2a1050, #12061f)}   /* the Super Whale rail: the same gold studs on deep purple */
 :root.t3 #ctl::before{height:3px;top:-3px;background:linear-gradient(90deg, #8a6a2e, #fbe7a4 50%, #8a6a2e)}
 /* round two (Mike, same day: "The tables are too similar. The first table should have stains and burns. Make the cards plain to beautiful") */
 /* the floor table: drink rings, a spill, cigarette burns, bald patches in the felt */
