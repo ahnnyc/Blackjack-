@@ -127,7 +127,7 @@ body.still :root.t3 #print svg, body.still #print svg{animation:none}
   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><g fill='%23f4d070' opacity='.05'><path d='M36 22 L38 34 L50 36 L38 38 L36 50 L34 38 L22 36 L34 34 Z'/></g></svg>") fixed,
   radial-gradient(120% 80% at 50% 30%, var(--felt) 0%, var(--felt-deep) 78%) fixed, var(--felt-deep)}
 :root.t3 #app{--fr:rgba(244,208,112,.85);--fr2:rgba(244,208,112,.4)}
-:root.t3 #table::before{content:"";position:absolute;left:2px;right:2px;top:84px;bottom:4px;border:2px solid var(--fr);border-radius:14px;box-shadow:inset 0 0 0 4px transparent, inset 0 0 0 5px var(--fr2);pointer-events:none;z-index:0}   /* above the felt, under the cards (they come later and are positioned) */
+:root.t3 #table::before{content:"";position:absolute;left:2px;right:2px;top:calc(var(--lift, 0px) + 84px);bottom:4px;border:2px solid var(--fr);border-radius:14px;box-shadow:inset 0 0 0 4px transparent, inset 0 0 0 5px var(--fr2);pointer-events:none;z-index:0}   /* above the felt, under the cards (they come later and are positioned) */
 
 /* ---------- the cards, plain to beautiful ---------- */
 /* 1. floor: cheap plain stock, slightly dingy, a flat red back with a plain white edge */
@@ -246,10 +246,15 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 
 /* table */
 /* the table: dealer row at the top, felt print takes the slack in the middle, player area sits at the bottom */
-#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:auto 1fr auto auto auto 1fr;
+#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:var(--lift, 0px) auto auto auto auto 1fr;grid-template-columns:minmax(0,1fr);
   justify-items:center;align-items:center;row-gap:10px;padding:8px 0 12px}
-#topRow{grid-row:1}
-#print{grid-row:4}
+#topRow{grid-row:2}   /* "Dealer" sits right on the dealer's cards; the thumb gap is above it (Mike, 2026-12-09: "very unclear about whose cards they were") */
+#print{position:absolute;left:0;right:0;bottom:6px;margin:0 auto!important}   /* the printed rules lie on the felt below your cards, taking no room of their own: the buttons took their place (Mike, 2026-12-09); your cards are drawn over them, as on a real table */
+#actions{grid-row:4}
+/* the buttons and betting chips on their own dark tray, so they read as controls and not as cards or bets on the table
+   (Mike, 2026-12-09: "very unclear about whose cards they were, whose chips"); the tray's edge is a line, not only a colour */
+#table #actions{background:var(--rail-felt);border:2px solid var(--rail-line);border-radius:14px;padding:10px;box-shadow:0 3px 10px rgba(0,0,0,.45);position:relative;z-index:1}
+#youLabel{margin-bottom:-2px}   /* Deal, Hit and Stand on the felt where "Blackjack pays 3 to 2" was printed, for one-handed play (Mike, 2026-12-09) */
 #topRow{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;min-height:46px}
 #dealerZone{grid-row:3}
 #playerZone{grid-row:5;justify-content:center;min-height:calc(var(--cw)*1.4 + 60px)}
@@ -413,7 +418,7 @@ body.still #banner.pop{animation:none}
 #ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + var(--home-bar, env(safe-area-inset-bottom, 0px)));display:flex;flex-direction:column;gap:8px;position:relative;
   background:var(--rail-felt);box-shadow:0 0 0 100vmax var(--rail-felt), inset 0 10px 14px -12px rgba(0,0,0,.6);clip-path:inset(0 -100vmax -100vmax -100vmax)}
 #msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
-#actions{display:grid;grid-template-rows:52px 52px;gap:8px}
+#actions{display:grid;grid-template-rows:52px 52px;gap:8px;width:100%}
 .row{display:flex;gap:8px;height:52px}
 #fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
@@ -442,8 +447,7 @@ body.still #banner.pop{animation:none}
 #clearChip{width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);flex:none;padding:0;
   border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
 #clearChip:disabled{opacity:.45;border-style:dashed;cursor:default}
-#actions .row.betrow{justify-content:center}   /* the one button, centred (Mike, 2026-12-03: "center the button") */
-#actions .row.betrow > button{flex:0 0 calc((100% - 8px) / 2)}
+#actions .row.betrow > button{flex:1}   /* Deal fills the row Hit and Stand use, so the thumb stays put (Mike, 2026-12-09) */
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
@@ -687,6 +691,7 @@ body.still .card.flip{animation:none}
     <section class="zone" id="dealerZone" aria-label="Dealer">
       <div class="cards" id="dealerCards"></div>
     </section>
+    <div id="actions"></div>
     <div id="print" aria-label="Table rules printed on the felt">
       <svg viewBox="0 0 380 64" role="img" aria-labelledby="printTitle">
         <title id="printTitle">Blackjack pays 3 to 2</title>
@@ -700,6 +705,7 @@ body.still .card.flip{animation:none}
       <div id="insSpot" hidden><span class="stack" id="insStack"></span><span class="num" id="insAmt"></span></div>
     </div>
     <section class="zone" id="playerZone" aria-label="Your hands">
+      <div class="zlabel" id="youLabel">You</div>
       <div id="hands"></div>
     <button id="spot" type="button" aria-label="Your bet"><div><div class="stack" id="spotStack"></div><div class="v num" id="spotV">$0</div><div class="h" id="spotH">Bet</div></div></button>
     </section>
@@ -709,7 +715,6 @@ body.still .card.flip{animation:none}
     <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
     <div id="msg" role="status" aria-live="polite"></div>
-    <div id="actions"></div>
   </footer>
 </div>
 
@@ -2830,7 +2835,11 @@ function dealerShow(text, always = false){
   document.body.classList.add('saying');
   dealerWait(2600 + text.length * 45, sheetOpen());   // longer lines stay up longer; behind a pop-up its time starts once it closes
 }
-function placeDealerSay(){ const box = $('dealerSay'), pr = $('print'); if (box && !box.hidden) box.style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px'; }
+// The remark and the result box sit on the printed rules, which are now below your cards (Mike, 2026-12-09: the buttons took
+// their place). Kept inside the felt, so they never hang off its bottom and make the cards shrink to fit.
+function onPrint(box){ const pr = $('print'), t = $('table'), half = box.offsetHeight / 2;
+  return Math.max(half + 4, Math.min(pr.offsetTop + pr.offsetHeight / 2, t.scrollTop + t.clientHeight - half - 4)) + 'px'; }
+function placeDealerSay(){ const box = $('dealerSay'); if (box && !box.hidden) box.style.top = onPrint(box); }
 // The bubble's few seconds only count while you're at the table: while an offer, a bill or any other pop-up is open
 // it waits, and once the pop-up closes it shows again for its full time (Mike, 2026-11-29: the remark was gone by the
 // time he'd bought from an offer).
@@ -3442,10 +3451,26 @@ function render(){
 
   renderControls();
   renderCount();
+  $('table').style.setProperty('--lift', '0px');
   fit(cw);
-  if (!$('banner').hidden){ const pr = $('print'); $('banner').style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px'; }
+  liftButtons();
+  if (!$('banner').hidden) $('banner').style.top = onPrint($('banner'));
   placeDealerSay();
   flyNewCards();
+}
+// Deal, then Hit and Stand, centred a third of the way down the screen, where the thumb rests when the phone is held in
+// one hand (Mike, 2026-12-09: "My thumb is at the 1/3 mark from the top"). The gap above the dealer's cards grows until the
+// row is there; it only uses spare felt, so the cards never shrink for it, and on a short phone the row sits as high as it can.
+function liftButtons(){
+  const t = $('table'), main = $('actions').firstElementChild;
+  if (!main) return;
+  const r = main.getBoundingClientRect();
+  let lift = Math.max(0, Math.round(innerHeight / 3 - (r.top + r.height / 2)));
+  t.style.setProperty('--lift', lift + 'px');
+  while (lift > 0 && t.scrollHeight > t.clientHeight + 1){ lift = Math.max(0, lift - 4); t.style.setProperty('--lift', lift + 'px'); }
+  // on a short phone the printed rules would run behind your cards and bet; leave them off rather than clutter your hand
+  const pr = $('print'); pr.style.visibility = '';
+  if (pr.getBoundingClientRect().top < $('playerZone').getBoundingClientRect().bottom - 2 && $('insSpot').hidden) pr.style.visibility = 'hidden';
 }
 function fit(cw){
   const t = $('table'), root = document.documentElement;
@@ -3482,12 +3507,11 @@ function renderControls(){
     const h = cur() || R.hands[0];
     const surrOn = rules().lateSurrender || rules().earlySurrender;
     const playing = R.phase === 'player';
-    // top row: the extra moves, always the same buttons in the same places
+    // second row: the extra moves, always the same buttons in the same places, under the main choice (Mike, 2026-12-09)
     const top = row(btn('Double', () => action('double'), { disabled: !playing || !canDouble(h) }),
                     btn('Split', () => action('split'), { disabled: !playing || !canSplit(h) }));
     if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h), cls:'offer surr' }));
-    a.append(top);
-    // bottom row: the main choice, main button always on the right
+    // first row: the main choice, main button always on the right, in the same row Deal uses
     if (R.phase === 'insurance'){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
@@ -3507,6 +3531,7 @@ function renderControls(){
       text = R.msg || 'Dealer’s turn…';
       a.append(row(btn('Hit', () => {}, { disabled:true }), btn('Stand', () => {}, { disabled:true, primary:true })));
     }
+    a.append(top);
   } else {
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
@@ -3518,14 +3543,14 @@ function renderControls(){
       text = (S.dead.won ? 'You win. ' : 'Game over. ') + fateOf(S.dead).say;
       // the game-over card arrives a moment later; until then this button only brings it up, so a tap already on its way
       // to Deal or Rebet can't start a new game unseen (Mike, 2026-12-05: "It skips the final card and goes right to the beginning")
-      a.append(row(), row(btn('See what happened', () => showDead(), { primary:true })));
+      a.append(row(btn('See what happened', () => showDead(), { primary:true })), row());
     } else if (S.bankroll < minBet() && !S.bet && lowerTable() >= 0){   // short for this table only: borrow to stay, or move down
       const to = lowerTable();
       text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to]) + '.';
-      a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
+      a.append(row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })), row());
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
-      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
+      a.append(row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })), row());
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
       // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
@@ -3543,14 +3568,13 @@ function renderControls(){
         c.addEventListener('click', () => addChip(v, c));
         chips.append(c);
       });
-      a.append(chips);
       const canRe = S.lastBet >= minBet() && !S.bet && Math.min(S.lastBet, maxBet()) <= S.bankroll;
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
         ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
-      ); r2.classList.add('betrow'); a.append(r2);
+      ); r2.classList.add('betrow'); a.append(r2, chips);   // Deal first, the chips under it (Mike, 2026-12-09)
     }
   }
   msg.textContent = msgOverride || text;
