@@ -353,6 +353,9 @@ body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
 /* the result box shares the middle: it steps aside while the dealer talks and comes back after; a card in flight passes over the bubble */
 #banner{transition:opacity .3s ease} body.saying #banner{opacity:0} body.still #banner{transition:none}
 .card.flying{z-index:6}
+/* the shuffle call is a pale blue card instead of cream, so it stands out from the dealer's other remarks (Mike, 2026-12-10:
+   "Make the shuffle message a slightly different color so it will stand out"); blue against cream also reads for red-green colourblindness */
+#dealerSay.shuf{background:#cfe3f4}
 #dealerSay[hidden]{display:none}
 #dealerSay.out{opacity:0}
 /* no pointer: pointing up it looked like the Stuff button talking, pointing down like the cards (Mike, 2026-11-29); no "Dealer" label either:
@@ -1877,7 +1880,7 @@ async function shuffleAfterHand(){
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
     S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
-    dealerSay(dealerPick('shuffle'), true);   // always, talk or no talk
+    dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
     R.shuffling = false; R.fresh = true;
   } catch (e) { console.error(e); }
@@ -1895,7 +1898,7 @@ async function deal(){
   const spotBox = $('spot').getBoundingClientRect();
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
-  if (needShuffle()){ newShoe(); R.msg = S.settings.decks === 1 ? 'Shuffling the deck.' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true); R.spoke = true; } await shuffleAnim(); }
+  if (needShuffle()){ newShoe(); R.msg = S.settings.decks === 1 ? 'Shuffling the deck.' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true, true); R.spoke = true; } await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
@@ -2852,19 +2855,19 @@ function dealerReadWait(){
 let dealerPend = 0, cardsLandAt = 0, bannerAt = 0;
 // always: a line that tells you something about the game, shown even with the dealer's talk switched off (the shuffle:
 // Mike, 2026-12-07: "When the dealer shuffles, put a message up from the dealer saying that they're shuffling")
-function dealerSay(text, always = false){
+function dealerSay(text, always = false, shuf = false){
   const box = $('dealerSay'); if (!text || !box) return;
   clearTimeout(dealerPend);
   const now = Date.now(), ban = $('banner');
   const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
-  if (wait > 30){ dealerPend = setTimeout(() => dealerShow(text, always), wait); return; }
-  dealerShow(text, always);
+  if (wait > 30){ dealerPend = setTimeout(() => dealerShow(text, always, shuf), wait); return; }
+  dealerShow(text, always, shuf);
 }
-function dealerShow(text, always = false){
+function dealerShow(text, always = false, shuf = false){
   const box = $('dealerSay'); if (!talkOn() && !always) return;   // switched off while it waited
   dealerShownAt = Date.now(); dealerShownLen = text.length;
   clearTimeout(dealerHide);
-  $('dealerSayT').textContent = text;
+  $('dealerSayT').textContent = text; box.classList.toggle('shuf', shuf);   // the shuffle call gets its own color
   box.classList.remove('out'); box.hidden = false; placeDealerSay();
   document.body.classList.add('saying');
   dealerWait(2600 + text.length * 45, sheetOpen());   // longer lines stay up longer; behind a pop-up its time starts once it closes
