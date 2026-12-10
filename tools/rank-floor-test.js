@@ -1,6 +1,6 @@
 // Every offer moves you at least 3% toward your next rank (Mike, 2026-12-04: "seems like we shouldn't have anyting lower than
 // 3%", then "1, for every offer"). Opens every offer on sale, at the bottom of its own rank, and reads the percent it promises;
-// buys a cigar and checks it counts as 3% of Guppy; sells a thing bought with a bonus and checks the bonus goes with it;
+// buys a cigar and checks it counts its price plus 3% of Guppy (Mike, 2026-12-10: cheaper offers give less); sells a thing bought with a bonus and checks the bonus goes with it;
 // checks eye candy too.
 // Usage: node tools/rank-floor-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
@@ -26,17 +26,17 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     if (!(m ? +m[1] >= 3 : top)) low.push(id);
   }
   check('everyOfferAtLeast3', low.length === 0, low);
-  // a cigar at the bottom of Guppy counts as 3% of the $1,000 to Minnow, though it costs $25
+  // a cigar ($30) at the bottom of Guppy counts its price plus 3% of the $1,000 to Minnow: $60
   const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.playPres = 0; __bj.hideSheets();
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('cigarCounts30', (await p.evaluate(() => __bj.prestige())) === cig + 30, [cig, await p.evaluate(() => __bj.prestige())]);
-  // sunglasses cost $191, already over 3%: no bonus. A suit at Shark costs $599: counts 3% of Shark's gap, and selling takes it all away
+  check('cigarCounts60', (await p.evaluate(() => __bj.prestige())) === cig + 60, [cig, await p.evaluate(() => __bj.prestige())]);
+  // a scarf at Shark costs $506: counts its price plus 3% of Shark's gap ($6,750), and selling takes it all away
   const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ p: __bj.prestige(), x: __bj.stashList()[0] }));
-  check('suitBonus', after.p === sold + 6750 && after.x.paid === 506 && after.x.bonus === 6244, after);
+  check('suitBonus', after.p === sold + 7256 && after.x.paid === 506 && after.x.bonus === 6750, after);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('sellTakesBonus', (await p.evaluate(() => __bj.prestige())) === sold, await p.evaluate(() => __bj.prestige()));
