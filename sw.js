@@ -2,9 +2,13 @@
 // The game page itself is fetched fresh whenever the phone is online, so an update shows
 // on the very next open; the saved copy is used only when offline or the network is slow.
 // Change VERSION whenever index.html changes.
-const VERSION = 'bj-2026-12-10.10';
+const VERSION = 'bj-2026-12-10.11';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PAGE_WAIT_MS = 3000;   // how long to wait for the network before using the saved copy
+// The dealer's voice clips (voice/*.mp3, 83 MB in all) are never saved in advance: each is fetched the first time its line
+// is said, and the last VOICE_KEEP played are kept (about 2.5 MB) in their own store, which survives game updates
+// (a clip's name changes whenever its words do).
+const VOICE_CACHE = 'bj-voice', VOICE_KEEP = 150;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)
@@ -15,7 +19,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== VOICE_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -26,6 +30,21 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return;
+
+  // A voice clip: the kept copy if there is one, else the network; a failed fetch is simply silent.
+  if (/\/voice\/[0-9a-f]{8}\.mp3$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(VOICE_CACHE);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(req).catch(() => null);
+      if (!res) return new Response('', { status: 503, statusText: 'Offline' });
+      if (res.ok) e.waitUntil(cache.put(req, res.clone()).then(() => cache.keys())
+        .then(keys => Promise.all(keys.slice(0, Math.max(0, keys.length - VOICE_KEEP)).map(k => cache.delete(k)))).catch(() => {}));
+      return res;
+    })());
+    return;
+  }
 
   // The game page: newest from the network first, saved copy if offline or slow.
   if (req.mode === 'navigate') {
