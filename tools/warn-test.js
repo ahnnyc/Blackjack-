@@ -2,7 +2,8 @@
 // advice and one Close button, and the move is cancelled (Mike: "tell the player what you think and let them close the message
 // and continue playing", "yes cancel the move"). Deals three set hands, stands where basic strategy disagrees, reads the warning,
 // checks it has one button, closes it and checks nothing was played, then taps Stand again and checks it plays with no second
-// warning. Usage: node tools/warn-test.js [picture.png]
+// warning. Since the same day it is only your hand and the best move (Mike: "Make the 'Are you sure' messages as short as
+// possible"). Usage: node tools/warn-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, get busy(){ return busy; } };\n";
 fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -14,9 +15,9 @@ fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/wn-page.html'); await p.waitForTimeout(1000);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   // the deal goes you, dealer, you, dealer; c % 13 is the rank (0 ace, 7 eight, 9 ten)
-  const cases = [['hard 16', [9, 9, 5, 6], 'You have 16 against the dealer’s 10.'],
-                 ['pair of 8s', [7, 9, 7, 6], 'You have a pair of 8s against the dealer’s 10.'],
-                 ['soft 18', [0, 8, 6, 7], 'You have soft 18 against the dealer’s 9.']];
+  const cases = [['hard 16', [9, 9, 5, 6], 'You have 16 against the dealer’s 10. Best move: surrender.'],
+                 ['pair of 8s', [7, 9, 7, 6], 'You have a pair of 8s against the dealer’s 10. Best move: split.'],
+                 ['soft 18', [0, 8, 6, 7], 'You have soft 18 against the dealer’s 9. Best move: hit.']];
   const out = {};
   for (const [name, order, want] of cases){
     await p.evaluate(order => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { warn: true, dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false, surrender: false });
@@ -34,7 +35,7 @@ fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charse
     await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'done', null, { timeout: 15000 }).catch(() => {});
     const played = await p.evaluate(() => __bj.R.phase === 'done');
     out[name] = { text, buttons, kept, again, played,
-      ok: text.startsWith(want) && /Nothing was played yet: close this and choose\. To stand anyway, tap Stand again\.$/.test(text) && buttons.join() === 'Close'
+      ok: text === want && buttons.join() === 'Close'
         && kept.phase === 'player' && kept.cards === 2 && !kept.done && !kept.open && !again && played };
     await p.waitForTimeout(400);
   }
