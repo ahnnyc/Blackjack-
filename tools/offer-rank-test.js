@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
   const after = await pg.evaluate(()=>({ p: __bj.prestige(), used: __bj.S.usedPaid, msg: document.getElementById('msg').textContent, pct: document.getElementById('rbN').textContent }));
-  check('treatRaisesRank', after.p === p0 + 103 &&   /* $73 plus 3% of Guppy's $1,000 (2026-12-10) */ after.used === 73 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
+  check('treatRaisesRank', after.p === p0 + 39 &&   /* $73 at Guppy counts $39.26, inside 1% to 10% (2026-12-10) */ after.used === 73 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
   const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /closer to Minnow/.test(dealOffer), dealOffer);

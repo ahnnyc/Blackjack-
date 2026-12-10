@@ -22,7 +22,7 @@ const dir = __dirname;
       if (labels.includes('Stand') && !shotMid) { await p.waitForTimeout(700); await p.screenshot({ path: `${dir}/L-${w}-play.png` }); shotMid = true; }
       const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     }
     await p.waitForTimeout(4500);
     await p.screenshot({ path: `${dir}/L-${w}-result.png` });

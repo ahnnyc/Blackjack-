@@ -27,7 +27,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     }
   };
   // the last hand of a day, with the day so far already played

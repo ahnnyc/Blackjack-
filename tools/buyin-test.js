@@ -26,7 +26,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     }
     await p.waitForTimeout(500);
   };

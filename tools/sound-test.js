@@ -13,7 +13,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(4500); steps.afterDeal = await counts();
   for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (labels.some(isChip)) break; if (!labels.length) { await p.waitForTimeout(50); continue; }
-    const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]); await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await p.click('#warnGo'); }
+    const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]); await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk'); }
   await p.waitForTimeout(2500); steps.afterHand = await counts();
   await p.click('.chip.c25'); await p.waitForTimeout(1200); steps.afterNextChipTap_collect = await counts();
   const audio = await p.evaluate(() => { const c = window.AudioContext && new AudioContext(); return { state: c && c.state }; });

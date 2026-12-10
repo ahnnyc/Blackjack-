@@ -1,5 +1,8 @@
-// The "Are you sure?" warning covers the cards, so it names your hand and the dealer's card (Mike, 2026-11-30).
-// Deals three set hands, makes a move basic strategy disagrees with, and reads the warning. Usage: node tools/warn-test.js [picture.png]
+// The warning covers the cards, so it names your hand and the dealer's card (Mike, 2026-11-30). Since 2026-12-10 it gives
+// advice and one Close button, and the move is cancelled (Mike: "tell the player what you think and let them close the message
+// and continue playing", "yes cancel the move"). Deals three set hands, stands where basic strategy disagrees, reads the warning,
+// checks it has one button, closes it and checks nothing was played, then taps Stand again and checks it plays with no second
+// warning. Usage: node tools/warn-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, get busy(){ return busy; } };\n";
 fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -23,8 +26,16 @@ fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charse
     await p.click('#actions button:text-is("Stand")'); await p.waitForTimeout(300);
     const text = await p.textContent('#warnText');
     if (name === 'pair of 8s' && process.argv[2]) await p.screenshot({ path: process.argv[2] });
-    out[name] = { text, ok: text.startsWith(want) };
-    await p.click('#warnGo'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'done', null, { timeout: 15000 }).catch(() => {});
+    const buttons = await p.$$eval('#warnSheet button', bs => bs.map(x => x.textContent));
+    await p.click('#warnOk'); await p.waitForTimeout(300);
+    const kept = await p.evaluate(() => ({ phase: __bj.R.phase, cards: __bj.R.hands[0].cards.length, done: !!__bj.R.hands[0].done, open: !document.getElementById('warnSheet').hidden }));
+    await p.click('#actions button:text-is("Stand")'); await p.waitForTimeout(300);
+    const again = await p.isVisible('#warnSheet');
+    await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'done', null, { timeout: 15000 }).catch(() => {});
+    const played = await p.evaluate(() => __bj.R.phase === 'done');
+    out[name] = { text, buttons, kept, again, played,
+      ok: text.startsWith(want) && /Nothing was played yet: close this and choose\. To stand anyway, tap Stand again\.$/.test(text) && buttons.join() === 'Close'
+        && kept.phase === 'player' && kept.cards === 2 && !kept.done && !kept.open && !again && played };
     await p.waitForTimeout(400);
   }
   out.errors = errs; console.log(JSON.stringify(out, null, 1));

@@ -19,9 +19,9 @@ const dir = __dirname;
       if (!labels.length) { await p.waitForTimeout(50); continue; }
       const pick = (labels.includes('Double') && !global.dbl) ? (global.dbl = 'Double') : labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-      if (await p.isVisible('#warnGo')) {
+      if (await p.isVisible('#warnOk')) {
         if (!warned) { warned = true; warnText = await p.textContent('#warnText'); await p.screenshot({ path: dir + '/w-warning.png' }); }
-        await p.click(pick === 'Double' ? '#warnGo' : '#warnBest');
+        await p.click(pick === 'Double' ? '#warnOk' : '#warnOk');
       }
       if (pick === 'Double' && !global.dshot) { await p.waitForTimeout(1200); if (await p.$$eval('#hands .card.side', e => e.length)) { global.dshot = 1; await p.screenshot({ path: dir + '/w-double.png' }); } }
     }

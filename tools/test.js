@@ -27,7 +27,7 @@ fs.writeFileSync(dir + '/page.html', '<!doctype html><html><head><meta charset=u
     if (labels.some(l => l.startsWith('Rebet'))) { await p.click('#actions button:has-text("Rebet")'); continue; }
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { const chips = await p.$$('#actions .chip:not([disabled])'); await chips[Math.floor(Math.random() * Math.min(2, chips.length))].click(); continue; }
     const pick = labels[Math.floor(Math.random() * labels.length)];
-    await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+    await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
   }
   await p.waitForTimeout(1500);
   const check = await p.evaluate(() => {

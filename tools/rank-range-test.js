@@ -19,12 +19,12 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const ends = [at(0), at(2 / 3), at(1)]; let sum = 0, n = 200000; for (let i = 0; i < n; i++) sum += at(Math.random()); return { ends, mean: Math.round(sum / n) }; });
   check('diceEnds', dice.ends.join() === '500,1000,2000', dice.ends);
   check('diceAveragesOld', Math.abs(dice.mean - 1000) <= 10, dice.mean);
-  // sunglasses ($191) at the start of Guppy: worth its price plus the 3% minimum, $221 (2026-12-10), so $111 to $442: 11% to 44% of the $1,000 to Minnow
+  // sunglasses ($191) at the start of Guppy, 19% of the $1,000 gap: worth $43.57 (2026-12-10: 1% to 10%), so $21.79 to $87.14: 2% to 8% of the way to Minnow
   await reset(0, 0);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
   const offer = await p.innerText('#fenceText');
-  check('offerShowsRange', /gets you 11% to 44% closer to Minnow/.test(offer) && /You find out how much when you buy\./.test(offer), offer);
-  for (const [luck, pct] of [[0, 11], [1, 44]]){
+  check('offerShowsRange', /gets you 2% to 8% closer to Minnow/.test(offer) && /You find out how much when you buy\./.test(offer), offer);
+  for (const [luck, pct] of [[0, 2], [1, 8]]){
     await reset(0, luck);
     await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
@@ -33,21 +33,21 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const counting = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.querySelector('#reveal .rv-n').textContent);
     await p.waitForTimeout(2000);
     const r = await p.evaluate(() => ({ p: __bj.prestige(), msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '', x: __bj.stashList()[0] }));
-    check('reveal_' + luck, r.p === (luck ? 442 : 111), r);
+    check('reveal_' + luck, r.p === (luck ? 87 : 21), r);
     const say = await p.evaluate(() => [...document.querySelectorAll('#msg, .msg, #status, #message')].map(e => e.innerText).join(' | ') || document.body.innerText.match(/You bought[^\n]*/)?.[0]);
     const card = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.getElementById('reveal').innerText.replace(/\n+/g, ' / '));
     check('waitsForCard_' + luck, early, early);
     check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pct, counting);   // still on its way up a moment after buying
-    check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 11% to 44%', card);
-    check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 11% to 44%\\.').test(say || ''), say);
+    check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 2% to 8%', card);
+    check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 2% to 8%\\.').test(say || ''), say);
     // selling takes back exactly what it gave
     await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
     check('sellTakesBack_' + luck, (await p.evaluate(() => __bj.prestige())) === 0, await p.evaluate(() => __bj.prestige()));   // back where it started (chips you hold don't count)
   }
-  // the 3% minimum: a $25 offer at Guppy is worth $25 plus $30 (3%), $55; its range is 3% to 11%, never under 3%
+  // a $25 offer at Guppy (2.5% of the gap) is worth $34.45, so $17.23 to $68.90: inside 1% to 10%
   await reset(0, 0);
-  check('floorHolds', (await p.evaluate(() => JSON.stringify(__bj.rankRange(25)))) === JSON.stringify({ base: 55, lo: 30, hi: 110 }), await p.evaluate(() => __bj.rankRange(25)));
+  check('floorHolds', (await p.evaluate(() => JSON.stringify(__bj.rankRange(25)))) === JSON.stringify({ base: 34.45, lo: 17.23, hi: 68.9 }), await p.evaluate(() => __bj.rankRange(25)));
   // eye candy rolls too, and keeps its roll
   await reset(25000, 1);
   const before = await p.evaluate(() => __bj.prestige());
@@ -55,26 +55,35 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const ctext = await p.innerText('#fenceText');
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
-  check('candyRolls', /% to \d+% closer|could make you one/.test(ctext) && got[0] - before === got[1] && got[1] > 0, [ctext, before, got]);
-  // every offer on sale, at the bottom of its rank, shows a range that starts at 3% or more
+  check('candyRolls', /% to \d+% closer|could make you one/.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
+  // every offer on sale, at the bottom of its rank, shows a range inside 1% to 10% (Mike, 2026-12-10: "I don't want purchases to raise
+  // ranking more than 9 or ten percent max. It could be as low as one percent")
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
   for (const id of ids){
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to (\d+)%)? closer/), top = t && (/Makes you a|Impresses the casino\.(\n|$)/.test(t) || (/treasures sold only to Super Whales/.test(t) && !/Impresses/.test(t)));   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
-    if (!(m ? +m[1] >= 3 : top)) bad.push(id);
+    if (!(m ? +m[1] >= 1 && +(m[2] || m[1]) <= 10 : top)) bad.push(id);
   }
-  check('everyOfferRangeFrom3', bad.length === 0, bad);
+  check('everyOfferIn1To10', bad.length === 0, bad);
   // the boost follows the price (Mike, 2026-12-10: "Cheaper offers should have less boost"): at every rank, of all the offers
-  // that can be on sale there, a dearer one is worth more and its range never starts or ends lower than a cheaper one's
-  const order = await p.evaluate(() => { const L = __bj.LEVELS, bad = [];
+  // that can be on sale there, a dearer one never counts for less; among that rank's own offers, it counts for more. Offers
+  // from lower ranks that cost under 0.1% of the gap all sit at the bottom, 1% to 4%
+  const order = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;   // the rank comes from each loop's own prestige
     for (let r = 0; r < L.length - 1; r++){
-      const list = __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people' && o.rank <= r).map(o => ({ id: o.id, price: o.price, rr: __bj.rankRange(o.price, L[r].at) })).sort((a, b) => a.price - b.price);
+      const list = __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people' && o.rank <= r).map(o => ({ id: o.id, rank: o.rank, price: o.price, rr: __bj.rankRange(o.price, L[r].at) })).sort((a, b) => a.price - b.price);
       for (let i = 1; i < list.length; i++){ const a = list[i - 1], b = list[i];
-        if (b.price > a.price && !(b.rr.base > a.rr.base && b.rr.lo >= a.rr.lo && b.rr.hi > a.rr.hi)) bad.push(L[r].name + ': ' + a.id + ' $' + a.price + ' vs ' + b.id + ' $' + b.price); } }
+        const own = a.rank === r && b.rank === r;
+        if (b.price > a.price && !(b.rr.base >= a.rr.base && b.rr.lo >= a.rr.lo && b.rr.hi >= a.rr.hi && (!own || (b.rr.base > a.rr.base && b.rr.hi > a.rr.hi)))) bad.push(L[r].name + ': ' + a.id + ' $' + a.price + ' vs ' + b.id + ' $' + b.price); } }
     return bad; });
   check('dearerGivesMore', order.length === 0, order);
+  const over = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;
+    for (let r = 0; r < L.length - 1; r++){ const gap = L[r + 1].at - L[r].at;
+      for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit')){ const v = o.kind === 'people' ? ({ candy: 5000, crew: 25000 })[o.id] : o.price, rr = __bj.rankRange(v, L[r].at);
+        if (rr.hi > gap * 0.1 + 1 || rr.lo < gap * 0.01 - 1) bad.push(L[r].name + ' ' + o.id + ' ' + rr.lo + '-' + rr.hi); } }
+    return bad; });
+  check('neverOver10OrUnder1', over.length === 0, over);
   out.errors = errors; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rr-page.html');
   process.exit(fails.length || errors.length ? 1 : 0);
 })();

@@ -21,7 +21,7 @@ const dir = __dirname;
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
       const net0 = null;
-      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
       // catch the moment the dealer pays
       for (let k = 0; k < 40; k++) {
         const flying = await p.$$eval('#fx .fly-chip', e => e.length);

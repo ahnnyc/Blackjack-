@@ -48,10 +48,10 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   const wt = await p.isVisible('#warnSheet') ? (await p.innerText('#warnSheet')).replace(/\n+/g, ' / ') : '';
-  check('hitStillWarns', /Are you sure\?/.test(wt) && /Don’t warn me before hitting again/.test(wt) && /You can turn it back on in Settings, under Help\./.test(wt), wt);
+  check('hitStillWarns', /A word of advice/.test(wt) && /Don’t warn me before hitting again/.test(wt) && /You can turn it back on in Settings, under Help\./.test(wt), wt);
   if (shots) await p.locator('#warnSheet .panel').screenshot({ path: shots + '/warn-dont-ask.png' });
-  // tick "Don't ask me again" and go ahead: only Hit turns off
-  await p.click('#warnStop'); await p.click('#warnGo'); await finish();
+  // tick "Don't ask me again", close, and hit again: only Hit turns off (the move was cancelled, 2026-12-10)
+  await p.click('#warnStop'); await p.click('#warnOk'); await p.click('#actions button:text-is("Hit")'); await finish();
   const r1 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
   check('dontAskTurnsOffOnlyHit', r1.join() === [false, false, true, true, true, true, true, true].join(), r1);
   await deal([7, 9, 7, 6]);
@@ -62,7 +62,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await deal([9, 9, 5, 6]);
   await p.click('#actions button:text-is("Double")').catch(() => {}); await p.waitForTimeout(300);
   const dw = await p.isVisible('#warnSheet');
-  if (dw) await p.click('#warnBest');
+  if (dw){ await p.click('#warnOk'); await p.click('#actions button:text-is("Stand")'); }   // close, then a move that isn't warned
   await finish();
   const r2 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
   check('doubleWarnsBoxUnticked', dw && r2[2] === true, [dw, r2]);

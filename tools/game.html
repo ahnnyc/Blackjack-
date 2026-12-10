@@ -810,9 +810,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="warnSheet" hidden>
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="warnH" aria-describedby="warnText">
-    <div class="phead"><h2 id="warnH">Are you sure?</h2></div>
+    <div class="phead"><h2 id="warnH">A word of advice</h2></div>
     <p id="warnText"></p>
-    <div class="row"><button class="btn" type="button" id="warnGo">Do it anyway</button><button class="btn primary" type="button" id="warnBest"></button></div>
+    <div class="row"><button class="btn primary" type="button" id="warnOk">Close</button></div>
     <label class="warnstop"><input type="checkbox" id="warnStop"> <span id="warnStopL">Don’t ask me again</span></label>
     <p class="note">Ticked, only this kind of warning stops. You can turn it back on in Settings, under Help.</p>
   </div>
@@ -1573,32 +1573,37 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
   // debt"); debt beyond your chips costs half its size. (It used to cancel what your things were worth first.)
   return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? personPres('candy') : 0) + (p.crew ? personPres('crew') : 0) + extraPeople));   // whole dollars
 }
-// Every offer moves you at least 3% toward your next rank (Mike, 2026-12-04: "seems like we shouldn't have anyting lower than
-// 3%", then "1, for every offer"): prices stay, and a cheap offer counts for more than it costs. rankValue is what it counts
-// for, worked out at the rank you buy it at; the extra is x.bonus on a thing you keep (gone if it goes), S.rankBonus (not the retired S.buyBonus, which old saves still hold) for
-// treats, tips and deals, and S.peoplePres for eye candy or an entourage. At the top rank there's no next rank, so price only.
-// The boost follows the price (Mike, 2026-12-10: "Make the price of the offers follow the percentage range of the rank
-// boost. Cheaper offers should have less boost"): an offer counts its price PLUS the 3% minimum, so a dearer offer always
-// moves you further than a cheaper one at the same rank. (It used to be the larger of the two, so every offer under 3% of
-// the gap gave the same 3% to 6% whatever it cost: at Shark a $2,000 cabana and a $6,250 cabin read the same.)
-const RANK_FLOOR = 0.03;
+// rankValue is what an offer counts for toward your rank, worked out at the rank you buy it at; the difference from its price
+// is x.bonus on a thing you keep (often below zero now: gone if it goes), S.rankBonus (not the retired S.buyBonus, which old
+// saves still hold) for treats, tips and deals, and S.peoplePres for eye candy or an entourage.
+// Purchases move you between 1% and 10% of the way to the next rank, and a dearer one further (Mike, 2026-12-10: "Make
+// the price of the offers follow the percentage range of the rank boost. Cheaper offers should have less boost", then "I
+// don't want purchases to raise ranking more than 9 or ten percent max. It could be as low as one percent", and "cap
+// people too"). Where an offer sits is set by its price against the gap to the next rank, on a log scale: 0.1% of the gap
+// or less is the bottom, 80% or more the top. Its range runs from 1%-4% at the bottom to 2.5%-10% at the top, rolled as
+// before (half to double the middle, averaging the middle). This replaces the 3% minimum of 2026-12-04 and the old rule
+// that a thing counted at least its price: a $3,700,000 penthouse at Whale now counts at most 10% toward Super Whale.
+// At Super Whale there's no next rank, so price only, as before.
+const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
+const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
-  const r = levelOf(p), nx = LEVELS[r + 1];
-  return nx ? price + Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at)) : price;
+  const r = levelOf(p), nx = LEVELS[r + 1]; if (!nx) return price;
+  const gap = nx.at - LEVELS[r].at;
+  return cents(gap * (RANK_MID[0] + (RANK_MID[1] - RANK_MID[0]) * rankPlace(price, gap)));   // to the cent, so a $38 offer still beats a $35 one
 }
 // What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05: "creating a range of effect to rank.
 // So when the player buys it, you then reveal how much it affects the rank"). The range runs from half to double what it
-// used to give (rankValue), never under the 3% minimum, and the roll averages what it used to give: two times in three it
+// used to give (rankValue), and the roll averages that: two times in three it
 // lands in the lower half (half to the full amount), one time in three in the upper (the full amount to double). Prices stay.
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
 const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() };
 function rankRange(price, p = prestige()){
-  const r = levelOf(p), nx = LEVELS[r + 1], base = rankValue(price, p), floor = nx ? Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at)) : 0;
-  return { base, lo: Math.max(floor, Math.round(base * RANGE_LO)), hi: Math.max(floor, Math.round(base * RANGE_HI)) };
+  const base = rankValue(price, p);
+  return { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
 }
 function rollRank(rr){
   const u = Math.min(1, Math.max(0, RANK_LUCK.roll())), f = u < 2 / 3 ? RANGE_LO + (1 - RANGE_LO) * u * 1.5 : 1 + (RANGE_HI - 1) * (u - 2 / 3) * 3;
-  return Math.min(rr.hi, Math.max(rr.lo, Math.round(rr.base * f)));
+  return Math.min(rr.hi, Math.max(rr.lo, cents(rr.base * f)));
 }
 // eye candy and an entourage count for what their roll gave when hired (old saves: their listed prestige)
 const personPres = k => { const v = (S.peoplePres || {})[k]; return v != null ? v : PEOPLE[k].prestige; };
@@ -1824,7 +1829,6 @@ function countAdvise(h){
   return basic;
 }
 const bestMove = h => countOn() ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
-let pendingWarn = null;
 // The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
 // "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
 function handWords(h){
@@ -1846,17 +1850,23 @@ function fixRules(saved){
   r.warn = true;
   return r;
 }
-let warnKind = '';
-function warnAbout(text, bestLabel, goAnyway, goBest, kind){
+// The warning gives advice and nothing to choose (Mike, 2026-12-10: "instead of offering buttons in the message, tell the
+// player what you think and let them close the message and continue playing the game", then "yes cancel the move"): the move
+// you tapped is not played; you close the message and choose. Tapping the same move again, straight after, plays it without
+// a second message (warnSkip), so a player who wants it isn't stuck.
+let warnKind = '', warnSkip = null;
+function warnAbout(text, kind, again, button, verb){
   warnKind = kind || ''; $('warnStop').checked = false;
   const rl = RULES.find(x => x.k === WARN_KEY[kind]);
   $('warnStopL').textContent = rl ? 'Don’t w' + rl.label.slice(1) + ' again' : 'Don’t ask me again';   // "Don't warn me before hitting again"
-  $('warnText').textContent = text;
-  $('warnBest').textContent = bestLabel;
-  pendingWarn = { goAnyway, goBest };
+  $('warnText').textContent = text + ' Nothing was played yet: close this and choose. To ' + verb + ' anyway, tap ' + button + ' again.';
+  warnSkip = { kind, again };
   hideSheets(); $('warnSheet').hidden = false; armSheet($('warnSheet'));
-  $('warnBest').focus();
+  $('warnOk').focus();
 }
+// the same move, on the same hand, right after its warning: played without asking again
+const warnAgain = (kind, at) => { const w = warnSkip; warnSkip = null; return !!w && w.kind === kind && w.again === at; };
+const warnAt = () => R ? R.phase + ':' + R.active + ':' + R.hands.map(h => h.cards.length).join(',') : '';
 
 /* ---------- the round ---------- */
 function run(fn){
@@ -1979,11 +1989,11 @@ function afterSplitCard(h){
 }
 
 function action(kind, sure){
+  if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (!sure && !busy && warnOn(kind) && R && R.phase === 'player'){
     const best = bestMove(cur()), byCount = best !== advise(cur());
     if (best && best !== kind){
-      warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
-        () => action(kind, true), () => action(best, true), kind);
+      warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', kind, warnAt(), WORD[kind], kind);
       return;
     }
   }
@@ -2049,17 +2059,16 @@ function noteMove(best, kind, h){
 // The game-over review: how often you made the right move, your most common mistake, and whether your bets were too big.
 function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
+  if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (insure && !sure && !busy && warnOn('no') && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
-    warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', bjHand ? 'Even money instead' : 'Insure instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true), 'no');
+    warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', 'no', warnAt(), bjHand ? 'No thanks' : 'No insurance', bjHand ? 'turn it down' : 'skip it');
     return;
   }
   if (!insure && !sure && !busy && (kind === 'take' || kind === 'em') && warnOn(kind) && R && R.phase === 'insurance'){
     warnAbout(kind === 'em'
       ? 'Basic strategy says turn down even money. Over time, keeping your blackjack bet pays more.'
       : 'Basic strategy says never take insurance. It loses money over time unless you are counting cards and the count is high.',
-      kind === 'em' ? 'No thanks instead' : 'No insurance instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice('no', true), kind);
+      kind, warnAt(), kind === 'em' ? 'Even money' : 'Insure', kind === 'em' ? 'take it' : 'insure');
     return;
   }
   if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
@@ -4760,7 +4769,7 @@ function hostOffer(k){
   const x = PEOPLE[k];
   const hire = who => { const p0 = prestige(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
-  const range = () => { const p = prestige(), base = Math.max(x.prestige, rankValue(0, p)), rr = rankRange(0, p); return { base, lo: Math.max(rr.lo, Math.round(base * RANGE_LO)), hi: Math.max(rr.hi, Math.round(base * RANGE_HI)) }; };
+  const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
   const lines = [money(x.fee) + ' a day, charged at the end of each day. Each day you pay it also moves you toward your next rank.'].concat(prestigeLines(range(), true));
   if (k === 'candy') fenceSheet('Eye candy', picOf('candy', x.art),
     'Your casino host can arrange a companion at your side at the table.<br>' + cashLine() + bullets(lines),
@@ -5661,8 +5670,7 @@ function warnStopped(){   // the "Don't ask me again" box turns off only this ki
   if ($('warnStop').checked && WARN_KEY[warnKind]){ rules()[WARN_KEY[warnKind]] = false; touch(); saveLocal(); saveCloudState(); }
   $('warnStop').checked = false;
 }
-$('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goAnyway(); });
-$('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goBest(); });
+$('warnOk').addEventListener('click', () => { warnStopped(); hideSheets(); });   // close and choose: the move you tapped was not played
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);
 // One-handed play (Mike, 2026-12-09: "Build tap and swipe only"): during your move, a tap on the felt hits and a sideways
