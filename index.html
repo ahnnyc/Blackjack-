@@ -1468,7 +1468,7 @@ const Sound = (() => {
   // (four cards dealt); 1.4 puts it about 6 dB above, with its peaks still about 4 dB under full scale.
   const VOICE_LEVEL = 1.4, VOICE_DIR = 'voice/', vMem = new Map();   // the last few clips, decoded
   let vSrc = null, vTok = 0;
-  const vLog = (id, ev) => { if (window.__voiceLog) window.__voiceLog.push({ id, ev, at: performance.now() }); };
+  const vLog = (id, ev, note) => { if (window.__voiceLog){ window.__voiceLog.push({ id, ev, note, at: performance.now() }); if (window.__voiceShow) window.__voiceShow(); } };
   function voiceCancel(){ vTok++; }   // a clip still loading never starts
   function voiceStop(){
     vTok++; if (!vSrc) return;
@@ -1479,26 +1479,28 @@ const Sound = (() => {
     voiceStop(); const tok = vTok;
     try {
       if (location.protocol === 'file:') return;   // a page opened from a file can't fetch clips (the test pages)
-      const c = ac(); if (!c || c.state !== 'running') return;
+      const c = ac(); if (!c || c.state !== 'running'){ vLog(id, 'no sound yet', c ? c.state : 'none'); return; }
       let buf = vMem.get(id);
       if (!buf){
         vLog(id, 'ask');
-        const res = await fetch(VOICE_DIR + id + '.mp3'); if (!res.ok || tok !== vTok) return;
-        const data = await res.arrayBuffer(); if (tok !== vTok) return;
+        const res = await fetch(VOICE_DIR + id + '.mp3');
+        if (!res.ok){ vLog(id, 'download failed', res.status); return; }
+        const data = await res.arrayBuffer(); if (tok !== vTok){ vLog(id, 'dropped while downloading'); return; }
         buf = await new Promise((ok, no) => { const p = c.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
+        vLog(id, 'unpacked');
       }
       vMem.delete(id); vMem.set(id, buf); if (vMem.size > 12) vMem.delete(vMem.keys().next().value);
-      if (tok !== vTok || !rules().sound) return;
+      if (tok !== vTok || !rules().sound){ vLog(id, 'dropped before playing'); return; }
       const src = c.createBufferSource(); src.buffer = buf; src._id = id;
       const g = c.createGain(); g.gain.value = VOICE_LEVEL;
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
       src.connect(g); g.connect(lim); lim.connect(out);
       src.onended = () => { if (vSrc === src){ vSrc = null; vLog(id, 'end'); } };
-      src.start(); vSrc = src; vLog(id, 'play');
-    } catch (e) {}
+      src.start(); vSrc = src; vLog(id, 'play', 'sound ' + c.state);
+    } catch (e) { vLog(id, 'error', (e && (e.name || e.message)) || String(e)); }
   }
   return {
-    count, make, sound, buffers, SLEVEL, voice, voiceStop, voiceCancel, get voicing(){ return vSrc ? vSrc._id : ''; },
+    count, make, sound, buffers, SLEVEL, voice, voiceStop, voiceCancel, get voicing(){ return vSrc ? vSrc._id : ''; }, get state(){ return ctx ? ctx.state : 'not started'; },
     play(name, delayMs = 0, n = 1, gapMs = 0){
       count[name] = (count[name] || 0) + 1;
       if (!rules().sound) return;
@@ -2945,7 +2947,8 @@ function dealerShow(text, always = false, shuf = false){
   $('dealerSayT').textContent = text; box.classList.toggle('shuf', shuf);   // the shuffle call gets its own color
   box.classList.remove('out'); box.hidden = false; placeDealerSay();
   document.body.classList.add('saying');
-  const vid = VOICE_OF.get(text); if (vid && voiceOn()) Sound.voice(vid); else Sound.voiceStop();   // its clip, in place of any other
+  const vid = VOICE_OF.get(text); if (vid && voiceOn()) Sound.voice(vid);
+  else { Sound.voiceStop(); if (window.__voiceLog) window.__voiceLog.push({ id: vid || '', ev: vid ? 'not spoken: a switch is off' : 'not spoken: no recording', at: performance.now() }); }   // its clip, in place of any other
   dealerWait(2600 + text.length * 45, sheetOpen());   // longer lines stay up longer; behind a pop-up its time starts once it closes
 }
 function placeDealerSay(){ const box = $('dealerSay'), pr = $('print'); if (box && !box.hidden) box.style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px'; }
