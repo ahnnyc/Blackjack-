@@ -48,17 +48,18 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   const wt = await p.isVisible('#warnSheet') ? (await p.innerText('#warnSheet')).replace(/\n+/g, ' / ') : '';
-  check('hitStillWarns', /A word of advice/.test(wt) && /Don’t warn me before hitting again/.test(wt) && /You can turn it back on in Settings, under Help\./.test(wt), wt);
+  check('hitStillWarns', wt === 'You have a pair of 8s against the dealer’s 10. Best move: split. / Close / Don’t show these messages again', wt);
   if (shots) await p.locator('#warnSheet .panel').screenshot({ path: shots + '/warn-dont-ask.png' });
-  // tick "Don't ask me again", close, and hit again: only Hit turns off (the move was cancelled, 2026-12-10)
+  // tick "Don't show these messages again", close, and hit again: every kind turns off (Mike, 2026-12-10)
   await p.click('#warnStop'); await p.click('#warnOk'); await p.click('#actions button:text-is("Hit")'); await finish();
   const r1 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
-  check('dontAskTurnsOffOnlyHit', r1.join() === [false, false, true, true, true, true, true, true].join(), r1);
+  check('dontShowTurnsAllOff', r1.every(v => v === false), r1);
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   check('hitNowQuiet', !(await p.isVisible('#warnSheet')), '');
   await finish();
-  // a hard 16 against a 10, doubling: still warns, and an unticked box changes nothing
+  // switched back on in Settings: a hard 16 against a 10, doubling, warns again, and an unticked box changes nothing
+  await p.evaluate(keys => { for (const k of keys) __bj.S.settings.rules[k] = true; }, KEYS);
   await deal([9, 9, 5, 6]);
   await p.click('#actions button:text-is("Double")').catch(() => {}); await p.waitForTimeout(300);
   const dw = await p.isVisible('#warnSheet');
@@ -69,7 +70,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   // Back to standard rules leaves the warning switches as they were
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.round = null; }); await p.evaluate(() => document.getElementById('openRules').click()); await p.waitForTimeout(200); await p.click('#resetRules'); await p.waitForTimeout(200);
   const r3 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
-  check('resetKeepsSwitches', r3.join() === r1.join(), r3);
+  check('resetKeepsSwitches', r3.join() === r2.join(), r3);
   // a game saved with the old single switch off loads with every kind off; one saved with it on, every kind on
   const saved = await p.evaluate(() => { const s = JSON.parse(JSON.stringify(__bj.S)); for (const k of Object.keys(s.settings.rules)) if (/^warn./.test(k)) delete s.settings.rules[k]; s.updatedAt = Date.now() + 1e6; return s; });
   for (const [name, warn] of [['oldOff', false], ['oldOn', true]]){
