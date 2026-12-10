@@ -85,8 +85,9 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   check('brokeShowsProgress', /Leave town and you lose: \/ • Your rank: Minnow, on your way to Swordfish, which opens the 2-deck table\. \/ • The 4-deck table you’ve opened\.$/.test(broke2 || ''), broke2);
   if (shots && broke2) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-7-broke.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 500; __bj.S.bankroll = 1000; });
-  // buying things raises your rank: a $600 suit takes a Guppy halfway there to Minnow, and its offer says it opens the 4-deck table
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
+  // buying things raises your rank: a purchase moves you 1% to 10% of the way (Mike, 2026-12-10), so a Guppy just short of
+  // Minnow is made one by it, and its offer says it opens the 4-deck table
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 995; __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
   const suit = await sheet();
   check('offerSaysTable', /(Makes|Could make) you a Minnow, which opens the 4-deck table\./.test(suit || ''), suit);
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
