@@ -826,9 +826,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="warnSheet" hidden>
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="warnH" aria-describedby="warnText">
-    <div class="phead"><h2 id="warnH">Are you sure?</h2></div>
+    <div class="phead"><h2 id="warnH">A word of advice</h2></div>
     <p id="warnText"></p>
-    <div class="row"><button class="btn" type="button" id="warnGo">Do it anyway</button><button class="btn primary" type="button" id="warnBest"></button></div>
+    <div class="row"><button class="btn primary" type="button" id="warnOk">Close</button></div>
     <label class="warnstop"><input type="checkbox" id="warnStop"> <span id="warnStopL">Don’t ask me again</span></label>
     <p class="note">Ticked, only this kind of warning stops. You can turn it back on in Settings, under Help.</p>
   </div>
@@ -1580,37 +1580,52 @@ const people = () => S.people || (S.people = {});
 // dropped straight to Guppy holding the $1,000,000): borrowing and holding the money leaves your rank alone; only what
 // you owe beyond your chips counts against it. extraChips previews a purchase or sale (chips out, things in).
 const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
-function prestige(extraThings = 0, extraPeople = 0, extraChips = 0){
+// What you spend on a purchase while you owe money would add to the debt that counts against you, so it is kept apart in
+// S.debtSpend and left out: in debt, a purchase still moves you its full 1% to 10% (Mike, 2026-12-03 and 2026-12-10). It
+// shrinks as the debt does, so it never counts for more than the debt it offsets.
+function debtAfterBuy(before){ const g = cents(debtLeft() - before); if (g > 0) S.debtSpend = cents((S.debtSpend || 0) + g); }
+function prestige(extraThings = 0, extraPeople = 0, extraChips = 0, extraSpend = 0){
   // what you own counts at what you paid, and so does every treat and deal you paid for (Mike, 2026-12-03: "Every offer should contribute to the rank")
   const things = (S.stash || []).reduce((a, x) => a + (x.paid || 0) + (x.bonus || 0), 0) + (S.usedPaid || 0) + (S.rankBonus || 0) + extraThings;
-  const owed = debtLeft(extraChips);
+  const left = debtLeft(extraChips);
+  if (!extraChips && (S.debtSpend || 0) > left) S.debtSpend = left;
+  const owed = Math.max(0, left - (S.debtSpend || 0) - extraSpend);
   const p = people();
   // what you buy always counts in full, even in debt (Mike, 2026-12-03: "make the purchases raise your rank even if you have
   // debt"); debt beyond your chips costs half its size. (It used to cancel what your things were worth first.)
   return Math.max(0, Math.floor((S.playPres || 0) + things - DEBT_WEIGHT * owed + (p.candy ? personPres('candy') : 0) + (p.crew ? personPres('crew') : 0) + extraPeople));   // whole dollars
 }
-// Every offer moves you at least 3% toward your next rank (Mike, 2026-12-04: "seems like we shouldn't have anyting lower than
-// 3%", then "1, for every offer"): prices stay, and a cheap offer counts for more than it costs. rankValue is what it counts
-// for, worked out at the rank you buy it at; the extra is x.bonus on a thing you keep (gone if it goes), S.rankBonus (not the retired S.buyBonus, which old saves still hold) for
-// treats, tips and deals, and S.peoplePres for eye candy or an entourage. At the top rank there's no next rank, so price only.
-const RANK_FLOOR = 0.03;
+// rankValue is what an offer counts for toward your rank, worked out at the rank you buy it at; the difference from its price
+// is x.bonus on a thing you keep (often below zero now: gone if it goes), S.rankBonus (not the retired S.buyBonus, which old
+// saves still hold) for treats, tips and deals, and S.peoplePres for eye candy or an entourage.
+// Purchases move you between 1% and 10% of the way to the next rank, and a dearer one further (Mike, 2026-12-10: "Make
+// the price of the offers follow the percentage range of the rank boost. Cheaper offers should have less boost", then "I
+// don't want purchases to raise ranking more than 9 or ten percent max. It could be as low as one percent", and "cap
+// people too"). Where an offer sits is set by its price against the gap to the next rank, on a log scale: 0.1% of the gap
+// or less is the bottom, 80% or more the top. Its range runs from 1%-4% at the bottom to 2.5%-10% at the top, rolled as
+// before (half to double the middle, averaging the middle). This replaces the 3% minimum of 2026-12-04 and the old rule
+// that a thing counted at least its price: a $3,700,000 penthouse at Whale now counts at most 10% toward Super Whale.
+// At Super Whale there's no next rank, so price only, as before.
+const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
+const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
-  const r = levelOf(p), nx = LEVELS[r + 1];
-  return nx ? Math.max(price, Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at))) : price;
+  const r = levelOf(p), nx = LEVELS[r + 1]; if (!nx) return price;
+  const gap = nx.at - LEVELS[r].at;
+  return cents(gap * (RANK_MID[0] + (RANK_MID[1] - RANK_MID[0]) * rankPlace(price, gap)));   // to the cent, so a $38 offer still beats a $35 one
 }
 // What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05: "creating a range of effect to rank.
 // So when the player buys it, you then reveal how much it affects the rank"). The range runs from half to double what it
-// used to give (rankValue), never under the 3% minimum, and the roll averages what it used to give: two times in three it
+// used to give (rankValue), and the roll averages that: two times in three it
 // lands in the lower half (half to the full amount), one time in three in the upper (the full amount to double). Prices stay.
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
 const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() };
 function rankRange(price, p = prestige()){
-  const r = levelOf(p), nx = LEVELS[r + 1], base = rankValue(price, p), floor = nx ? Math.ceil(RANK_FLOOR * (nx.at - LEVELS[r].at)) : 0;
-  return { base, lo: Math.max(floor, Math.round(base * RANGE_LO)), hi: Math.max(floor, Math.round(base * RANGE_HI)) };
+  const base = rankValue(price, p);
+  return { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
 }
 function rollRank(rr){
   const u = Math.min(1, Math.max(0, RANK_LUCK.roll())), f = u < 2 / 3 ? RANGE_LO + (1 - RANGE_LO) * u * 1.5 : 1 + (RANGE_HI - 1) * (u - 2 / 3) * 3;
-  return Math.min(rr.hi, Math.max(rr.lo, Math.round(rr.base * f)));
+  return Math.min(rr.hi, Math.max(rr.lo, cents(rr.base * f)));
 }
 // eye candy and an entourage count for what their roll gave when hired (old saves: their listed prestige)
 const personPres = k => { const v = (S.peoplePres || {})[k]; return v != null ? v : PEOPLE[k].prestige; };
@@ -1691,7 +1706,7 @@ function hideReveal(){
 }
 // an offer's range in the words the player saw on it: "3% to 12%"
 function rangeWords(rr, person, p = prestige(), spend = 0){
-  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend), now = rankPct(p);
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p);
   const a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
   return a === b ? a + '%' : a + '% to ' + b + '%';
 }
@@ -1703,7 +1718,7 @@ const RANK_GETS = ['', '$100 in free chips and $10,000 of casino credit', '$500 
   '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
   'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped'];
 function debtCost(){
-  return Math.floor(DEBT_WEIGHT * debtLeft());
+  return Math.floor(DEBT_WEIGHT * Math.max(0, debtLeft() - (S.debtSpend || 0)));
 }
 // what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -1836,7 +1851,6 @@ function countAdvise(h){
   return basic;
 }
 const bestMove = h => countOn() ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
-let pendingWarn = null;
 // The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
 // "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
 function handWords(h){
@@ -1858,17 +1872,23 @@ function fixRules(saved){
   r.warn = true;
   return r;
 }
-let warnKind = '';
-function warnAbout(text, bestLabel, goAnyway, goBest, kind){
+// The warning gives advice and nothing to choose (Mike, 2026-12-10: "instead of offering buttons in the message, tell the
+// player what you think and let them close the message and continue playing the game", then "yes cancel the move"): the move
+// you tapped is not played; you close the message and choose. Tapping the same move again, straight after, plays it without
+// a second message (warnSkip), so a player who wants it isn't stuck.
+let warnKind = '', warnSkip = null;
+function warnAbout(text, kind, again, button, verb){
   warnKind = kind || ''; $('warnStop').checked = false;
   const rl = RULES.find(x => x.k === WARN_KEY[kind]);
   $('warnStopL').textContent = rl ? 'Don’t w' + rl.label.slice(1) + ' again' : 'Don’t ask me again';   // "Don't warn me before hitting again"
-  $('warnText').textContent = text;
-  $('warnBest').textContent = bestLabel;
-  pendingWarn = { goAnyway, goBest };
+  $('warnText').textContent = text + ' Nothing was played yet: close this and choose. To ' + verb + ' anyway, tap ' + button + ' again.';
+  warnSkip = { kind, again };
   hideSheets(); $('warnSheet').hidden = false; armSheet($('warnSheet'));
-  $('warnBest').focus();
+  $('warnOk').focus();
 }
+// the same move, on the same hand, right after its warning: played without asking again
+const warnAgain = (kind, at) => { const w = warnSkip; warnSkip = null; return !!w && w.kind === kind && w.again === at; };
+const warnAt = () => R ? R.phase + ':' + R.active + ':' + R.hands.map(h => h.cards.length).join(',') : '';
 
 /* ---------- the round ---------- */
 function run(fn){
@@ -1991,11 +2011,11 @@ function afterSplitCard(h){
 }
 
 function action(kind, sure){
+  if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (!sure && !busy && warnOn(kind) && R && R.phase === 'player'){
     const best = bestMove(cur()), byCount = best !== advise(cur());
     if (best && best !== kind){
-      warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', WORD[best] + ' instead',
-        () => action(kind, true), () => action(best, true), kind);
+      warnAbout(handWords(cur()) + (byCount ? ' The count says ' : ' Basic strategy says ') + WORD[best] + ' here, not ' + WORD[kind] + '.', kind, warnAt(), WORD[kind], kind);
       return;
     }
   }
@@ -2061,17 +2081,16 @@ function noteMove(best, kind, h){
 // The game-over review: how often you made the right move, your most common mistake, and whether your bets were too big.
 function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
+  if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (insure && !sure && !busy && warnOn('no') && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
-    warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', bjHand ? 'Even money instead' : 'Insure instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice(bjHand ? 'em' : 'take', true), 'no');
+    warnAbout('The true count is ' + signedNum(countTC()) + '. From +3, ' + (bjHand ? 'even money' : 'insurance') + ' pays over time.', 'no', warnAt(), bjHand ? 'No thanks' : 'No insurance', bjHand ? 'turn it down' : 'skip it');
     return;
   }
   if (!insure && !sure && !busy && (kind === 'take' || kind === 'em') && warnOn(kind) && R && R.phase === 'insurance'){
     warnAbout(kind === 'em'
       ? 'Basic strategy says turn down even money. Over time, keeping your blackjack bet pays more.'
       : 'Basic strategy says never take insurance. It loses money over time unless you are counting cards and the count is high.',
-      kind === 'em' ? 'No thanks instead' : 'No insurance instead',
-      () => insuranceChoice(kind, true), () => insuranceChoice('no', true), kind);
+      kind, warnAt(), kind === 'em' ? 'Even money' : 'Insure', kind === 'em' ? 'take it' : 'insure');
     return;
   }
   if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
@@ -2196,7 +2215,7 @@ const SHOW_IDS = ['comedy', 'magic', 'pianobar', 'kings', 'musical', 'sphereoz',
 const DEALER_LINES = {
   bj: [
     ["Blackjack — noted.", "A natural — three to two as promised.", "Twenty-one on two cards — there it is.", "Blackjack — the deck does that sometimes.", "Ace and a face — paying you now.", "Blackjack — I’ll get the chips.", "Three to two — the math is on your side today.", "Blackjack — the shoe has its moments.", "Blackjack — good way to start the shoe.", "Quiet table, loud hand — a natural.", "Blackjack — that one pays."],
-    ["Blackjack — nicely timed.", "Twenty-one off the top — good for you.", "A natural — three to two coming your way.", "Blackjack — clean as they come.", "Ace and a ten — the deck remembered you.", "Blackjack — chips are on the way.", "Twenty-one — that’s how it’s supposed to look.", "Blackjack — I’d call that a good start.", "Hard to argue with a natural."],
+    ["Blackjack — nicely timed.", "Twenty-one off the top — good for you.", "A natural — three to two coming your way.", "Blackjack — clean as they come.", "Ace and a ten — the deck remembered you.", "Blackjack — chips are on the way.", "Twenty-one — that’s how it’s supposed to look.", "Blackjack — I’d call that a good start.", "Hard to argue with a natural.", "Blackjack — paid three to two.", "Two cards, twenty-one — well timed.", "A natural — the chips are yours."],
     ["Well, look at that — blackjack.", "Twenty-one — paying three to two.", "Ace and a face — classic.", "Blackjack — the shoe’s in a good mood.", "A natural — I almost smiled.", "Blackjack — nicely done.", "Twenty-one on two — tidy work.", "Blackjack — the pit boss noticed that one.", "Blackjack — that’ll do nicely.", "There’s your blackjack — enjoy it."],
     ["Blackjack — nicely done!", "Twenty-one off the top — impressive.", "Blackjack — paying three to two with pleasure.", "You make a natural look easy.", "Blackjack — the deck likes you tonight.", "Winner winner, chicken dinner!", "Blackjack — the pit boss just nodded at you.", "Ace and a face — well played.", "Nicely done — blackjack.", "Twenty-one on two cards — well played."],
     ["Blackjack, and even the pit boss nodded at you!", "Twenty-one first try — you make it look easy.", "Natural blackjack, and the house pays happily.", "Blackjack — I’d comp you a steak for that if I could!", "Ace and a face — served up like room service.", "Blackjack for you — the table felt that one.", "Beautiful three to two, and the cameras saw it.", "Blackjack — a high-limit hand if I ever saw one!", "Blackjack, and the house is starting to worry.", "Ace, ten, done — your host will hear about this.", "Blackjack — that’s how it’s done!", "A beautiful natural — right off the top."],
@@ -2420,12 +2439,12 @@ const DEALER_LINES = {
     ["My hand wins this time, sorry.", "The house takes that one.", "I’ve got the better total, unfortunately.", "That hand goes to the dealer.", "You lose this round, but the night is young.", "My cards came out on top, just barely.", "The house wins one, and I’ll try not to make a habit of it.", "I collected that one, which I didn’t enjoy.", "Sorry, my total was higher.", "That one’s mine, and the next one could be yours.", "The dealer wins this round.", "I beat you on that hand, but your play was sound.", "You lost that hand to a good draw on my side.", "My hand held, and yours just missed.", "My hand this time — sorry.", "The house takes it — it won’t happen often.", "I win that one — I didn’t enjoy it.", "Dealer wins — next hand, I’m rooting for you.", "Mine, by a point — that’s barely a win.", "Lost that one — your play was fine.", "House hand — I’ll make it up to you if I can.", "That one goes to me — don’t read anything into it.", "I take it — the cards lined up for me, just once.", "Dealer’s hand — annoying, I know.", "My win — I’d rather have paid you.", "You played it right — I just drew better.", "The house wins one — keep your spirits up.", "Gone to the dealer — the shoe will turn."],
   ],
   push: [
-    ["Push — nobody wins.", "Tie — the deck shrugs.", "Push — keep your chips.", "Push — everybody stays put.", "Tie — your bet comes back.", "Push — the house gets nothing either.", "Push — the cards can’t decide.", "Even — same chips as before."],
-    ["Push — nobody wins, nobody loses.", "Tie — your money stays with you.", "Push — quiet hand.", "A push — not a loss, anyway.", "Tie — keep your chips.", "Push — even the deck can’t pick a side.", "We tie — call it even.", "Push — back where we started."],
-    ["Push — nobody wins, nobody loses.", "Tie — the most polite outcome in Vegas.", "Push — your money stays put.", "Same total — call it a draw.", "Push — like a slot that just blinks at you.", "Tie game — fair enough.", "Push, same chips — next hand.", "We tied — great minds, I suppose."],
-    ["Push — your bet stays.", "Tie — we’ll call it even.", "Push — nobody’s happy, nobody’s sad.", "Same total — bet stays put.", "Push — let’s play it again.", "Tie hand — steady as you go.", "Push — polite of us both.", "Even — your chips stay home."],
-    ["Push, nobody wins, nobody loses — fair enough.", "A tie — your chips stay right where they belong.", "Push — even the cards respect you.", "Tie game — let’s settle it next hand.", "Push — the house wasn’t brave enough to beat you.", "Dead even, money back — no harm done.", "A push — call it a draw between friends.", "Tie — I’ll take that over losing to you."],
-    ["A push — the deck couldn’t bring itself to beat you.", "Tie — even the cards respect you.", "Push — your money stays where it belongs.", "A draw — I’ll call it a moral victory for you.", "Push — the deck blinked first.", "Tied up — an elegant stalemate.", "Push, nothing lost — all dignity intact.", "A tie with you is flattering, honestly."],
+    ["Push — nobody wins.", "Tie — the deck shrugs.", "Push — keep your chips.", "Push — everybody stays put.", "Tie — your bet comes back.", "Push — the house gets nothing either.", "Push — the cards can’t decide.", "Even — same chips as before.", "Same total — nobody gets anything.", "Push — your chips sit right there.", "Tie — the house keeps nothing.", "Push — play it again."],
+    ["Push — nobody wins, nobody loses.", "Tie — your money stays with you.", "Push — quiet hand.", "A push — not a loss, anyway.", "Tie — keep your chips.", "Push — even the deck can’t pick a side.", "We tie — call it even.", "Push — back where we started.", "Push — no harm done.", "Tie — your bet stays in the circle.", "Even hands — nothing changes.", "Push — on to the next one."],
+    ["Push — nobody wins, nobody loses.", "Tie — the most polite outcome in Vegas.", "Push — your money stays put.", "Same total — call it a draw.", "Push — like a slot that just blinks at you.", "Tie game — fair enough.", "Push, same chips — next hand.", "We tied — great minds, I suppose.", "Push — your bet comes back untouched.", "Even totals — call it a draw.", "Tie — nothing gained, nothing lost.", "Push — the chips stay where they are."],
+    ["Push — your bet stays.", "Tie — we’ll call it even.", "Push — nobody’s happy, nobody’s sad.", "Same total — bet stays put.", "Push — let’s play it again.", "Tie hand — steady as you go.", "Push — polite of us both.", "Even — your chips stay home.", "Push — a draw this time.", "Same number — your bet stays.", "Tie — neither of us budges.", "Push — let the bet ride again."],
+    ["Push, nobody wins, nobody loses — fair enough.", "A tie — your chips stay right where they belong.", "Push — even the cards respect you.", "Tie game — let’s settle it next hand.", "Push — the house wasn’t brave enough to beat you.", "Dead even, money back — no harm done.", "A push — call it a draw between friends.", "Tie — I’ll take that over losing to you.", "Push — your bet waits for the next hand.", "A draw — no chips change hands.", "Even hands — the bet stays yours.", "Push — we’ll settle it next time."],
+    ["A push — the deck couldn’t bring itself to beat you.", "Tie — even the cards respect you.", "Push — your money stays where it belongs.", "A draw — I’ll call it a moral victory for you.", "Push — the deck blinked first.", "Tied up — an elegant stalemate.", "Push, nothing lost — all dignity intact.", "A tie with you is flattering, honestly.", "A push — the house dared not take a chip from you!", "Even — your bet rests untouched!", "A draw — the cards showed you proper respect!", "Push — not a single chip lost!"],
     ["We tied, so your bet stays where it is.", "It’s a push, and nobody loses a chip.", "Same total for both of us, so it’s a draw.", "A tie, so we play again.", "Nobody wins that one, and nobody loses.", "Even hands mean your bet carries over.", "We matched exactly, so the chips stay put.", "A push, which is better than a loss.", "Push — nobody wins, nobody loses.", "A tie — your chips stay right where they are.", "Push — let’s try that again.", "Same total — call it a draw.", "Even — your bet rides on to the next hand.", "A push — no harm done.", "Tied up — back to square one.", "Push — the deck couldn’t make up its mind."],
   ],
   vegas: [
@@ -2564,12 +2583,12 @@ const DEALER_LINES = {
     ["We both have twenty-one, so it’s a push.", "Twenty-one against twenty-one, and your bet stays.", "We tied at twenty-one, so nobody loses.", "Same perfect total on both sides, a draw.", "Two twenty-ones on the table, so your chips are safe.", "A push at twenty-one, which is a good result for a tie.", "Twenty-one each — a push between friends.", "We both hit twenty-one — your chips stay put.", "Matching twenty-ones — nobody loses.", "Dead even at twenty-one — keep your bet.", "Both of us at twenty-one — a draw.", "We tied at the top — on to the next."],
   ],
   dealerBustBig: [
-    ["I showed a ten and busted; even I’m surprised.", "Ace up and I still went over — your hand.", "Big card showing, then a bust; the deck’s funny.", "Dealer busts from a ten — paid.", "That bust was all mine — take the chips."],
-    ["Looked unbeatable — burst like a balloon.", "I had a ten up and still went over — paid.", "Ace showing, then bust; that one surprised me.", "The deck turned on me there — your chips.", "I flinched first — take it."],
-    ["Ten up and I bust; the deck is on your side.", "I looked scary, then I wasn’t — enjoy it.", "Ace showing, then bust; even I didn’t see that.", "Strong card, weak finish — your hand.", "I busted from a ten — let’s never speak of it.", "That should have been mine — your chips."],
-    ["Ten up and I bust, you held your nerve — nice.", "I looked unbeatable, looks lie — good for you.", "Ace showing, bust anyway — the deck likes you.", "Thought I had you — the cards disagreed.", "That bust is a gift — accept it gracefully.", "Strong upcard, sloppy ending — your win."],
-    ["Ten up and I bust; the deck knows who’s in charge.", "I looked strong — you looked stronger.", "Ace up, then bust; luck rides with you.", "You stood your ground — the deck blinked.", "Thought I had you — glad I didn’t, honestly.", "My ten folded — your chips, with pleasure."],
-    ["My ten crumbled before you — of course it did!", "An ace showing and still I bust — you’re destiny!", "The deck tried to scare you and failed, as always!", "I busted — even my cards know their place!", "Such a strong upcard — so weak before you!", "You didn’t even flinch — the deck lost its nerve!"],
+    ["I showed a ten and busted; even I’m surprised.", "Ace up and I still went over — your hand.", "Big card showing, then a bust; the deck’s funny.", "Dealer busts from a ten — paid.", "That bust was all mine — take the chips.", "Strong card showing and I still blew it — your chips.", "I should have won that one and didn’t — paying you.", "Looked like my hand, then it wasn’t — collect.", "Good start for the house, bad finish — you win.", "Even a strong upcard breaks sometimes — here you go.", "That one got away from me — your bet wins.", "I had the better start and threw it away."],
+    ["Looked unbeatable — burst like a balloon.", "I had a ten up and still went over — paid.", "Ace showing, then bust; that one surprised me.", "The deck turned on me there — your chips.", "I flinched first — take it.", "I started strong and still went over — your hand.", "That should have been easy for me — it wasn’t.", "Best card on the table, and I busted with it.", "A scary start that went nowhere — paying you.", "My strong card let me down — you win.", "Nobody expected that bust, least of all me."],
+    ["Ten up and I bust; the deck is on your side.", "I looked scary, then I wasn’t — enjoy it.", "Ace showing, then bust; even I didn’t see that.", "Strong card, weak finish — your hand.", "I busted from a ten — let’s never speak of it.", "That should have been mine — your chips.", "I showed muscle and then folded — your chips.", "A dealer bust from up there is rare — enjoy it.", "Strong showing, no finish — the bet is yours.", "The good card didn’t save me — paid in full.", "You waited me out, and it worked.", "I went from favorite to busted in one card."],
+    ["Ten up and I bust, you held your nerve — nice.", "I looked unbeatable, looks lie — good for you.", "Ace showing, bust anyway — the deck likes you.", "Thought I had you — the cards disagreed.", "That bust is a gift — accept it gracefully.", "Strong upcard, sloppy ending — your win.", "You didn’t blink at my strong card, and it paid off.", "Patience beat the upcard there — well played.", "I had the best start and still broke — your win.", "My big card ran out of help — collect.", "That bust came from a strong spot — lucky you.", "You let me draw and I drew myself out — nicely done."],
+    ["Ten up and I bust; the deck knows who’s in charge.", "I looked strong — you looked stronger.", "Ace up, then bust; luck rides with you.", "You stood your ground — the deck blinked.", "Thought I had you — glad I didn’t, honestly.", "My ten folded — your chips, with pleasure.", "A strong card, a weak hand — and you get paid.", "You stood firm and the dealer folded — well done.", "From the best start to a bust — your chips.", "The upcard promised more than it delivered.", "Your patience just beat a very good card.", "I went over from a winning spot — enjoy the chips."],
+    ["My ten crumbled before you — of course it did!", "An ace showing and still I bust — you’re destiny!", "The deck tried to scare you and failed, as always!", "I busted — even my cards know their place!", "Such a strong upcard — so weak before you!", "You didn’t even flinch — the deck lost its nerve!", "Even my strongest card bows out to you!", "The house had the best start and surrendered it to you!", "A dealer bust from such a height — magnificent!", "My fine upcard simply couldn’t hold its own against you!", "What a turn — my strong hand collapsed before you!", "The deck lost its courage at the last card!"],
     ["I had a strong start and still went over, so you win.", "My hand looked good and then busted, lucky for you.", "I drew past twenty-one from a great position.", "The house had the edge and threw it away.", "I went over from a strong spot, and your bet wins.", "My good start ended in a bust, which pays you.", "I had a strong start and still went over — lucky you.", "That should have been my hand — instead I busted.", "I was in a strong spot and went right past twenty-one.", "Strong card showing, and I still broke — the shoe likes you.", "Over twenty-one from a good start — your bet stands.", "A fine start for me, and I busted anyway."],
   ],
   counting: [
@@ -2767,21 +2786,21 @@ const DEALER_LINES = {
   // "comment whenever the player bets big out of his normal range and loses or wins")
   // a win or loss bigger than usual (twice your usual bet or more) without a raise: splits, mostly (Mike, 2026-11-30)
   bigWin: [
-    ["That’s a fair stack of chips — there you go.", "Quite a payout — counting it out.", "A lot of chips your way that time.", "Bigger pile than usual — here you go.", "Paying a good amount — take your time.", "That one paid more than most."],
-    ["Nice payout — more than usual.", "Good haul on that one.", "That paid well — here you go.", "A healthy stack coming your way.", "Bigger win than usual — enjoy it.", "That’s a solid payout."],
-    ["Big payout — well played.", "That one paid handsomely.", "Good hand to win — lots of chips.", "A strong payout — nicely done.", "That’s a real pile — enjoy it.", "Big hand — big pay."],
-    ["Great payout — you earned that.", "That’s a big win — nicely done.", "Lovely haul — stack it up.", "A big one for you — well played.", "That paid beautifully.", "Big win — the table’s happy for you."],
-    ["Big payout — beautiful.", "That’s a serious haul.", "Big win — well earned.", "That one paid in full.", "Now that’s a payout.", "Stack it high — nicely done."],
-    ["A magnificent payout!", "What a splendid haul!", "The pit is admiring that win!", "A grand win — beautifully played!", "Look at those wonderful chips!", "A win worthy of the top floor!"],
+    ["That’s a fair stack of chips — there you go.", "Quite a payout — counting it out.", "A lot of chips your way that time.", "Bigger pile than usual — here you go.", "Paying a good amount — take your time.", "That one paid more than most.", "Well, that one actually paid — here you go.", "More chips than you’re used to, I’d say.", "A decent win, for once — take it.", "That’s more than a handful of chips — enjoy it.", "Look at that, a real payout.", "Big pile coming over — try not to drop it."],
+    ["Nice payout — more than usual.", "Good haul on that one.", "That paid well — here you go.", "A healthy stack coming your way.", "Bigger win than usual — enjoy it.", "That’s a solid payout.", "A strong payout — well timed.", "That one filled out your stack nicely.", "More than usual on that hand — good for you.", "A big win — nicely handled.", "That paid off in a hurry.", "Plenty of chips your way that time."],
+    ["Big payout — well played.", "That one paid handsomely.", "Good hand to win — lots of chips.", "A strong payout — nicely done.", "That’s a real pile — enjoy it.", "Big hand — big pay.", "That one paid off in a big way.", "A heavy stack your way — well done.", "That win moved your total nicely.", "A strong hand and a strong payout.", "Real money on that one — enjoy it.", "That’s the kind of hand worth waiting for."],
+    ["Great payout — you earned that.", "That’s a big win — nicely done.", "Lovely haul — stack it up.", "A big one for you — well played.", "That paid beautifully.", "Big win — the table’s happy for you.", "A big payout, and you played it right.", "Your stack just grew in a hurry.", "That one paid you handsomely — well done.", "A strong win on a strong bet.", "That’s a payout to remember.", "The cage will notice that one."],
+    ["Big payout — beautiful.", "That’s a serious haul.", "Big win — well earned.", "That one paid in full.", "Now that’s a payout.", "Stack it high — nicely done.", "A handsome win — well played.", "That one paid at full strength.", "A serious stack coming over to you.", "Big bet, big reward — well done.", "That hand paid for the whole evening.", "A fine win — the pit noticed."],
+    ["A magnificent payout!", "What a splendid haul!", "The pit is admiring that win!", "A grand win — beautifully played!", "Look at those wonderful chips!", "A win worthy of the top floor!", "A truly splendid payout!", "The chips can hardly keep up with you!", "A win fit for the finest room in the house!", "Such an elegant payout — beautifully done!", "That hand will be talked about tonight!", "A glorious stack, and so well deserved!"],
     ["That’s a big win, so enjoy it.", "A large payout coming your way.", "You just won a lot of chips.", "Big hand, big payout.", "That win made a real difference to your stack.", "A serious win, and well deserved.", "A big one — stack it up.", "That’s a serious payout.", "Huge win — the cage is busy now.", "Big money your way.", "That one changes the evening.", "A win to talk about."],
   ],
   bigLose: [
-    ["Oh dear, that was a lot of chips.", "Oh dear, a big one got away — that’s all right.", "Bless your heart, that was quite a hand.", "There, there, big hands go both ways.", "Oh my, well, plenty more hands to play.", "Goodness, that one cost a bit — keep your spirits up."],
-    ["Well, that one cost a fair bit.", "Oh well, the big hand went to the house.", "Sorry, that was a lot on the table.", "Never mind, big ones come and go.", "That was an expensive one — keep at it.", "Well, that stung a little."],
-    ["Sorry, that was a costly hand.", "A hard one — lots of chips on that.", "That hurt — let it go.", "A big hand to lose — sorry.", "Bad result on a big hand.", "That one stings — next hand’s fresh."],
-    ["Sorry about that big one.", "Bad luck on a lot of chips.", "That’s a hard one to lose — sorry.", "Unlucky — you’ll get it back.", "A costly hand — it happens.", "That stings — let it go."],
-    ["A hard one — sorry.", "The cards took a large share.", "Costly hand — not your fault.", "That one was the cards.", "Big hand — bad luck.", "The deck owes you."],
-    ["The deck was cruel to you; forgive it.", "A painful hand — I’m truly sorry.", "That loss was undeserved!", "The cards owe you a grand apology.", "So sorry, you deserved far better.", "The next hand is yours — I can feel it."],
+    ["Oh dear, that was a lot of chips.", "Oh dear, a big one got away — that’s all right.", "Bless your heart, that was quite a hand.", "There, there, big hands go both ways.", "Oh my, well, plenty more hands to play.", "Goodness, that one cost a bit — keep your spirits up.", "Oh dear, that hand cost quite a few chips.", "Well, the house enjoyed that one more than you did.", "That was a lot to watch walk away.", "Not your best hand — there will be others.", "My, that one took a good share of your chips.", "That was a big bet to lose — take a breath."],
+    ["Well, that one cost a fair bit.", "Oh well, the big hand went to the house.", "Sorry, that was a lot on the table.", "Never mind, big ones come and go.", "That was an expensive one — keep at it.", "Well, that stung a little.", "That one went the wrong way, sorry.", "A big hand for the house, unfortunately.", "That took a bite out of your stack.", "Sorry, that was a lot to lose at once.", "The cards weren’t kind on that one.", "A costly hand — on to the next."],
+    ["Sorry, that was a costly hand.", "A hard one — lots of chips on that.", "That hurt — let it go.", "A big hand to lose — sorry.", "Bad result on a big hand.", "That one stings — next hand’s fresh.", "That was a lot of chips to lose, sorry.", "A heavy hand to give up — it happens.", "The house took a big one there.", "Sorry, that bet deserved better.", "Unlucky timing on a big bet.", "That loss stings — the next hand is new."],
+    ["Sorry about that big one.", "Bad luck on a lot of chips.", "That’s a hard one to lose — sorry.", "Unlucky — you’ll get it back.", "A costly hand — it happens.", "That stings — let it go.", "Sorry, that was a big one to lose.", "The cards didn’t cooperate on that bet.", "A costly hand — you played it fine.", "Hard luck on a large bet.", "That one went to the house, sorry.", "A heavy loss — you’ll have better hands."],
+    ["A hard one — sorry.", "The cards took a large share.", "Costly hand — not your fault.", "That one was the cards.", "Big hand — bad luck.", "The deck owes you.", "The cards took that one — sorry.", "A big bet that deserved a better ending.", "Hard luck — you played it right.", "That hand was the deck’s, not yours.", "Sorry, a costly hand all the same.", "A large loss — the night is still young."],
+    ["The deck was cruel to you; forgive it.", "A painful hand — I’m truly sorry.", "That loss was undeserved!", "The cards owe you a grand apology.", "So sorry, you deserved far better.", "The next hand is yours — I can feel it.", "Such a shame — that hand was beneath you!", "The deck has behaved terribly toward you!", "A cruel turn for such a fine bet!", "My sincere apologies for those cards!", "That loss does not suit you at all!", "Fortune will come back to you, I’m sure of it!"],
     ["That was a big loss, sorry.", "A lot of chips went with that hand.", "A costly hand, so take a breath before the next one.", "That loss hurts, but there’s time to recover.", "Big bet, unlucky result.", "A heavy hand to lose.", "A heavy loss — take a breath.", "That one hurt.", "Big bet, bad card — it happens.", "A costly hand — plenty of time to recover.", "That’s a lot of chips — steady now.", "A hard hand — let it go."],
   ],
   bigSwingWin: [
@@ -2806,11 +2825,11 @@ const DEALER_LINES = {
   // every one says plainly that the dealer is shuffling (Mike, 2026-12-07)
   // (Mike, same day: "Add more variety to the shuffle messages ... just don't always say hands off the felt")
   shuffle: [['I’m shuffling — fresh shoe coming up.', 'Shuffling the cards — one moment.', 'One moment, I’m shuffling a new shoe.', 'Shuffling now — bets down when I’m done.', 'The shoe is finished — I’m shuffling.', 'Time to shuffle — fresh cards coming.', 'Shuffling now — good luck with the new shoe.', 'Cut card’s out — I’m shuffling.', 'Give me a moment, I’m shuffling.', 'Shuffling — enjoy a sip of your drink.', 'New shoe on the way — I’m shuffling.', 'Shuffling these up — the next cards are all new.', 'I’m shuffling a fresh shoe — it won’t be long.', 'Time for a shuffle — stretch your legs if you like.', 'Shuffling — the count starts over after this.', 'Bear with me, I’m shuffling.', 'Shuffling a fresh shoe — same table, new luck.', 'I’m shuffling — think about your next bet.']],
-  checksPlay: [['Checks play — {bet} going down!', 'Checks play, {bet} — the pit has been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play — big bet on the table!', 'Watch the table, pit — checks play, {bet}.', 'Checks play — cameras, please take note.']],
-  colorPlay: [['{color} action — checks play!', 'Checks play, {color} action — {bet}!', 'Pit, {color} action on my table.', '{color} action — {bet} going down!']],
-  insOpen: [['Insurance is open.', 'Insurance is available for half your bet.', 'Ace up — insurance is open.', 'Ace showing — insurance?', 'Insurance open — pays 2 to 1.', 'Ace showing — would you like insurance?']],
-  dealerBust: [['Dealer busts — paying the table.', 'Too many for me — paying everyone.', 'Dealer goes over — paying the table.', 'Dealer’s over — paying.', 'Bust on my side — winners all around.', 'I’m over — everybody gets paid.']],
-  change: [['Change — chips coming in!', 'Check change — coming right up.', 'Changing money, pit — chips going in.', 'Change on the table — here you go.', 'Chips in — I’ll count them down for you.', 'Change, pit — please watch the table.']],
+  checksPlay: [['Checks play — {bet} going down!', 'Checks play, {bet} — the pit has been told.', 'Pit, checks play: {bet} on the felt.', 'Checks play — big bet on the table!', 'Watch the table, pit — checks play, {bet}.', 'Checks play — cameras, please take note.', "Pit, checks play — {bet} in the circle.", "Big bet on the felt — {bet}, pit.", "Checks play — {bet} on this spot.", "Calling it in — checks play, {bet}.", "Pit, {bet} going down on my table.", "Checks play — {bet}, pit, please."]],
+  colorPlay: [['{color} action — checks play!', 'Checks play, {color} action — {bet}!', 'Pit, {color} action on my table.', '{color} action — {bet} going down!', "Pit, {color} action — {bet} on the felt.", "Checks play — {color} going down.", "{color} chips in the circle — pit, take note.", "Calling it in — {color} action, {bet}.", "Pit, checks play — {bet} in {color}.", "{bet} in {color} — checks play.", "Pit, please watch — {color} action here.", "{color} going down — the pit has it."]],
+  insOpen: [['Insurance is open.', 'Insurance is available for half your bet.', 'Ace up — insurance is open.', 'Ace showing — insurance?', 'Insurance open — pays 2 to 1.', 'Ace showing — would you like insurance?', "Dealer shows an ace — insurance is open.", "Insurance, anyone?", "Insurance pays two to one — would you like it?", "An ace up — insurance before I check.", "Insurance is open for half your bet.", "Ace on top — insurance is available."]],
+  dealerBust: [['Dealer busts — paying the table.', 'Too many for me — paying everyone.', 'Dealer goes over — paying the table.', 'Dealer’s over — paying.', 'Bust on my side — winners all around.', 'I’m over — everybody gets paid.', "Over twenty-one — every bet on the table wins.", "My hand broke — chips for everyone.", "Dealer goes past twenty-one — winners paid.", "Busted — the house pays this round.", "I drew one too many — your bet wins.", "That card put me over — paying out.", "Dealer is over — everyone still in gets paid.", "One card too far for me — your chips.", "The house broke this time — paying the table.", "I’m past twenty-one — collect your winnings.", "Too much for the dealer — everybody wins.", "Dealer bust — your bet doubles."]],
+  change: [['Change — chips coming in!', 'Check change — coming right up.', 'Changing money, pit — chips going in.', 'Change on the table — here you go.', 'Chips in — I’ll count them down for you.', 'Change, pit — please watch the table.', "Changing up — chips coming your way.", "Money plays — let me change it for you.", "Change on my table, pit.", "Counting it out — chips coming."]],
 };
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
@@ -2843,19 +2862,19 @@ const noShoe = t => S.settings.decks !== 1 ? t : t.replace(/\bof shoe left/g, 'o
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
   const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];
-  if (key === 'dealerBustBig' && vars.up){   // a line naming the card the dealer showed is said only when it's that card
-    const other = vars.up === 'ace' ? /\bten\b/i : /\bace\b/i;
-    const ok = opts.filter(t => !other.test(t)); if (ok.length) return noShoe((t => t.charAt(0).toUpperCase() + t.slice(1))(pickOne(ok)));
-  }
-  if (!opts.length) return '';
+  // a line naming the card the dealer showed is said only when it's that card; it still takes its turn in the same
+  // no-repeat order as the rest (2026-12-10: it used to pick at random, so its few lines came round again quickly)
+  const other = key === 'dealerBustBig' && vars.up ? (vars.up === 'ace' ? /\bten\b/i : /\bace\b/i) : null;
+  const fits = x => !other || !other.test(opts[x]);
+  if (!opts.some((_, x) => fits(x))) return '';
   const m = dealerMem(), bags = m.bag || (m.bag = {}), id = key + r;
   let bag = (bags[id] || []).filter(x => x < opts.length);
-  if (!bag.length){
+  if (!bag.some(fits)){
     bag = opts.map((_, x) => x);
     for (let a = bag.length - 1; a > 0; a--){ const b = Math.floor(Math.random() * (a + 1)); [bag[a], bag[b]] = [bag[b], bag[a]]; }
     const last = m.last && m.last[id]; if (bag.length > 1 && bag[0] === last) bag.push(bag.shift());   // never the same line twice running
   }
-  const x = bag.shift(); bags[id] = bag; (m.last || (m.last = {}))[id] = x;
+  const at = bag.findIndex(fits), x = bag.splice(at, 1)[0]; bags[id] = bag; (m.last || (m.last = {}))[id] = x;
   const t = opts[x];
   const said = t.replace(/\{(\w+)\}/g, (mm, k) => vars[k] != null ? vars[k] : mm);
   return noShoe(said.charAt(0).toUpperCase() + said.slice(1));
@@ -4772,7 +4791,7 @@ function hostOffer(k){
   const x = PEOPLE[k];
   const hire = who => { const p0 = prestige(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
-  const range = () => { const p = prestige(), base = Math.max(x.prestige, rankValue(0, p)), rr = rankRange(0, p); return { base, lo: Math.max(rr.lo, Math.round(base * RANGE_LO)), hi: Math.max(rr.hi, Math.round(base * RANGE_HI)) }; };
+  const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
   const lines = [money(x.fee) + ' a day, charged at the end of each day. Each day you pay it also moves you toward your next rank.'].concat(prestigeLines(range(), true));
   if (k === 'candy') fenceSheet('Eye candy', picOf('candy', x.art),
     'Your casino host can arrange a companion at your side at the table.<br>' + cashLine() + bullets(lines),
@@ -4792,10 +4811,11 @@ function peopleFee(k, day){
     fenceSheet('End of day ' + day, picOf(k, x.art), label + '’s fee is ' + money(x.fee) + '. You can’t pay it, so they left.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
-  const before = moneyMove(-x.fee, 'fee', { what: x.name });
+  const owed0 = debtLeft(), before = moneyMove(-x.fee, 'fee', { what: x.name });
+  debtAfterBuy(owed0);
   // each day you keep them counts toward your rank like anything you pay for (Mike, 2026-12-06: "The eye candy and
   // entourage should give you points to new rank every day"): half of what paying the fee for an offer would give (Mike, same
-  // day: "make it half"), so at least 1.5% of the way, rolled like an offer
+  // day: "make it half"), so 0.5% to 5% of the way, rolled like an offer
   const p0 = prestige(), got = Math.round(rollRank(rankRange(x.fee, p0)) * PEOPLE_DAY_SHARE);
   S.usedPaid = cents((S.usedPaid || 0) + x.fee); S.rankBonus = cents((S.rankBonus || 0) + got - x.fee);
   const p1 = prestige(), nx = LEVELS[levelOf(p0) + 1], up = nx && levelOf(p1) === levelOf(p0) ? rankPct(p1) - rankPct(p0) : 0;
@@ -5066,7 +5086,7 @@ const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // takes you to the next one and what that one gets you
 // rr is the offer's range (rankRange): it says the least and the most it could do, and you find out which when you buy
 function prestigeLines(rr, person, spend = 0){
-  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend);
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
   const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = levelOf(now), rl = levelOf(lo), rh = levelOf(hi), out = [];
   if (hi <= now) out.push('Impresses the casino.');
   else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>, where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next rank:.*$/, ''));
@@ -5241,7 +5261,7 @@ function fenceOffer(o){
     exclTimes()[o.id] = times + 1; touch(); saveLocal();   // shown once more: the next showing costs 5% more
   }
   {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
-    const rr = rankRange(o.price), nl = levelOf(prestige(rr.lo, 0, -o.price)), nr = levelOf(prestige(rr.hi, 0, -o.price));
+    const rr = rankRange(o.price), nl = levelOf(prestige(rr.lo, 0, -o.price, o.price)), nr = levelOf(prestige(rr.hi, 0, -o.price, o.price));
     const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => tableShort(TABLES[i]));
     if (opens.length) lines.push((nl >= nr ? 'Makes' : 'Could make') + ' you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
   }
@@ -5268,7 +5288,8 @@ function fenceBuy(o){
   if (o.price > S.bankroll || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
   const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
-  const before = moneyMove(-o.price, 'buy', { item: o.name });
+  const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
+  debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
   if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)){ S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus); }   // used up, but it still counts toward your rank
   if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
@@ -5673,8 +5694,7 @@ function warnStopped(){   // the "Don't ask me again" box turns off only this ki
   if ($('warnStop').checked && WARN_KEY[warnKind]){ rules()[WARN_KEY[warnKind]] = false; touch(); saveLocal(); saveCloudState(); }
   $('warnStop').checked = false;
 }
-$('warnGo').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goAnyway(); });
-$('warnBest').addEventListener('click', () => { const w = pendingWarn; pendingWarn = null; warnStopped(); hideSheets(); if (w) w.goBest(); });
+$('warnOk').addEventListener('click', () => { warnStopped(); hideSheets(); });   // close and choose: the move you tapped was not played
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);
 // One-handed play (Mike, 2026-12-09: "Build tap and swipe only"): during your move, a tap on the felt hits and a sideways

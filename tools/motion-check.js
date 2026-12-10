@@ -35,7 +35,7 @@ const dir = __dirname;
       else if (labels.includes('Double') && !seen.sideways) pick = 'Double';
       else if (labels.includes('Hit') && !seen.bustTaken && Math.random() < .7) pick = 'Hit';
       else pick = ['Stand', 'No thanks'].find(l => labels.includes(l)) || labels[0];
-      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
       if (pick.startsWith('Insure')) { await p.waitForTimeout(500); if (await p.isVisible('#insSpot')) { seen.insurance = true; await p.screenshot({ path: dir + '/m-insurance.png' }); } }
       if (pick === 'Split') { await p.waitForTimeout(150); if (await p.evaluate(() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains('card')))) seen.slide = true; }
       if (pick === 'Double') { await p.waitForTimeout(900); if (await count('#hands .card.side')) { seen.sideways = true; await p.screenshot({ path: dir + '/m-double.png' }); } }

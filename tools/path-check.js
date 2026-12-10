@@ -30,7 +30,7 @@ const dir = __dirname;
       if (!labels.length) { await p.waitForTimeout(50); continue; }
       const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-      if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+      if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     }
     await p.waitForTimeout(2500);
     const won = await p.$$eval('#banner.good', e => e.length);

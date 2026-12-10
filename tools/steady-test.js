@@ -44,7 +44,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
         const pick = labels.includes('Split') ? 'Split' : labels.includes('Surrender') ? 'Surrender' : labels.includes('Double') && round % 3 === 0 ? 'Double' : labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
         if (pick === 'Stand' && round === 2) await p.screenshot({ path: `${dir}/steady-play-${w}.png` });
         await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
-        if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+        if (await p.isVisible('#warnOk')) await p.click('#warnOk');
       }
       await p.waitForTimeout(400); await snap('after hand');
       if (round === 1) await p.screenshot({ path: `${dir}/steady-bet-${w}.png` });

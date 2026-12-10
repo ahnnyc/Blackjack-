@@ -38,7 +38,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   if (shots) await p.screenshot({ path: shots + '/count-play.png' });
   await tapAct('Hit'); const w1 = await warn();
   check('warnSaysCount', /The count says Stand here, not Hit\./.test(w1 || ''), w1);
-  if (w1) await p.click('#warnBest'); await p.waitForTimeout(1800);
+  if (w1){ await p.click('#warnOk'); await tapAct('Stand'); } await p.waitForTimeout(1800);   // close, then play what it advised (2026-12-10)
   // 2) 12 v 10, hit a 4: the count moves with the card
   await deal([], [9, 9, 1, 6, 3]);
   const before = await panel();
@@ -48,7 +48,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.settings.rules.warn = true; });
   await tapAct('Hit'); const w2 = await warn();
   check('countMovesWithCard', Number(before.tc.replace('−', '-')) < 0 && after.tc === '0' && /The count says Stand here, not Hit\./.test(w2 || ''), { before, after, w2 });
-  if (w2) await p.click('#warnBest'); await p.waitForTimeout(1800);
+  if (w2){ await p.click('#warnOk'); await tapAct('Stand'); } await p.waitForTimeout(1800);
   // 3) 12 v 2 at a low count: plain basic strategy
   await deal(tens(10), [9, 1, 1, 6]);
   const p3 = await panel();
@@ -61,7 +61,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   check('insureHigh', p4.text === '' && Number(p4.tc) >= 3, p4);
   await p.click('#actions button:text-is("No insurance")'); await p.waitForTimeout(600); const w4 = await warn();
   check('warnNoInsurance', /The true count is \+\d\. From \+3, insurance pays over time\./.test(w4 || ''), w4);
-  if (w4) await p.click('#warnSheet button:has-text("No insurance")').catch(() => {});
+  if (w4){ await p.click('#warnOk'); await p.click('#actions button:has-text("Insure")').catch(() => {}); }
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(2500);
   await deal([], [9, 0, 6, 9]);
   const p5 = await panel();

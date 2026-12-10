@@ -22,18 +22,24 @@ const { chromium } = require('playwright');
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
   const after = await pg.evaluate(()=>({ p: __bj.prestige(), used: __bj.S.usedPaid, msg: document.getElementById('msg').textContent, pct: document.getElementById('rbN').textContent }));
-  check('treatRaisesRank', after.p === p0 + 73 && after.used === 73 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
+  check('treatRaisesRank', after.p === p0 + 39 &&   /* $73 at Guppy counts $39.26, inside 1% to 10% (2026-12-10) */ after.used === 73 && /\+\d+% toward Minnow, out of a possible \d+%( to \d+%)?\./.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
   const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /closer to Minnow/.test(dealOffer), dealOffer);
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
   check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 193, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
   // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your rank even if you have debt"); debt costs half its size
-  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.playPres = (S.playPres || 0) + 300; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
   const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
   const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());
   check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /closer to/.test(debtOffer) && dp1 > dp0 && /toward Minnow, out of a possible /.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
+  // the range said after buying is the one the offer showed, and once the debt is gone the purchase's own cost stops being set
+  // aside, so buying in debt never ends up worth more than buying out of it (Mike, 2026-12-10)
+  const shown = (debtOffer.match(/gets you (\d+% to \d+%) closer/) || [])[1];
+  check('debtRangeMatches', !!shown && dmsg.includes('out of a possible ' + shown + '.'), [shown, dmsg]);
+  const cleared = await pg.evaluate(()=>{ const S=__bj.S, set = S.debtSpend; S.shark = 0; __bj.prestige(); return [set, S.debtSpend]; });
+  check('debtSetAsideClears', cleared[0] > 0 && cleared[1] === 0, cleared);
   // 4. the juice man takes your things when your chips can't cover his cut
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 1000; S.sharkRescues = 0; S.bankroll = 10; S.bet = 0;
     S.stash = [{ id:'a', item:'a silk shirt', paid:600, art:'👔' }, { id:'b', item:'a gold watch', paid:2000, art:'⌚' }, { id:'c', item:'a ring', paid:8000, art:'💍' }];

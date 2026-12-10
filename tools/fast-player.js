@@ -16,7 +16,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     if (labels.some(l => l.startsWith('Rebet'))) { await tap(p, '#actions button:has-text("Rebet")'); continue; }
     if (labels.some(isChip)) { await tap(p, '.chip.c25'); continue; }
     const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
-    await tap(p, `#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await tap(p, '#warnGo');
+    await tap(p, `#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await tap(p, '#warnOk');
   }
   const g = await p.evaluate(() => ({ fenceOn: __bj.S.settings.rules.fence, fenceLast: __bj.S.fenceLast, handsPlayed: __bj.history.length }));
   console.log(JSON.stringify({ hands: HANDS, guyVisits: visits, ...g })); await b.close(); })();

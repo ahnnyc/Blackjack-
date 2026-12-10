@@ -11,7 +11,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip)) break; if (!labels.length) { await p.waitForTimeout(30); continue; }
       const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
-      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnGo')) await p.click('#warnGo'); }
+      await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk'); }
     await p.waitForTimeout(1000);
     if (await p.isVisible('#fenceSheet')) { const t = await p.textContent('#fenceText');
       if (/buyer/.test(t)) { buybacks++; (global.at = global.at || []).push(h); if (!firstAt) firstAt = h; } else if (/security|dark suits/.test(t)) security++; else offers++;

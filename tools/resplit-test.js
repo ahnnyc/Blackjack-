@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const dir = __dirname;
   for (let i = 0; i < 12; i++) {
     const can = await p.$('#actions button:not([disabled]):text-is("Split")');
     if (!can) break;
-    await can.click(); if (await p.isVisible('#warnGo')) await p.click('#warnGo');
+    await can.click(); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     await p.waitForTimeout(1200);
     splits.push(await p.$$eval('#hands .hand', hs => hs.length));
   }
