@@ -4,8 +4,10 @@
 // Usage: require('./page')('xx-page.html', { hook: 'window.__bj = {...};', rules: { fence: false }, autoClose: true }) returns its file:// address.
 const fs = require('fs'), dir = __dirname;
 // autoClose: answers any message between hands (meal, bill, offer, welcome back) with its last button, for tests that
-// drive hands and aren't about those messages.
-const AUTO = "setInterval(() => { const s = document.getElementById('fenceSheet'); if (!s || s.hidden) return; const bs = [...s.querySelectorAll('#fenceBtns button')]; const x = bs[bs.length - 1]; if (x && !x.disabled) x.click(); }, 250);\n";
+// drive hands and aren't about those messages. "A new table is open" ends with See tables, which opens the tables list
+// over the chips and left the test unable to bet (steady-test stuck this way now and then, depending on the cards,
+// 2026-12-11), so that one is answered Not now.
+const AUTO = "setInterval(() => { const s = document.getElementById('fenceSheet'); if (!s || s.hidden) return; const bs = [...s.querySelectorAll('#fenceBtns button')].filter(b => b.textContent !== 'See tables'); const x = bs[bs.length - 1]; if (x && !x.disabled) x.click(); }, 250);\n";
 module.exports = (name, { hook = '', rules = null, cover = false, autoClose = false } = {}) => {
   // warn:false switches off every kind of advice (the game keeps one switch per kind and always sets warn itself)
   if (rules && rules.warn === false) rules = { ...rules, warnHit: false, warnStand: false, warnDouble: false, warnSplit: false, warnSurrender: false, warnTake: false, warnEm: false, warnNo: false };
