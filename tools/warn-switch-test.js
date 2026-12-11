@@ -1,12 +1,15 @@
 // One "Are you sure?" switch for each kind of warning (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into
 // individual types so I can turn them on and off in settings"). Checks: eight switches under Help, all On, each showing
 // the word On or Off; turning off Stand stops only the Stand warning; "Don't ask me again" turns off only that kind and
-// the warning says where to turn it back on; "Back to standard rules" leaves them alone; a game saved with warnings off
+// the advice is the dealer's bubble plus a ringed button (2026-12-11, no pop-up, so no "Don't show" box any more);
+// "Back to standard rules" leaves them alone; a game saved with warnings off
 // loads with all eight off. Usage: node tools/warn-switch-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, get busy(){ return busy; } };\n";
 fs.writeFileSync(dir + '/ws-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+const advice = p => p.evaluate(() => { const b = document.getElementById('dealerSay'), r = document.querySelector('#actions .btn.suggest');
+  const t = !b.hidden && r ? document.getElementById('dealerSayT').textContent + ' [' + r.textContent + ']' : ''; b.hidden = true; return t; });
 const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender', 'warnTake', 'warnEm', 'warnNo'];
 (async () => {
   const b = await chromium.launch();
@@ -42,28 +45,27 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   const finish = async () => { await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'done', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(300); await p.evaluate(() => __bj.hideSheets()); };
   await deal([9, 9, 5, 6]);
   await p.click('#actions button:text-is("Stand")'); await p.waitForTimeout(300);
-  check('standNotWarned', !(await p.isVisible('#warnSheet')), await p.isVisible('#warnSheet'));
+  { const a = await advice(p); check('standNotWarned', !a, a); }
   await finish();
   // a pair of 8s against a 10: Stand still off, but Hit warns (basic strategy says split)
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
-  const wt = await p.isVisible('#warnSheet') ? (await p.innerText('#warnSheet')).replace(/\n+/g, ' / ') : '';
-  check('hitStillWarns', wt === 'You have a pair of 8s against the dealer’s 10. Best move: split. / Close / Don’t show these messages again', wt);
-  if (shots) await p.locator('#warnSheet .panel').screenshot({ path: shots + '/warn-dont-ask.png' });
-  // tick "Don't show these messages again", close, and hit again: every kind turns off (Mike, 2026-12-10)
-  await p.click('#warnStop'); await p.click('#warnOk'); await p.click('#actions button:text-is("Hit")'); await finish();
-  const r1 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
-  check('dontShowTurnsAllOff', r1.every(v => v === false), r1);
+  const wt = await advice(p);
+  check('hitStillWarns', wt === 'You have a pair of 8s against my 10. Best move: split. [Split]', wt);
+  if (shots) await p.screenshot({ path: shots + '/warn-advice.png' });
+  await p.click('#actions button:text-is("Hit")'); await finish();   // the next tap plays
+  // every kind off in Settings: no advice at all
+  await p.evaluate(keys => { for (const k of keys) __bj.S.settings.rules[k] = false; }, KEYS);
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
-  check('hitNowQuiet', !(await p.isVisible('#warnSheet')), '');
+  { const a = await advice(p); check('hitNowQuiet', !a, a); }
   await finish();
   // switched back on in Settings: a hard 16 against a 10, doubling, warns again, and an unticked box changes nothing
   await p.evaluate(keys => { for (const k of keys) __bj.S.settings.rules[k] = true; }, KEYS);
   await deal([9, 9, 5, 6]);
   await p.click('#actions button:text-is("Double")').catch(() => {}); await p.waitForTimeout(300);
-  const dw = await p.isVisible('#warnSheet');
-  if (dw){ await p.click('#warnOk'); await p.click('#actions button:text-is("Stand")'); }   // close, then a move that isn't warned
+  const dw = !!(await advice(p));
+  if (dw) await p.click('#actions button:text-is("Stand")');
   await finish();
   const r2 = await p.evaluate(keys => keys.map(k => __bj.S.settings.rules[k]), KEYS);
   check('doubleWarnsBoxUnticked', dw && r2[2] === true, [dw, r2]);
