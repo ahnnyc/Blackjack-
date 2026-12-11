@@ -41,7 +41,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('prestigeFromPlay', s1.pres === 1.25 && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
-  check('creditOffer', /^Players club card \| From the casino’s players club\. \/ • \$2,000 credit line at 1\.5% interest, and a 5% cash withdrawal fee\. \/ • Debt slows your climb to the next rank\.$/.test(await sheet() || ''), await sheet());
+  check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each cash withdrawal \/ Debt slows your climb to the next rank$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
   check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#cardSub')) === 'Your players club card'
@@ -53,7 +53,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtOffer', /^Ray-Ban Wayfarers \| (?:[^/|]+ \/ )?(?:From the Ray-Ban store at the Forum Shops at Caesars\. \/ )?Price: \$191\. \/ Your cash: \$[\d,]+\. \/(?: (?:Each day you wait|The price goes up|It was )[^/]+ \/)? • Impresses the casino: gets you \d+%( to \d+%)? closer to Minnow[^/]*( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtOffer', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ \d+%( to \d+%)? closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === 44 &&   // the sunglasses count $43.57 (2026-12-10: 1% to 10% by price); the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $191 sunglasses count in full
@@ -63,13 +63,13 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === 44, await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Ray-Ban Wayfarers \| (?:[^/|]+ \/ )?(?:From the Ray-Ban store at the Forum Shops at Caesars\. \/ )?Price: \$191\. \/ Your cash: \$[\d,]+\. \/(?: (?:Each day you wait|The price goes up|It was )[^/]+ \/)? • Impresses the casino: gets you 2% to [89]% closer to Minnow, where you can get \$100 in free chips and \$10,000 of casino credit\. You find out how much when you buy\.( \/ • Shows the casino you’re good for it[^/]*)?( \/ • (Counts as [\d,]+ hands|Opens the )[^/]*)?$/.test(await sheet() || ''), await sheet());
+  check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ 2% to [89]% closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11)
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 4% of the way to Minnow' && rb.n === '4%' && /4%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
   // 4) a deal: the weekly meal deal makes meals free for a week
   await p.evaluate(() => { __bj.S.bankroll = 2000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'mealdeal')); }); await p.waitForTimeout(200);
-  check('dealOffer', /Covers your meals for 7 days: \$175 of bills for \$120, saving \$55/.test(await sheet() || ''), await sheet());
+  check('dealOffer', /Saves \$55 on your meals this week/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); await closeAll();
   await p.evaluate(() => { __bj.S.settings.rules.stay = true; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(2, 1); }); await p.waitForTimeout(200);
   check('mealFree', /, on your weekly food court pass: free\./.test(await sheet() || ''), await sheet());

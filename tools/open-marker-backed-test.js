@@ -48,21 +48,21 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   await setUp(0);
   await p.evaluate(() => __bj.fenceSellOffer(__bj.S.stash[1])); await p.waitForTimeout(300);
   const sell = await p.innerText('#fenceText');
-  check('sellSays', /^You get \$4,000,000, half what you paid/.test(sell) && /Selling it lowers your marker to \$1,000,000\./.test(sell), sell);
+  check('sellSays', /YOU GET\n\$4,000,000\nYOU PAID\n\$8,000,000/.test(sell) && /\$4,000,000 in chips, right now/.test(sell) && /Your marker drops to \$1,000,000$/.test(sell), sell);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/open-marker-sell.png' });
 
   // selling while you owe more than what's left covers: the casino keeps that much of the sale
   await setUp(4000000);
   await p.evaluate(() => __bj.fenceSellOffer(__bj.S.stash[1])); await p.waitForTimeout(300);
   const sellOwe = await p.innerText('#fenceText');
-  check('sellOweSays', /^It sells for \$4,000,000, half what you paid/.test(sellOwe) && /Selling it lowers your marker to \$1,000,000\. You owe \$4,000,000 on it, so the casino keeps \$3,000,000 of the sale to pay it down, and you get \$1,000,000\./.test(sellOwe), sellOwe);
+  check('sellOweSays', /SELLS FOR\n\$4,000,000\nYOU PAID\n\$8,000,000/.test(sellOwe) && /\$1,000,000 in chips, right now\nPays \$3,000,000 off your marker/.test(sellOwe) && /Your marker drops to \$1,000,000\. You owe \$4,000,000, so the casino keeps \$3,000,000 of the sale/.test(sellOwe), sellOwe);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/open-marker-sell-owe.png' });
   const sold = await p.evaluate(() => { const S = __bj.S, b = S.bankroll; __bj.fenceSell(S.stash[1]); return { owed: S.card, got: S.bankroll - b, things: S.stash.length, said: document.body.innerText.includes('The casino kept $3,000,000 of it to pay down your marker.') }; });
   check('sellKeeps', sold.owed === 1000000 && sold.got === 1000000 && sold.things === 1 && sold.said, sold);
   // the last thing: all of it goes to the marker, which is paid off
   await p.evaluate(() => __bj.fenceSellOffer(__bj.S.stash[0])); await p.waitForTimeout(300);
   const sellLast = await p.innerText('#fenceText');
-  check('sellLastSays', /so the casino keeps \$1,000,000 of the sale to pay it down, and you get nothing in chips\./.test(sellLast), sellLast);
+  check('sellLastSays', /WHAT HAPPENS\nPays \$1,000,000 off your marker\n/.test(sellLast) && !/in chips, right now/.test(sellLast) && /so the casino keeps \$1,000,000 of the sale/.test(sellLast), sellLast);
   const last = await p.evaluate(() => { const S = __bj.S, b = S.bankroll; __bj.fenceSell(S.stash[0]); return { owed: S.card, got: S.bankroll - b, due: S.mDue, said: document.body.innerText.includes('which is now paid off') }; });
   check('sellLastPaysOff', last.owed === 0 && last.got === 0 && last.due == null && last.said, last);
   // owing nothing: you get the whole price

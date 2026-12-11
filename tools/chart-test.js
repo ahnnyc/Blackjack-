@@ -1,6 +1,6 @@
 // Both charts must show winnings/losses (not bankroll), ignore the cashier, and agree with the hands.
 const { chromium, devices } = require('playwright');
-const dir = __dirname;
+const dir = __dirname; require('./page')('chart-page.html', { rules: { fence: false, warn: false }, cover: true, autoClose: true });
 const isChip = l => /^(5|25|100|500|1K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
@@ -8,7 +8,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + dir + '/page.html');
+  await p.goto('file://' + dir + '/chart-page.html');
   await p.click('#bankStart');
   const playHands = async n => {
     for (let k = 0; k < n; k++) {
@@ -31,17 +31,20 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   const words = v => v > 0 ? 'up $' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : v < 0 ? 'down $' + (-v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : 'even';
   const out = {};
   await playHands(6);
-  await p.click('#openCredit'); await p.click('#cardPresets button:text-is("+$1,000")'); await p.click('#cardBorrow'); await p.waitForTimeout(1500);
+  // money borrowed and paid back must not show as winnings; a new player has no casino credit, so the juice man lends it (2026-12-11)
+  await p.click('#openCredit'); await p.fill('#sharkInput', '1000'); await p.dispatchEvent('#sharkInput', 'input'); await p.click('#sharkBorrow'); await p.waitForTimeout(1500);
   await playHands(2);
-  await p.click('#openCredit'); await p.fill('#cardPayIn', '200'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(1500);
+  await p.click('#openCredit'); await p.fill('#sharkPayIn', '1000'); await p.dispatchEvent('#sharkPayIn', 'input'); await p.click('#sharkPay'); await p.waitForTimeout(1500);
+  if (await p.isVisible('#cashSheet')) await p.click('#cashSheet [data-close]').catch(() => {});
   let n = await nets();
   await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(400);
   let r1 = await p.textContent('#chartRead1'), r2 = await p.textContent('#chartRead2');
   out.firstBankroll = { net: n.session, currentChartSays: r1, matches: r1.startsWith('Now ' + words(n.session)) };
-  await p.screenshot({ path: dir + '/chart-updown.png' });
+  await p.screenshot({ path: require('os').tmpdir() + '/chart-updown.png' });
   await p.click('#recordSheet [data-close]');
   // a second bankroll
-  await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); await p.click('#bankStart');
+  await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); await p.click('#bankStart'); await p.waitForTimeout(800);
+  if (await p.isVisible('#bankSheet')) await p.click('#bankStart');   // starting over then shows the opening card: sit down with $1,000
   await playHands(3);
   n = await nets();
   await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(400);
@@ -52,4 +55,6 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   out.errors = errs;
   console.log(JSON.stringify(out, null, 1));
   await b.close();
+  const ok = out.firstBankroll.matches && out.secondBankroll.currentMatches && out.secondBankroll.lifetimeMatches && out.yLabels.length > 0 && !errs.length;
+  console.log(ok ? 'PASS' : 'FAIL'); process.exitCode = ok ? 0 : 1;
 })();

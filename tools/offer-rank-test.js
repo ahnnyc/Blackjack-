@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /closer to/.test(debtOffer) && dp1 > dp0 && /toward Minnow, out of a possible /.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
   // the range said after buying is the one the offer showed, and once the debt is gone the purchase's own cost stops being set
   // aside, so buying in debt never ends up worth more than buying out of it (Mike, 2026-12-10)
-  const shown = (debtOffer.match(/gets you (\d+% to \d+%) closer/) || [])[1];
+  const shown = (debtOffer.match(/(\d+% to \d+%) closer/) || [])[1];   // the offer card's short line (2026-12-11)
   check('debtRangeMatches', !!shown && dmsg.includes('out of a possible ' + shown + '.'), [shown, dmsg]);
   const cleared = await pg.evaluate(()=>{ const S=__bj.S, set = S.debtSpend; S.shark = 0; __bj.prestige(); return [set, S.debtSpend]; });
   check('debtSetAsideClears', cleared[0] > 0 && cleared[1] === 0, cleared);

@@ -14,7 +14,8 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/sl-page.html'); await p.waitForTimeout(1200);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { __bj.hideSheets(); Object.assign(__bj.S.settings.rules, { motion:false, warn:false, fence:false, stay:false, host:false }); __bj.render();
-    window.__said = 0; window.__texts = []; new MutationObserver(() => { window.__said++; window.__texts.push(document.getElementById('dealerSayT').textContent); }).observe(document.getElementById('dealerSayT'), { childList: true, characterData: true, subtree: true }); });
+    window.__said = 0; window.__texts = []; new MutationObserver(() => { if (document.getElementById('dealerSay').classList.contains('shuf')) return;   // the shuffle call shows even with talk Off (Mike, 2026-12-07), so it isn't chatter
+      window.__said++; window.__texts.push(document.getElementById('dealerSayT').textContent); }).observe(document.getElementById('dealerSayT'), { childList: true, characterData: true, subtree: true }); });
   // move the slider on the Rules screen
   const setLevel = async v => {
     await p.click('#openMenu'); await p.click('#openRules'); await p.waitForTimeout(200);

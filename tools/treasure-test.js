@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'db5')); });
   await p.waitForTimeout(300);
   const offer = (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
-  check('offerText', /Bond/.test(offer) && /One of 7 treasures sold only to Super Whales: own all 7 and you’ve bought everything Vegas has to sell, and you win the game\. You own 0 of 7\./.test(offer) && !/Impresses the casino/.test(offer) && (offer.match(/•/g) || []).length === 1 && /\$6,385,000/.test(offer) && /you win the game/i.test(offer), offer);
+  check('offerText', /Bond/.test(offer) && /One of 7 treasures: own all 7 and you win the game \(you own 0\)/.test(offer) && !/Impresses the casino|closer to/.test(offer) && /\$6,385,000/.test(offer) && /you win the game/i.test(offer), offer);
   await shot('treasure-offer');
 
   // buying six doesn't end the game; the seventh does
@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   check('sixNotOver', !six.dead && six.owned === 6, six);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'warhol')); }); await p.waitForTimeout(300);
   const last = await p.innerText('#fenceText');
-  check('lastSaysWin', /The last of 7 treasures sold only to Super Whales: buy it and .*you win the game\./.test(last) && (last.match(/•/g) || []).length === 1, last);
+  check('lastSaysWin', /The last of 7 treasures: buy it and you win the game/.test(last) && !/closer to/.test(last), last);
   await buy('warhol'); await p.waitForTimeout(2500);
   const won = await p.evaluate(() => ({ won: __bj.S.dead && __bj.S.dead.won, h: document.getElementById('fenceH').textContent, t: document.getElementById('fenceText').textContent }));
   check('winSheet', won.won === true && won.h === 'You bought it all' && /nothing left to buy/i.test(won.t), won);

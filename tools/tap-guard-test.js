@@ -16,9 +16,9 @@ fs.writeFileSync(dir + '/tg-page.html', '<!doctype html><html><head><meta charse
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.playPres = 12000; __bj.hideSheets(); __bj.render(); });
   const shown = () => p.evaluate(() => !document.getElementById('fenceSheet').hidden);
-  const rebet = await p.evaluate(() => { const r = [...document.querySelectorAll('#actions button')].find(x => /Rebet/.test(x.textContent)).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const rebet = await p.evaluate(() => { const r = [...document.querySelectorAll('#actions button')].find(x => /Rebet|Deal/.test(x.textContent)).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   // an offer appears; a tap where Rebet is, right away, leaves it open
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'carrental')));
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'comedy')));
   await p.mouse.click(rebet.x, rebet.y);
   check('rebetTapKeepsOffer', await shown(), await shown());
   // a tap on its own button in the first moment does nothing either
@@ -30,7 +30,9 @@ fs.writeFileSync(dir + '/tg-page.html', '<!doctype html><html><head><meta charse
   await p.mouse.click(rebet.x, rebet.y);
   check('laterRebetTapStillKeepsOffer', await shown(), await shown());
   await p.mouse.click(btnBox.x, btnBox.y); await p.waitForTimeout(300);
-  check('buttonWorksAfterMoment', !(await shown()) && (await p.evaluate(() => __bj.S.bankroll)) === 4100, [await shown(), await p.evaluate(() => __bj.S.bankroll)]);
+  out.afterBuy = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceH').textContent);
+  // the offer is gone (the next message, here Moved up, may follow it) and was paid for
+  check('buttonWorksAfterMoment', !(await p.evaluate(() => !document.getElementById('fenceSheet').hidden && /Laugh Factory/.test(document.getElementById('fenceSheet').textContent))) && (await p.evaluate(() => __bj.S.bankroll)) === 5000 - (await p.evaluate(() => __bj.OFFERS.find(o => o.id === 'comedy').price)), [await shown(), await p.evaluate(() => __bj.S.bankroll)]);
   // Loans still closes with a tap outside it
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(300);
   await p.mouse.click(5, 5); await p.waitForTimeout(200);

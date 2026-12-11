@@ -1,6 +1,6 @@
 // Plays real hands at three phone sizes; checks every result message stays on screen and is short.
 const { chromium } = require('playwright');
-const dir = __dirname;
+const dir = __dirname; require('./page')('fitmsg-page.html', { rules: { fence: false, warn: false }, cover: true, autoClose: true });
 const isChip = l => /^(5|25|100|500|1K)$/.test(l);
 (async () => {
   const b = await chromium.launch(); const out = {};
@@ -8,11 +8,12 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + dir + '/page.html');
+    await p.goto('file://' + dir + '/fitmsg-page.html');
     await p.click('#bankStart');
     const seen = new Set(), bad = []; let shot = 0, splitSeen = 0;
     for (let round = 0; round < 12; round++) {
-      for (const c of ['.chip.c1000','.chip.c1000','.chip.c500','.chip.c25']) { await p.click(c); await p.waitForTimeout(80); }
+      if (await p.evaluate(() => Number(document.getElementById('bankAmt').textContent.replace(/[^0-9.]/g, '')) < 200)) break;   // keep a stake for a split
+      for (const c of ['.chip.c100','.chip.c25']) { await p.click(c, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(80); }   // the 6-deck table's chips ($5 to $250) since 2026-12-03
       await p.click('#actions button:has-text("Deal")');
       for (let i = 0; i < 300; i++) {
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
@@ -31,11 +32,13 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
         return out;
       });
       for (const m of r) { seen.add(m.kind + ': ' + m.text); if (m.off) bad.push(m); if (m.kind === 'hand') splitSeen++; }
-      if (r.some(m => m.kind === 'hand') && shot < 1) { shot++; await p.screenshot({ path: `${dir}/msg-split-${w}.png` }); }
-      if (round === 0) await p.screenshot({ path: `${dir}/msg-${w}.png` });
+      if (r.some(m => m.kind === 'hand') && shot < 1) { shot++; await p.screenshot({ path: require('os').tmpdir() + `/msg-split-${w}.png` }); }
+      if (round === 0) await p.screenshot({ path: require('os').tmpdir() + `/msg-${w}.png` });
     }
     out[w + 'x' + h] = { offScreen: bad, splitTagsSeen: splitSeen, messages: [...seen].slice(0, 25), pageWider: await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), errors: errs };
     await ctx.close();
   }
   console.log(JSON.stringify(out, null, 1)); await b.close();
+  const bad = Object.entries(out).filter(([, r]) => r.offScreen.length || r.pageWider || r.errors.length || !r.messages.length).map(([k]) => k);
+  console.log(bad.length ? 'FAIL: ' + bad.join(', ') : 'PASS'); process.exitCode = bad.length ? 1 : 0;
 })();

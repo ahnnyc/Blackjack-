@@ -2,7 +2,8 @@
 // screen reported 797 instead of 844) and for a normal one, and checks the layout.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const src = process.argv[2], out = process.argv[3];
+// Usage: node tools/homebar-test.js [index.html] [output path without extension]; both have defaults (2026-12-11).
+const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[3] || require('os').tmpdir() + '/homebar';
 fs.writeFileSync(out + '.html', fs.readFileSync(src, 'utf8')
   .replace(/env\(safe-area-inset-top, ?0px\)/g, '47px')
   .replace(/env\(safe-area-inset-bottom, ?0px\)/g, '34px')
@@ -29,5 +30,7 @@ fs.writeFileSync(out + '.html', fs.readFileSync(src, 'utf8')
     await ctx.close();
   }
   console.log(JSON.stringify(res));
+  const bad = Object.entries(res).filter(([, r]) => r.cutOff || r.scrolls).map(([k]) => k);
+  console.log(bad.length ? 'FAIL: ' + bad.join(', ') : 'PASS'); process.exitCode = bad.length ? 1 : 0;
   await b.close();
 })();
