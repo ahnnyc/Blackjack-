@@ -70,6 +70,10 @@ const ROUNDS = 20, CUT = 14;   // 30 and 24 in the old test; with the cards' mot
       if (round === 1) await p.screenshot({ path: `${dir}/steady-bet-${w}.png` });
       await p.waitForTimeout(1200);
     }
+    if (!outOfChips) {   // the cards ran our way and $300 lasted: take the rest away so the out-of-chips buttons are still measured
+      await p.evaluate(() => { __bj.S.bankroll = 0; __bj.render(); }); await p.waitForTimeout(600); await closeSheets();
+      await snap('out of chips'); outOfChips = await p.evaluate(() => __bj.S.bankroll < 5); await p.screenshot({ path: `${dir}/steady-out-${w}.png` });
+    }
     const moving = Object.fromEntries(Object.entries(slots).filter(([, v]) => v.size > 1).map(([k, v]) => [k, [...v]]));
     const railStates = [...rail].map(([k, v]) => k + '  (' + [...v].join(', ') + ')');
     out[w + 'x' + h] = { railLayouts: railStates, buttonsThatMoved: moving, buttonsSeen: Object.keys(slots), phases: [...phasesSeen] };
