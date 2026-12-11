@@ -1,6 +1,6 @@
 // Runs the game's own advise() against known basic-strategy answers.
 const fs = require('fs');
-const src = fs.readFileSync(process.argv[2], 'utf8');
+const src = fs.readFileSync(process.argv[2] || __dirname + '/game.html', 'utf8');   // defaults to the game (2026-12-11)
 const grab = name => { const i = src.indexOf(name); let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) return src.slice(i, k + 1); } };
 const lineOf = re => src.match(re)[0];
 const code = [lineOf(/const rk = .*;/), lineOf(/const cv = .*;/), grab('function val('), lineOf(/const WORD = .*;/), grab('function advise(')].join('\n');
@@ -32,3 +32,4 @@ const cases = [
 const bad = [];
 for (const [r, cards, up, want, opts] of cases) { const got = run(r, cards, up, opts); if (got !== want) bad.push({ rules: r.h17 ? 'H17' : 'S17', cards: cards.join(','), up, want, got }); }
 console.log(JSON.stringify({ cases: cases.length, wrong: bad }));
+console.log(bad.length ? 'FAIL' : 'PASS'); process.exitCode = bad.length ? 1 : 0;

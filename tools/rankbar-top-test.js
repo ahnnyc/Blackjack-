@@ -4,7 +4,7 @@
 // its own row under the buttons. Tapping the bar opens Your story. Usage: node tools/rankbar-top-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion };\n";
-fs.writeFileSync(dir + '/rt-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
+fs.writeFileSync(dir + '/rbt-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
 (async () => {
@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + dir + '/rt-page.html'); await p.waitForTimeout(1200);
+    await p.goto('file://' + dir + '/rbt-page.html'); await p.waitForTimeout(1200);
     await p.click('#bankStart'); await p.waitForTimeout(300);
     for (const pp of [7000, 6000000]){
       await p.evaluate(pp => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, pp);
@@ -34,6 +34,6 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     check(w + ' tapOpensStory', await p.evaluate(() => [...document.querySelectorAll('.sheet')].some(s => !s.hidden && /Your record|Where you are/i.test(s.innerText))), '');
     await ctx.close();
   }
-  out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rt-page.html');
+  out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rbt-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

@@ -1,5 +1,7 @@
 // Plays real hands (animations on) and checks each sound fires when it should; then records each sound to a WAV.
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
+require('./page')('snd-page.html', { hook: 'window.__bj = { Sound };', rules: { fence: false, warn: false }, autoClose: true });   // built here since 2026-12-11
+const wavDir = require('os').tmpdir() + '/sounds'; fs.mkdirSync(wavDir, { recursive: true });
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
@@ -38,5 +40,15 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     }
     return out; });
   const peaks = {};
-  for (const [k, v] of Object.entries(wavs)) { fs.writeFileSync(`${dir}/sounds/${k}.wav`, Buffer.from(v.b64, 'base64')); peaks[k] = v.peak; }
-  console.log(JSON.stringify({ loaded, steps, audio, peaksOfRecordings: peaks, errors: errs }, null, 1)); await b.close(); })();
+  for (const [k, v] of Object.entries(wavs)) { fs.writeFileSync(`${wavDir}/${k}.wav`, Buffer.from(v.b64, 'base64')); peaks[k] = v.peak; }
+  console.log(JSON.stringify({ loaded, steps, audio, peaksOfRecordings: peaks, errors: errs }, null, 1)); await b.close();
+  // each recording loaded, each sound heard at its moment, each recording audible, no page errors
+  const n = (o, k) => (o && o[k]) || 0, fails = [];
+  ['deal', 'flip', 'shuffle', 'collect'].forEach(k => { if (!(loaded[k] > 0)) fails.push('loaded ' + k); });
+  if (n(steps.afterChipTap, 'chip') < 1) fails.push('chip on tap');
+  if (n(steps.afterDeal, 'deal') < 4) fails.push('four deal sounds');
+  if (n(steps.afterHand, 'flip') < 1) fails.push('flip');
+  if (n(steps.afterNextChipTap_collect, 'collect') < 1) fails.push('collect');
+  Object.entries(peaks).forEach(([k, v]) => { if (!(v > 0.05)) fails.push('silent ' + k); });
+  if (errs.length) fails.push('errors');
+  console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exitCode = fails.length ? 1 : 0; })();
