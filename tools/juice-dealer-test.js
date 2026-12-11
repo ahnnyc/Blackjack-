@@ -33,9 +33,11 @@ fs.writeFileSync(dir + '/jd-page.html', '<!doctype html><html><head><meta charse
   }
   const heading = await p.textContent('#fenceH').catch(() => '');
   await p.waitForTimeout(5000);   // longer than any remark's time: it must wait behind his message
-  const said = await p.textContent('#dealerSayT');
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(600);
   const shownAfter = await p.evaluate(() => !document.getElementById('dealerSay').hidden);
+  // remarks take turns (2026-12-11): any remark from the hand comes first, then his, once each has been read
+  await p.waitForFunction(() => __bj.lines().flat().includes(document.getElementById('dealerSayT').textContent), null, { timeout: 12000 }).catch(() => {});
+  const said = await p.textContent('#dealerSayT');
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
   const isJuice = await p.evaluate(t => __bj.lines().flat().includes(t), said);
   const out = { onBorrow, borrowOk, heading, said, isJuice, shownAfter, errors: errs };

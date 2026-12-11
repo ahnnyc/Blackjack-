@@ -10,7 +10,7 @@
 // Usage: node tools/voice-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const http = require('http'); const path = require('path');
 const dir = __dirname, root = path.join(dir, '..');
-const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
+const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, clearQ(){ dealerQ = []; clearTimeout(dealerPend); dealerHush(); }, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
 const page = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>';
 const server = http.createServer((q, r) => {
@@ -126,17 +126,22 @@ const server = http.createServer((q, r) => {
   let playing = null, overlap = 0;
   for (const e of onPhase.log){ if (e.ev === 'play'){ if (playing) overlap++; playing = e.id; } else if ((e.ev === 'stop' || e.ev === 'end') && e.id === playing) playing = null; }
 
-  // tapping the bubble stops the clip; a new remark stops the old one
+  // tapping the bubble stops the clip; a new remark, once its turn comes, stops the old one
   const waitPlaying = () => p.waitForFunction(() => !!__bj.Sound.voicing, null, { timeout: 5000 }).then(() => true).catch(() => false);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay(__bj.dealerPick('vegas')); });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.clearQ(); }); await p.waitForTimeout(500);   // nothing left in line from the hands above
+  await p.evaluate(() => { __bj.dealerSay(__bj.dealerPick('vegas')); });
   const tapStarted = await waitPlaying(); const tapId = await p.evaluate(() => __bj.Sound.voicing);
   await p.click('#dealerSay'); await p.waitForTimeout(150);
   const tap = await p.evaluate(id => ({ voicing: __bj.Sound.voicing, stopped: window.__voiceLog.some(e => e.ev === 'stop' && e.id === id) }), tapId);
   await p.evaluate(() => { __bj.dealerSay(__bj.dealerPick('vegas')); });
   await waitPlaying(); const firstId = await p.evaluate(() => __bj.Sound.voicing);
-  await p.evaluate(() => { window.__voiceLog.length = 0; __bj.dealerSay(__bj.dealerPick('life')); });
+  // remarks take turns (2026-12-11): the new one waits for the one on screen to be read, then its clip takes over
+  const firstText = await p.textContent('#dealerSayT');
+  await p.evaluate(() => { window.__voiceLog.length = 0; window.__second = __bj.dealerPick('life'); __bj.dealerSay(window.__second); });
+  await p.waitForTimeout(300); const waited = (await p.textContent('#dealerSayT')) === firstText;
+  await p.waitForFunction(() => document.getElementById('dealerSayT').textContent === window.__second, null, { timeout: 5000 }).catch(() => {});
   await waitPlaying(); await p.waitForTimeout(300);
-  const replace = await p.evaluate(first => ({ firstStopped: window.__voiceLog.some(e => e.ev === 'stop' && e.id === first), now: __bj.Sound.voicing, first }), firstId);
+  const replace = await p.evaluate(([first, waited]) => ({ waited, firstStopped: window.__voiceLog.some(e => (e.ev === 'stop' || e.ev === 'end') && e.id === first), now: __bj.Sound.voicing, first }), [firstId, waited]);
   await p.click('#dealerSay'); await p.waitForTimeout(200);
 
   // voice off, sound off, talk off with the shuffle call: shown, not spoken, nothing fetched
@@ -178,7 +183,7 @@ const server = http.createServer((q, r) => {
   if (missing.length) console.log('Lines with no clip (record them on Mike-PC, see tools/voice/README.md):\n' + missing.map(x => '  ' + x.id + '  [' + x.where + ']  ' + x.t).join('\n'));
   const ok = !missing.length && sameIds && sw.exists && sw.on && sw.nextToSlider && byRank.low > 5 && byRank.high > 5 && spoken.length > 10 &&
     !unknown.length && !wrong.length && !notAsked.length && spoken.filter(r => r.played).length >= spoken.length * 0.9 && !overlap &&
-    tapStarted && !tap.voicing && tap.stopped && replace.firstStopped && replace.now && replace.now !== replace.first &&
+    tapStarted && !tap.voicing && tap.stopped && replace.waited && replace.firstStopped && replace.now && replace.now !== replace.first &&
     Object.entries(quiet).every(([k, v]) => k === 'talkOnShuffleSpeaks' ? v === true : v.events === 0 && v.fetched === 0 && v.shown > 0) &&
     switchStops.off && !switchStops.voicing && !noClip.played && !noClip.voicing && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL');

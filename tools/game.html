@@ -1,7 +1,7 @@
 <title>Vegas Whale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:wght@700&family=Libre+Baskerville:wght@700&family=Cinzel:wght@700;900&family=Cormorant+Garamond:wght@700&family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:wght@700&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Bebas+Neue&family=Caveat:wght@400;700&family=Oswald:wght@500;700&display=swap">
 <style>
 /* Layout: one phone screen — top bar, dealer, printed felt, player hands, bet spot, then a control rail at the bottom */
 :root{
@@ -350,13 +350,15 @@ body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
   box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:20px;font-weight:600;line-height:1.3;color:#1d140e;text-align:left;cursor:pointer;transition:opacity .35s ease}
 #dealerSay::before{content:"";position:absolute;left:12px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;
   background:#1d140e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f3e7c4' d='M4 5h16v10H9l-5 4z'/%3E%3C/svg%3E") center/20px no-repeat}
-/* the result box shares the middle: it steps aside while the dealer talks and comes back after; a card in flight passes over the bubble */
-#banner{transition:opacity .3s ease} body.saying #banner{opacity:0} body.still #banner{transition:none}
+/* the result box, the dealer's remark, the rank reveal and the HIT/STAND word share the middle: when more than one is up they
+   stack, one above the other, so each can be read (Mike, 2026-12-11: "make sure player can see them all and they don't overlap or
+   cancel each other"); placeMiddle() places them. A card in flight passes over the bubble. */
 .card.flying{z-index:6}
 /* the shuffle call is a pale blue card instead of cream, so it stands out from the dealer's other remarks (Mike, 2026-12-10:
    "Make the shuffle message a slightly different color so it will stand out"); blue against cream also reads for red-green colourblindness */
 #dealerSay.shuf{background:#cfe3f4}
 #dealerSay[hidden]{display:none}
+#dealerSay.wait,#banner.wait{visibility:hidden}   /* no room to stack it yet: placeMiddle() brings it back */
 #dealerSay.out{opacity:0}
 /* no pointer: pointing up it looked like the Stuff button talking, pointing down like the cards (Mike, 2026-11-29); no "Dealer" label either:
    "We know who it is" (Mike, 2026-11-30) */
@@ -666,6 +668,78 @@ body.still .btn.suggest{animation:none}
 .trow .prog i{display:block;height:100%;background:var(--gold)}
 #limits, #shoeBox{cursor:pointer}
 .fence-art{font-size:64px;line-height:1;text-align:center;margin:4px 0}
+/* A meal as one line off a menu (Mike, 2026-12-11: "present the meal reports as if they were itemized off of a menu suitable
+   to whatever cuisine it is", "build it the one-line-item way", then "Go" to the mockup): the one dish you ate, where, and
+   its price, on a card dressed for where your rank eats: a lit menu board at the fast-food counter and the food court, a
+   laminated diner menu, a café chalkboard, a cream fine-dining card, a dark tasting card at the chef's table, and a
+   gold-edged private menu in the penthouse. Whether it was paid, comped or free is a stamp in words, never colour alone.
+   Every face has a system fallback, so the cards still read before the fonts are saved for offline play. */
+#fenceSheet .panel:has(.mc) #fenceArt svg{width:64px;height:64px}
+.fence-say .mc{display:block;position:relative;border-radius:12px;padding:18px 20px;font-size:16px;line-height:1.5;text-align:left;overflow:hidden}
+.mc > span{display:block}
+.mc .mc-item{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.mc .mc-top > span{display:block}
+.mc.c-fast .mc-top, .mc.c-court .mc-top{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px}
+.mc .mc-dish{flex:1;min-width:0}
+.mc .mc-dish i{display:block}
+.mc .mc-price{flex:none;white-space:nowrap;line-height:1.1}
+.mc .mc-stamp{display:inline-block;white-space:nowrap;border:3px solid currentColor;border-radius:4px;padding:2px 12px;transform:rotate(-6deg);
+  font-size:20px;letter-spacing:2px;line-height:1.3;margin-top:12px;text-transform:uppercase}
+.mc .mc-note{margin-top:8px}
+.mc.c-fast, .mc.c-court{--board:"Bebas Neue", Oswald, Impact, "Arial Narrow", sans-serif}
+.mc.c-fast{background:#141414;color:#fff;border:4px solid #c8102e}
+.mc.c-fast .mc-top{margin:-18px -20px 10px;padding:6px 16px 2px;background:#c8102e;font-family:var(--board);font-size:30px;line-height:1.1;letter-spacing:1px;text-transform:uppercase}
+.mc.c-fast .mc-mood{color:#ddd;margin-bottom:8px}
+.mc.c-fast .mc-price, .mc.c-court .mc-price{font-family:var(--board);font-size:40px}
+.mc.c-fast .mc-price, .mc.c-fast .mc-stamp{color:#ffd23f}
+.mc.c-fast .mc-stamp, .mc.c-court .mc-stamp{font-family:var(--board);font-size:24px}
+.mc.c-court{background:#13294b;color:#fff}
+.mc.c-court .mc-top{font-family:var(--board);font-size:28px;line-height:1.15;letter-spacing:1px;text-transform:uppercase;border-bottom:2px dashed #ffd166;padding-bottom:4px;margin-bottom:10px}
+.mc.c-court .mc-mood{color:#dfe6f2;margin-bottom:8px}
+.mc.c-court .mc-price, .mc.c-court .mc-stamp{color:#ffd166}
+.mc.c-diner{background:#fdf6e3;color:#222;font-family:Georgia, "Times New Roman", serif;border:2px solid #b3121b;padding-top:30px}
+.mc.c-diner::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#b3121b 0 14px,#fdf6e3 14px 28px)}
+.mc.c-diner .mc-place{font-family:"Alfa Slab One", Rockwell, Georgia, serif;font-size:24px;line-height:1.2;color:#b3121b}
+.mc.c-diner .mc-mood{font-style:italic;color:#555;margin-bottom:10px}
+.mc.c-diner .mc-dish{border-bottom:2px dotted #8a7a5e;padding-bottom:4px}
+.mc.c-diner .mc-price{font-family:"Alfa Slab One", Rockwell, Georgia, serif;font-size:24px}
+.mc.c-diner .mc-stamp{color:#b3121b;font-family:"Alfa Slab One", Rockwell, Georgia, serif}
+.mc.c-cafe{background:#2b3a2f;color:#f4f1e8;border:8px solid #7a5230;border-radius:12px;font-family:Caveat, "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive;font-size:24px;line-height:1.25;text-align:center;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.45)}
+.mc.c-cafe .mc-place{font-size:34px;font-weight:700;line-height:1.1}
+.mc.c-cafe .mc-meal{font-size:22px}
+.mc.c-cafe .mc-mood{font-size:22px;margin:6px 0 10px}
+.mc.c-cafe .mc-item, .mc.c-fine .mc-item, .mc.c-chef .mc-item, .mc.c-pent .mc-item{flex-direction:column;align-items:center;gap:6px}
+.mc.c-cafe .mc-price{font-size:32px;font-weight:700}
+.mc.c-cafe .mc-stamp{font-size:26px;font-weight:700;text-transform:none;border-style:dashed}
+.mc.c-fine{background:#f8f3e6;color:#2a2118;font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:19px;font-weight:500;text-align:center;border:1px solid #2a2118;outline:1px solid #2a2118;outline-offset:-8px;padding:22px 24px}
+.mc.c-fine .mc-top{font-size:16px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
+.mc.c-fine .mc-place{font-size:26px;font-weight:700;line-height:1.2}
+.mc.c-fine .mc-mood, .mc.c-fine .mc-dish i, .mc.c-fine .mc-note{font-style:italic}
+.mc.c-fine .mc-mood{margin-bottom:10px}
+.mc.c-fine .mc-dish{font-weight:700}
+.mc.c-fine .mc-dish i{font-weight:500}
+.mc.c-fine .mc-price{font-size:24px;font-weight:700}
+.mc.c-fine .mc-stamp{color:#7a1f14;font-weight:700}
+.mc.c-chef{background:#1c1a17;color:#efe6d2;font-family:"Playfair Display", Didot, Georgia, serif;text-align:center;border-radius:0;border-top:3px solid #c9a227;border-bottom:3px solid #c9a227}
+.mc.c-chef .mc-top{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#e0c56a}
+.mc.c-chef .mc-place{font-size:24px;font-weight:700;line-height:1.2;margin-top:2px}
+.mc.c-chef .mc-mood{font-style:italic;margin:4px 0 10px}
+.mc.c-chef .mc-price{font-size:24px;color:#e0c56a}
+.mc.c-chef .mc-stamp{color:#e0c56a}
+.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:22px 24px}
+.mc.c-pent .mc-top{font-size:16px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
+.mc.c-pent .mc-place{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
+.mc.c-pent .mc-mood, .mc.c-pent .mc-dish, .mc.c-pent .mc-note{font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:20px;font-weight:500;color:#f1e3bd}
+.mc.c-pent .mc-mood{font-style:italic;margin:4px 0 8px}
+.mc.c-pent .mc-price{font-size:24px;font-weight:700}
+.mc.c-pent .mc-stamp{font-weight:700}
+@media (max-height:720px){   /* short phones: a smaller picture and tighter card, so most meals fit without scrolling */
+  #fenceSheet .panel:has(.mc) #fenceArt svg{width:44px;height:44px}
+  .fence-say .mc{padding:14px 16px} .mc.c-fast .mc-top{margin:-14px -16px 8px} .mc.c-diner{padding-top:24px}
+  .mc.c-cafe{font-size:21px} .mc.c-cafe .mc-place{font-size:30px} .mc.c-cafe .mc-meal, .mc.c-cafe .mc-mood{font-size:20px} .mc.c-cafe .mc-price{font-size:28px}
+  .mc .mc-stamp{margin-top:8px}
+}
 /* A purchase offer as a card (Mike, 2026-12-11: "Less text in the offers", "Highlight the advantages in bullet points",
    "Make the layout more attractive and professional"): the picture in a lit gold circle, the kind of offer and its name
    centred, a short description, the price beside your cash, then "What you get" with a ticked circle for each advantage
@@ -1798,7 +1872,7 @@ const REVEAL_COUNT = 2000, REVEAL_HOLD = 3500;
 function showReveal(pct, toward, sub){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now());
   revealUntil = Date.now() + wait + (pct > 0 && !reduced ? REVEAL_COUNT : 0) + REVEAL_HOLD;
-  if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); }   // an earlier reveal makes way for the card
+  if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run); }, wait);
   else startReveal(pct, toward, sub, run);
 }
@@ -1807,7 +1881,7 @@ function startReveal(pct, toward, sub, run){
   const words = n => n > 0 ? '+' + n + '%' : 'A little closer';
   big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.style.minWidth = (String(pct).length + 2) + 'ch';
   big.append(num, ' toward ' + toward); $('revealSub').textContent = sub;
-  el.classList.remove('out', 'pop'); el.hidden = false; void el.offsetWidth; el.classList.add('pop');
+  el.classList.remove('out', 'pop'); el.hidden = false; placeMiddle(); void el.offsetWidth; el.classList.add('pop');
   const count = pct > 0 && !reduced ? REVEAL_COUNT : 0;
   if (count){ const t0 = performance.now(), tick = t => { if (run !== revealRun) return; const k = Math.min(1, (t - t0) / count), e = 1 - Math.pow(1 - k, 2);
       num.textContent = '+' + Math.round(pct * e) + '%'; if (k < 1) requestAnimationFrame(tick); };
@@ -1818,7 +1892,7 @@ function startReveal(pct, toward, sub, run){
 }
 function hideReveal(){
   const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0;
-  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, reduced ? 0 : 360);
+  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); }, reduced ? 0 : 360);
 }
 // an offer's range in the words the player saw on it: "3% to 12%"
 function rangeWords(rr, person, p = prestige(), spend = 0){
@@ -3009,48 +3083,87 @@ function dealerReadWait(){
 }
 // A remark waits for any card in flight to land, and after a hand lets the result show for a moment and a half first
 // (Mike, 2026-11-30: the middle of the screen, between animations).
-let dealerPend = 0, cardsLandAt = 0, bannerAt = 0;
+// Remarks take turns (Mike, 2026-12-11: "make sure player can see them all and they don't overlap or cancel each other"):
+// a new one waits until the one on screen has been up long enough to read, instead of replacing it. The advice and the
+// shuffle call can't wait, so they go up at once, and a remark they push aside before it was read comes back after them.
+let dealerPend = 0, cardsLandAt = 0, bannerAt = 0, dealerQ = [], dealerCur = null;
+const dealerShowing = () => { const box = $('dealerSay'); return !!box && !box.hidden && !box.classList.contains('out'); };
 // always: a line that tells you something about the game, shown even with the dealer's talk switched off (the shuffle:
 // Mike, 2026-12-07: "When the dealer shuffles, put a message up from the dealer saying that they're shuffling")
 function dealerSay(text, always = false, shuf = false){
   const box = $('dealerSay'); if (!text || !box) return;
-  clearTimeout(dealerPend);
-  const now = Date.now(), ban = $('banner');
-  const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
-  if (wait > 30){ dealerPend = setTimeout(() => dealerShow(text, always, shuf), wait); return; }
-  dealerShow(text, always, shuf);
+  if (dealerQ.some(x => x.text === text) || (dealerCur && dealerCur.text === text && dealerShowing())) return;   // already up or in line
+  const it = { text, always, shuf };
+  if (always){ const at = dealerQ.findIndex(x => !x.always); dealerQ.splice(at < 0 ? dealerQ.length : at, 0, it); }   // ahead of the chatter
+  else { dealerQ.push(it); if (dealerQ.length > 4){ const at = dealerQ.findIndex(x => !x.always); if (at >= 0) dealerQ.splice(at, 1); } }   // never a long backlog
+  dealerNext();
+}
+function dealerNext(){
+  clearTimeout(dealerPend); if (!dealerQ.length) return;
+  const it = dealerQ[0], now = Date.now(), ban = $('banner');
+  const held = !it.always && dealerShowing() && (sheetOpen() || $('dealerSay').classList.contains('wait'));   // behind a pop-up or waiting for room: the one up hasn't been seen yet, so the line holds
+  const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now, it.always ? 0 : held ? 400 : dealerReadWait());
+  if (wait > 30){ dealerPend = setTimeout(dealerNext, wait); return; }
+  dealerQ.shift();
+  if (it.always && dealerCur && !dealerCur.always && dealerShowing() && dealerReadWait() > 0) dealerQ.unshift(dealerCur);   // the unread remark it pushed aside comes back after it
+  dealerShow(it.text, it.always, it.shuf);
+  if (dealerQ.length) dealerNext();   // the next waits its turn
 }
 function dealerShow(text, always = false, shuf = false){
-  const box = $('dealerSay'); if (!talkOn() && !always) return;   // switched off while it waited
+  const box = $('dealerSay'); if (!talkOn() && !always){ if (dealerQ.length) dealerNext(); return; }   // switched off while it waited
+  dealerCur = { text, always, shuf };
   dealerShownAt = Date.now(); dealerShownLen = text.length;
   clearTimeout(dealerHide);
   $('dealerSayT').textContent = text; box.classList.toggle('shuf', shuf);   // the shuffle call gets its own color
-  box.classList.remove('out'); box.hidden = false; placeDealerSay();
+  box.classList.remove('out'); box.hidden = false; placeMiddle();
   document.body.classList.add('saying');
   const vid = VOICE_OF.get(text); if (vid && voiceOn()) Sound.voice(vid);
   else { Sound.voiceStop(); if (window.__voiceLog) window.__voiceLog.push({ id: vid || '', ev: vid ? 'not spoken: a switch is off' : 'not spoken: no recording', at: performance.now() }); }   // its clip, in place of any other
-  dealerWait(2600 + text.length * 45, sheetOpen());   // longer lines stay up longer; behind a pop-up its time starts once it closes
+  dealerWait(2600 + text.length * 45, sheetOpen() || box.classList.contains('wait'));   // longer lines stay up longer; behind a pop-up its time starts once it closes
 }
-function placeDealerSay(){ const box = $('dealerSay'), pr = $('print'); if (box && !box.hidden) box.style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px'; }
+// The messages in the middle of the table, top to bottom: the rank reveal, the dealer's remark, the result, the HIT/STAND word.
+// One alone sits where it always has; two or more stack with a gap, centred on the felt's lettering and kept on the table.
+// When the table is too short for them all (a small phone), the result waits out of sight, then the remark, and each comes
+// back as soon as there is room; a remark's reading time starts only once it is on screen.
+function placeMiddle(){
+  const pr = $('print'), t = $('table'); if (!pr || !t) return;
+  let els = ['reveal', 'dealerSay', 'banner', 'signal'].map(id => $(id)).filter(e => e && !e.hidden);
+  ['banner', 'dealerSay'].forEach(id => $(id).classList.remove('wait'));
+  if (!els.length) return;
+  const gap = 8, size = l => l.reduce((a, e) => a + e.offsetHeight, 0) + gap * (l.length - 1);
+  for (const id of ['banner', 'dealerSay']){
+    if (els.length < 2 || size(els) <= t.clientHeight - 8) break;
+    const e = $(id); if (els.includes(e)){ e.classList.add('wait'); els = els.filter(x => x !== e); }
+  }
+  if (els.length === 1 && els[0].id === 'reveal'){ els[0].style.top = ''; return; }   // alone, the reveal keeps its own place
+  const hs = els.map(e => e.offsetHeight), total = size(els);
+  let y = pr.offsetTop + pr.offsetHeight / 2 - total / 2;
+  y = Math.max(4, Math.min(y, t.clientHeight - total - 4));
+  els.forEach((e, i) => { e.style.top = Math.round(y + hs[i] / 2) + 'px'; y += hs[i] + gap; });
+}
 // The bubble's few seconds only count while you're at the table: while an offer, a bill or any other pop-up is open
 // it waits, and once the pop-up closes it shows again for its full time (Mike, 2026-11-29: the remark was gone by the
 // time he'd bought from an offer).
 function dealerWait(ms, waited){
   clearTimeout(dealerHide);
   dealerHide = setTimeout(() => {
-    if (sheetOpen()){ dealerWait(ms, true); return; }
-    if (waited){ dealerWait(ms, false); return; }
+    if (sheetOpen() || $('dealerSay').classList.contains('wait')){ dealerWait(ms, true); return; }
+    if (waited){ dealerShownAt = Date.now(); dealerWait(ms, false); return; }   // its reading time starts again once the pop-up closes
     dealerHush('timer');
   }, waited ? 400 : ms);
 }
 // Tapping the bubble, or anything else that clears it, stops its clip; when it fades on its own the clip finishes its sentence.
+// A tap or the timer moves on to the next remark in line; anything else (a new table, talk switched off) drops the chatter waiting.
 function dealerHush(why){
   if (why === 'timer') Sound.voiceCancel(); else Sound.voiceStop();
+  if (why == null){ dealerQ = dealerQ.filter(x => x.always); if (!dealerQ.length) clearTimeout(dealerPend); }
   const box = $('dealerSay'); if (!box || box.hidden) return;
   clearTimeout(dealerHide);
-  if (reduced){ box.hidden = true; document.body.classList.remove('saying'); return; }
-  box.classList.add('out'); document.body.classList.remove('saying');   // the result box fades back as the remark fades
-  dealerHide = setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 380);
+  const gone = () => { box.hidden = true; box.classList.remove('out'); placeMiddle(); if (dealerQ.length) dealerNext(); };
+  document.body.classList.remove('saying');
+  if (reduced){ gone(); return; }
+  box.classList.add('out');
+  dealerHide = setTimeout(gone, 380);
 }
 function dealerMem(){ return S.talk || (S.talk = { streak:0, quiet:0, minRun:0 }); }   // lives in the game state, so starting over clears it
 // The first thing worth saying wins; each has a chance so the dealer doesn't comment on every hand.
@@ -3646,8 +3759,7 @@ function render(){
   renderControls();
   renderCount();
   fit(cw);
-  if (!$('banner').hidden){ const pr = $('print'); $('banner').style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px'; }
-  placeDealerSay();
+  placeMiddle();
   flyNewCards();
 }
 function fit(cw){
@@ -4068,7 +4180,8 @@ function openCashier(at){
   cashierLabels();
   $('cashSheet').hidden = false;
   if (credOpen && !costs) credShow(w);   // came to borrow or pay back: that part is brought onto the screen
-  else if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
+  else if (at === 'borrowH' || at === 'cashH') $('cashSheet').querySelector('.panel').scrollTop = 0;   // the top of the screen: scrolling to the heading cut off the top of Done beside it (2026-12-11)
+  else if (at && $(at) && !costs) $(at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];
@@ -5122,29 +5235,27 @@ function stayBill(i, day){
 // A meal: a named dish from where you eat, at its price, unless your chef cooks it or the casino comps it (2026-12-05)
 function mealBill(i, L, d, title, art){
   const price = L.meals[i];
-  const [raw, place] = pickDish(L.eat, i), dish = esc(raw);
+  const [raw, place] = pickDish(L.eat, i);
   art = foodArt(L.eat);   // the icon for where your rank eats
   const done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
   if (covered('meals')){
     // a Super Whale's chef cooks on the casino too (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
-    const paid = L.comped ? '<b>comped</b> by the casino' : '<b>free</b>';
     if (L.comped){ d.comped = cents((d.comped || 0) + price); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 }); }
-    return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: ' + paid + '.'
-      : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': ' + paid + '.');
+    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made it, from the house recipe' : 'On ' + coverName('meals'),
+      L.comped ? 'Comped' : 'Free', L.comped ? 'On the house, as always.' : 'Nothing taken from your chips.'));
   }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
-  const where = mood + ' ' + esc(place) + ': ' + dish + '.';
   const comp = why => {   // a low-bet day takes the day's meal comps back, with the room's
     d.comped = cents((d.comped || 0) + price);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
-    done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
+    done(mealCard(L, i, place, raw, mood, 'Comped', why));
   };
   // A Super Whale eats on the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino"); a low-bet day
   // takes it back with the penthouse
   if (L.comped){
     d.comped = cents((d.comped || 0) + price);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
-    return done(where + '<br><b>Comped</b> by the casino.');
+    return done(mealCard(L, i, place, raw, mood, 'Comped', 'On the house, as always.'));
   }
   const odds = MEAL_COMP[chosenRank('meals')] || 0;
   if (odds > 0 && MEAL_LUCK.roll() < odds) return comp(odds < 0.1 ? 'Your casino host picked up the check. That doesn’t happen often.' : 'The casino picked up the check.');
@@ -5153,7 +5264,24 @@ function mealBill(i, L, d, title, art){
   render();
   flyChips($('bankAmt'), $('top'), price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-  fenceSheet(title, art, where + '<br><b>' + money(price) + '</b>, taken from your chips.', [okBtn()]);
+  fenceSheet(title, art, mealCard(L, i, place, raw, mood, 'Paid', money(price) + ', taken from your chips.'), [okBtn()]);
+}
+// The meal's card: where you ate, the meal, how it went (the mood opener, its "at" left to the restaurant's name above it),
+// the one dish and its price (no dollar sign from fine dining up, as on such menus), then a stamp in words and one line on
+// what it cost you. Fine dining sets the dish's sides ("and a glass of Rioja") in italics under it.
+const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'court', 'the casino’s diner':'diner', 'a café':'cafe', 'fine dining':'fine', 'the chef’s table':'chef', 'anywhere you like':'pent' };
+function mealCard(L, i, place, raw, mood, stamp, note){
+  const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
+  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
+  let dish = cap1(raw.replace(/^(a|an|the) /, '')), side = '';
+  if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
+  const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
+  const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
+  return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
+    + (k === 'cafe' ? line('meal', '~ ' + meal + ' ~') : '')
+    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how.charAt(0).toLowerCase() + how.slice(1) : how))
+    + '<span class="mc-item">' + line('dish', esc(dish) + (side ? '<i>' + esc(side) + '</i>' : '')) + line('price', price) + '</span>'
+    + '<span class="mc-stamp">' + stamp + '</span>' + line('note', esc(note)) + '</span>';
 }
 // the sponsor: at the end of each day, pays a share of the day's bills if you played well
 function sponsorDay(day){
@@ -5891,10 +6019,9 @@ const LS_SIGNALS = 'vw-signals-seen';
   const ready = () => S.round && R && R.phase === 'player' && !busy && !sheetOpen() && cur();
   const skip = el => el.closest('button, a, input, #dealerSay, #insSpot, #limits, #shoeBox, #reveal, .sheet');   // signs and bubbles keep their own taps
   function flash(word){
-    const f = $('signal'), pr = $('print');
-    f.textContent = word; f.style.top = (pr.offsetTop + pr.offsetHeight / 2) + 'px';
-    f.hidden = false; f.classList.add('on'); void f.offsetWidth; clearTimeout(sigTimer);
-    sigTimer = setTimeout(() => { f.classList.remove('on'); sigTimer = setTimeout(() => { f.hidden = true; }, 300); }, 650);
+    const f = $('signal');
+    f.textContent = word; f.hidden = false; placeMiddle(); f.classList.add('on'); void f.offsetWidth; clearTimeout(sigTimer);
+    sigTimer = setTimeout(() => { f.classList.remove('on'); sigTimer = setTimeout(() => { f.hidden = true; placeMiddle(); }, 300); }, 650);
   }
   t.addEventListener('pointerdown', e => {
     st = (e.isPrimary && (e.pointerType !== 'mouse' || e.button === 0) && ready() && !skip(e.target)) ? { x:e.clientX, y:e.clientY, at:Date.now() } : null;
@@ -5973,8 +6100,8 @@ function fitDeck(){
   let top = false;
   if (ch){
     const f = b.style.flex, w = b.style.width; b.style.flex = 'none'; b.style.width = 'max-content';
-    const need = b.offsetWidth; b.style.flex = f; b.style.width = w;
-    top = need > d.clientWidth - ch.offsetWidth - 12;
+    const need = b.getBoundingClientRect().width; b.style.flex = f; b.style.width = w;   // the exact width: a rounded one let "$50" read as fitting when it was 0.4px too wide, so it wrapped under the chips unnoticed (2026-12-11)
+    top = need > d.clientWidth - ch.getBoundingClientRect().width - 12;
   }
   d.classList.toggle('moneyTop', top);
   const bh = b.offsetHeight;
@@ -5985,6 +6112,12 @@ if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => r
 fitDeck();
 
 /* ---------- boot ---------- */
+// The meal cards' fonts are used only now and then, so ask for each once, a little after opening while online: the service
+// worker then keeps them, and a card shown offline later still has its own lettering (2026-12-11).
+if (document.fonts && navigator.onLine !== false) setTimeout(() => ['24px "Bebas Neue"', '24px "Alfa Slab One"', '400 24px Caveat', '700 24px Caveat',
+  '500 19px "Cormorant Garamond"', '700 19px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 700 19px "Cormorant Garamond"',
+  '400 24px "Playfair Display"', '700 24px "Playfair Display"', 'italic 400 24px "Playfair Display"', '700 16px Cinzel']
+  .forEach(f => document.fonts.load(f, 'Aa').catch(() => {})), 4000);
 // The game never zooms: no double-tap zoom (the page's zoom setting and touch-action), and no pinch zoom on iPhone, which ignores the setting
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
