@@ -2094,7 +2094,7 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -3671,6 +3671,7 @@ function checkLevel(){
     ['You are now a <b>' + LEVELS[i].name + '</b>.' + (!up && debtCost() > 0 ? ' What you owe is holding you back. Pay it back to climb again.' : ''),
      ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
+  if (up) cardUpgrade();   // the players club card goes up with you (2026-12-11)
 }
 function render(){
   applyMotion();
@@ -5624,7 +5625,7 @@ function guyDecline(){ guyOffer = false; hideSheets(); }
 // The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
 function cardAfterHand(){
   if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
-  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame() };
+  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
   const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
   const gift = OFFERS.find(x => x.id === CARD.gift); let x = null;
   if (!owns(gift.id)){   // a gift: it cost nothing, so it counts nothing toward your rank or a marker
@@ -5640,6 +5641,48 @@ function cardAfterHand(){
         get: ['<b>' + money(CARD.free) + '</b> of free play: chips to bet at the tables, never paid back', ...(x ? ['A free pair of ' + esc(gift.title) + ', yours to keep'] : []), 'The casino’s offers, starting now'],
         notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
     fireworks(1);
+  });
+}
+// Each new rank upgrades the players club card (Mike, 2026-12-11: "As the player advances, give gifts with the upping of the club
+// card. The player shouldn't have to pay for advancement", then "Yes" to this table): more free play, about 50 hands at the bet the
+// casino expects at that rank, and a gift from that rank's shops, yours to keep, counting nothing toward your rank (as the Ray-Bans).
+// The Super Whale's comes from the Whale shops, since its own things are the treasures that win the game. Only for ranks reached
+// after you have the card (so a game from before the card gets no back pay); a gift you already own is skipped. The casino's
+// cash gift for a new rank (LIFE.gift) is still paid as well.
+const CARD_UP = [null,
+  { fp: 500,    gift: 'atiffcups' },   // Minnow: a set of two Tiffany coffee cups
+  { fp: 1250,   gift: 'brobe' },       // Barracuda: a Wynn signature robe
+  { fp: 2500,   gift: 'bglass' },      // Swordfish: four Château Baccarat wine glasses
+  { fp: 12500,  gift: 'cbill' },       // Shark: a 1928 $1,000 bill
+  { fp: 125000, gift: 'clock' },       // Whale: a Tiffany Lock bangle with diamonds
+  { fp: 500000, gift: 'cruth' },       // Super Whale: a baseball signed by Babe Ruth and Lou Gehrig
+];
+function cardUpgrade(){
+  if (S.round || S.dead) return;
+  const r = Math.max(S.gifted || 0, rankNo());
+  if (!S.clubCard){ if (S.club){ S.clubCard = { t: Date.now(), fp: 0, up: r }; touch(); saveLocal(); } return; }   // a game that paid for the old club: upgrades from its next rank
+  if (S.clubCard.up == null){ S.clubCard.up = r; return; }
+  if (r <= S.clubCard.up) return;
+  let amt = 0; const gifts = [];
+  for (let k = S.clubCard.up + 1; k <= r; k++){
+    const u = CARD_UP[k]; if (!u) continue;
+    amt += u.fp;
+    const g = OFFERS.find(x => x.id === u.gift);
+    if (g && !owns(g.id)){
+      const x = { id: Date.now() + '' + k + Math.floor(Math.random() * 1000), oid: g.id, item: g.name, art: g.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
+      stashList().push(x); gifts.push(x);
+    }
+  }
+  S.clubCard.up = r;
+  if (amt){ moneyMove(amt, 'freeplay', { what: 'free play, ' + LEVELS[r].name + ' card' }); S.clubCard.fp = cents((S.clubCard.fp || 0) + amt); }
+  touch(); saveLocal(); saveCloudState(); render();
+  queueSheet(() => {
+    guyOffer = false;
+    fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => { hideSheets(); gifts.forEach(cardFly); }, { primary:true })],
+      { blurb: 'You’re a ' + LEVELS[r].name + ' now, so the players club tops up your card.',
+        box: [['Free play added', amt], ['Free play now', freePlay()]], head: 'Your upgrade comes with',
+        get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back', ...gifts.map(x => esc(cap1(x.item)) + ', free and yours to keep')],
+        notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
   });
 }
 // the club's credit is paid once you've bet enough since joining
