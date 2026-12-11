@@ -1,6 +1,7 @@
 // The top row (Credit, menu) must fit on one line, without overlap, at every phone width.
 const { chromium } = require('playwright'); const fs = require('fs');
-const src = process.argv[2], out = process.argv[3];
+// Usage: node tools/toprow-test.js [index.html] [output path without extension]; both have defaults (2026-12-11).
+const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[3] || require('os').tmpdir() + '/toprow';
 (async () => {
   const b = await chromium.launch(); const res = {};
   for (const [w, h, top, bot] of [[390, 797, 47, 34], [375, 667, 20, 0], [320, 568, 20, 0], [430, 932, 59, 34]]) {
@@ -19,4 +20,6 @@ const src = process.argv[2], out = process.argv[3];
     await p.screenshot({ path: `${out}-${w}.png` }); await ctx.close();
   }
   console.log(JSON.stringify(res)); await b.close();
+  const bad = Object.entries(res).filter(([, r]) => !r.oneLine || r.overlap || !r.inside || r.labelsWrap || r.pageWider || r.errors.length).map(([k]) => k);
+  console.log(bad.length ? 'FAIL: ' + bad.join(', ') : 'PASS'); process.exitCode = bad.length ? 1 : 0;
 })();

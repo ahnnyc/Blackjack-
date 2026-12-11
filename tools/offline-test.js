@@ -1,8 +1,8 @@
 // Proves the game installs its offline copy and then plays with the connection off.
-// Usage: node tools/offline-test.js http://localhost:8765/blackjack-/
+// Usage: node tools/offline-test.js [address] [picture.png]; with no address it serves its own copy (2026-12-11).
 const { chromium, devices } = require('playwright');
-const url = process.argv[2];
 (async () => {
+  const site = process.argv[2] ? null : await require('./serve')(), url = process.argv[2] || site.url;
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 13'] });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -22,7 +22,7 @@ const url = process.argv[2];
   const bank = await p.textContent('#bankAmt');
   // play three hands offline
   let played = 0;
-  for (let i = 0; i < 400 && played < 3; i++) {
+  for (let i = 0; i < 600 && played < 4; i++) {   // three whole hands: stops as the fourth is dealt
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // Welcome back, a bill or an offer
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(80); continue; }
@@ -34,7 +34,9 @@ const url = process.argv[2];
   await p.waitForTimeout(3000);
   await p.reload();
   const hist = await p.evaluate(() => JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length);
-  await p.screenshot({ path: process.argv[3] || 'offline.png' });
+  await p.screenshot({ path: process.argv[3] || require('os').tmpdir() + '/offline.png' });
   console.log(JSON.stringify({ controlled, offlineTitle: title, bankAfterOfflineReload: bank, handsRecordedOffline: hist, errors: errs }));
-  await b.close();
+  await b.close(); if (site) await site.close();
+  const ok = controlled && /Vegas Whale/.test(title) && /\$/.test(bank || '') && hist >= 3 && !errs.length;
+  console.log(ok ? 'PASS' : 'FAIL'); process.exitCode = ok ? 0 : 1;
 })();

@@ -2,7 +2,8 @@
 // and checks nothing is pushed off the screen.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const src = process.argv[2], out = process.argv[3];
+// Usage: node tools/notch-test.js [index.html] [output path without extension]; both have defaults (2026-12-11).
+const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[3] || require('os').tmpdir() + '/notch';
 const TOP = Number(process.env.TOP || 59), BOTTOM = Number(process.env.BOTTOM || 34);
 (async () => {
   let html = fs.readFileSync(src, 'utf8')
@@ -32,5 +33,7 @@ const TOP = Number(process.env.TOP || 59), BOTTOM = Number(process.env.BOTTOM ||
     await ctx.close();
   }
   console.log(JSON.stringify(results));
+  const bad = results.filter(r => !r.topClear || !r.bottomClear || r.pageTaller || r.scrolledDown).map(r => r.size);
+  console.log(bad.length ? 'FAIL: ' + bad.join(', ') : 'PASS'); process.exitCode = bad.length ? 1 : 0;
   await b.close();
 })();
