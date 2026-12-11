@@ -1,7 +1,8 @@
 // Meals (Mike, 2026-12-05): every meal is a named dish from where your rank eats, over 20 per place, priced like the place;
 // since 2026-12-08 a meal is comped by chance, by where you eat: never fast food or the food court, 2% at the diner, 4% at
 // the café, half at fine dining, 80% at the chef's table, every Super Whale meal. The meal plans
-// you buy are gone; the personal chef stays. Usage: node tools/meals-test.js [shotsdir]
+// you buy are gone; the personal chef stays. Since 2026-12-11 each meal is a menu card: where, the mood opener, the dish, its
+// price, then a stamp in words (PAID, COMPED or FREE; the café chalks them as Paid, Comped, Free) and one line on what it cost. Usage: node tools/meals-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, stayBill, availableOffers, MENUS, LIFE, MEAL_LUCK, OFFERS, rankNo, RULES, MEAL_TEXT, RANK_GETS };\n";
 fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -28,25 +29,25 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const spent = () => p.evaluate(() => window.__b0 - __bj.S.bankroll);
   // a Guppy pays for fast food
   const g = await bill(0, { bankroll: 1000 }, 1, 'guppy');
-  check('guppyPays', /^Lunch \| [A-Z][^|]+ at [^|]+\. \/ \$8, taken from your chips\.$/.test(g) && (await spent()) === 8, [g, await spent()]);
+  check('guppyPays', /^Lunch \| [A-Z][^|]+ \/ \$8 \/ PAID \/ \$8, taken from your chips\.$/.test(g) && (await spent()) === 8, [g, await spent()]);
   // a Whale pays when the casino doesn't comp this one (a roll above its 80%)
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.99; });
   const w = await bill(2000000, { bankroll: 200000 }, 2, 'whale');
-  check('whalePays', /^Dinner \| [A-Z][^|]+ at [^|]+\. \/ \$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
+  check('whalePays', /^Dinner \| [A-Z][^|]+ \/ 500 \/ PAID \/ \$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
   // a Super Whale's meals and room are both comped by the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino")
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
-  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ at [^|]+\. \/ Comped by the casino\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
+  check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ \/ [\d,]+ \/ COMPED \/ On the house, as always\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
   // Meal comps by where you eat (Mike, 2026-12-08: "it would be unusual to get comped before that", "The house shouldn't comp
   // me on fast food meals", Shark about half). The luckiest roll (0) never comps fast food or the food court, even betting big
   // or in debt, which comped before.
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });
   const big = await bill(0, { bankroll: 1000, mealW: 200, mealN: 10 }, 2, 'big-bet');
-  check('fastFoodNeverComped', /\$11, taken from your chips/.test(big) && !/Comped/.test(big), big);
+  check('fastFoodNeverComped', /\$11, taken from your chips/.test(big) && !/comped/i.test(big), big);
   const debt = await bill(0, { bankroll: 300, shark: 1000 }, 0);
-  check('fastFoodInDebtPays', /\$6, taken from your chips/.test(debt) && !/Comped/.test(debt), debt);
+  check('fastFoodInDebtPays', /\$6, taken from your chips/.test(debt) && !/comped/i.test(debt), debt);
   const court = await bill(2000, { bankroll: 1000 }, 1), courtRank = await p.evaluate(() => __bj.rankNo());
-  check('foodCourtNeverComped', courtRank === 1 && /food court|\$8, taken from your chips/.test(court) && !/Comped/.test(court), [courtRank, court]);
+  check('foodCourtNeverComped', courtRank === 1 && /food court|\$8, taken from your chips/.test(court) && !/comped/i.test(court), [courtRank, court]);
   // [prestige, chips, roll, rank, comped?]: the diner 2%, the café 4%, fine dining 50%, the chef's table 80%
   const cases = [[6000, 1000, 0.01, 2, true], [6000, 1000, 0.03, 2, false], [15000, 1000, 0.03, 3, true], [15000, 1000, 0.05, 3, false],
     [50000, 5000, 0.49, 4, true], [50000, 5000, 0.51, 4, false], [2000000, 200000, 0.79, 5, true], [2000000, 200000, 0.81, 5, false]];
@@ -55,7 +56,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
     const t = await bill(pres, { bankroll: chips }, 2, comped ? 'comp-' + rank : ''), sp = await spent(), rk = await p.evaluate(() => __bj.rankNo());
     const dc = await p.evaluate(() => __bj.S.day.comped || 0);
     const rare = rank < 4 ? /Your casino host picked up the check\. That doesn’t happen often\./ : /The casino picked up the check\./;
-    check('comp-' + rank + '-' + roll, rk === rank && (comped ? /Comped \(\$[\d,]+\)\./.test(t) && rare.test(t) && sp === 0 && dc > 0 : /taken from your chips/.test(t) && sp > 0), [rk, t, sp, dc]);
+    check('comp-' + rank + '-' + roll, rk === rank && (comped ? /\/ \$?[\d,]+ \/ COMPED \/ /i.test(t) && rare.test(t) && !/PAID|taken from your chips/i.test(t) && sp === 0 && dc > 0 : /\/ PAID \/ \$[\d,]+, taken from your chips\.$/i.test(t) && sp > 0), [rk, t, sp, dc]);
   }
   // a Shark who chooses the diner gets the diner's chance, not fine dining's
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.03; });
@@ -72,14 +73,14 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // never the same dish twice in a row
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });
   const d1 = await bill(0, { bankroll: 1000 }, 1), d2 = await bill(0, { bankroll: 1000 }, 1);
-  check('noRepeat', d1.split(' / ')[0] !== d2.split(' / ')[0], [d1, d2]);
+  check('noRepeat', d1.split(' / ')[2] !== d2.split(' / ')[2], [d1, d2]);
   // the chef cooks
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => Math.random(); });
   const chef = await bill(1000000, { bankroll: 50000, deals: { chefhire: 1e9 } }, 2, 'chef');
-  check('chefCooks', /^Dinner \| Your hired chef made [^|]+, from [^|]+’s recipe: free\.$/.test(chef), chef);
+  check('chefCooks', /^Dinner \| [^|]+ \/ Your hired chef made it, from the house recipe \/ [^|]+ \/ [\d,]+ \/ FREE \/ Nothing taken from your chips\.$/.test(chef), chef);
   // a Super Whale's chef cooks on the casino (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
   const swChef = await bill(6000000, { bankroll: 900000, deals: { chefhire: 1e9 } }, 1, 'chef-superwhale'), swChefSpent = await spent();
-  check('superWhaleChefComped', /^Lunch \| Your hired chef made [^|]+, from [^|]+’s recipe: comped by the casino\.$/.test(swChef) && swChefSpent === 0, [swChef, swChefSpent]);
+  check('superWhaleChefComped', /^Lunch \| [^|]+ \/ Your hired chef made it, from the house recipe \/ [^|]+ \/ [\d,]+ \/ COMPED \/ On the house, as always\.$/.test(swChef) && swChefSpent === 0, [swChef, swChefSpent]);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ml-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();
