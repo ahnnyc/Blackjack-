@@ -20,7 +20,8 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   await p.waitForSelector('#countBox:not([hidden])');   // the count bar is on by default (no Count button since 2026-12-04)
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const panel = () => p.evaluate(() => { return { tc: document.getElementById('tcV').textContent, text: document.getElementById('countBox').innerText.replace(/[−+\s\d]/g, '') }; });
-  const warn = async () => (await p.isVisible('#warnSheet')) ? (await p.innerText('#warnSheet')).replace(/\n+/g, ' / ') : null;
+  const warn = () => p.evaluate(() => { const b = document.getElementById('dealerSay'), r = document.querySelector('#actions .btn.suggest');   // the dealer's advice and its ringed button (2026-12-11)
+    const t = !b.hidden && r ? b.innerText.replace(/\n+/g, ' ') + ' [' + r.textContent + ']' : null; b.hidden = true; return t; });
   // a shoe: `pre` cards first (to set the count), then the hand p, d, p, d(hole), then sevens
   const deal = async (pre, hand) => {
     await p.evaluate(([pre, hand]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = 0; S.settings.decks = 6; S.bankroll = 10000; S.bet = 10;
@@ -37,8 +38,8 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   check('twelveVsTwoHigh', Number(p1.tc) >= 3 && p1.text === '', p1);
   if (shots) await p.screenshot({ path: shots + '/count-play.png' });
   await tapAct('Hit'); const w1 = await warn();
-  check('warnSaysCount', /Best move with this count: stand\./.test(w1 || ''), w1);
-  if (w1){ await p.click('#warnOk'); await tapAct('Stand'); } await p.waitForTimeout(1800);   // close, then play what it advised (2026-12-10)
+  check('warnSaysCount', /Best move with this count: stand\. \[Stand\]/.test(w1 || ''), w1);
+  if (w1){ await tapAct('Stand'); } await p.waitForTimeout(1800);   // close, then play what it advised (2026-12-10)
   // 2) 12 v 10, hit a 4: the count moves with the card
   await deal([], [9, 9, 1, 6, 3]);
   const before = await panel();
@@ -48,7 +49,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.settings.rules.warn = true; });
   await tapAct('Hit'); const w2 = await warn();
   check('countMovesWithCard', Number(before.tc.replace('−', '-')) < 0 && after.tc === '0' && /Best move with this count: stand\./.test(w2 || ''), { before, after, w2 });
-  if (w2){ await p.click('#warnOk'); await tapAct('Stand'); } await p.waitForTimeout(1800);
+  if (w2){ await tapAct('Stand'); } await p.waitForTimeout(1800);
   // 3) 12 v 2 at a low count: plain basic strategy
   await deal(tens(10), [9, 1, 1, 6]);
   const p3 = await panel();
@@ -60,13 +61,13 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   const p4 = await panel();
   check('insureHigh', p4.text === '' && Number(p4.tc) >= 3, p4);
   await p.click('#actions button:text-is("No insurance")'); await p.waitForTimeout(600); const w4 = await warn();
-  check('warnNoInsurance', /Best move with this count: take insurance\./.test(w4 || ''), w4);
-  if (w4){ await p.click('#warnOk'); await p.click('#actions button:has-text("Insure")').catch(() => {}); }
+  check('warnNoInsurance', /Best move with this count: take insurance\. \[Insure/.test(w4 || ''), w4);
+  if (w4){ await p.click('#actions button:has-text("Insure")').catch(() => {}); }
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(2500);
   await deal([], [9, 0, 6, 9]);
   const p5 = await panel();
   await p.click('#actions button:has-text("Insure")'); await p.waitForTimeout(600); const w5 = await warn();
-  check('lowCountInsuranceWarns', p5.text === '' && /Best move: no insurance\./.test(w5 || ''), { p5, w5 });
+  check('lowCountInsuranceWarns', p5.text === '' && /Best move: no insurance\. \[No insurance\]/.test(w5 || ''), { p5, w5 });
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
   await b.close(); fs.unlinkSync(dir + '/cp-page.html'); process.exit(fails.length ? 1 : 0);

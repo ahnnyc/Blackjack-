@@ -383,7 +383,6 @@ body.still #dealerSay{transition:none}
 #banner.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 body.still #banner.pop{animation:none}
-#warnText{margin:0;font-size:18px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 .fly-chip{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
   border:3px dashed rgba(255,255,255,.9);box-shadow:0 3px 6px rgba(0,0,0,.5)}
@@ -450,6 +449,13 @@ body.still #banner.pop{animation:none}
    get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
    and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
 .btn.offer{border-radius:26px;border-width:2px}
+/* The dealer's suggested move (Mike, 2026-12-11: "highlight suggested button"): a thick white ring and a star badge in the
+   corner, so it reads by shape, not by colour; the ring breathes unless Animations is off. */
+.btn.suggest{position:relative;outline:3px solid #fff;outline-offset:3px;animation:suggest 1.2s ease-in-out infinite}
+.btn.suggest::after{content:'★' / '';position:absolute;top:-11px;right:-9px;width:22px;height:22px;border-radius:50%;background:#fff;color:#22180c;
+  font-size:15px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+@keyframes suggest{50%{outline-offset:1px}}
+body.still .btn.suggest{animation:none}
 .btn.ins{border-color:#8dbcf5;background:rgba(8,24,52,.72);color:#e3eeff}
 .btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
 .btn.ins.primary:disabled{background:transparent;color:#e3eeff}
@@ -508,8 +514,6 @@ body.still #banner.pop{animation:none}
 .sw:disabled{opacity:.5}
 .slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
 .rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
-.warnstop{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}
-.warnstop input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--gold);cursor:pointer}
 .slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
 .slider:disabled{opacity:.5}
 .rule .t .slends{display:flex;justify-content:space-between;font-size:16px;color:var(--muted)}
@@ -821,14 +825,6 @@ body.still .card.flip{animation:none}
     <div class="phead"><h2 id="settingsH">Settings</h2><button class="topbtn" type="button" data-close>Done</button></div>
     <p class="note" id="settingsNote">Changes take effect on the next hand.</p>
     <div class="group" id="settingsList"></div>
-  </div>
-</div>
-
-<div class="sheet" id="warnSheet" hidden>
-  <div class="panel" role="alertdialog" aria-modal="true" aria-label="Advice" aria-describedby="warnText">
-    <p id="warnText"></p>
-    <div class="row"><button class="btn primary" type="button" id="warnOk">Close</button></div>
-    <label class="warnstop"><input type="checkbox" id="warnStop"> <span id="warnStopL">Don’t show these messages again</span></label>
   </div>
 </div>
 
@@ -1895,13 +1891,13 @@ const bestMove = h => countOn() ? countAdvise(h) : advise(h);   // what the warn
 // "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
 function handWords(h){
   if (!h || !R || !R.dealer.length) return '';
-  if (isBJ(h)) return 'You have blackjack against the dealer’s ' + (rk(R.dealer[0].c) === 0 ? 'ace' : cv(R.dealer[0].c)) + '.';
+  if (isBJ(h)) return 'You have blackjack against my ' + (rk(R.dealer[0].c) === 0 ? 'ace' : cv(R.dealer[0].c)) + '.';
   const name = c => rk(c) === 0 ? 'ace' : String(cv(c));
   const up = R.dealer[0].c, v = val(h.cards), c = h.cards;
   const mine = c.length === 2 && cv(c[0].c) === cv(c[1].c)
     ? 'a pair of ' + (rk(c[0].c) === 0 ? 'aces' : name(c[0].c) + 's')
     : (v.soft ? 'soft ' : '') + v.t;
-  return 'You have ' + mine + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.';
+  return 'You have ' + mine + ' against my ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.';
 }
 const WARN_KEY = { hit:'warnHit', stand:'warnStand', double:'warnDouble', split:'warnSplit', surrender:'warnSurrender', take:'warnTake', em:'warnEm', no:'warnNo' };
 const WARN_KEYS = Object.values(WARN_KEY);
@@ -1913,22 +1909,21 @@ function fixRules(saved){
   r.warn = true;
   return r;
 }
-// The warning gives advice and nothing to choose (Mike, 2026-12-10: "instead of offering buttons in the message, tell the
-// player what you think and let them close the message and continue playing the game", then "yes cancel the move"): the move
-// you tapped is not played; you close the message and choose. Tapping the same move again, straight after, plays it without
-// a second message (warnSkip), so a player who wants it isn't stuck.
-// As short as it can be (Mike, 2026-12-10: "State your hand versus the dealer's. State the recommendation. And then have the
-// close button"): your hand against the dealer's card, then "Best move: ...", then Close and one box that stops them all.
-let warnKind = '', warnSkip = null;
-function warnAbout(best, kind, again){
-  warnKind = kind || ''; $('warnStop').checked = false;
-  $('warnText').textContent = handWords(R && R.hands[R.active || 0]) + ' ' + best;
-  warnSkip = { kind, again };
-  hideSheets(); $('warnSheet').hidden = false; armSheet($('warnSheet'));
-  $('warnOk').focus();
+// The advice comes from the dealer, not a pop-up (Mike, 2026-12-11: "Change the suggestions to text from dealer and
+// highlight suggested button. Then let player choose. No Overlay."). Tapping a move basic strategy (or the count) disagrees
+// with does not play it: the dealer names your hand and the best move in the speech bubble, that move's button gets a
+// ring and a star, and your next tap plays whatever you choose, with no second word from the dealer (warnSkip).
+// Still as short as it can be (Mike, 2026-12-10): your hand against the dealer's card, then "Best move: ...".
+let warnSkip = null;
+function warnAbout(best, kind, again, suggest){
+  warnSkip = again;
+  if (R) R.suggest = { kind: suggest, at: again };
+  dealerSay(handWords(R && R.hands[R.active || 0]) + ' ' + best, true);   // shown even with the dealer's talk switched off
+  render();
 }
-// the same move, on the same hand, right after its warning: played without asking again
-const warnAgain = (kind, at) => { const w = warnSkip; warnSkip = null; return !!w && w.kind === kind && w.again === at; };
+// any move on the same hand, right after the dealer's advice: played without asking again
+const warnAgain = (kind, at) => { const w = warnSkip; warnSkip = null; return w !== null && w === at; };
+const suggested = k => !!(R && R.suggest && R.suggest.kind === k && R.suggest.at === warnAt());
 const warnAt = () => R ? R.phase + ':' + R.active + ':' + R.hands.map(h => h.cards.length).join(',') : '';
 
 /* ---------- the round ---------- */
@@ -2056,10 +2051,11 @@ function action(kind, sure){
   if (!sure && !busy && warnOn(kind) && R && R.phase === 'player'){
     const best = bestMove(cur()), byCount = best !== advise(cur());
     if (best && best !== kind){
-      warnAbout('Best move' + (byCount ? ' with this count' : '') + ': ' + WORD[best].toLowerCase() + '.', kind, warnAt());
+      warnAbout('Best move' + (byCount ? ' with this count' : '') + ': ' + WORD[best].toLowerCase() + '.', kind, warnAt(), best);
       return;
     }
   }
+  if (R) R.suggest = null;
   if (!busy && R && R.phase === 'player' && cur()){ const bst = bestMove(cur()); noteMove(bst, kind, cur()); dealerMove(kind, bst, cur()); }
   run(async () => {
     if (!R || R.phase !== 'player') return;
@@ -2124,13 +2120,14 @@ function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
   if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (insure && !sure && !busy && warnOn('no') && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
-    warnAbout('Best move with this count: take ' + (bjHand ? 'even money' : 'insurance') + '.', 'no', warnAt());
+    warnAbout('Best move with this count: take ' + (bjHand ? 'even money' : 'insurance') + '.', 'no', warnAt(), bjHand ? 'em' : 'take');
     return;
   }
   if (!insure && !sure && !busy && (kind === 'take' || kind === 'em') && warnOn(kind) && R && R.phase === 'insurance'){
-    warnAbout(kind === 'em' ? 'Best move: turn down even money.' : 'Best move: no insurance.', kind, warnAt());
+    warnAbout(kind === 'em' ? 'Best move: turn down even money.' : 'Best move: no insurance.', kind, warnAt(), 'no');
     return;
   }
+  if (R) R.suggest = null;
   if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
   run(async () => {
     if (!R || R.phase !== 'insurance') return;
@@ -3595,6 +3592,7 @@ function renderPrint(){
 function btn(label, onClick, opts = {}){
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn' + (opts.primary ? ' primary' : '') + (opts.cls ? ' ' + opts.cls : ''); b.textContent = label;
+  if (opts.move && suggested(opts.move) && !opts.disabled){ b.classList.add('suggest'); b.setAttribute('aria-label', label + ', the dealer’s suggestion'); }
   b.disabled = !!opts.disabled || busy; b.addEventListener('click', onClick);
   return b;
 }
@@ -3609,26 +3607,26 @@ function renderControls(){
     const surrOn = rules().lateSurrender || rules().earlySurrender;
     const playing = R.phase === 'player';
     // top row: the extra moves, always the same buttons in the same places
-    const top = row(btn('Double', () => action('double'), { disabled: !playing || !canDouble(h) }),
-                    btn('Split', () => action('split'), { disabled: !playing || !canSplit(h) }));
-    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { disabled: !playing || !canSurrender(h), cls:'offer surr' }));
+    const top = row(btn('Double', () => action('double'), { move:'double', disabled: !playing || !canDouble(h) }),
+                    btn('Split', () => action('split'), { move:'split', disabled: !playing || !canSplit(h) }));
+    if (surrOn) top.append(btn('Surrender', () => action('surrender'), { move:'surrender', disabled: !playing || !canSurrender(h), cls:'offer surr' }));
     a.append(top);
     // bottom row: the main choice, main button always on the right
     if (R.phase === 'insurance'){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
         text = 'You have blackjack and the dealer shows an ace. Take even money (' + signed(R.hands[0].bet) + ' for sure)?';
-        a.append(row(btn('No thanks', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { primary:true, cls:'offer ins' })));
+        a.append(row(btn('No thanks', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { move:'em', primary:true, cls:'offer ins' })));
       } else {
         text = 'Dealer shows an ace. Insurance costs ' + money(cost) + ' and pays 2 to 1 if the dealer has blackjack.';
-        a.append(row(btn('No insurance', () => insuranceChoice('no'), { cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
+        a.append(row(btn('No insurance', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { move:'take', primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
       }
     } else if (playing){
       const up = R.dealer[0].c;
       text = R.msg || (rules().totals
         ? (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + ': ' : 'You have ') + totalText(h.cards) + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.'
         : (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + '. ' : '') + 'Your move.');
-      a.append(row(btn('Hit', () => action('hit'), { disabled: !canHit(h) }), btn('Stand', () => action('stand'), { primary:true })));
+      a.append(row(btn('Hit', () => action('hit'), { move:'hit', disabled: !canHit(h) }), btn('Stand', () => action('stand'), { move:'stand', primary:true })));
       if (!busy) setTimeout(showSignalsIntro, 600);
     } else {
       text = R.msg || 'Dealer’s turn…';
@@ -5739,11 +5737,6 @@ function resumeRound(){
 
 /* ---------- wiring ---------- */
 $('spot').addEventListener('click', clearBet);
-function warnStopped(){   // "Don't show these messages again" turns them all off; each can come back in Settings, under Help
-  if ($('warnStop').checked){ for (const k of WARN_KEYS) rules()[k] = false; touch(); saveLocal(); saveCloudState(); }
-  $('warnStop').checked = false;
-}
-$('warnOk').addEventListener('click', () => { warnStopped(); hideSheets(); });   // close and choose: the move you tapped was not played
 $('openRules').addEventListener('click', () => { hideSheets(); renderRules(); $('rulesSheet').hidden = false; });
 $('dealerSay').addEventListener('click', dealerHush);
 // One-handed play (Mike, 2026-12-09: "Build tap and swipe only"): during your move, a tap on the felt hits and a sideways
@@ -5789,7 +5782,7 @@ $('openSettings').addEventListener('click', () => { hideSheets(); renderRules();
 $('openCredit').addEventListener('click', () => openCashier('borrowH'));   // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
 const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
-document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet' || s.id === 'warnSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
 $('bankCancel').addEventListener('click', hideSheets);
 $('resetRules').addEventListener('click', () => { const keep = {}; for (const k of WARN_KEYS) keep[k] = rules()[k]; S.settings.rules = { ...DEFAULT_RULES, ...keep }; settingsChanged(); });   // the warning switches are yours, not table rules
 $('scopeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.scope; logShown = 50; renderRecord(); });
