@@ -19,7 +19,7 @@ const shots = process.argv[2];
   await p.evaluate(() => {
     Object.assign(__bj.S.settings.rules, { fence: false, stay: false, warn: false, host: false, motion: false });
     window.__said = []; window.__hand = 0;
-    new MutationObserver(() => { const t = document.getElementById('dealerSayT').textContent; if (t) window.__said.push({ hand: window.__hand, rank: __bj.rankNo(), t }); })
+    new MutationObserver(() => { const t = document.getElementById('dealerSayT').textContent; if (t) window.__said.push({ hand: window.__hand, rank: __bj.rankNo(), t, shuf: document.getElementById('dealerSay').classList.contains('shuf') }); })
       .observe(document.getElementById('dealerSayT'), { childList: true, characterData: true, subtree: true });
     __bj.saveLocal(); __bj.render();
   });
@@ -71,10 +71,11 @@ const shots = process.argv[2];
   await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay('Tap test.'); }); await p.click('#dealerSay'); await p.waitForTimeout(500);
   const closed = await p.evaluate(() => document.getElementById('dealerSay').hidden);
   // switch off: no more remarks
-  // the shuffle notice shows even with talk off (Mike, 2026-12-07), so it does not count here
+  // the shuffle notice shows even with talk off (Mike, 2026-12-07), so it does not count here: the game marks it (class shuf),
+  // since some shuffle lines never say "shuffle" ("I fan the cards across the felt...")
   const before = await p.evaluate(() => window.__said.length);
   await play(60, () => { __bj.S.settings.rules.dealerTalk = false; });
-  const afterOff = await p.evaluate(n => window.__said.slice(n).filter(x => !/shuffl/i.test(typeof x === 'string' ? x : x.t)).length, before);
+  const afterOff = await p.evaluate(n => window.__said.slice(n).filter(x => !x.shuf).length, before);
   const perHand = {}; all.forEach(x => perHand[x.hand] = (perHand[x.hand] || 0) + 1);
   const twice = Object.values(perHand).filter(v => v > 1).length;
   console.log(JSON.stringify({ handsLow, deadLow, handsHigh, lowRemarks: low.length, lowRanks: [...new Set(low.map(x => x.rank))], highRemarks: high.length, highRanks: [...new Set(high.map(x => x.rank))],
