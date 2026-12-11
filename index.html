@@ -5265,6 +5265,13 @@ function offerAtRank(o, r){
   if (!(o.kind === 'save' && o.anywhere && o.rank < r)) return o;
   return Object.assign({}, o, { price: niceRound(dailyCost(o.covers) * o.days * RERENT_SHARE), repriced: true });
 }
+// Only what you can afford is offered (Mike, 2026-12-11: "the player has to be shown things that are within his range of
+// spending. So you shouldn't show anything that's more than 50% of what he currently has"): nothing whose price is more than
+// half your chips in hand (credit doesn't count). Applies to every paid offer: things, shows, treats, tips, rentals, eye candy
+// and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
+// they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
+const SPEND_SHARE = 0.5;
+const canOffer = price => price <= S.bankroll * SPEND_SHARE;
 function availableOffers(){
   const r = rankNo(), top = !LEVELS[r + 1];
   return OFFERS.filter(o => {
@@ -5273,18 +5280,18 @@ function availableOffers(){
     // the entourage "doesn't help you advance to the next level. Because there is no next level. Don't offer any services
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
     if (top && (o.kind === 'people' || isTip(o))) return false;
-    if (o.kind === 'people') return rules().host && !people()[o.id];
+    if (o.kind === 'people') return rules().host && !people()[o.id] && canOffer(PEOPLE[o.id].fee);
     if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && (!o.needs || owns(o.needs)) && !(BACKED_IDS.includes(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
       if (covered(o.covers) || dealOn(o.id)) return false;
-      if (o.rank === r) return o.price <= S.bankroll;                 // deals and rentals at their own rank
+      if (o.rank === r) return canOffer(o.price);                     // deals and rentals at their own rank
       if (!o.anywhere || life().comped || dailyCost(o.covers) <= 0) return false;   // place-bound deals stay at their rank; nothing to pay for, nothing to offer
       if (OFFERS.some(x => x !== o && x.anywhere && !x.retired && x.covers === o.covers && x.rank > o.rank && x.rank <= r)) return false;   // a newer rental for the same thing takes its place
-      return offerAtRank(o, r).price <= S.bankroll;
+      return canOffer(offerAtRank(o, r).price);
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) : o.price) <= S.bankroll;
-    if (o.kind === 'treat') return o.rank >= r - 1 && o.price <= S.bankroll && TABLES.some((t, i) => !tableOpen(i));
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= S.bankroll : canOffer(o.price));
+    if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
 }
@@ -5320,7 +5327,7 @@ function creditWatch(){
       'Rent or buy luxuries again (a condo or a chef) and the casino raises it.']), [ok()]); });
     // a luxury rental that just ran out: offer it again right away
     const r = rankNo(), o = LUX_RENT.map(id => OFFERS.find(x => x.id === id)).find(x => S.deals[x.id] != null && !dealOn(x.id) && !(S.renewSeen || {})[x.id + S.deals[x.id]]);
-    if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (oo.price <= S.bankroll && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
+    if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (canOffer(oo.price) && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
   } else if (n > was){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'lineback', what: m.name });
     queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + '.' + allLine, [ok()]); });
