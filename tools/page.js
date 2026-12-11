@@ -7,6 +7,8 @@ const fs = require('fs'), dir = __dirname;
 // drive hands and aren't about those messages.
 const AUTO = "setInterval(() => { const s = document.getElementById('fenceSheet'); if (!s || s.hidden) return; const bs = [...s.querySelectorAll('#fenceBtns button')]; const x = bs[bs.length - 1]; if (x && !x.disabled) x.click(); }, 250);\n";
 module.exports = (name, { hook = '', rules = null, cover = false, autoClose = false } = {}) => {
+  // warn:false switches off every kind of advice (the game keeps one switch per kind and always sets warn itself)
+  if (rules && rules.warn === false) rules = { ...rules, warnHit: false, warnStand: false, warnDouble: false, warnSplit: false, warnSurrender: false, warnTake: false, warnEm: false, warnNo: false };
   const set = (rules ? 'Object.assign(DEFAULT_RULES, ' + JSON.stringify(rules) + ');\n' : '') + (autoClose ? AUTO : '');
   const game = fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', hook + '\n' + set + '/* ---------- boot ---------- */');
   fs.writeFileSync(dir + '/' + name, '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1' + (cover ? ',viewport-fit=cover' : '') + '"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + game + '</body></html>');
