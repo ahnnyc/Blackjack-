@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| From the casino cage\. \/ • You can borrow half of what you paid for your things, never more than \$100,000: \$75,000 now, with no interest and no fee\. \/ • What you borrow is due at the end of the next day/.test(mk || '') && !/luxur|condo|chef/i.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| ◆ \/ .* \/ CREDIT LINE \/ \$75,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more, up to \$100,000 \/ No cash fee either \/ Due by the end of the next day, taken from your chips/.test(mk || '') && !/luxur|condo|chef/i.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => __bj.hideSheets());
   check('sharkHalf', (await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()])).join() === 'marker,75000,0', await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()]));

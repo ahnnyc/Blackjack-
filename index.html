@@ -4877,13 +4877,13 @@ function hostOffer(k){
   const hire = who => { const p0 = prestige(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
-  const lines = [money(x.fee) + ' a day, charged at the end of each day. Each day you pay it also moves you toward your next rank.'].concat(prestigeLines(range(), true));
-  if (k === 'candy') fenceSheet('Eye candy', picOf('candy', x.art),
-    'Your casino host can arrange a companion at your side at the table.<br>' + cashLine() + bullets(lines),
-    [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
-  else fenceSheet('An entourage', picOf('crew', x.art),
-    'Your casino host can arrange a group of friends who follow you around the casino.<br>' + cashLine() + bullets(lines),
-    [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })]);
+  // the same card as every offer (Mike, 2026-12-11: "Same editorial format for all offers")
+  const card = { price: x.fee, per: 'a day',
+    blurb: k === 'candy' ? 'Your casino host sends a dazzling companion to sit at your side. Heads turn every time you bet.' : 'Your casino host gathers a crowd of friends who follow you from table to table and cheer every win.',
+    get: [rankShort(range(), 0, true), 'Every day you keep them moves you closer to your next rank'],
+    notes: ['Charged at the end of each day', 'Send them home at the end of any day'] };
+  fenceSheet(k === 'candy' ? 'Eye candy' : 'An entourage', picOf(k, x.art), '',
+    [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })], card);
 }
 const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
@@ -5225,6 +5225,28 @@ function creditLines(o){
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
   return out;
 }
+// A credit offer as a card (Mike, 2026-12-11: "Same editorial format for all offers"): how much and at what interest in the box,
+// what it does as ticks, the catches as dashes. Same facts as creditLines.
+const CREDIT_BLURB = {
+  storecard: 'The players club’s own card. Flash it when the chips run low and the club covers you.',
+  card: 'A line of credit straight from the cage, ready the moment you want more chips.',
+  card2: 'A bigger line from the cage, for the nights the table runs hot.',
+  gold: 'The cage’s VIP line: more to borrow, and less interest on every dollar.',
+  marker: 'Sign a slip and the chips appear, on nothing but the casino’s trust.',
+  marker2: 'The same handshake deal as your marker, now big enough to bet a fortune.',
+  openmarker: 'No ceiling but what you own. Borrow against all of it, interest free.' };
+function creditCard(o){
+  const back = BACKED_IDS.includes(o.id), mk = back || isMarker(o.id) || isCasinoMarker(o.id);
+  const limit = back ? backedLimit(o.id) : isMarker(o.id) ? Math.floor(o.limit * LUX_TIERS[luxCount()].share) : o.limit;
+  const get = mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
+  if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
+  if (mk){ get.push('No cash fee either'); notes.push('Due by the end of the next day, taken from your chips'); }
+  else notes.push(pct(CASH_FEE) + ' fee on each cash withdrawal');
+  if (back) notes.push('Selling things lowers it');
+  notes.push(DEBT_PERKS.replace(/\.$/, ''));
+  if (S.line) notes.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over');
+  return { blurb: CREDIT_BLURB[o.id] || 'From ' + (o.from || 'the casino') + '.', box: [['Credit line', limit >= 1e11 ? 'No limit' : limit], ['Interest', mk ? 'None' : pct(o.rate), mk ? '' : 'a day']], get, notes };
+}
 // the offers you could get now: your rank's first, then any you skipped at lower ranks
 // A rental skipped at its own rank comes back at higher ranks, re-priced for the rank you're at: it costs about two
 // thirds of what it covers there (a saving of a third), so a cheap low-rank rental is never a shortcut at the top.
@@ -5324,16 +5346,15 @@ function fenceSheet(title, art, html, buttons, card){
 }
 // The inside of a purchase offer's card: description, price beside your cash, then what you get (ticks) and any catches (dashes).
 function offerCard(c){
-  const amt = v => { const t = money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
+  const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
-    + '<span class="o-price"><span><span class="o-lab">Price</span>' + amt(c.price) + (c.per ? '<small>' + c.per + '</small>' : '') + '</span><i></i>'
-    + '<span><span class="o-lab">Your cash</span>' + amt(S.bankroll) + '</span></span>'
-    + (c.get.length || c.notes.length ? '<span class="o-get"><span>What you get</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
+    + '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', S.bankroll]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>'
+    + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
 }
 // What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
-function rankShort(rr, spend){
-  const at = v => prestige(v, 0, -spend, spend);
+function rankShort(rr, spend, person){
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
   const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = levelOf(now), rl = levelOf(lo), rh = levelOf(hi);
   if (hi <= now || r0 >= LEVELS.length - 1) return 'Impresses the casino';
   if (rl > r0) return 'Makes you a <b>' + LEVELS[rl].name + '</b>';
@@ -5363,8 +5384,8 @@ function fenceOffer(o){
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
   guyOffer = true;
   const nm = esc(o.name);
-  if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
-    [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
+  if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
+    [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
   const get = [rankShort(rankRange(o.price), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
@@ -5458,9 +5479,16 @@ function fenceSellOffer(x){
   x.offer = Math.max(1, Math.floor(x.paid / 2));
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
-  fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art),
-    (sellKeep(x) > 0 ? 'It sells for <b>' : 'You get <b>') + money(x.offer) + '</b>, half what you paid (' + money(x.paid) + ').' + sellRankLine(x.paid, x.bonus || 0) + loses + sellCreditLine(x),
-    [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })]);
+  // the same card as every offer (Mike, 2026-12-11): what it sells for beside what you paid, then what happens
+  const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0).trim().replace(/\.$/, '');
+  if (rk) notes.push(rk);
+  if (loses) notes.push(loses.trim().replace(/\.$/, ''));
+  if (backed()) notes.push('Your marker drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
+  else { const c = sellCreditLine(x); if (c) notes.push(c.replace(/^(<br>)+<b>The casino will notice\.<\/b> /, '').replace(/\.$/, '')); }
+  fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art), '',
+    [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })],
+    { blurb: 'The casino buys it back on the spot for half what you paid, in chips.', head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
+      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your marker' : ''].filter(Boolean), notes });
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
