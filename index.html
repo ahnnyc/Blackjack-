@@ -5923,8 +5923,8 @@ function fitDeck(){
   let top = false;
   if (ch){
     const f = b.style.flex, w = b.style.width; b.style.flex = 'none'; b.style.width = 'max-content';
-    const need = b.offsetWidth; b.style.flex = f; b.style.width = w;
-    top = need > d.clientWidth - ch.offsetWidth - 12;
+    const need = b.getBoundingClientRect().width; b.style.flex = f; b.style.width = w;   // the exact width: a rounded one let "$50" read as fitting when it was 0.4px too wide, so it wrapped under the chips unnoticed (2026-12-11)
+    top = need > d.clientWidth - ch.getBoundingClientRect().width - 12;
   }
   d.classList.toggle('moneyTop', top);
   const bh = b.offsetHeight;
