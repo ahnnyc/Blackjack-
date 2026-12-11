@@ -1,7 +1,7 @@
 // Draws the home-screen icon at the three sizes iPhone and browsers ask for:
 // Las Vegas neon: a hot-pink neon whale's back, low in the water with its head forward (Mike, 2026-12-11), over an electric-blue neon waterline on a midnight sky,
 // with a vertical spout of big gold coins (Mike, 2026-12-11: "Make it more vertical like a spout"): a straight column
-// rising from its blowhole that opens into a wide plume at the top, with coins falling to each side, some tumbling.
+// rising from its blowhole that opens into a small plume at the top, with coins falling to each side, some tumbling.
 const { chromium } = require('playwright');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
@@ -44,39 +44,31 @@ const svg = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://w
   <circle r="30" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="28" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="19.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-8.4" cy="-9.8" rx="9.0" ry="4.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -8.4 -9.8)"/></g><g transform="translate(186.0 52.0) rotate(6) scale(1 0.55)">
-  <circle r="34" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
-  <circle r="32" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
-  <circle r="21.8" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-9.6" cy="-11.2" rx="10.2" ry="5.1" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.6 -11.2)"/></g><g transform="translate(140.0 62.0) rotate(20) scale(1 0.6)">
+  <ellipse cx="-8.4" cy="-9.8" rx="9.0" ry="4.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -8.4 -9.8)"/></g><g transform="translate(146.0 64.0) rotate(20) scale(1 0.6)">
   <circle r="32" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="30" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="20.4" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-9.0" cy="-10.5" rx="9.6" ry="4.8" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.0 -10.5)"/></g><g transform="translate(234.0 60.0) rotate(-18) scale(1 1)">
+  <ellipse cx="-9.0" cy="-10.5" rx="9.6" ry="4.8" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.0 -10.5)"/></g><g transform="translate(226.0 62.0) rotate(-18) scale(1 1)">
   <circle r="34" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="32" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="21.8" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-9.6" cy="-11.2" rx="10.2" ry="5.1" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.6 -11.2)"/></g><g transform="translate(96.0 84.0) rotate(-10) scale(1 1)">
-  <circle r="30" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
-  <circle r="28" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
-  <circle r="19.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-8.4" cy="-9.8" rx="9.0" ry="4.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -8.4 -9.8)"/></g><g transform="translate(282.0 82.0) rotate(14) scale(1 0.6)">
-  <circle r="30" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
-  <circle r="28" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
-  <circle r="19.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-8.4" cy="-9.8" rx="9.0" ry="4.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -8.4 -9.8)"/></g><g transform="translate(62.0 128.0) rotate(8) scale(1 0.55)">
-  <circle r="27" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
-  <circle r="25" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
-  <circle r="17.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-7.5" cy="-8.8" rx="8.0" ry="4.0" fill="#fff6c8" opacity=".85" transform="rotate(-30 -7.5 -8.8)"/></g><g transform="translate(318.0 124.0) rotate(-20) scale(1 1)">
+  <ellipse cx="-9.6" cy="-11.2" rx="10.2" ry="5.1" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.6 -11.2)"/></g><g transform="translate(186.0 46.0) rotate(6) scale(1 0.55)">
+  <circle r="32" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
+  <circle r="30" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
+  <circle r="20.4" fill="none" stroke="#b07a12" stroke-width="1.6"/>
+  <ellipse cx="-9.0" cy="-10.5" rx="9.6" ry="4.8" fill="#fff6c8" opacity=".85" transform="rotate(-30 -9.0 -10.5)"/></g><g transform="translate(106.0 94.0) rotate(-10) scale(1 1)">
   <circle r="28" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="26" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="17.7" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-7.8" cy="-9.1" rx="8.3" ry="4.2" fill="#fff6c8" opacity=".85" transform="rotate(-30 -7.8 -9.1)"/></g><g transform="translate(44.0 180.0) rotate(16) scale(1 1)">
+  <ellipse cx="-7.8" cy="-9.1" rx="8.3" ry="4.2" fill="#fff6c8" opacity=".85" transform="rotate(-30 -7.8 -9.1)"/></g><g transform="translate(266.0 92.0) rotate(14) scale(1 0.6)">
+  <circle r="28" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
+  <circle r="26" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
+  <circle r="17.7" fill="none" stroke="#b07a12" stroke-width="1.6"/>
+  <ellipse cx="-7.8" cy="-9.1" rx="8.3" ry="4.2" fill="#fff6c8" opacity=".85" transform="rotate(-30 -7.8 -9.1)"/></g><g transform="translate(84.0 142.0) rotate(8) scale(1 0.55)">
   <circle r="24" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="22" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="15.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
-  <ellipse cx="-6.6" cy="-7.7" rx="7.0" ry="3.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -6.6 -7.7)"/></g><g transform="translate(340.0 176.0) rotate(-6) scale(1 0.6)">
+  <ellipse cx="-6.6" cy="-7.7" rx="7.0" ry="3.5" fill="#fff6c8" opacity=".85" transform="rotate(-30 -6.6 -7.7)"/></g><g transform="translate(290.0 140.0) rotate(-20) scale(1 1)">
   <circle r="24" fill="#ffc83a" opacity=".85" filter="url(#glow)"/>
   <circle r="22" fill="url(#gold)" stroke="#8a5a06" stroke-width="2"/>
   <circle r="15.0" fill="none" stroke="#b07a12" stroke-width="1.6"/>
