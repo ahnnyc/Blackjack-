@@ -5,7 +5,7 @@
 // cap of 2026-12-10), and the free Ray-Bans count nothing.
 // Usage: node tools/first-day-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
-const url = require('./page')('fd-page.html', { hook: 'window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf };', rules: { warn: false } });
+const url = require('./page')('fd-page.html', { hook: 'FIRST_DAY_HOLD.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf };', rules: { warn: false } });
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();

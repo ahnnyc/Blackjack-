@@ -1488,7 +1488,9 @@ const LEVELS = [
 const lineOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 // No Minnow before the first day ends (Mike, 2026-12-11: "i don't want to jump the player straight to minnow. They should play a
 // day before"): in a game's first DAY hands you stay a Guppy, whatever your prestige; the rank bar says Minnow opens after day 1.
-const firstDayHold = () => { try { return !!(S && !(S.gifted > 0) && handsThisGame() < DAY); } catch (e) { return false; } };   // (before the game has loaded: no hold)
+// The test pages (opened from a file) jump a fresh game straight to any rank, so the hold is off there unless a test turns it on.
+const FIRST_DAY_HOLD = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
+const firstDayHold = () => { try { return FIRST_DAY_HOLD.on && !!(S && !(S.gifted > 0) && handsThisGame() < DAY); } catch (e) { return false; } };   // (before the game has loaded: no hold)
 const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v), (S && S.gifted) || 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,

@@ -6,7 +6,7 @@
 // the scarf says "Unlocks $10,000 of casino credit".
 // Usage: node tools/club-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
-const url = require('./page')('club-page.html', { hook: 'window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, CLUB, fenceOffer, availableOffers, openCashier, hideSheets, render, applyMotion, prestige, rankPct, borrow, cardLeft };', rules: { warn: false } });
+const url = require('./page')('club-page.html', { hook: 'FIRST_DAY_HOLD.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, CLUB, fenceOffer, availableOffers, openCashier, hideSheets, render, applyMotion, prestige, rankPct, borrow, cardLeft };', rules: { warn: false } });
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
