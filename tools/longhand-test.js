@@ -4,7 +4,7 @@
 // the remark comes from the right list; an ordinary small win is the comparison. Usage: node tools/longhand-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = `window.__bj = { get S(){ return S; }, setR(x){ R = x; }, hideSheets, render, dealerAfterHand, dealerMem, lines: k => DEALER_LINES[k] || [],
-  reset(){ dealerEvtAt = 0; dealerEvtPri = 0; clearTimeout(dealerPend); cardsLandAt = 0; bannerAt = 0; } };\n`;
+  reset(){ dealerEvtAt = 0; dealerEvtPri = 0; clearTimeout(dealerPend); dealerQ = []; dealerHush(); cardsLandAt = 0; bannerAt = 0; } };\n`;
 fs.writeFileSync(dir + '/lh-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
