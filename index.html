@@ -1290,6 +1290,9 @@ const BACKED_CAP = { marker: 100000, marker2: 1000000 };
 const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, collateral(stash));
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const BACKED = 'You can borrow half of what you paid for your things';
+// a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
+const noBacking = () => backed() && collateral() < 1;
+const NO_BACKING = 'You own nothing to borrow against.';
 const NO_TREASURE = 'You can’t buy your last treasure, the one that wins, while you owe on it.';
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
@@ -3915,7 +3918,7 @@ const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK
 // The steeper (second) loan comes with him taking everything you own, counted at SHARK_TAKE of what you paid off what
 // you owe him (Mike, 2026-11-30: "Second time he takes all your stuff too").
 const stuffWorth = () => cents(stashList().reduce((a, x) => a + cents((x.paid || 0) * SHARK_TAKE), 0));
-const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;
+const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;   // no rescues left; he still lends up to his limit (Mike, 2026-12-11: "He always lends, keep two rescues")
 // His loans are capped at four times the biggest bet at the best table you've opened (Mike, 2026-12-02: "Cap the loans and
 // keep the rate as is"): bigger than that, even the table's top bet is timid next to what you owe, and his 20% every 5
 // hands buries you. Modelled: borrowing $1,000 at 20%, betting a quarter of the loan a hand pays him off with a quarter
@@ -3924,7 +3927,7 @@ const SHARK_TABLE_X = 4;
 const bestOpenTable = () => { for (let i = TABLES.length - 1; i > 0; i--) if (tableOpen(i)) return i; return 0; };
 const sharkLimit = () => Math.min(SHARK_LIMITS[rankNo()], SHARK_TABLE_X * TABLES[bestOpenTable()].max);
 const sharkTableCapped = () => sharkLimit() < SHARK_LIMITS[rankNo()];
-const sharkMax = () => sharkCutOff() ? 0 : sharkLimit();
+const sharkMax = () => sharkLimit();
 const sharkRate = () => SHARK_RATE + SHARK_BUMP * (S.sharkRescues || 0);   // 20% every 5 hands, whatever your rank, plus 10% after each rescue
 const cardLeft = () => S.mStop && onMarker() ? 0 : Math.max(0, cents(cardLimit() - S.card));   // a bounced marker: nothing until it's paid
 const cardMaxed = () => lineMax(cardLeft()) < 1;   // a few dollars left can't cover the fee
@@ -4149,7 +4152,7 @@ function cashierLabels(){
   const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lname.toLowerCase() : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
-    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), '']]));
+    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
   $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
@@ -4165,7 +4168,7 @@ function cashierLabels(){
   const cardRows = [['You owe', money(S.card), '', true]];
   if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
   else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added to what you owe after hand ' + handNo(nextDay) + ', unless you pay it first.']);
-  cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' : noLimit() ? '' : 'Your limit is ' + money(cardLimit()) + (lineFee(1000) > 0 ? ', with a ' + pct(CASH_FEE) + ' fee on what you borrow.' : '.')]);
+  cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' + (noBacking() ? ' You also own nothing to borrow against.' : '') : noLimit() ? '' : noBacking() ? BACKED + ', and you own nothing.' : 'Your limit is ' + money(cardLimit()) + (lineFee(1000) > 0 ? ', with a ' + pct(CASH_FEE) + ' fee on what you borrow.' : '.')]);
   sumRows($('cardSum'), cardRows);
   $('cardSum').hidden = $('cardStmt').hidden = !S.line;
   renderLedger(nextDay);
@@ -4178,15 +4181,15 @@ function cashierLabels(){
   // the juice man
   const sharkRows = [['You owe', money(S.shark), '', true]];
   if (S.shark > 0) sharkRows.push(...dueRows().filter(r => /juice/.test(r[0])).map(r => ['His next interest payment', r[1], cap1(r[2])]));
-  sharkRows.push(['You can borrow', sharkCutOff() ? 'Cut off' : money(sroom), sharkCutOff() ? 'He won’t lend you any more.' : '']);
+  sharkRows.push(['You can borrow', money(sroom), sroom < 1 ? 'You’ve reached his limit.' : '']);
   sumRows($('sharkSum'), sharkRows);
   credTabs('shark', S.shark > 0, sroom >= 1);
   $('sharkCtl').hidden = !(S.shark > 0) && sroom < 1;
   $('sharkTap').hidden = false; $('cardTap').hidden = false;
   // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
   // The loan's terms, said once, before you borrow (Mike, 2026-12-04: "Explain the loan terms before player accepts").
-  const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' interest on what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you.';
-  $('sharkNote').textContent = sharkCutOff() ? 'He’s cut you off: no more loans.' : sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()]) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
+  const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' interest on what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. ' + (sharkCutOff() ? 'He has already lent you his interest twice. If you can’t pay it again, he takes your things, then hurts you.' : 'If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you.');
+  $('sharkNote').textContent = sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()]) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
   const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
   const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
@@ -4241,7 +4244,7 @@ function borrow(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
   const room = who === 'card' ? lineMax(cardLeft()) : sharkLeft();
   const amt = Math.min(v, room), fee = who === 'card' ? lineFee(amt) : 0;
-  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : 'No room left on your credit.') : 'You have no credit yet.') : 'He won’t lend you any more.', who);
+  if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : noBacking() ? NO_BACKING : 'No room left on your credit.') : 'You have no credit yet.') : 'You’ve reached his limit of ' + money(sharkLimit()) + '.', who);
   if (who === 'card'){ S.card = cents(S.card + amt + fee); if (fee > 0) cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); markerClock(); }
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
@@ -5514,14 +5517,14 @@ function renderStoryCredit(){
   if (S.line){
     const open = cardLimit() >= 1e11;
     part(S.line.name.replace(/^(a|an) /, '').replace(/^./, c => c.toUpperCase()),
-      [['You owe', money(S.card)], ['You can still borrow', onMarker() && S.mStop ? 'Stopped' : open ? 'No limit' : money(cardLeft())],
+      [['You owe', money(S.card)], ['You can still borrow', onMarker() && S.mStop ? 'Stopped' : open ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(cardLeft())],
         onMarker() ? ['Due', S.card > 0 ? (S.mStop && S.mLate * DAY <= handsThisGame() ? 'Overdue' : markerDueText()) : 'Nothing owed'] : ['Interest', pct(cardRate()) + ' a day']],
-      [isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
+      [backed() ? (noBacking() ? NO_BACKING : BACKED + capWords(S.line.id) + '.') : isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
   } else {
     const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
     part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
   }
-  part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'He’s cut you off: no more loans.' : '');
+  part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'No more rescues: if you can’t pay his interest, he hurts you.' : '');
   if ($('storyBorrow')) $('storyBorrow').hidden = !!S.dead;
 }
 function renderStuff(){

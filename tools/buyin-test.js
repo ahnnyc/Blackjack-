@@ -65,11 +65,11 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const ask = await sheet();
   check('shortAsks', (await p.evaluate(() => __bj.tableNo())) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$2,500\. You have \$2,000/.test(ask || ''), [await p.evaluate(() => __bj.tableNo()), ask]);
-  // nothing left to borrow: cut off as before
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.sharkRescues = 2; S.line = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
+  // nothing left to borrow (he always lends since 2026-12-11, so: owing him all he'll lend): cut off as before
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.shark = 1e7; S.line = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const cut = await sheet();
   check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
-  await p.evaluate(() => { __bj.S.sharkRescues = 0; });
+  await p.evaluate(() => { __bj.S.shark = 0; });
   await p.evaluate(() => __bj.hideSheets());
   // out of chips: the message says what leaving town would cost (your rank and the table it climbs toward first)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.stashList().push({ id:'t1', oid:'watch', item:'a gold watch', art:'⌚', paid:2500, t:Date.now(), game:__bj.S.session, hand:0 }); __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
