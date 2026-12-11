@@ -38,9 +38,9 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   await playHand(5); await playHand(5);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkPayIn').value = 1000; document.getElementById('sharkPayIn').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(200);
-  const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkNote').textContent }));
-  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 interest' && ui.note === 'Every 5 hands he takes 20% interest on what you owe (4% a hand). That doesn’t pay it down. If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you. He’ll lend you up to $1,000 as a Guppy.', ui);
-  if (shots) { await p.evaluate(() => document.getElementById('sharkNote').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/juice-pay.png' }); }
+  const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkWarn').textContent }));
+  check('payButtonShowsCut', ui.btn === 'Pay back $1,000 + $80 interest' && ui.note === '20% interest every 5 hands. Limit: $1,000.⚠️ Miss his interest and he hurts you.', ui);
+  if (shots) { await p.evaluate(() => document.getElementById('sharkWarn').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/juice-pay.png' }); }
   await p.evaluate(() => __bj.payBack('shark'));
   const a = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark }));
   check('earlyPayCosts', a.bank === 920 && a.owe === 0, a);

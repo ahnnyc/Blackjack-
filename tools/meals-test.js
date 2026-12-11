@@ -73,7 +73,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // never the same dish twice in a row
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });
   const d1 = await bill(0, { bankroll: 1000 }, 1), d2 = await bill(0, { bankroll: 1000 }, 1);
-  check('noRepeat', d1.split(' / ')[2] !== d2.split(' / ')[2], [d1, d2]);
+  check('noRepeat', d1.split(' / ')[3] !== d2.split(' / ')[3], [d1, d2]);   // the dish (since the menu card, part 2 is the opening phrase, which may repeat)
   // the chef cooks
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => Math.random(); });
   const chef = await bill(1000000, { bankroll: 50000, deals: { chefhire: 1e9 } }, 2, 'chef');

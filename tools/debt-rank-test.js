@@ -30,7 +30,7 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   await lose(0); await p.evaluate(() => __bj.hideSheets());
   check('levelDown', (await pr()).join() === '250000,5', await pr());
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(200);
-  check('cashierSays', /Owing money slows your climb to the next rank\./.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
+  check('cashierSays', /Debt slows your climb\./.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
   await p.evaluate(() => __bj.hideSheets());
   // borrow again and lose it: $200,000 owed, nothing in hand, prestige 200,000 (a Shark's), but a rank you reach is kept
   // (Mike, 2026-12-05: "once you achieve a rank, you don't drop down"): still a Whale, and no Rank down screen ever

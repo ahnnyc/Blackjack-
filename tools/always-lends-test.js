@@ -18,9 +18,9 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   const st = await p.evaluate(() => ({ rank: __bj.rankNo(), cutOff: __bj.sharkCutOff(), max: __bj.sharkMax(), left: __bj.sharkLeft() }));
   check('stillLendsAfterTwoRescues', st.rank === 5 && st.cutOff && st.max === 400000 && st.left === 400000, st);
   await open();
-  const sum = await p.innerText('#sharkSum'), note = await p.innerText('#sharkNote');
+  const sum = await p.innerText('#sharkSum'), note = await p.innerText('#sharkWarn');
   check('screenShowsRoom', /\$400,000/.test(sum) && !/Cut off/.test(sum), sum);
-  check('noteSaysNoMoreRescues', /already lent you his interest twice/.test(note) && /lend you up to \$400,000/.test(note), note);
+  check('warnOnlyTerms', /^\d+% interest every 5 hands\. Limit: \$400,000\.\n?⚠️ Miss his interest and he hurts you\.$/.test(note), note);   // the screen no longer mentions rescues (Mike, 2026-12-11)
   await p.fill('#sharkInput', '1000'); await p.evaluate(() => __bj.render()); await p.evaluate(() => document.getElementById('sharkBorrow').click()); await p.waitForTimeout(400);
   check('borrowWorks', await p.evaluate(() => __bj.S.shark) === 1000, await p.evaluate(() => __bj.S.shark));
   // at his limit, the screen says so

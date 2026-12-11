@@ -18,11 +18,11 @@ fs.writeFileSync(dir + '/jc-page.html', '<!doctype html><html><head><meta charse
   const r = { guppy: await lim(0, 0), minnow: await lim(1000, 0), barracuda: await lim(5000, 0), swordfish: await lim(10000, 0), shark: await lim(25000, 0), whale: await lim(250000, 0), top: await lim(top, 0) };
   check('limits', r.guppy.join() === '0,1000' && r.minnow.join() === '1,2500' && r.barracuda.join() === '2,10000' && r.swordfish.join() === '3,25000' && r.shark.join() === '4,100000' && r.whale.join() === '5,400000' && r.top.join() === '6,1000000', r);
   await lim(top, 0); await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300);
-  const note = await p.innerText('#sharkNote');
-  check('noteSaysWhy', /He’ll lend you up to \$1,000,000, four times the biggest bet at the Super Whale table\./.test(note), note);
+  const note = await p.innerText('#sharkWarn');
+  check('warnShowsLimit', /Limit: \$1,000,000\./.test(note), note);   // the reason (four times the biggest bet) is no longer spelled out (Mike, 2026-12-11)
   await lim(0, 0); await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300);
-  const noteG = await p.innerText('#sharkNote');
-  check('guppyNote', /He’ll lend you up to \$1,000 as a Guppy\./.test(noteG), noteG);
+  const noteG = await p.innerText('#sharkWarn');
+  check('guppyWarn', /Limit: \$1,000\./.test(noteG), noteG);
   await lim(25000, 0); await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.shark = 50000; S.sharkOffer = { cut: 10000, broke: true }; __bj.sharkRescue(); }); await p.waitForTimeout(400);
   const btns = await p.$$eval('#fenceBtns button', bs => bs.map(x => x.textContent));
   check('rescueFollowsCap', btns.some(t => /plus \$100,000 to play with/.test(t)), btns);
