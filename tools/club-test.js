@@ -1,12 +1,12 @@
-// The players club (Mike, 2026-12-11: "they can join the player's club ... $1,000 buys $2,000 in casino credit, and you get a free
-// gift - sunglasses", then "Make the chips theirs to keep as reward for playing at the casino"). Played through on a phone-size
-// screen: the club is offered only when $1,000 is at most half your chips; joining costs $1,000, gives the Ray-Bans free and starts
-// the count; the Credit screen says how much more to bet; after $5,000 of real hands the $2,000 lands in your chips with a message;
-// the old players club card is no longer offered but a game that has it keeps it; the Ray-Bans are no longer sold on their own;
-// the scarf says "Unlocks $10,000 of casino credit".
+// The players club card, earned by play (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the card to
+// whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", "Chips to gamble with", "Don't show any
+// offer until the offer for the club card"). Played through on a phone-size screen from a fresh game: nothing is offered (and the
+// dealer only mentions the card) before $2,000 is bet; after the hand that reaches it the card arrives with $500 of free play and the
+// Ray-Bans; free play can be bet but not spent on offers, a lost bet uses it first; offers start afterward; the bank area and the
+// Credit screen show it; a game that paid for the old club keeps it; the scarf still says "Unlocks $10,000 of casino credit".
 // Usage: node tools/club-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
-const url = require('./page')('club-page.html', { hook: 'FIRST_DAY_HOLD.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, CLUB, fenceOffer, availableOffers, openCashier, hideSheets, render, applyMotion, prestige, rankPct, borrow, cardLeft };', rules: { warn: false } });
+const url = require('./page')('club-page.html', { hook: 'CARD_HOLD.on = true; window.__bj = { get S(){ return S; }, OFFERS, CARD, fenceOffer, fenceBuy, availableOffers, openCashier, hideSheets, render, applyMotion, prestige, dealerUpsell, freePlay, spendable, cardBet, cardLeft };', rules: { warn: false } });
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
@@ -17,32 +17,17 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceSheet')).replace(/\n+/g, ' / ') : null;
   const shot = async n => { if (shots) await p.screenshot({ path: shots + '/' + n + '.png' }); };
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = false; __bj.hideSheets(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.stay = false; __bj.hideSheets(); });
   const ids = () => p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
-  // offered only once $1,000 is at most half your chips
-  await p.evaluate(() => { __bj.S.bankroll = 1999; });
-  check('notOfferedUnder2000', !(await ids()).includes('club'), await ids());
-  await p.evaluate(() => { __bj.S.bankroll = 2000; });
-  const at2000 = await ids();
-  check('offeredAt2000', at2000.includes('club'), at2000);
-  check('rayBansNotSoldAlone', !at2000.includes('shirt') && !at2000.includes('storecard'), at2000);
-  // the offer card
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'club'))); await p.waitForTimeout(400);
-  const card = await sheet(); await shot('club-1-offer');
-  check('offerCard', /Join the players club/.test(card) && /\$1,000/.test(card) && /A free pair of Ray-Ban Wayfarers, yours to keep/.test(card)
-    && /\$2,000 of club credit, yours to keep: no interest, never paid back/.test(card) && /Paid into your chips once you’ve bet \$2,000 in all after joining/.test(card) && /Join for \$1,000/.test(card), card);
-  const p0 = await p.evaluate(() => __bj.prestige());
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
-  const joined = await p.evaluate(() => { const S = __bj.S, g = S.stash.find(x => x.oid === 'shirt'); return { chips: S.bankroll, club: S.club, gift: g && { paid: g.paid, gift: g.gift }, p: __bj.prestige(), msg: document.getElementById('msg').textContent }; });
-  check('joined', joined.chips === 1000 && joined.club && joined.club.bet === 0 && joined.gift && joined.gift.paid === 0 && joined.gift.gift, joined);
-  check('feeCountsTowardRank', joined.p > p0, { p0, p1: joined.p });
-  check('notOfferedAgain', !(await ids()).includes('club'), '');
-  // bet through real hands at $250; look at the Credit screen part way
-  await p.evaluate(() => { __bj.S.bankroll = 8000; __bj.render(); });
-  let paidSheet = null, hands = 0, chipsBefore = 0;
-  for (let i = 0; i < 40 && !paidSheet; i++){
-    chipsBefore = await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; if (S.bankroll < 1000) S.bankroll = 8000; S.bet = 250; __bj.render(); return S.bankroll; });
-    await p.click('#actions button:has-text("Deal")'); hands++;
+  const start = await p.evaluate(() => ({ chips: __bj.S.bankroll, bet: __bj.cardBet(), card: !!__bj.S.clubCard }));
+  check('freshGame', start.chips === 1000 && start.bet === 0 && !start.card, start);
+  // the dealer, before the card, mentions only the card
+  const tips = await p.evaluate(() => [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '));
+  check('dealerTipsOnlyCard', tips.split(' | ').every(t => /players club/.test(t)) && /Bet \$2,000 here and the players club card is yours — free\./.test(tips), tips);
+  // one hand: bet, play it out, close any message; returns what happened
+  const hand = async bet => {
+    const before = await p.evaluate(bet => { __bj.hideSheets(); const S = __bj.S; S.bet = bet; __bj.render(); return { b: S.bankroll, fp: __bj.freePlay() }; }, bet);
+    await p.click('#actions button:has-text("Deal")');
     for (let j = 0; j < 300; j++){
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;
@@ -51,26 +36,77 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
     }
     await p.waitForTimeout(700);
-    const s = await sheet(); if (s && /club credit is paid/.test(s)) paidSheet = s;
-    if (i === 3){
-      await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
-      await p.evaluate(() => document.getElementById('cardBox').scrollIntoView({ block: 'start' })); await p.waitForTimeout(150);
-      const note = await p.innerText('#clubNote'), left = await p.evaluate(() => __bj.CLUB.need - __bj.S.club.bet);
-      await shot('club-2-progress');
-      check('progressShown', note === 'Players club: bet $' + left.toLocaleString('en-US') + ' more to unlock your $2,000. It’s yours to keep.', note);
-      await p.evaluate(() => __bj.hideSheets());
-    }
+    const after = await p.evaluate(() => { const S = __bj.S; return { b: S.bankroll, fp: __bj.freePlay(), n: S.hist ? 0 : null, bet: __bj.cardBet(), card: !!S.clubCard, offers: __bj.availableOffers().length }; });
+    return { before, after, sheet: await sheet() };
+  };
+  // fresh game: bet $250 a hand at the 6-deck table (chips topped up if they run low) until the card arrives
+  let award = null, early = [], hands = 0, betAtAward = 0;
+  for (let i = 0; i < 40 && !award; i++){
+    await p.evaluate(() => { const S = __bj.S; S.fenceLast = -1e9; if (S.bankroll < 300) S.bankroll = 1000; });   // offers as often as the game allows
+    const h = await hand(250); hands++;
+    if (h.sheet && /Your players club card/.test(h.sheet)){ award = h; betAtAward = h.after.bet; await shot('club-1-award'); break; }
+    if (h.after.offers || (h.sheet && /Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
   }
-  await shot('club-3-paid');
-  const after = await p.evaluate(() => { const S = __bj.S, c = S.cash.filter(x => x.k === 'club'); return { club: S.club, entries: c.map(x => x.a), bet: S.club.bet }; });
-  check('paidAfter2000', !!paidSheet && after.club.paid && after.bet >= 2000 && after.bet - 250 < 2000 && after.entries.length === 1 && after.entries[0] === 2000, { paidSheet, after, hands });
-  check('paidMessage', /You’ve bet \$2,000 since you joined the players club, so your \$2,000 of club credit is now in your chips\. It’s yours to keep\./.test(paidSheet || ''), paidSheet);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
-  check('creditScreenSaysPaid', (await p.innerText('#clubNote')) === 'Players club: your $2,000 of club credit was paid into your chips.', await p.innerText('#clubNote'));
-  await p.evaluate(() => document.getElementById('cardBox').scrollIntoView({ block: 'start' })); await shot('club-4-credit-after');
-  // a game that already has the old players club card keeps it and can borrow on it
-  const old = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.line = { id:'storecard', name:'a players club card', limit:2000, rate:0.015 }; S.card = 0; __bj.render(); return __bj.cardLeft(); });
-  check('oldCardStillWorks', old > 0, old);
+  check('noOffersBeforeCard', early.length === 0 && hands > 1, early);
+  check('cardAt2000', !!award && betAtAward >= 2000 && betAtAward - 250 * 3 < 2000, { betAtAward, hands });   // a split or double can add more than one bet
+  check('awardSheet', /Your players club card/.test(award && award.sheet) && /\$500 of free play: chips to bet at the tables, never paid back/.test(award && award.sheet)
+    && /A free pair of Ray-Ban Wayfarers, yours to keep/.test(award && award.sheet) && /The casino’s offers, starting now/.test(award && award.sheet)
+    && /Free play can’t buy things/.test(award && award.sheet), award && award.sheet);
+  const got = await p.evaluate(() => { const S = __bj.S, g = S.stash.find(x => x.oid === 'shirt'), c = S.cash.filter(x => x.k === 'freeplay'); return { fp: S.clubCard.fp, gift: g && { paid: g.paid, gift: g.gift }, entries: c.map(x => x.a) }; });
+  check('cardContents', got.fp === 500 && got.gift && got.gift.paid === 0 && got.gift.gift && got.entries.length === 1 && got.entries[0] === 500, got);
+  // the award sheet: every text at least 16px, every text at least 4.5:1 against what's behind it
+  const design = await p.evaluate(() => {
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return { L: 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]), a: m[3] == null ? 1 : m[3] }; };
+    const bgOf = el => { const layers = []; for (let e = el; e; e = e.parentElement){ const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) layers.push(c); if (layers.length && lum(layers[layers.length - 1]).a === 1) break; } return layers; };
+    const mix = layers => { let r = [0, 0, 0]; for (const c of layers.reverse()){ const m = c.match(/[\d.]+/g).map(Number), a = m[3] == null ? 1 : m[3]; r = r.map((v, i) => v * (1 - a) + m[i] * a); } return 'rgb(' + r.join(',') + ')'; };
+    const out = [];
+    document.querySelectorAll('#fenceSheet .panel *').forEach(e => {
+      const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(''); if (!t || !e.offsetParent || e.closest('[aria-hidden="true"]')) return;   // decoration, not text
+      const cs = getComputedStyle(e), fg = lum(cs.color).L, bg = lum(mix(bgOf(e))).L, ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+      if (parseFloat(cs.fontSize) < 16 || ratio < 4.5) out.push({ t: t.slice(0, 40), size: cs.fontSize, ratio: +ratio.toFixed(2) });
+    });
+    return out;
+  });
+  check('awardSheetReadable', design.length === 0, design);
+  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+  const bank = await p.innerText('#bank'); await shot('club-2-bank');
+  check('bankShowsFreePlay', /Free play \$500/.test(bank), bank);
+  check('offersAfterCard', (await ids()).length > 0, await ids());
+  // free play can't buy things: $600 of chips with $500 of free play leaves $100 to spend
+  const buy = await p.evaluate(() => {
+    const S = __bj.S; __bj.hideSheets(); S.bankroll = 600; S.clubCard.fp = 500; __bj.render();
+    const o = __bj.OFFERS.find(x => x.id === 'comedy');   // $73: more than half of $100, so not offered
+    const offered = __bj.availableOffers().some(x => x.o.id === 'comedy');
+    const tip = __bj.OFFERS.find(x => x.id === 'mob'); const n = S.stash.length;
+    __bj.fenceBuy(Object.assign({}, __bj.OFFERS.find(x => x.id === 'cigar'), { price: 150 }));   // $150: more than your own $100
+    return { offered, spend: __bj.spendable(), chips: S.bankroll, bought: S.stash.length !== n || S.bankroll !== 600 };
+  });
+  check('freePlayCantBuy', !buy.offered && buy.spend === 100 && buy.chips === 600 && !buy.bought, buy);
+  await p.evaluate(() => { const S = __bj.S; S.bankroll = 900; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(x => x.id === 'cigar')); }); await p.waitForTimeout(300);
+  const offer = await sheet(); await shot('club-3-offer');
+  check('offerShowsOwnCash', /Your cash \/ \$400/i.test(offer || ''), offer);
+  await p.evaluate(() => __bj.hideSheets());
+  // free play can be bet: all of it, at $250 a hand; a lost bet uses it first, a win leaves it
+  let betOk = true, seen = [];
+  await p.evaluate(() => { const S = __bj.S; S.bankroll = 500; S.clubCard.fp = 500; __bj.render(); });
+  for (let i = 0; i < 4; i++){
+    const h = await hand(250); const net = h.after.b - h.before.b;
+    const want = Math.max(0, Math.min(h.before.fp + Math.min(0, net), h.after.b));
+    seen.push({ net, fp0: h.before.fp, fp1: h.after.fp, b1: h.after.b });
+    if (Math.abs(h.after.fp - want) > 0.001) betOk = false;
+    await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); if (S.bankroll < 250){ S.bankroll = 500; S.clubCard.fp = 500; } __bj.render(); });
+  }
+  check('freePlayBets', betOk, seen);
+  // the Credit screen
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1340; S.clubCard.fp = 320; __bj.render(); __bj.openCashier(); }); await p.waitForTimeout(400);
+  const cred = (await p.innerText('#borrowH')).replace(/\n+/g, ' / '); await shot('club-4-credit');
+  check('creditShowsFreePlay', /Free play \/ .*\$320/.test(cred) && /For betting only; it can’t buy anything/.test(cred) && !/club credit|more to unlock/.test(await p.innerText('#cashSheet')), cred);
+  // the dealer stops mentioning the card once you have it
+  const tips2 = await p.evaluate(() => { __bj.hideSheets(); return [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '); });
+  check('dealerNoCardTipAfter', !/players club card/.test(tips2), tips2);
+  // a game that paid for the old club has the card (offers continue) and gets no free play
+  const old = await p.evaluate(() => { const S = __bj.S; delete S.clubCard; S.club = { t: 1, bet: 0, paid: 1 }; S.bankroll = 3000; __bj.render(); return { offers: __bj.availableOffers().length, fp: __bj.freePlay() }; });
+  check('oldClubKept', old.offers > 0 && old.fp === 0, old);
   // the scarf (and the other credit things) say what they unlock
   await p.evaluate(() => { const S = __bj.S; S.line = null; S.playPres = 1200; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(300);
   check('scarfUnlocks', /Unlocks \$10,000 of casino credit/.test(await sheet() || ''), await sheet());
