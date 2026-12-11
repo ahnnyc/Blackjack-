@@ -680,6 +680,44 @@ body.still .btn.suggest{animation:none}
 .trow .prog i{display:block;height:100%;background:var(--gold)}
 #limits, #shoeBox{cursor:pointer}
 .fence-art{font-size:64px;line-height:1;text-align:center;margin:4px 0}
+/* A purchase offer as a card (Mike, 2026-12-11: "Less text in the offers", "Highlight the advantages in bullet points",
+   "Make the layout more attractive and professional"): the picture in a lit gold circle, the kind of offer and its name
+   centred, a short description, the price beside your cash, then "What you get" with a ticked circle for each advantage
+   and an empty circle with a dash for each catch, so the two read apart by shape, not colour. Follows each table's colours. */
+#fenceSheet .panel.pro{display:flex;flex-direction:column;text-align:center;padding:18px 20px 16px;
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%), var(--panel);border:1.5px solid var(--gold);
+  box-shadow:inset 0 0 0 5px var(--panel), inset 0 0 0 6px rgba(228,197,126,.3), 0 18px 40px rgba(0,0,0,.55)}
+.pro #fenceArt{order:-2;width:78px;height:78px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:40px;
+  background:radial-gradient(circle at 50% 40%, rgba(255,236,190,.22), rgba(255,236,190,.04) 60%, transparent 70%);border:1px solid rgba(228,197,126,.45)}
+.pro #fenceArt svg{width:54px;height:auto}
+.pro #fenceCat{order:-1;text-align:center;margin:0 0 4px;letter-spacing:.16em;color:var(--gold)}
+.pro .phead{justify-content:center} .pro .phead h2{text-align:center;font-size:27px;line-height:1.15}
+.pro #fenceText{text-align:center}
+.pro .o-rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:8px auto 10px;width:200px;font-size:11px}
+.pro .o-rule::before,.pro .o-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.pro .o-blurb{display:block;margin:0 0 14px;font-size:18px;font-style:italic;line-height:1.4}
+.pro .o-price{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:center;border:1px solid rgba(228,197,126,.45);border-radius:14px;background:rgba(0,0,0,.22);padding:8px 6px;margin:0 0 12px}
+.pro .o-price > i{display:block;align-self:stretch;background:rgba(228,197,126,.35)}
+.pro .o-price > span{display:block;min-width:0}
+.pro .o-price b.s1{font-size:20px} .pro .o-price b.s2{font-size:17px}
+.pro .o-price .o-lab{display:block;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.pro .o-price b{display:block;font-size:24px;color:var(--gold);line-height:1.2}
+.pro .o-price small{display:block;font-size:16px;color:var(--muted)}
+.pro .o-get{display:block;text-align:left;margin:0 0 14px}
+.pro .o-get > span{display:block;margin:0 0 6px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.pro .o-get ul{list-style:none;margin:0;padding:0}
+.pro .o-get li{display:flex;gap:12px;align-items:flex-start;font-size:18px;line-height:1.3;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pro .o-get li:first-child{border-top:0}
+.pro .o-get li::before{content:'✓' / '';flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#22180c;font-weight:900;font-size:15px;line-height:24px;text-align:center;margin-top:-1px}
+.pro .o-get li.note{color:var(--muted)} .pro .o-get li.note::before{content:'–' / '';background:transparent;border:1.5px solid var(--muted);color:var(--muted);line-height:21px;width:21px;height:21px}
+.pro #fenceBtns{margin-top:4px}
+@media (max-height:720px){   /* short phones: a smaller picture and tighter spacing, so the whole card fits without scrolling */
+  #fenceSheet .panel.pro{padding:12px 16px 12px}
+  .pro #fenceArt{width:56px;height:56px;font-size:30px;margin-bottom:4px} .pro #fenceArt svg{width:40px}
+  .pro .phead h2{font-size:24px} .pro .o-rule{margin:4px auto 6px}
+  .pro .o-blurb{font-size:17px;line-height:1.3;margin-bottom:10px} .pro .o-price{margin-bottom:8px;padding:6px}
+  .pro .o-price b{font-size:21px} .pro .o-get{margin-bottom:8px} .pro .o-get li{font-size:17px;padding:4px 0}
+}
 .fence-say{font-size:19px;line-height:1.4;margin:0}
 #deadStats{margin:4px 0 14px}
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
@@ -1137,64 +1175,64 @@ const CAT_NAMES = { ent:'Entertainment', food:'Food and drink', lux:'Luxury', be
 const picOf = (id, art) => CAT_OF[id] ? { svg: catSvg(CAT_OF[id]), cat: CAT_NAMES[CAT_OF[id]] } : art;
 const OFFERS = [
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
-  { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The classic black sunglasses Ray-Ban has made since 1956.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
+  { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
   { id:'storecard', rank:0, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },
-  { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a VIP table seat at the Laugh Factory', from:'the Horseshoe', price:73, blurb:'A seat up front at a stand-up comedy club, with several comics each night.' },
-  { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a Davidoff Millennium cigar', from:'the Davidoff of Geneva cigar bar on the Strip', price:30, blurb:'A single hand-rolled Davidoff cigar, smoked at the bar.' },
-  { id:'mob',       rank:0, kind:'treat',  art:'🕵️', name:'a ticket to the Mob Museum', from:'downtown Las Vegas', price:38, blurb:'A museum of the Mafia in Las Vegas, in the city’s old federal courthouse.' },
-  { id:'eiffel',    rank:0, kind:'treat',  art:'🗼', name:'a night ticket to the Eiffel Tower Viewing Deck', from:'Paris Las Vegas', price:35, blurb:'The view of the Strip from the top of the half-size Eiffel Tower.' },
-  { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7, blurb:'A cheaper weekly rate for your room.' },
-  { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60, blurb:'A big tip that gets the casino talking about you.' },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
-  { id:'suit',      rank:1, kind:'rank',   art:'🧣', name:'a 1960s Hermès silk scarf', title:'A vintage Hermès scarf', from:'a vintage shop in Paris', price:506, blurb:'A 1961 Hermès silk square called Le Timbalier, printed in Lyon.' },   // was a Suitsupply suit, then AirPods Max (Mike, 2026-12-06: "no to airpods"); a Paris vintage shop (Resee) listed the 1961 Le Timbalier at €452, about $506
+  { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a VIP table seat at the Laugh Factory', from:'the Horseshoe', price:73, blurb:'Front table, nonstop comics, and a real chance you become part of the act.' },
+  { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a Davidoff Millennium cigar', from:'the Davidoff of Geneva cigar bar on the Strip', price:30, blurb:'One hand-rolled Davidoff, a soft chair at the bar, and nowhere you need to be.' },
+  { id:'mob',       rank:0, kind:'treat',  art:'🕵️', name:'a ticket to the Mob Museum', from:'downtown Las Vegas', price:38, blurb:'The Mob’s own story of Las Vegas, told in the old courthouse where its bosses once had to testify.' },
+  { id:'eiffel',    rank:0, kind:'treat',  art:'🗼', name:'a night ticket to the Eiffel Tower Viewing Deck', from:'Paris Las Vegas', price:35, blurb:'Paris at half size and all lit up. Watch the Bellagio fountains dance from the top.' },
+  { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7, blurb:'The same comfy room for a smaller bill, all week long.' },
+  { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60, blurb:'Slip the server a big tip and see how fast the casino learns your name.' },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
+  { id:'suit',      rank:1, kind:'rank',   art:'🧣', name:'a 1960s Hermès silk scarf', title:'A vintage Hermès scarf', from:'a vintage shop in Paris', price:506, blurb:'A 1961 Hermès silk square called Le Timbalier, printed in Lyon. Rare, vintage, and impossible to wear without feeling fabulous.' },   // was a Suitsupply suit, then AirPods Max (Mike, 2026-12-06: "no to airpods"); a Paris vintage shop (Resee) listed the 1961 Le Timbalier at €452, about $506
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
-  { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to Penn & Teller', from:'the Rio', price:128, blurb:'The comedy magic duo’s show, at the Rio since 2001.' },
-  { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night of dueling pianos at the Piano Bar', from:'Harrah’s', price:66, blurb:'Two pianists trade the songs the crowd shouts out.' },
-  { id:'kings',     rank:1, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121, blurb:'A medieval dinner show with jousting knights, eaten with your hands.' },
-  { id:'highroller', rank:1, kind:'treat',  art:'🎡', name:'a Happy Half Hour ride on the High Roller', from:'the LINQ', price:67, blurb:'Thirty minutes on the 550-foot observation wheel, with an open bar in your cabin.' },
+  { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to Penn & Teller', from:'the Rio', price:128, blurb:'Two legends, real tricks, and jokes you’ll still be repeating tomorrow. At the Rio since 2001.' },
+  { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night of dueling pianos at the Piano Bar', from:'Harrah’s', price:66, blurb:'Shout out a song and two pianists race to play it. By the second chorus the whole room is singing.' },
+  { id:'kings',     rank:1, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121, blurb:'Jousting knights, a roaring crowd, and a feast you eat with your hands like royalty.' },
+  { id:'highroller', rank:1, kind:'treat',  art:'🎡', name:'a Happy Half Hour ride on the High Roller', from:'the LINQ', price:67, blurb:'Thirty minutes on a 550-foot wheel above the Strip, with an open bar right in your cabin.' },
   { id:'dinerplan', rank:2, retired:true, kind:'save',   art:'🍽️', name:'a weekly diner meal plan', from:'the casino’s diner', price:250, covers:'meals', days:7 },
   { id:'apartment', rank:2, retired:true, kind:'save',   art:'🏢', name:'an apartment',               price:2500,    covers:'room', keep:true },
   { id:'usedcar',   rank:2, retired:true, kind:'rank',   art:'🛋️', name:'a leather armchair',         price:4000 },
-  { id:'watch',     rank:2, kind:'rank',   art:'🧳', name:'a Louis Vuitton Keepall duffel', title:'A Louis Vuitton Keepall', from:'Louis Vuitton on the Strip', price:2710, blurb:'Louis Vuitton’s soft travel bag, made since 1930.' },   // was a gold-tone TAG Heuer (Mike, 2026-12-06: "Louis Vuitton duffel"); the monogram-canvas Keepall Bandoulière 50 on Louis Vuitton’s US site
+  { id:'watch',     rank:2, kind:'rank',   art:'🧳', name:'a Louis Vuitton Keepall duffel', title:'A Louis Vuitton Keepall', from:'Louis Vuitton on the Strip', price:2710, blurb:'Louis Vuitton’s soft travel bag, made since 1930. Toss it in the back seat and everyone knows you travel in style.' },   // was a gold-tone TAG Heuer (Mike, 2026-12-06: "Louis Vuitton duffel"); the monogram-canvas Keepall Bandoulière 50 on Louis Vuitton’s US site
   { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
-  { id:'musical',   rank:2, kind:'treat',  art:'🎪', name:'a prime seat at O by Cirque du Soleil', from:'the Bellagio', price:269, blurb:'Cirque du Soleil’s acrobatic show in and above a pool of water.' },
-  { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a 50-minute aromatherapy massage at Qua Baths & Spa', from:'Caesars Palace', price:152, blurb:'A massage with scented oils at the Roman-style spa.' },
-  { id:'sphereoz',  rank:2, kind:'treat',  art:'🌈', name:'a ticket to The Wizard of Oz at Sphere', from:'the Sphere', price:198, blurb:'The 1939 film remade to fill the Sphere’s giant wraparound screen.' },
-  { id:'absinthe',  rank:2, kind:'treat',  art:'🎭', name:'a ticket to Absinthe', from:'Caesars Palace', price:188, blurb:'An adults-only acrobatic and comedy show in a circus tent.' },
-  { id:'carrental', rank:3, kind:'rank',   art:'💵', name:'a big tip for the dealer', title:'Tip the dealer big', tip:'the dealer', price:900, blurb:'Tip the dealer big and the whole pit hears about it.' },   // was a rental car, then an espresso machine; a tip since 2026-12-04 (Mike)
+  { id:'musical',   rank:2, kind:'treat',  art:'🎪', name:'a prime seat at O by Cirque du Soleil', from:'the Bellagio', price:269, blurb:'Acrobats fly through the air and dive into a pool that appears and vanishes before your eyes.' },
+  { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a 50-minute aromatherapy massage at Qua Baths & Spa', from:'Caesars Palace', price:152, blurb:'Fifty minutes of warm scented oils at a Roman-style spa. Your shoulders will thank you.' },
+  { id:'sphereoz',  rank:2, kind:'treat',  art:'🌈', name:'a ticket to The Wizard of Oz at Sphere', from:'the Sphere', price:198, blurb:'The 1939 classic, rebuilt to wrap all the way around you on the Sphere’s giant screen.' },
+  { id:'absinthe',  rank:2, kind:'treat',  art:'🎭', name:'a ticket to Absinthe', from:'Caesars Palace', price:188, blurb:'Daring acrobats inches from your seat, and comedy far too wicked for anyone under 18.' },
+  { id:'carrental', rank:3, kind:'rank',   art:'💵', name:'a big tip for the dealer', title:'Tip the dealer big', tip:'the dealer', price:900, blurb:'Tip the dealer big and the whole pit hears about it within minutes.' },   // was a rental car, then an espresso machine; a tip since 2026-12-04 (Mike)
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
   { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
-  { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a Tiffany diamond ring', title:'A Tiffany diamond ring', from:'Tiffany & Co. at the Forum Shops at Caesars', price:8249, blurb:'A Tiffany diamond ring in its famous little box.' },
+  { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a Tiffany diamond ring', title:'A Tiffany diamond ring', from:'Tiffany & Co. at the Forum Shops at Caesars', price:8249, blurb:'A Tiffany diamond in the famous little box. Nothing on the casino floor sparkles quite like it.' },
   { id:'gold',      rank:3, kind:'credit', art:'💳', name:'VIP casino credit', from:'the casino cage', limit:50000, rate:0.012, needs:'ring' },
-  { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of twenty Davidoff Churchill robustos', from:'Davidoff of Geneva', price:544, blurb:'A box of twenty large Davidoff cigars to keep.' },
-  { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a spa day package at Canyon Ranch', from:'the Venetian', price:355, blurb:'A full day at one of the biggest spas in Las Vegas.' },
-  { id:'shadowcreek', rank:3, kind:'treat',  art:'⛳', name:'a round of golf at Shadow Creek', from:'MGM Resorts', price:1250, blurb:'A round at the private golf course Steve Wynn built in the desert.' },
-  { id:'robuchon',  rank:3, kind:'treat',  art:'🍽️', name:'the tasting menu at Joël Robuchon', from:'the MGM Grand', price:485, blurb:'The long French tasting menu at the late chef Joël Robuchon’s restaurant.' },
-  { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a condo at Veer Towers', title:'Rent a Veer Towers condo for a month', verb:'Rent', thing:'a Veer Towers condo', from:'Veer Towers at CityCenter', price:3100, covers:'room', days:30, anywhere:true, blurb:'A condo in the two leaning glass towers at CityCenter.' },
-  { id:'carlease',  rank:4, kind:'rank',   art:'🦖', name:'a T. rex tooth', title:'A T. rex tooth', from:'Heritage Auctions', price:27500, blurb:'A real T. rex tooth, almost five inches long and about 66 million years old.' },   // was a leased car, a closet, then a pinball machine (Mike, 2026-12-06: "tooth at $27,500"); Heritage sold a 4.76-inch Hell Creek T. rex tooth for $27,500 in August 2024
-  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'Mahler Private Staffing', price:10833, covers:'meals', days:30, anywhere:true, blurb:'A private chef who cooks all your meals.' },   // a real Las Vegas private chef's pay, $130,000 a year (2026-12-05)
+  { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of twenty Davidoff Churchill robustos', from:'Davidoff of Geneva', price:544, blurb:'Twenty big Davidoff cigars in a box of your own, one for every win still to come.' },
+  { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a spa day package at Canyon Ranch', from:'the Venetian', price:355, blurb:'A whole day of pampering at one of the biggest spas in Las Vegas. Walk out feeling brand new.' },
+  { id:'shadowcreek', rank:3, kind:'treat',  art:'⛳', name:'a round of golf at Shadow Creek', from:'MGM Resorts', price:1250, blurb:'The private course Steve Wynn built in the desert: green, quiet, and almost impossible to get onto.' },
+  { id:'robuchon',  rank:3, kind:'treat',  art:'🍽️', name:'the tasting menu at Joël Robuchon', from:'the MGM Grand', price:485, blurb:'Course after course of French cooking from the chef who held more Michelin stars than anyone.' },
+  { id:'condorent', rank:4, kind:'save',   art:'🏙️', name:'a condo at Veer Towers', title:'Rent a Veer Towers condo for a month', verb:'Rent', thing:'a Veer Towers condo', from:'Veer Towers at CityCenter', price:3100, covers:'room', days:30, anywhere:true, blurb:'Your own place in the leaning glass towers at CityCenter, with the Strip right outside your window.' },
+  { id:'carlease',  rank:4, kind:'rank',   art:'🦖', name:'a T. rex tooth', title:'A T. rex tooth', from:'Heritage Auctions', price:27500, blurb:'A real T. rex tooth, almost five inches long and about 66 million years old. Imagine the bite.' },   // was a leased car, a closet, then a pinball machine (Mike, 2026-12-06: "tooth at $27,500"); Heritage sold a 4.76-inch Hell Creek T. rex tooth for $27,500 in August 2024
+  { id:'chefhire',  rank:4, kind:'save',   art:'🧑‍🍳', name:'a hired chef', title:'Hire a personal chef for a month', verb:'Hire', thing:'a personal chef', from:'Mahler Private Staffing', price:10833, covers:'meals', days:30, anywhere:true, blurb:'A private chef who cooks every meal for you. Name what you’re craving and it appears.' },   // a real Las Vegas private chef's pay, $130,000 a year (2026-12-05)
   { id:'chef',      rank:4, retired:true, kind:'save',   art:'🧑‍🍳', name:'a personal chef',           price:15000,   covers:'meals', keep:true },
   { id:'luxcar',    rank:4, retired:true, kind:'rank',   art:'🛁', name:'a marble spa bath',          price:90000 },
   { id:'candy',     rank:4, kind:'people' },
   { id:'marker',    rank:4, kind:'credit', art:'📜', name:'a casino marker', from:'the casino cage', limit:100000, rate:0.009 },
-  { id:'evening',   rank:4, kind:'rank',   art:'✨', name:'an 18-karat gold necklace', title:'An 18-karat gold necklace', from:'a jeweler at the Forum Shops at Caesars', price:10000, blurb:'A heavy chain of solid 18-karat gold.' },   // was a Brioni tuxedo (Mike, 2026-12-06: "gold necklace"); price kept, no brand named since no brand’s price could be read
-  { id:'jacket',    rank:4, kind:'rank',   art:'🧥', name:'a Loro Piana shearling jacket', title:'A Loro Piana shearling jacket', from:'the Loro Piana boutique at the Shops at Crystals', price:15340, blurb:'A sheepskin jacket with the wool on the inside.' },
-  { id:'platwatch', rank:4, kind:'rank',   art:'⌚', name:'a platinum Omega watch', title:'A platinum Omega', from:'the Omega boutique at Wynn', price:43900, blurb:'An Omega watch with a case of solid platinum.' },
-  { id:'wine',      rank:4, kind:'rank',   art:'🍷', name:'a bottle of 2020 Romanée-Conti', title:'A bottle of Romanée-Conti', from:'Wally’s Wine & Spirits at Resorts World', price:40000, blurb:'From the most famous vineyard in Burgundy, which makes only a few thousand bottles a year.' },
-  { id:'painting',  rank:4, kind:'rank',   art:'🖼️', name:'a painting from Park West Gallery', title:'A painting from Park West Gallery', from:'Park West Gallery at the Forum Shops at Caesars', price:120000, blurb:'A painting to hang at home, from the gallery at the Forum Shops.' },
-  { id:'bottle',    rank:4, kind:'treat',  art:'🍾', name:'a dance-floor bottle-service table at XS', from:'Wynn Las Vegas', price:3000, blurb:'A table by the dance floor at a top nightclub, with bottles brought to you.' },
-  { id:'ringside',  rank:4, kind:'treat',  art:'🥊', name:'a floor seat at a UFC fight', from:'T-Mobile Arena', price:2778, blurb:'A seat on the arena floor, close to the cage.' },
-  { id:'cabin',     rank:4, kind:'treat',  art:'🥂', name:'a private High Roller cabin on New Year’s Eve', from:'the LINQ', price:6250, blurb:'A whole High Roller cabin to yourself, high above the Strip at midnight.' },
-  { id:'cabana',    rank:4, kind:'treat',  art:'🏖️', name:'a cabana at Encore Beach Club', from:'Encore', price:2000, blurb:'A private shaded cabana by the pool at a day club.' },
-  { id:'penthouse', rank:5, kind:'save',   art:'🌆', name:'a penthouse at Turnberry Place', title:'Buy a penthouse at Turnberry Place', from:'Turnberry Place, just off the Strip', price:3700000, covers:'room', keep:true, blurb:'A top-floor home in a luxury tower near the Strip.' },
-  { id:'limo',      rank:5, kind:'rank',   art:'👗', name:'Marilyn Monroe’s pink Pucci dress', title:'Marilyn Monroe’s Pucci dress', from:'the collector who bought it at Julien’s Auctions', price:325000, blurb:'The pink silk Emilio Pucci gown Marilyn Monroe wore for a Vogue shoot.' },   // was your own limo, a screening room, then a Riva (Mike, 2026-12-06: "dress"); Julien’s sold it for $325,000 on March 28, 2024
-  { id:'birkin',    rank:5, kind:'rank',   art:'👜', name:'a diamond Himalaya Birkin', title:'A diamond Himalaya Birkin', from:'a private sale, through Sotheby’s', price:450000, blurb:'The rarest Hermès Birkin, in white crocodile with diamonds on the clasp.' },   // added 2026-12-06 (Mike: "birkin bag", option 2: an extra Whale item); Sotheby’s sold a Diamond Himalaya Birkin 30 privately for over $450,000 in 2022
+  { id:'evening',   rank:4, kind:'rank',   art:'✨', name:'an 18-karat gold necklace', title:'An 18-karat gold necklace', from:'a jeweler at the Forum Shops at Caesars', price:10000, blurb:'A heavy chain of solid 18-karat gold that catches every light on the casino floor.' },   // was a Brioni tuxedo (Mike, 2026-12-06: "gold necklace"); price kept, no brand named since no brand’s price could be read
+  { id:'jacket',    rank:4, kind:'rank',   art:'🧥', name:'a Loro Piana shearling jacket', title:'A Loro Piana shearling jacket', from:'the Loro Piana boutique at the Shops at Crystals', price:15340, blurb:'Soft sheepskin with the wool on the inside. Warm, rich, and quietly expensive.' },
+  { id:'platwatch', rank:4, kind:'rank',   art:'⌚', name:'a platinum Omega watch', title:'A platinum Omega', from:'the Omega boutique at Wynn', price:43900, blurb:'An Omega in solid platinum: heavier than steel, rarer than gold, and impossible to miss.' },
+  { id:'wine',      rank:4, kind:'rank',   art:'🍷', name:'a bottle of 2020 Romanée-Conti', title:'A bottle of Romanée-Conti', from:'Wally’s Wine & Spirits at Resorts World', price:40000, blurb:'From the most famous vineyard in Burgundy, which makes only a few thousand bottles a year. Collectors wait years for one.' },
+  { id:'painting',  rank:4, kind:'rank',   art:'🖼️', name:'a painting from Park West Gallery', title:'A painting from Park West Gallery', from:'Park West Gallery at the Forum Shops at Caesars', price:120000, blurb:'A painting for your walls from the gallery at the Forum Shops, and a story every guest will ask about.' },
+  { id:'bottle',    rank:4, kind:'treat',  art:'🍾', name:'a dance-floor bottle-service table at XS', from:'Wynn Las Vegas', price:3000, blurb:'Your own table by the dance floor, with the bottles brought to you and the night just starting.' },
+  { id:'ringside',  rank:4, kind:'treat',  art:'🥊', name:'a floor seat at a UFC fight', from:'T-Mobile Arena', price:2778, blurb:'A seat on the arena floor, so close to the cage you hear every punch land.' },
+  { id:'cabin',     rank:4, kind:'treat',  art:'🥂', name:'a private High Roller cabin on New Year’s Eve', from:'the LINQ', price:6250, blurb:'A whole High Roller cabin to yourself, high above the Strip as the fireworks go off at midnight.' },
+  { id:'cabana',    rank:4, kind:'treat',  art:'🏖️', name:'a cabana at Encore Beach Club', from:'Encore', price:2000, blurb:'A private shaded cabana by the pool, cold drinks on call, and the party a few steps away.' },
+  { id:'penthouse', rank:5, kind:'save',   art:'🌆', name:'a penthouse at Turnberry Place', title:'Buy a penthouse at Turnberry Place', from:'Turnberry Place, just off the Strip', price:3700000, covers:'room', keep:true, blurb:'The top floor of a luxury tower near the Strip, with the city lights for wallpaper.' },
+  { id:'limo',      rank:5, kind:'rank',   art:'👗', name:'Marilyn Monroe’s pink Pucci dress', title:'Marilyn Monroe’s Pucci dress', from:'the collector who bought it at Julien’s Auctions', price:325000, blurb:'The pink silk Emilio Pucci gown Marilyn Monroe wore for a Vogue shoot. A piece of Hollywood history, all yours.' },   // was your own limo, a screening room, then a Riva (Mike, 2026-12-06: "dress"); Julien’s sold it for $325,000 on March 28, 2024
+  { id:'birkin',    rank:5, kind:'rank',   art:'👜', name:'a diamond Himalaya Birkin', title:'A diamond Himalaya Birkin', from:'a private sale, through Sotheby’s', price:450000, blurb:'The rarest Birkin in the world: white crocodile, with diamonds on the clasp.' },   // added 2026-12-06 (Mike: "birkin bag", option 2: an extra Whale item); Sotheby’s sold a Diamond Himalaya Birkin 30 privately for over $450,000 in 2022
   { id:'crew',      rank:5, kind:'people' },
   { id:'marker2',   rank:5, kind:'credit', art:'📜', name:'a bigger casino marker', from:'the casino cage', limit:1000000, rate:0.009 },
-  { id:'sculpture', rank:5, kind:'rank',   art:'🗿', name:'a Picasso terracotta', title:'A Picasso terracotta', from:'Sotheby’s Picasso sale at Bellagio', price:2137500, blurb:'A clay piece by Pablo Picasso, from the Bellagio’s own art collection.' },
-  { id:'headliner', rank:5, kind:'treat',  art:'🌐', name:'a private suite at a Sphere concert', from:'the Sphere', price:20000, blurb:'A private suite for a concert inside the Sphere.' },
-  { id:'locker',    rank:5, kind:'treat',  art:'🔐', name:'a year’s cigar locker at Eight Cigar Lounge', from:'Resorts World', price:5000, blurb:'Your own cigar locker for a year at a cigar lounge.' },
-  { id:'nobuvilla', rank:5, kind:'treat',  art:'🏯', name:'a night in the Nobu Villa', from:'Caesars Palace', price:35000, blurb:'A night in the huge rooftop villa at the Nobu hotel.' },
-  { id:'palacevilla', rank:5, kind:'treat',  art:'🏛️', name:'a night in a Caesars Palace villa', from:'Caesars Palace', price:25000, blurb:'A night in one of Caesars Palace’s private villas.' },
+  { id:'sculpture', rank:5, kind:'rank',   art:'🗿', name:'a Picasso terracotta', title:'A Picasso terracotta', from:'Sotheby’s Picasso sale at Bellagio', price:2137500, blurb:'A clay piece shaped by Pablo Picasso’s own hands, from the Bellagio’s own art collection.' },
+  { id:'headliner', rank:5, kind:'treat',  art:'🌐', name:'a private suite at a Sphere concert', from:'the Sphere', price:20000, blurb:'A private suite inside the Sphere, with the show wrapped around you and the crowd below.' },
+  { id:'locker',    rank:5, kind:'treat',  art:'🔐', name:'a year’s cigar locker at Eight Cigar Lounge', from:'Resorts World', price:5000, blurb:'Your name on a cigar locker for a whole year, at a lounge where the regulars soon know you.' },
+  { id:'nobuvilla', rank:5, kind:'treat',  art:'🏯', name:'a night in the Nobu Villa', from:'Caesars Palace', price:35000, blurb:'A huge rooftop villa at the Nobu hotel, with the Strip spread out below like it’s yours.' },
+  { id:'palacevilla', rank:5, kind:'treat',  art:'🏛️', name:'a night in a Caesars Palace villa', from:'Caesars Palace', price:25000, blurb:'A night in one of Caesars Palace’s private villas, with a butler and more room than most houses.' },
   { id:'jet',       rank:6, retired:true, kind:'rank',   art:'💎', name:'a flawless diamond',         price:5000000 },
   // The Super Whale treasures (Mike, 2026-12-06: "Offer $20M in luxury items at Super whale that's not available anywhere
   // else in the game ... Once the player has purchased all of the exclusive objects, the game ends", the whole set
@@ -1203,17 +1241,17 @@ const OFFERS = [
   // 2026-12-06: the Bond DB5's record RM Sotheby's sale (2019), a 1988-92 Gulfstream IV's Aircraft Bluebook value
   // ($3.8M-$4.2M), the very first Barbie at the racehorse's old $3.7M (a made-up price, Mike's choice), the 2026 Revuelto's sticker (KBB), the
   // Elvis eyelet jumpsuit's Kruse GWS sale, and Galileo's first book's Christie's London sale (July 2025). $22,304,965 in all.
-  { id:'piano',     rank:6, excl:true, kind:'rank', art:'🎹', name:'Liberace’s piano', from:'the Liberace Foundation', price:5000000, blurb:'One of Liberace’s grand pianos, covered in rhinestones.' },
-  { id:'db5',       rank:6, excl:true, kind:'rank', art:'🚗', name:'James Bond’s Aston Martin DB5', title:'James Bond’s Aston Martin DB5', from:'the collector who paid a record price for it at RM Sotheby’s', price:6385000, blurb:'One of three surviving Bond DB5s, with all 13 gadgets working.' },
-  { id:'g4',        rank:6, excl:true, kind:'rank', art:'✈️', name:'a Gulfstream IV private jet', title:'A Gulfstream IV private jet', from:'a private jet broker', price:4000000, blurb:'Fourteen seats, a galley, and Las Vegas to Honolulu without a stop.' },
-  { id:'space',     rank:6, excl:true, kind:'rank', art:'🎀', name:'the very first Barbie', title:'The very first Barbie', from:'a private collector', price:3700000, blurb:'A one-of-a-kind sample of the first Barbie, made before the doll went on sale in 1959.' },   // was a seat to space, then a Grade 1-winning racehorse; a white tiger was tried and dropped (Mike, 2026-12-06: "babie originall doll. Make up value.", then "yes"); the price is made up on purpose: real 1959 Barbies have sold for up to about $48,000, so this is a one-of-a-kind sample kept at the racehorse's $3.7M
-  { id:'lambo',     rank:6, excl:true, kind:'rank', art:'🏎️', name:'a Lamborghini Revuelto', title:'A Lamborghini Revuelto', from:'a Lamborghini dealer in Las Vegas', price:673294, blurb:'A V12 and three electric motors, over 1,000 horsepower, and doors that swing up.' },
-  { id:'elvis',     rank:6, excl:true, kind:'rank', art:'🕺', name:'Elvis Presley’s eyelet jumpsuit and cape', title:'Elvis’s jumpsuit and cape', from:'the collector who bought it at Kruse GWS Auctions', price:1012500, blurb:'The white jumpsuit and cape the King wore at Madison Square Garden in 1972.' },
-  { id:'warhol',    rank:6, excl:true, kind:'rank', art:'📖', name:'Galileo’s first book', title:'Galileo’s first book', from:'the collector who bought it at Christie’s in London', price:1534171, blurb:'Galileo’s first published book, from 1605: only twelve copies are known.' },   // was Andy Warhol’s Dollar Sign, $1,580,000 (Mike, 2026-12-06: "change warhol to collectible", then "galileo book"); Christie’s London sold it on 9 July 2025 for £1,129,000, $1,534,171
+  { id:'piano',     rank:6, excl:true, kind:'rank', art:'🎹', name:'Liberace’s piano', from:'the Liberace Foundation', price:5000000, blurb:'One of Liberace’s grand pianos, covered in rhinestones. It sparkles even when no one is playing.' },
+  { id:'db5',       rank:6, excl:true, kind:'rank', art:'🚗', name:'James Bond’s Aston Martin DB5', title:'James Bond’s Aston Martin DB5', from:'the collector who paid a record price for it at RM Sotheby’s', price:6385000, blurb:'One of three surviving Bond DB5s, with all 13 gadgets still working. Try not to press the wrong button.' },
+  { id:'g4',        rank:6, excl:true, kind:'rank', art:'✈️', name:'a Gulfstream IV private jet', title:'A Gulfstream IV private jet', from:'a private jet broker', price:4000000, blurb:'Fourteen seats, a galley, and Las Vegas to Honolulu without a stop. You never wait at an airport again.' },
+  { id:'space',     rank:6, excl:true, kind:'rank', art:'🎀', name:'the very first Barbie', title:'The very first Barbie', from:'a private collector', price:3700000, blurb:'A one-of-a-kind sample of the very first Barbie, made before the doll went on sale in 1959.' },   // was a seat to space, then a Grade 1-winning racehorse; a white tiger was tried and dropped (Mike, 2026-12-06: "babie originall doll. Make up value.", then "yes"); the price is made up on purpose: real 1959 Barbies have sold for up to about $48,000, so this is a one-of-a-kind sample kept at the racehorse's $3.7M
+  { id:'lambo',     rank:6, excl:true, kind:'rank', art:'🏎️', name:'a Lamborghini Revuelto', title:'A Lamborghini Revuelto', from:'a Lamborghini dealer in Las Vegas', price:673294, blurb:'A V12, three electric motors, over 1,000 horsepower, and doors that swing up to the sky.' },
+  { id:'elvis',     rank:6, excl:true, kind:'rank', art:'🕺', name:'Elvis Presley’s eyelet jumpsuit and cape', title:'Elvis’s jumpsuit and cape', from:'the collector who bought it at Kruse GWS Auctions', price:1012500, blurb:'The white jumpsuit and cape the King wore at Madison Square Garden in 1972. Thank you very much.' },
+  { id:'warhol',    rank:6, excl:true, kind:'rank', art:'📖', name:'Galileo’s first book', title:'Galileo’s first book', from:'the collector who bought it at Christie’s in London', price:1534171, blurb:'Galileo’s first published book, from 1605. Only twelve copies are known, and one could be yours.' },   // was Andy Warhol’s Dollar Sign, $1,580,000 (Mike, 2026-12-06: "change warhol to collectible", then "galileo book"); Christie’s London sold it on 9 July 2025 for £1,129,000, $1,534,171
   { id:'openmarker',rank:6, kind:'credit', art:'📜', name:'an open marker', from:'the casino cage', limit:1e12, rate:0.006 },
-  { id:'buyout',    rank:6, kind:'treat',  art:'🪩', name:'a private buyout of Omnia for one night', from:'Caesars Palace', price:250000, blurb:'A whole nightclub at Caesars Palace, just for you and your friends, for one night.' },
-  { id:'empathy',   rank:6, kind:'treat',  art:'💎', name:'a night in the Empathy Suite', from:'the Palms', price:100000, blurb:'A night in the suite designed by the artist Damien Hirst.' },
-  { id:'xsstage',   rank:6, kind:'treat',  art:'🎧', name:'the stage table at XS on a Saturday', from:'Wynn Las Vegas', price:60000, blurb:'The table on the stage at XS on its busiest night.' },
+  { id:'buyout',    rank:6, kind:'treat',  art:'🪩', name:'a private buyout of Omnia for one night', from:'Caesars Palace', price:250000, blurb:'A whole nightclub at Caesars Palace, just for you and your friends, for one unforgettable night.' },
+  { id:'empathy',   rank:6, kind:'treat',  art:'💎', name:'a night in the Empathy Suite', from:'the Palms', price:100000, blurb:'A night in the suite designed by the artist Damien Hirst, one of the most expensive hotel suites in the world.' },
+  { id:'xsstage',   rank:6, kind:'treat',  art:'🎧', name:'the stage table at XS on a Saturday', from:'Wynn Las Vegas', price:60000, blurb:'The table on the stage at XS on its busiest night. Every eye in the club is on you.' },
 ];
 // Luxury and the casino's credit: more luxuries, more credit. The casino's marker (Shark $100,000, Whale $1,000,000) is
 // given when you reach the rank (Mike, 2026-12-05: "The casino should give you credit from shark and up", then "Do it your
@@ -5266,12 +5304,13 @@ function creditWatch(){
     queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + '.' + allLine, [ok()]); });
   }
 }
-function fenceSheet(title, art, html, buttons){
+function fenceSheet(title, art, html, buttons, card){
   hideSheets();
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
   else dealerSheet(title, art);
   mustAnswer = false;
-  $('fenceH').textContent = title; $('fenceText').innerHTML = html;
+  $('fenceH').textContent = title; $('fenceText').innerHTML = card ? offerCard(card) : html;
+  document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
   { const c = art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
   if (typeof art === 'object' && art && art.rank != null){   // your rank's name, large, instead of a picture
@@ -5282,6 +5321,37 @@ function fenceSheet(title, art, html, buttons){
   $('fenceBtns').replaceChildren(...buttons);
   $('fenceSheet').hidden = false;
   armSheet($('fenceSheet'));
+}
+// The inside of a purchase offer's card: description, price beside your cash, then what you get (ticks) and any catches (dashes).
+function offerCard(c){
+  const amt = v => { const t = money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
+  const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
+  return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
+    + '<span class="o-price"><span><span class="o-lab">Price</span>' + amt(c.price) + (c.per ? '<small>' + c.per + '</small>' : '') + '</span><i></i>'
+    + '<span><span class="o-lab">Your cash</span>' + amt(S.bankroll) + '</span></span>'
+    + (c.get.length || c.notes.length ? '<span class="o-get"><span>What you get</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
+}
+// What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
+function rankShort(rr, spend){
+  const at = v => prestige(v, 0, -spend, spend);
+  const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = levelOf(now), rl = levelOf(lo), rh = levelOf(hi);
+  if (hi <= now || r0 >= LEVELS.length - 1) return 'Impresses the casino';
+  if (rl > r0) return 'Makes you a <b>' + LEVELS[rl].name + '</b>';
+  const a = Math.max(0, rankPct(lo) - rankPct(now)), b = Math.max(0, rankPct(hi) - rankPct(now)), nx = '<b>' + LEVELS[r0 + 1].name + '</b>';
+  if (rh > r0) return (a > 0 ? 'At least <b>' + a + '%</b> closer to ' : 'Closer to ') + nx + ', and could make you one';
+  return b > 0 ? '<b>' + (a === b ? a + '%' : a + '% to ' + b + '%') + '</b> closer to ' + nx : 'A little closer to ' + nx;
+}
+// what a money-saving offer saves, short: [advantages, catches]
+function saveShort(o){
+  const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+  const what = o.covers === 'room' ? 'your room' : 'your meals', get = [], notes = [];
+  if (o.keep){ if (covered(o.covers) || per <= 0) notes.push('You pay nothing for ' + what + ' now'); else get.push('No more paying for ' + what + ' (<b>' + money(per) + '</b> a day now)'); }
+  else if (covered(o.covers)) notes.push('You already pay nothing for ' + what);
+  else if (per <= 0) notes.push('You pay nothing for ' + what + ' at this rank');
+  else if (o.days){ const worth = per * o.days, span = o.days === 7 ? 'this week' : 'over ' + o.days + ' days';
+    get.push(sponsorOf(L) ? 'Pays for ' + what + ' for ' + o.days + ' days' : worth > o.price ? '<b>Saves ' + money(worth - o.price) + '</b> on ' + what + ' ' + span : 'Covers ' + what + ' for ' + o.days + ' days'); }
+  else get.push('No more paying for ' + what + ': pays for itself in <b>' + Math.ceil(o.price / per).toLocaleString('en-US') + ' days</b>');
+  return [get, notes];
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
 function fenceOffer(o){
@@ -5295,29 +5365,24 @@ function fenceOffer(o){
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), (MARKER_NEEDS[o.id] ? 'The casino has been watching how you live: ' + esc(andList(luxuryHeld())) + '. It’s offering you credit.' : 'From ' + esc(o.from || 'the casino') + '.') + bullets(creditLines(o)),
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })]);
-  const pl = () => prestigeLines(rankRange(o.price), false, o.price);
-  const lines = o.kind === 'save' ? saveLines(o) : o.kind === 'treat' ? pl().concat(['Used once: it can’t be sold back.']) : isTip(o) ? pl().concat(['A tip can’t be sold back.']) : pl();
-  { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) lines.push('Shows the casino you’re good for it: they’ll offer you ' + esc(c.name) + ' (' + money(c.limit) + ').'); }
-  if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06)
+  // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
+  const get = [rankShort(rankRange(o.price), o.price)], notes = [];
+  if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
+  { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) get.push('Earns you ' + esc(c.name) + ' (<b>' + money(c.limit) + '</b>)'); }
+  if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
     const n = EXCL().length, have = exclOwned();
-    // one point, not three (Mike, 2026-12-08: "combine the first and third points and remove the second"): what it is part of
-    // and how to win, with no "Impresses the casino", which says nothing at the top rank
-    lines.length = 0;
-    lines.push(have === n - 1 ? 'The last of ' + n + ' treasures sold only to Super Whales: buy it and you’ve bought everything Vegas has to sell, and you win the game.'
-      : 'One of ' + n + ' treasures sold only to Super Whales: own all ' + n + ' and you’ve bought everything Vegas has to sell, and you win the game. You own ' + have + ' of ' + n + '.');
+    get.length = 0;
+    get.push(have === n - 1 ? 'The last of ' + n + ' treasures: buy it and <b>you win the game</b>' : 'One of ' + n + ' treasures: own all ' + n + ' and <b>you win the game</b> (you own ' + have + ')');
     exclTimes()[o.id] = times + 1; touch(); saveLocal();   // shown once more: the next showing costs 5% more
   }
-  {   // a purchase that lifts you to a table's rank says so (Mike, 2026-12-03: rank opens the tables)
-    const rr = rankRange(o.price), nl = levelOf(prestige(rr.lo, 0, -o.price, o.price)), nr = levelOf(prestige(rr.hi, 0, -o.price, o.price));
-    const opens = TABLES.map((t, i) => i).filter(i => !tableOpen(i) && nr >= TABLE_RANK[i]).map(i => tableShort(TABLES[i]));
-    if (opens.length) lines.push((nl >= nr ? 'Makes' : 'Could make') + ' you ' + aRank(nr) + ', which opens the ' + andList(opens) + ' table' + (opens.length > 1 ? 's' : '') + '.');
-  }
-  // What waiting costs, on a line of its own (Mike, 2026-12-07: "if there's a penalty for waiting, have another line that describes the penalty"; no From line and no "If you wait" label: "Just list the penalty")
-  let wait = '';
-  if (o.excl) wait = times ? 'It was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + ' last time, and it goes up another 5% each time you pass.' : 'The price goes up 5% each time it comes back.';
-  else if (o.kind === 'save' && !covered(o.covers) && !sponsorOf(life()) && dailyCost(o.covers) > 0) wait = 'Each day you wait, you pay ' + money(dailyCost(o.covers)) + ' for ' + (o.covers === 'room' ? 'your room' : 'your meals') + '.';
-  fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), (o.blurb ? esc(o.blurb) + '<br>' : '') + 'Price: <b>' + money(o.price) + '</b>' + (o.days ? ' for ' + o.days + ' days' : '') + '.<br>' + cashLine() + (wait ? '<br>' + wait : '') + bullets(lines),
-    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })]);
+  if (o.kind === 'treat' || isTip(o)) notes.push('One use only');
+  else if (o.kind === 'rank' || o.keep) get.push('Yours to keep');
+  // what waiting costs (Mike, 2026-12-07: "if there's a penalty for waiting ... list the penalty")
+  if (o.excl) notes.push(times ? 'It was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + ' last time; up 5% each time you pass' : 'The price goes up 5% each time it comes back');
+  else if (o.kind === 'save' && !covered(o.covers) && !sponsorOf(life()) && dailyCost(o.covers) > 0) notes.push('Waiting costs ' + money(dailyCost(o.covers)) + ' a day for ' + (o.covers === 'room' ? 'your room' : 'your meals'));
+  fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
+    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })],
+    { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
 function takeLine(o){
