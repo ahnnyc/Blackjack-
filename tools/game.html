@@ -4239,7 +4239,7 @@ function cashierLabels(){
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer it between hands.' : 'No credit yet. Buy ' + firstItem.name + ' to unlock it.')
     : [backed() ? BACKED + capWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
-       onMarker() ? (S.mStop ? 'Marker bounced. No credit until you pay it all back.' : 'No interest, no fee. Due at the end of tomorrow (' + handNo(DAY) + ' hands). The casino takes it from your chips.') : '',
+       onMarker() ? (S.mStop ? 'Marker bounced. No credit until you pay it all back.' : 'No interest, no fee. Due at the end of tomorrow (' + handNo(DAY) + ' hands a day). The casino takes it from your chips.') : '',
        S.line.id === 'openmarker' ? NO_TREASURE : '',
        debtCost() > 0 ? 'Debt slows your climb.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
