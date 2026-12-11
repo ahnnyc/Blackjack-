@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = `window.__bj = { get S(){ return S; }, setR(x){ R = x; }, get R(){ return R; }, hideSheets, render, fenceSheet, btn, LEVELS,
   dealerAfterHand, dealerAtDeal, dealerMove, dealerMem, hostOffer, sendHome, takeLine, fenceSellOffer, payBack, newGame, tablesAfterHand,
-  brokeAfterHand, OFFERS, TABLES, setVisit(n){ dealerVisitHands = n; }, resetEvt(){ dealerEvtAt = 0; dealerEvtPri = 0; }, lines: k => DEALER_LINES[k] };\n`;
+  brokeAfterHand, OFFERS, TABLES, setVisit(n){ dealerVisitHands = n; }, resetEvt(){ dealerEvtAt = 0; dealerEvtPri = 0; dealerHush(); dealerQ = []; clearTimeout(dealerPend); }, lines: k => DEALER_LINES[k] };\n`;
 fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
