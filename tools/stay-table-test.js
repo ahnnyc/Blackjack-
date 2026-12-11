@@ -63,7 +63,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   await at(3, 1000); await after(); await tap('Move down');
   check('moveDown', (await table()) === 2 && !(await sheet()), [await table(), await sheet()]);
   // 6) nothing to borrow: cut off as before
-  await at(3, 1000, { sharkRescues: 2 }); await after();
+  await at(3, 1000, { shark: 1e7 }); await after();
   const s6 = await sheet();
   check('cutOffWhenNoCredit', (await table()) === 2 && /^Cut off \|.*nothing left to borrow\. You’re now at the 2-deck table/.test(s6 || ''), [await table(), s6]);
   // the button names the table you're going to, not OK (Mike, 2026-12-05: "go to x deck table")
@@ -124,7 +124,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   check('ownChoiceNoNag', (await table()) === 0 && !(await sheet()), [await table(), await sheet()]);
   await p.waitForTimeout(2500); { const sh = await shoe(); check('ownChoiceShufflesAtDeal', sh.decks !== 6 && !sh.flag, sh); }
   // 11) borrowing past a table's minimum after being cut off: told you can move back up
-  await at(3, 1000, { sharkRescues: 2 }); await after(); await p.evaluate(() => { __bj.hideSheets(); __bj.S.sharkRescues = 0; __bj.render(); });
+  await at(3, 1000, { shark: 1e7 }); await after(); await p.evaluate(() => { __bj.hideSheets(); __bj.S.shark = 0; __bj.render(); });
   await p.evaluate(() => { document.getElementById('sharkInput').value = 0; }); await p.click('#actions button:has-text("Borrow")').catch(() => {});
   await p.evaluate(() => { __bj.S.bankroll = 24500; __bj.render(); });
   await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#openCredit').catch(() => {}); await p.evaluate(() => __bj.hideSheets());
