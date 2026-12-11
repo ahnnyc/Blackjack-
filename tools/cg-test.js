@@ -72,7 +72,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('dealOffer', /Saves \$55 on your meals this week/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); await closeAll();
   await p.evaluate(() => { __bj.S.settings.rules.stay = true; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(2, 1); }); await p.waitForTimeout(200);
-  check('mealFree', /, on your weekly food court pass: free\./.test(await sheet() || ''), await sheet());
+  check('mealFree', / \/ On your weekly food court pass \/ [^|]+ \/ \$[\d,]+ \/ FREE \/ Nothing taken from your chips\.$/.test(await sheet() || ''), await sheet());
   await closeAll();
   // 5) the room on a friend's couch is free; once the deal is gone a meal is charged; no sponsor below Shark
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(3, 1); }); await p.waitForTimeout(200);
