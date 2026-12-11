@@ -23,7 +23,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await reset(0, 0);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
   const offer = await p.innerText('#fenceText');
-  check('offerShowsRange', /gets you 2% to 8% closer to Minnow/.test(offer) && /You find out how much when you buy\./.test(offer), offer);
+  check('offerShowsRange', /^2% to 8% closer to Minnow$/m.test(offer) && !/where you can get/.test(offer), offer);   // short, with no next-rank perks (2026-12-11)
   for (const [luck, pct] of [[0, 2], [1, 8]]){
     await reset(0, luck);
     await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
@@ -62,7 +62,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   for (const id of ids){
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
-    const m = t && t.match(/gets you (?:at least )?(\d+)%(?: to (\d+)%)? closer/), top = t && (/Makes you a|Impresses the casino\.(\n|$)/.test(t) || (/treasures sold only to Super Whales/.test(t) && !/Impresses/.test(t)));   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
+    const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
     if (!(m ? +m[1] >= 1 && +(m[2] || m[1]) <= 10 : top)) bad.push(id);
   }
