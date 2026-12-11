@@ -944,6 +944,7 @@ body.still .card.flip{animation:none}
       <h3 class="lhead" id="cardH">Casino credit</h3>
       <p class="lsub" id="cardSub"></p>
       <div class="exp" id="cardSum"></div>
+      <p class="note" id="clubNote"></p>   <!-- the players club's progress (2026-12-11) -->
       <p class="note" id="cardNote"></p>
       <div id="cardCtl">
       <div class="row tabs"><button class="btn" type="button" id="cardPayTab" aria-controls="cardPayAct">Pay back</button><button class="btn" type="button" id="cardBorTab" aria-controls="cardBorAct">Borrow</button></div>
@@ -1227,15 +1228,20 @@ const PICS = {
 // Four icons, one per kind of offer, in place of a picture per item (Mike, 2026-12-07: "Instead of icons for individual items or services, let's create icons for general items or services", then "Do entertainment, food, luxury, and services", the fourth named Concierge, and "Yes, go with those").
 // PICS (the drawing per item) is kept so going back is one line.
 const CAT_ICONS = {"ent": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cent-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cent-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><linearGradient id=\"cent-iv\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fffdf5\"/><stop offset=\"1\" stop-color=\"#d9d2bf\"/></linearGradient></defs><g filter=\"url(#cent-g)\"><ellipse cx=\"50\" cy=\"86\" rx=\"30\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><g transform=\"translate(37,52) rotate(-14)\"><path d=\"M-20,-22 C-8,-27 8,-27 20,-22 C22,-6 18,12 0,24 C-18,12 -22,-6 -20,-22 Z\" fill=\"url(#cent-iv)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M-13,-9 Q-8,-14 -3,-9 Q-8,-6 -13,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M3,-9 Q8,-14 13,-9 Q8,-6 3,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M-9,11 Q0,1 9,11 Q0,6 -9,11 Z\" fill=\"#2a1d0c\"/></g><g transform=\"translate(63,46) rotate(12)\"><path d=\"M-20,-22 C-8,-27 8,-27 20,-22 C22,-6 18,12 0,24 C-18,12 -22,-6 -20,-22 Z\" fill=\"url(#cent-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M-13,-9 Q-8,-14 -3,-9 Q-8,-6 -13,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M3,-9 Q8,-14 13,-9 Q8,-6 3,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M-9,5 Q0,15 9,5 Q0,10 -9,5 Z\" fill=\"#2a1d0c\"/></g></g></svg>", "food": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cfood-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cfood-ag\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#9aa2a9\"/><stop offset=\".5\" stop-color=\"#f4f6f8\"/><stop offset=\"1\" stop-color=\"#9aa2a9\"/></linearGradient><radialGradient id=\"cfood-pl\" cx=\".5\" cy=\".45\" r=\".55\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".7\" stop-color=\"#eceae3\"/><stop offset=\"1\" stop-color=\"#bdb8ab\"/></radialGradient></defs><g filter=\"url(#cfood-g)\"><ellipse cx=\"50\" cy=\"90\" rx=\"38\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><circle cx=\"50\" cy=\"52\" r=\"27\" fill=\"url(#cfood-pl)\" stroke=\"#8f8a7d\" stroke-width=\"1.2\"/><circle cx=\"50\" cy=\"52\" r=\"18\" fill=\"none\" stroke=\"#c9c4b6\" stroke-width=\"1.2\"/><g fill=\"url(#cfood-ag)\" stroke=\"#5d646b\" stroke-width=\".8\"><path d=\"M12,18 v14 q0,6 4,7 v42 q0,3 2,3 q2,0 2,-3 v-42 q4,-1 4,-7 v-14 h-1.6 v13 h-1.6 v-13 h-1.6 v13 h-1.6 v-13 h-1.6 v13 h-1.6 v-13 Z\"/><path d=\"M84,18 q-7,8 -7,26 q0,4 3,5 v32 q0,3 2,3 q2,0 2,-3 Z\"/></g></g></svg>", "lux": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"clux-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"clux-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><radialGradient id=\"clux-rb\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#ff9a9a\"/><stop offset=\"1\" stop-color=\"#8a1020\"/></radialGradient></defs><g filter=\"url(#clux-g)\"><ellipse cx=\"50\" cy=\"86\" rx=\"32\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><path d=\"M18,72 L14,32 L32,50 L50,22 L68,50 L86,32 L82,72 Z\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><rect x=\"17\" y=\"70\" width=\"66\" height=\"10\" rx=\"2\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><circle cx=\"14\" cy=\"31\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"50\" cy=\"21\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"86\" cy=\"31\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"50\" cy=\"58\" r=\"5\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><circle cx=\"32\" cy=\"63\" r=\"3.2\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><circle cx=\"68\" cy=\"63\" r=\"3.2\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><path d=\"M24,66 L22,44\" stroke=\"#fff8d6\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></g></svg>", "bell": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cbell-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cbell-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><linearGradient id=\"cbell-bs\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5a3b22\"/><stop offset=\"1\" stop-color=\"#2c1a0e\"/></linearGradient></defs><g filter=\"url(#cbell-g)\"><ellipse cx=\"50\" cy=\"90\" rx=\"38\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><rect x=\"44\" y=\"20\" width=\"12\" height=\"7\" rx=\"3\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\"1\"/><rect x=\"48\" y=\"26\" width=\"4\" height=\"9\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\".8\"/><path d=\"M18,72 C18,48 32,34 50,34 C68,34 82,48 82,72 Z\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M30,62 C31,50 38,43 47,41\" fill=\"none\" stroke=\"#fff8d6\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".8\"/><rect x=\"10\" y=\"72\" width=\"80\" height=\"12\" rx=\"3\" fill=\"url(#cbell-bs)\" stroke=\"#1a0f07\" stroke-width=\"1\"/><rect x=\"14\" y=\"74\" width=\"72\" height=\"2\" rx=\"1\" fill=\"#8a6440\" opacity=\".7\"/></g></svg>"};
-const CAT_OF = {"comedy": "ent", "mob": "ent", "eiffel": "ent", "magic": "ent", "pianobar": "ent", "highroller": "ent", "musical": "ent", "sphereoz": "ent", "absinthe": "ent", "shadowcreek": "ent", "bottle": "ent", "ringside": "ent", "cabin": "ent", "cabana": "ent", "headliner": "ent", "buyout": "ent", "xsstage": "ent", "cigar": "food", "kings": "food", "robuchon": "food", "cigarbox": "food", "wine": "food", "locker": "food", "mealdeal": "food", "dinerplan": "food", "shirt": "lux", "suit": "lux", "watch": "lux", "ring": "lux", "carlease": "lux", "evening": "lux", "jacket": "lux", "platwatch": "lux", "painting": "lux", "limo": "lux", "birkin": "lux", "sculpture": "lux", "penthouse": "lux", "nobuvilla": "lux", "palacevilla": "lux", "empathy": "lux", "piano": "lux", "db5": "lux", "g4": "lux", "space": "lux", "lambo": "lux", "elvis": "lux", "warhol": "lux", "usedcar": "lux", "newcar": "lux", "luxcar": "lux", "jet": "lux", "apartment": "lux", "condo": "lux", "extstay": "bell", "buspass": "bell", "carrental": "bell", "massage": "bell", "spaday": "bell", "condorent": "bell", "chefhire": "bell", "chef": "bell", "candy": "bell", "crew": "bell", "abakers": "food", "aumbrella": "lux", "abaies": "lux", "avegaswatch": "lux", "akayano": "lux", "apen": "lux", "aanagram": "lux", "akhakiq": "lux", "apanthere": "lux", "aneon": "ent", "acup": "lux", "abasket": "food", "atiffcups": "lux", "abaiesxl": "lux", "aslide": "lux", "akhakim": "lux", "apearl": "lux", "asantos": "lux", "aconquest": "lux", "aneonvip": "ent", "bbook": "lux", "brobe": "lux", "bcandle": "lux", "bscarf": "lux", "bpen": "lux", "bthrow": "lux", "bpoker": "lux", "bpack": "lux", "bdig": "ent", "bglass": "food", "bcandle2": "lux", "bpen2": "lux", "bbasq": "lux", "bgammon": "lux", "bbed": "lux", "bduffle": "lux", "bj12": "lux", "bnavi": "lux", "bmegadig": "ent", "cpen": "lux", "cbill": "lux", "cseiko": "lux", "creverso": "lux", "cgonzo": "lux", "cstrat": "lux", "cwsopc": "ent", "clock": "lux", "cruth": "lux", "ceagle": "lux", "cmartin": "lux", "criaa": "lux", "cbinion": "lux", "cjordan": "lux", "cwsop": "ent"};
+const CAT_OF = {"comedy": "ent", "mob": "ent", "eiffel": "ent", "magic": "ent", "pianobar": "ent", "highroller": "ent", "musical": "ent", "sphereoz": "ent", "absinthe": "ent", "shadowcreek": "ent", "bottle": "ent", "ringside": "ent", "cabin": "ent", "cabana": "ent", "headliner": "ent", "buyout": "ent", "xsstage": "ent", "cigar": "food", "kings": "food", "robuchon": "food", "cigarbox": "food", "wine": "food", "locker": "food", "mealdeal": "food", "dinerplan": "food", "shirt": "lux", "suit": "lux", "watch": "lux", "ring": "lux", "carlease": "lux", "evening": "lux", "jacket": "lux", "platwatch": "lux", "painting": "lux", "limo": "lux", "birkin": "lux", "sculpture": "lux", "penthouse": "lux", "nobuvilla": "lux", "palacevilla": "lux", "empathy": "lux", "piano": "lux", "db5": "lux", "g4": "lux", "space": "lux", "lambo": "lux", "elvis": "lux", "warhol": "lux", "usedcar": "lux", "newcar": "lux", "luxcar": "lux", "jet": "lux", "apartment": "lux", "condo": "lux", "extstay": "bell", "buspass": "bell", "carrental": "bell", "massage": "bell", "spaday": "bell", "condorent": "bell", "chefhire": "bell", "chef": "bell", "candy": "bell", "crew": "bell", "abakers": "food", "aumbrella": "lux", "abaies": "lux", "avegaswatch": "lux", "akayano": "lux", "apen": "lux", "aanagram": "lux", "akhakiq": "lux", "apanthere": "lux", "aneon": "ent", "acup": "lux", "abasket": "food", "atiffcups": "lux", "abaiesxl": "lux", "aslide": "lux", "akhakim": "lux", "apearl": "lux", "asantos": "lux", "aconquest": "lux", "aneonvip": "ent", "bbook": "lux", "brobe": "lux", "bcandle": "lux", "bscarf": "lux", "bpen": "lux", "bthrow": "lux", "bpoker": "lux", "bpack": "lux", "bdig": "ent", "bglass": "food", "bcandle2": "lux", "bpen2": "lux", "bbasq": "lux", "bgammon": "lux", "bbed": "lux", "bduffle": "lux", "bj12": "lux", "bnavi": "lux", "bmegadig": "ent", "cpen": "lux", "cbill": "lux", "cseiko": "lux", "creverso": "lux", "cgonzo": "lux", "cstrat": "lux", "cwsopc": "ent", "clock": "lux", "cruth": "lux", "ceagle": "lux", "cmartin": "lux", "criaa": "lux", "cbinion": "lux", "cjordan": "lux", "cwsop": "ent", "club": "bell"};
 let catN = 0;   // each copy on the page gets its own ids, so a hidden copy can't take another's colours away
 const catSvg = k => CAT_ICONS[k].replaceAll('c' + k + '-', 'c' + k + (++catN) + '-');
 const CAT_NAMES = { ent:'Entertainment', food:'Food and drink', lux:'Luxury', bell:'Concierge' };
 const picOf = (id, art) => CAT_OF[id] ? { svg: catSvg(CAT_OF[id]), cat: CAT_NAMES[CAT_OF[id]] } : art;
 const OFFERS = [
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
-  { id:'shirt',     rank:0, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
-  { id:'storecard', rank:0, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },
+  { id:'shirt',     rank:0, clubOnly:true, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
+  { id:'storecard', rank:0, retired:true, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },   // no longer offered (2026-12-11, the players club below took its place); a game that has it keeps it
+  // The players club (Mike, 2026-12-11: "they can join the player's club. The card is offered at a discount - $1,000 buys $2,000 in
+  // casino credit, and you get a free gift - sunglasses", then "Make the chips theirs to keep as reward for playing at the casino.
+  // Normally casinos would give credit that you can use after you've gambled x amount"): pay $1,000, get the Ray-Bans free and
+  // $2,000 of club credit that is yours to keep, paid into your chips once you've bet CLUB.need in all after joining.
+  { id:'club', rank:0, kind:'club', art:'💳', name:'a players club membership', title:'Join the players club', from:'the casino’s players club', price:1000, blurb:'Join the club and every bet you make counts. Play enough and the casino pays you back double, in chips to keep.' },
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a VIP table seat at the Laugh Factory', from:'the Horseshoe', price:73, blurb:'Front table, nonstop comics, and a real chance you become part of the act.' },
   { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a Davidoff Millennium cigar', from:'the Davidoff of Geneva cigar bar on the Strip', price:30, blurb:'One hand-rolled Davidoff, a soft chair at the bar, and nowhere you need to be.' },
   { id:'mob',       rank:0, kind:'treat',  art:'🕵️', name:'a ticket to the Mob Museum', from:'downtown Las Vegas', price:38, blurb:'The Mob’s own story of Las Vegas, told in the old courthouse where its bosses once had to testify.' },
@@ -2087,7 +2093,7 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -2352,6 +2358,7 @@ function settle(){
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
   S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $4 bet earns $1 of prestige
+  if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the players club counts what you bet
   { const d = S.day || (S.day = { ok:0, all:0, bills:0 }); d.bet = cents((d.bet || 0) + rec.w); d.hands = (d.hands || 0) + 1;
     d.lvl = Math.min(d.lvl == null ? Infinity : d.lvl, life().level); }   // rated against the lowest level you held today, so ranking up mid-day costs nothing
   history.push(rec);
@@ -3023,7 +3030,7 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["shirt", "Ray-Ban at the Forum Shops — nice for the sun."], ["shirt", "Wayfarers never go out of style — Forum Shops."], ["storecard", "Players club card’s at the desk — free to ask."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["club", "Players club card’s at the desk — free to ask."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Casino credit opens up once you own an Hermès scarf, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
   [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit opens up with a Louis Vuitton bag, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
@@ -3341,6 +3348,8 @@ function dealerHasOffer(id){
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
   if (o.kind === 'credit') return !!(S.line && S.line.limit >= o.limit);
   if (o.kind === 'treat') return false;   // shows and smokes can be bought again
+  if (o.kind === 'club') return !!S.club;
+  if (o.retired || o.clubOnly) return true;   // nothing to sell
   return owns(id) || tipped(id);
 }
 function dealerUpsell(){
@@ -3988,7 +3997,7 @@ function renderRecord(){
     if (it.c){
       const c = it.c;
       const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
-        card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
+        club:'Players club credit paid', card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
         shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
@@ -4348,7 +4357,7 @@ function cashierLabels(){
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
   $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
-  const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
+  const firstLine = OFFERS.find(o => o.kind === 'credit' && o.needs && !o.retired), firstItem = OFFERS.find(o => o.id === firstLine.needs);
   $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer it between hands.' : 'No credit yet. Buy ' + firstItem.name + ' to unlock it.')
     : [backed() ? BACKED + capWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
@@ -4356,6 +4365,8 @@ function cashierLabels(){
        S.line.id === 'openmarker' ? NO_TREASURE : '',
        debtCost() > 0 ? 'Debt slows your climb.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
+  $('clubNote').innerHTML = !S.club ? '' : S.club.paid ? 'Players club: your <b>' + money(CLUB.credit) + '</b> of club credit was paid into your chips.' : 'Players club: bet <b>' + money(clubLeft()) + '</b> more to unlock your ' + money(CLUB.credit) + '. It’s yours to keep.';
+  $('clubNote').hidden = !S.club;
   const cardRows = [['You owe', money(S.card), '', true]];
   if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
   else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added after hand ' + handNo(nextDay) + ' unless you pay first.']);
@@ -5442,11 +5453,14 @@ function offerAtRank(o, r){
 // and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
+// The players club: what it costs, what it pays and after how much betting (CLUB.need is our default; Mike hasn't set it)
+const CLUB = { price: 1000, credit: 2000, need: 5000, gift: 'shirt' };
 const canOffer = price => price <= S.bankroll * SPEND_SHARE;
 function availableOffers(){
   const r = rankNo(), top = !LEVELS[r + 1];
   return OFFERS.filter(o => {
-    if (o.rank > r || o.retired) return false;
+    if (o.rank > r || o.retired || o.clubOnly) return false;   // the Ray-Bans come only with the players club (2026-12-11)
+    if (o.kind === 'club') return !S.club && canOffer(o.price);
     // At the top rank there is nothing to climb to, so nothing whose only use is climbing (Mike, 2026-12-07: eye candy and
     // the entourage "doesn't help you advance to the next level. Because there is no next level. Don't offer any services
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
@@ -5562,12 +5576,13 @@ function fenceOffer(o){
   if ((o.price || 0) > S.bankroll) return pumpSheets(0);
   guyOffer = true;
   const nm = esc(o.name);
+  if (o.kind === 'club') return clubOffer(o);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
   const get = [rankShort(rankRange(o.price), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
-  { const c = OFFERS.find(x => x.needs === o.id); if (c && (!S.line || c.limit > S.line.limit)) get.push('Earns you ' + esc(c.name) + ' (<b>' + money(c.limit) + '</b>)'); }
+  { const c = OFFERS.find(x => x.needs === o.id && !x.retired); if (c && (!S.line || c.limit > S.line.limit)) get.push('Unlocks <b>' + money(c.limit) + '</b> of casino credit'); }   // the same words on each (2026-12-11)
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
     const n = EXCL().length, have = exclOwned();
     get.length = 0;
@@ -5584,6 +5599,43 @@ function fenceOffer(o){
     { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
+function clubOffer(o){
+  const gift = OFFERS.find(x => x.id === CLUB.gift), get = [rankShort(rankRange(o.price), o.price)];
+  if (!owns(gift.id)) get.push('A free pair of ' + esc(gift.title) + ', yours to keep');
+  get.push('<b>' + money(CLUB.credit) + '</b> of club credit, yours to keep: no interest, never paid back');
+  fenceSheet(o.title, picOf(o.id, o.art), '', [btn('No thanks', () => guyDecline()), btn('Join for ' + money(o.price), () => joinClub(o), { primary:true })],
+    { blurb: o.blurb, price: o.price, get, notes: ['Paid into your chips once you’ve bet ' + money(CLUB.need) + ' in all after joining'] });
+}
+function joinClub(o){
+  guyOffer = false;
+  if (S.club || o.price > S.bankroll || S.round){ hideSheets(); return; }
+  const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);
+  const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
+  debtAfterBuy(owed0);
+  S.spent = cents((S.spent || 0) + o.price);
+  S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus);   // the fee counts toward your rank like any purchase
+  S.club = { t: Date.now(), bet: 0 };
+  const gift = OFFERS.find(x => x.id === CLUB.gift); let x = null;
+  if (!owns(gift.id)){   // a gift: it cost nothing, so it counts nothing toward your rank or a marker
+    x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: gift.id, item: gift.name, art: gift.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
+    stashList().push(x);
+  }
+  touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  flyChips($('bankAmt'), $('openMenu'), o.price, { fade: true });
+  if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
+  if (x) cardFly(x);
+  say('You joined the players club' + (x ? ' and got a free pair of ' + gift.title : '') + '. Bet ' + money(CLUB.need) + ' and your ' + money(CLUB.credit) + ' of club credit goes into your chips.' + rankRise(p0, range));
+  dealerBought('buyThing'); tablesAfterHand();
+}
+// the club's credit is paid once you've bet enough since joining
+const clubLeft = () => S.club && !S.club.paid ? Math.max(0, cents(CLUB.need - (S.club.bet || 0))) : 0;
+function clubAfterHand(){
+  if (!S.club || S.club.paid || clubLeft() > 0) return;
+  S.club.paid = Date.now();
+  moneyMove(CLUB.credit, 'club', { what: 'club credit' });
+  render();
+  queueSheet(() => { guyOffer = false; fenceSheet('Your club credit is paid', '💳', 'You’ve bet ' + money(CLUB.need) + ' since you joined the players club, so your <b>' + money(CLUB.credit) + '</b> of club credit is now in your chips. It’s yours to keep.', [btn('OK', () => hideSheets(), { primary:true })]); });
+}
 function takeLine(o){
   guyOffer = false;
   S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate };
@@ -5790,7 +5842,7 @@ function renderStoryCredit(){
         onMarker() ? ['Due', S.card > 0 ? (S.mStop && S.mLate * DAY <= handsThisGame() ? 'Overdue' : markerDueText()) : 'Nothing owed'] : ['Interest', pct(cardRate()) + ' a day']],
       [backed() ? (noBacking() ? NO_BACKING : BACKED + capWords(S.line.id) + '.') : isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
   } else {
-    const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
+    const firstLine = OFFERS.find(o => o.kind === 'credit' && o.needs && !o.retired), firstItem = OFFERS.find(o => o.id === firstLine.needs);
     part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
   }
   part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'No more rescues: if you can’t pay his interest, he hurts you.' : '');
