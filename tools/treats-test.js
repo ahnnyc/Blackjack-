@@ -50,7 +50,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   check('noCardWithoutShirt', !g0.includes('storecard'), g0);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(700);
   const sh0 = await sheet();
-  check('shirtUnlocksCard', /• Shows the casino you’re good for it: they’ll offer you a players club card \(\$2,000\)\./.test(sh0 || ''), sh0);
+  check('shirtUnlocksCard', /Unlocks \$2,000 of casino credit/.test(sh0 || ''), sh0);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/loop-1-shirt.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.stashList().push({ id:'s1', oid:'shirt', item:'a pair of designer sunglasses', art:'🕶️', paid:150, t:Date.now(), game:__bj.S.session, hand:0 }); });
   const g1 = await p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
