@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 1. the offer says no interest, no fee, and when it's due
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'openmarker'))); await p.waitForTimeout(900);
   const offer = await sheet(); await shot('0-offer');
-  check('offerTerms', /You can borrow half of what you paid for your things: \$0 now, with no interest and no fee\. \/ • What you borrow is due at the end of the next day \(75 hands a day\), when the casino cashes it from your chips\./.test(offer || '') && !/%/.test(offer || ''), offer);
+  check('offerTerms', /CREDIT LINE \/ \$0 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more \/ No cash fee either \/ Due by the end of the next day, taken from your chips/.test(offer || '') && !/%/.test(offer || ''), offer);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement

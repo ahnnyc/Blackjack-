@@ -5483,12 +5483,12 @@ function fenceSellOffer(x){
   const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0).trim().replace(/\.$/, '');
   if (rk) notes.push(rk);
   if (loses) notes.push(loses.trim().replace(/\.$/, ''));
-  if (backed()) notes.push('Your marker drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps <b>' + money(keep) + '</b> of the sale' : ''));
+  if (backed()) notes.push('Your marker drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
   else { const c = sellCreditLine(x); if (c) notes.push(c.replace(/^(<br>)+<b>The casino will notice\.<\/b> /, '').replace(/\.$/, '')); }
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art), '',
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })],
     { blurb: 'The casino buys it back on the spot for half what you paid, in chips.', head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
-      get: ['<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now'], notes });
+      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your marker' : ''].filter(Boolean), notes });
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
