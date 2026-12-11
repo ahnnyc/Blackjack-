@@ -15,7 +15,7 @@
 <title>Vegas Whale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:wght@700&family=Libre+Baskerville:wght@700&family=Cinzel:wght@700;900&family=Cormorant+Garamond:wght@700&family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Lobster&family=Alfa+Slab+One&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:wght@700&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Bebas+Neue&family=Caveat:wght@400;700&family=Oswald:wght@500;700&display=swap">
 <style>
 /* Layout: one phone screen — top bar, dealer, printed felt, player hands, bet spot, then a control rail at the bottom */
 :root{
@@ -680,6 +680,78 @@ body.still .btn.suggest{animation:none}
 .trow .prog i{display:block;height:100%;background:var(--gold)}
 #limits, #shoeBox{cursor:pointer}
 .fence-art{font-size:64px;line-height:1;text-align:center;margin:4px 0}
+/* A meal as one line off a menu (Mike, 2026-12-11: "present the meal reports as if they were itemized off of a menu suitable
+   to whatever cuisine it is", "build it the one-line-item way", then "Go" to the mockup): the one dish you ate, where, and
+   its price, on a card dressed for where your rank eats: a lit menu board at the fast-food counter and the food court, a
+   laminated diner menu, a café chalkboard, a cream fine-dining card, a dark tasting card at the chef's table, and a
+   gold-edged private menu in the penthouse. Whether it was paid, comped or free is a stamp in words, never colour alone.
+   Every face has a system fallback, so the cards still read before the fonts are saved for offline play. */
+#fenceSheet .panel:has(.mc) #fenceArt svg{width:64px;height:64px}
+.fence-say .mc{display:block;position:relative;border-radius:12px;padding:18px 20px;font-size:16px;line-height:1.5;text-align:left;overflow:hidden}
+.mc > span{display:block}
+.mc .mc-item{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.mc .mc-top > span{display:block}
+.mc.c-fast .mc-top, .mc.c-court .mc-top{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px}
+.mc .mc-dish{flex:1;min-width:0}
+.mc .mc-dish i{display:block}
+.mc .mc-price{flex:none;white-space:nowrap;line-height:1.1}
+.mc .mc-stamp{display:inline-block;white-space:nowrap;border:3px solid currentColor;border-radius:4px;padding:2px 12px;transform:rotate(-6deg);
+  font-size:20px;letter-spacing:2px;line-height:1.3;margin-top:12px;text-transform:uppercase}
+.mc .mc-note{margin-top:8px}
+.mc.c-fast, .mc.c-court{--board:"Bebas Neue", Oswald, Impact, "Arial Narrow", sans-serif}
+.mc.c-fast{background:#141414;color:#fff;border:4px solid #c8102e}
+.mc.c-fast .mc-top{margin:-18px -20px 10px;padding:6px 16px 2px;background:#c8102e;font-family:var(--board);font-size:30px;line-height:1.1;letter-spacing:1px;text-transform:uppercase}
+.mc.c-fast .mc-mood{color:#ddd;margin-bottom:8px}
+.mc.c-fast .mc-price, .mc.c-court .mc-price{font-family:var(--board);font-size:40px}
+.mc.c-fast .mc-price, .mc.c-fast .mc-stamp{color:#ffd23f}
+.mc.c-fast .mc-stamp, .mc.c-court .mc-stamp{font-family:var(--board);font-size:24px}
+.mc.c-court{background:#13294b;color:#fff}
+.mc.c-court .mc-top{font-family:var(--board);font-size:28px;line-height:1.15;letter-spacing:1px;text-transform:uppercase;border-bottom:2px dashed #ffd166;padding-bottom:4px;margin-bottom:10px}
+.mc.c-court .mc-mood{color:#dfe6f2;margin-bottom:8px}
+.mc.c-court .mc-price, .mc.c-court .mc-stamp{color:#ffd166}
+.mc.c-diner{background:#fdf6e3;color:#222;font-family:Georgia, "Times New Roman", serif;border:2px solid #b3121b;padding-top:30px}
+.mc.c-diner::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#b3121b 0 14px,#fdf6e3 14px 28px)}
+.mc.c-diner .mc-place{font-family:"Alfa Slab One", Rockwell, Georgia, serif;font-size:24px;line-height:1.2;color:#b3121b}
+.mc.c-diner .mc-mood{font-style:italic;color:#555;margin-bottom:10px}
+.mc.c-diner .mc-dish{border-bottom:2px dotted #8a7a5e;padding-bottom:4px}
+.mc.c-diner .mc-price{font-family:"Alfa Slab One", Rockwell, Georgia, serif;font-size:24px}
+.mc.c-diner .mc-stamp{color:#b3121b;font-family:"Alfa Slab One", Rockwell, Georgia, serif}
+.mc.c-cafe{background:#2b3a2f;color:#f4f1e8;border:8px solid #7a5230;border-radius:12px;font-family:Caveat, "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive;font-size:24px;line-height:1.25;text-align:center;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.45)}
+.mc.c-cafe .mc-place{font-size:34px;font-weight:700;line-height:1.1}
+.mc.c-cafe .mc-meal{font-size:22px}
+.mc.c-cafe .mc-mood{font-size:22px;margin:6px 0 10px}
+.mc.c-cafe .mc-item, .mc.c-fine .mc-item, .mc.c-chef .mc-item, .mc.c-pent .mc-item{flex-direction:column;align-items:center;gap:6px}
+.mc.c-cafe .mc-price{font-size:32px;font-weight:700}
+.mc.c-cafe .mc-stamp{font-size:26px;font-weight:700;text-transform:none;border-style:dashed}
+.mc.c-fine{background:#f8f3e6;color:#2a2118;font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:19px;font-weight:500;text-align:center;border:1px solid #2a2118;outline:1px solid #2a2118;outline-offset:-8px;padding:22px 24px}
+.mc.c-fine .mc-top{font-size:16px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
+.mc.c-fine .mc-place{font-size:26px;font-weight:700;line-height:1.2}
+.mc.c-fine .mc-mood, .mc.c-fine .mc-dish i, .mc.c-fine .mc-note{font-style:italic}
+.mc.c-fine .mc-mood{margin-bottom:10px}
+.mc.c-fine .mc-dish{font-weight:700}
+.mc.c-fine .mc-dish i{font-weight:500}
+.mc.c-fine .mc-price{font-size:24px;font-weight:700}
+.mc.c-fine .mc-stamp{color:#7a1f14;font-weight:700}
+.mc.c-chef{background:#1c1a17;color:#efe6d2;font-family:"Playfair Display", Didot, Georgia, serif;text-align:center;border-radius:0;border-top:3px solid #c9a227;border-bottom:3px solid #c9a227}
+.mc.c-chef .mc-top{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#e0c56a}
+.mc.c-chef .mc-place{font-size:24px;font-weight:700;line-height:1.2;margin-top:2px}
+.mc.c-chef .mc-mood{font-style:italic;margin:4px 0 10px}
+.mc.c-chef .mc-price{font-size:24px;color:#e0c56a}
+.mc.c-chef .mc-stamp{color:#e0c56a}
+.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:22px 24px}
+.mc.c-pent .mc-top{font-size:16px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
+.mc.c-pent .mc-place{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
+.mc.c-pent .mc-mood, .mc.c-pent .mc-dish, .mc.c-pent .mc-note{font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:20px;font-weight:500;color:#f1e3bd}
+.mc.c-pent .mc-mood{font-style:italic;margin:4px 0 8px}
+.mc.c-pent .mc-price{font-size:24px;font-weight:700}
+.mc.c-pent .mc-stamp{font-weight:700}
+@media (max-height:720px){   /* short phones: a smaller picture and tighter card, so most meals fit without scrolling */
+  #fenceSheet .panel:has(.mc) #fenceArt svg{width:44px;height:44px}
+  .fence-say .mc{padding:14px 16px} .mc.c-fast .mc-top{margin:-14px -16px 8px} .mc.c-diner{padding-top:24px}
+  .mc.c-cafe{font-size:21px} .mc.c-cafe .mc-place{font-size:30px} .mc.c-cafe .mc-meal, .mc.c-cafe .mc-mood{font-size:20px} .mc.c-cafe .mc-price{font-size:28px}
+  .mc .mc-stamp{margin-top:8px}
+}
 /* A purchase offer as a card (Mike, 2026-12-11: "Less text in the offers", "Highlight the advantages in bullet points",
    "Make the layout more attractive and professional"): the picture in a lit gold circle, the kind of offer and its name
    centred, a short description, the price beside your cash, then "What you get" with a ticked circle for each advantage
@@ -5079,29 +5151,27 @@ function stayBill(i, day){
 // A meal: a named dish from where you eat, at its price, unless your chef cooks it or the casino comps it (2026-12-05)
 function mealBill(i, L, d, title, art){
   const price = L.meals[i];
-  const [raw, place] = pickDish(L.eat, i), dish = esc(raw);
+  const [raw, place] = pickDish(L.eat, i);
   art = foodArt(L.eat);   // the icon for where your rank eats
   const done = text => { touch(); saveLocal(); saveCloudState(); fenceSheet(title, art, text, [okBtn()]); };
   if (covered('meals')){
     // a Super Whale's chef cooks on the casino too (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
-    const paid = L.comped ? '<b>comped</b> by the casino' : '<b>free</b>';
     if (L.comped){ d.comped = cents((d.comped || 0) + price); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 }); }
-    return done(yourOwn('meals') ? cap1(esc(coverName('meals'))) + ' made ' + dish + ', from ' + esc(place) + '’s recipe: ' + paid + '.'
-      : 'At ' + esc(place) + ': ' + dish + ', on ' + esc(coverName('meals')) + ': ' + paid + '.');
+    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made it, from the house recipe' : 'On ' + coverName('meals'),
+      L.comped ? 'Comped' : 'Free', L.comped ? 'On the house, as always.' : 'Nothing taken from your chips.'));
   }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
-  const where = mood + ' ' + esc(place) + ': ' + dish + '.';
   const comp = why => {   // a low-bet day takes the day's meal comps back, with the room's
     d.comped = cents((d.comped || 0) + price);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price });
-    done(where + '<br><br><b>Comped</b> (' + money(price) + '). ' + why);
+    done(mealCard(L, i, place, raw, mood, 'Comped', why));
   };
   // A Super Whale eats on the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino"); a low-bet day
   // takes it back with the penthouse
   if (L.comped){
     d.comped = cents((d.comped || 0) + price);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
-    return done(where + '<br><b>Comped</b> by the casino.');
+    return done(mealCard(L, i, place, raw, mood, 'Comped', 'On the house, as always.'));
   }
   const odds = MEAL_COMP[chosenRank('meals')] || 0;
   if (odds > 0 && MEAL_LUCK.roll() < odds) return comp(odds < 0.1 ? 'Your casino host picked up the check. That doesn’t happen often.' : 'The casino picked up the check.');
@@ -5110,7 +5180,24 @@ function mealBill(i, L, d, title, art){
   render();
   flyChips($('bankAmt'), $('top'), price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-  fenceSheet(title, art, where + '<br><b>' + money(price) + '</b>, taken from your chips.', [okBtn()]);
+  fenceSheet(title, art, mealCard(L, i, place, raw, mood, 'Paid', money(price) + ', taken from your chips.'), [okBtn()]);
+}
+// The meal's card: where you ate, the meal, how it went (the mood opener, its "at" left to the restaurant's name above it),
+// the one dish and its price (no dollar sign from fine dining up, as on such menus), then a stamp in words and one line on
+// what it cost you. Fine dining sets the dish's sides ("and a glass of Rioja") in italics under it.
+const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'court', 'the casino’s diner':'diner', 'a café':'cafe', 'fine dining':'fine', 'the chef’s table':'chef', 'anywhere you like':'pent' };
+function mealCard(L, i, place, raw, mood, stamp, note){
+  const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
+  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
+  let dish = cap1(raw.replace(/^(a|an|the) /, '')), side = '';
+  if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
+  const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
+  const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
+  return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
+    + (k === 'cafe' ? line('meal', '~ ' + meal + ' ~') : '')
+    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how.charAt(0).toLowerCase() + how.slice(1) : how))
+    + '<span class="mc-item">' + line('dish', esc(dish) + (side ? '<i>' + esc(side) + '</i>' : '')) + line('price', price) + '</span>'
+    + '<span class="mc-stamp">' + stamp + '</span>' + line('note', esc(note)) + '</span>';
 }
 // the sponsor: at the end of each day, pays a share of the day's bills if you played well
 function sponsorDay(day){
@@ -5935,6 +6022,12 @@ if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => r
 fitDeck();
 
 /* ---------- boot ---------- */
+// The meal cards' fonts are used only now and then, so ask for each once, a little after opening while online: the service
+// worker then keeps them, and a card shown offline later still has its own lettering (2026-12-11).
+if (document.fonts && navigator.onLine !== false) setTimeout(() => ['24px "Bebas Neue"', '24px "Alfa Slab One"', '400 24px Caveat', '700 24px Caveat',
+  '500 19px "Cormorant Garamond"', '700 19px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 700 19px "Cormorant Garamond"',
+  '400 24px "Playfair Display"', '700 24px "Playfair Display"', 'italic 400 24px "Playfair Display"', '700 16px Cinzel']
+  .forEach(f => document.fonts.load(f, 'Aa').catch(() => {})), 4000);
 // The game never zooms: no double-tap zoom (the page's zoom setting and touch-action), and no pinch zoom on iPhone, which ignores the setting
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
