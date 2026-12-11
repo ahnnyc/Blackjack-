@@ -4138,7 +4138,8 @@ function openCashier(at){
   cashierLabels();
   $('cashSheet').hidden = false;
   if (credOpen && !costs) credShow(w);   // came to borrow or pay back: that part is brought onto the screen
-  else if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
+  else if (at === 'borrowH' || at === 'cashH') $('cashSheet').querySelector('.panel').scrollTop = 0;   // the top of the screen: scrolling to the heading cut off the top of Done beside it (2026-12-11)
+  else if (at && $(at) && !costs) $(at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];
@@ -6049,8 +6050,8 @@ function fitDeck(){
   let top = false;
   if (ch){
     const f = b.style.flex, w = b.style.width; b.style.flex = 'none'; b.style.width = 'max-content';
-    const need = b.offsetWidth; b.style.flex = f; b.style.width = w;
-    top = need > d.clientWidth - ch.offsetWidth - 12;
+    const need = b.getBoundingClientRect().width; b.style.flex = f; b.style.width = w;   // the exact width: a rounded one let "$50" read as fitting when it was 0.4px too wide, so it wrapped under the chips unnoticed (2026-12-11)
+    top = need > d.clientWidth - ch.getBoundingClientRect().width - 12;
   }
   d.classList.toggle('moneyTop', top);
   const bh = b.offsetHeight;
