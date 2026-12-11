@@ -313,6 +313,7 @@ body.still #countBox .cbar-knob{transition:none}
 .exp .er.total .what{font-weight:700}
 .exp .er.total .what small{font-weight:400}
 #oweV{font-size:16px;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe */
+#fpV{font-size:16px;font-weight:700;white-space:nowrap}   /* free play left on the players club card (2026-12-11) */
 #netV{font-size:16px;font-weight:700;white-space:nowrap}   /* chips minus debt, shown after it while you owe (Mike, 2026-11-28) */
 #netV.neg{color:#ff6b5e}   /* below zero: red, and the word "minus" says it too, since a minus sign reads as a dash (Mike, 2026-11-28) */
 #shoeLabel{white-space:nowrap;text-align:center;font-size:16px;font-weight:600;color:var(--gold);line-height:1.1}
@@ -840,7 +841,7 @@ body.still .card.flip{animation:none}
 
   <footer id="ctl">
     <div id="deck">
-      <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+      <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
       <div id="actions"></div>
     </div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
@@ -950,7 +951,6 @@ body.still .card.flip{animation:none}
       <h3 class="lhead" id="cardH">Casino credit</h3>
       <p class="lsub" id="cardSub"></p>
       <div class="exp" id="cardSum"></div>
-      <p class="note" id="clubNote"></p>   <!-- the players club's progress (2026-12-11) -->
       <p class="note" id="cardNote"></p>
       <div id="cardCtl">
       <div class="row tabs"><button class="btn" type="button" id="cardPayTab" aria-controls="cardPayAct">Pay back</button><button class="btn" type="button" id="cardBorTab" aria-controls="cardBorAct">Borrow</button></div>
@@ -1234,20 +1234,15 @@ const PICS = {
 // Four icons, one per kind of offer, in place of a picture per item (Mike, 2026-12-07: "Instead of icons for individual items or services, let's create icons for general items or services", then "Do entertainment, food, luxury, and services", the fourth named Concierge, and "Yes, go with those").
 // PICS (the drawing per item) is kept so going back is one line.
 const CAT_ICONS = {"ent": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cent-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cent-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><linearGradient id=\"cent-iv\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fffdf5\"/><stop offset=\"1\" stop-color=\"#d9d2bf\"/></linearGradient></defs><g filter=\"url(#cent-g)\"><ellipse cx=\"50\" cy=\"86\" rx=\"30\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><g transform=\"translate(37,52) rotate(-14)\"><path d=\"M-20,-22 C-8,-27 8,-27 20,-22 C22,-6 18,12 0,24 C-18,12 -22,-6 -20,-22 Z\" fill=\"url(#cent-iv)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M-13,-9 Q-8,-14 -3,-9 Q-8,-6 -13,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M3,-9 Q8,-14 13,-9 Q8,-6 3,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M-9,11 Q0,1 9,11 Q0,6 -9,11 Z\" fill=\"#2a1d0c\"/></g><g transform=\"translate(63,46) rotate(12)\"><path d=\"M-20,-22 C-8,-27 8,-27 20,-22 C22,-6 18,12 0,24 C-18,12 -22,-6 -20,-22 Z\" fill=\"url(#cent-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M-13,-9 Q-8,-14 -3,-9 Q-8,-6 -13,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M3,-9 Q8,-14 13,-9 Q8,-6 3,-9 Z\" fill=\"#2a1d0c\"/><path d=\"M-9,5 Q0,15 9,5 Q0,10 -9,5 Z\" fill=\"#2a1d0c\"/></g></g></svg>", "food": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cfood-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cfood-ag\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#9aa2a9\"/><stop offset=\".5\" stop-color=\"#f4f6f8\"/><stop offset=\"1\" stop-color=\"#9aa2a9\"/></linearGradient><radialGradient id=\"cfood-pl\" cx=\".5\" cy=\".45\" r=\".55\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".7\" stop-color=\"#eceae3\"/><stop offset=\"1\" stop-color=\"#bdb8ab\"/></radialGradient></defs><g filter=\"url(#cfood-g)\"><ellipse cx=\"50\" cy=\"90\" rx=\"38\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><circle cx=\"50\" cy=\"52\" r=\"27\" fill=\"url(#cfood-pl)\" stroke=\"#8f8a7d\" stroke-width=\"1.2\"/><circle cx=\"50\" cy=\"52\" r=\"18\" fill=\"none\" stroke=\"#c9c4b6\" stroke-width=\"1.2\"/><g fill=\"url(#cfood-ag)\" stroke=\"#5d646b\" stroke-width=\".8\"><path d=\"M12,18 v14 q0,6 4,7 v42 q0,3 2,3 q2,0 2,-3 v-42 q4,-1 4,-7 v-14 h-1.6 v13 h-1.6 v-13 h-1.6 v13 h-1.6 v-13 h-1.6 v13 h-1.6 v-13 Z\"/><path d=\"M84,18 q-7,8 -7,26 q0,4 3,5 v32 q0,3 2,3 q2,0 2,-3 Z\"/></g></g></svg>", "lux": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"clux-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"clux-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><radialGradient id=\"clux-rb\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#ff9a9a\"/><stop offset=\"1\" stop-color=\"#8a1020\"/></radialGradient></defs><g filter=\"url(#clux-g)\"><ellipse cx=\"50\" cy=\"86\" rx=\"32\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><path d=\"M18,72 L14,32 L32,50 L50,22 L68,50 L86,32 L82,72 Z\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><rect x=\"17\" y=\"70\" width=\"66\" height=\"10\" rx=\"2\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><circle cx=\"14\" cy=\"31\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"50\" cy=\"21\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"86\" cy=\"31\" r=\"4\" fill=\"url(#clux-au)\" stroke=\"#6b4a12\"/><circle cx=\"50\" cy=\"58\" r=\"5\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><circle cx=\"32\" cy=\"63\" r=\"3.2\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><circle cx=\"68\" cy=\"63\" r=\"3.2\" fill=\"url(#clux-rb)\" stroke=\"#5a0d16\"/><path d=\"M24,66 L22,44\" stroke=\"#fff8d6\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></g></svg>", "bell": "<svg viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><defs><filter id=\"cbell-g\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"1.6\" flood-color=\"#fff3c4\" flood-opacity=\".55\"/></filter><linearGradient id=\"cbell-au\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0b0\"/><stop offset=\".45\" stop-color=\"#e0b44a\"/><stop offset=\"1\" stop-color=\"#94681c\"/></linearGradient><linearGradient id=\"cbell-bs\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5a3b22\"/><stop offset=\"1\" stop-color=\"#2c1a0e\"/></linearGradient></defs><g filter=\"url(#cbell-g)\"><ellipse cx=\"50\" cy=\"90\" rx=\"38\" ry=\"3\" fill=\"#000\" opacity=\".3\"/><rect x=\"44\" y=\"20\" width=\"12\" height=\"7\" rx=\"3\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\"1\"/><rect x=\"48\" y=\"26\" width=\"4\" height=\"9\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\".8\"/><path d=\"M18,72 C18,48 32,34 50,34 C68,34 82,48 82,72 Z\" fill=\"url(#cbell-au)\" stroke=\"#6b4a12\" stroke-width=\"1.4\"/><path d=\"M30,62 C31,50 38,43 47,41\" fill=\"none\" stroke=\"#fff8d6\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".8\"/><rect x=\"10\" y=\"72\" width=\"80\" height=\"12\" rx=\"3\" fill=\"url(#cbell-bs)\" stroke=\"#1a0f07\" stroke-width=\"1\"/><rect x=\"14\" y=\"74\" width=\"72\" height=\"2\" rx=\"1\" fill=\"#8a6440\" opacity=\".7\"/></g></svg>"};
-const CAT_OF = {"comedy": "ent", "mob": "ent", "eiffel": "ent", "magic": "ent", "pianobar": "ent", "highroller": "ent", "musical": "ent", "sphereoz": "ent", "absinthe": "ent", "shadowcreek": "ent", "bottle": "ent", "ringside": "ent", "cabin": "ent", "cabana": "ent", "headliner": "ent", "buyout": "ent", "xsstage": "ent", "cigar": "food", "kings": "food", "robuchon": "food", "cigarbox": "food", "wine": "food", "locker": "food", "mealdeal": "food", "dinerplan": "food", "shirt": "lux", "suit": "lux", "watch": "lux", "ring": "lux", "carlease": "lux", "evening": "lux", "jacket": "lux", "platwatch": "lux", "painting": "lux", "limo": "lux", "birkin": "lux", "sculpture": "lux", "penthouse": "lux", "nobuvilla": "lux", "palacevilla": "lux", "empathy": "lux", "piano": "lux", "db5": "lux", "g4": "lux", "space": "lux", "lambo": "lux", "elvis": "lux", "warhol": "lux", "usedcar": "lux", "newcar": "lux", "luxcar": "lux", "jet": "lux", "apartment": "lux", "condo": "lux", "extstay": "bell", "buspass": "bell", "carrental": "bell", "massage": "bell", "spaday": "bell", "condorent": "bell", "chefhire": "bell", "chef": "bell", "candy": "bell", "crew": "bell", "abakers": "food", "aumbrella": "lux", "abaies": "lux", "avegaswatch": "lux", "akayano": "lux", "apen": "lux", "aanagram": "lux", "akhakiq": "lux", "apanthere": "lux", "aneon": "ent", "acup": "lux", "abasket": "food", "atiffcups": "lux", "abaiesxl": "lux", "aslide": "lux", "akhakim": "lux", "apearl": "lux", "asantos": "lux", "aconquest": "lux", "aneonvip": "ent", "bbook": "lux", "brobe": "lux", "bcandle": "lux", "bscarf": "lux", "bpen": "lux", "bthrow": "lux", "bpoker": "lux", "bpack": "lux", "bdig": "ent", "bglass": "food", "bcandle2": "lux", "bpen2": "lux", "bbasq": "lux", "bgammon": "lux", "bbed": "lux", "bduffle": "lux", "bj12": "lux", "bnavi": "lux", "bmegadig": "ent", "cpen": "lux", "cbill": "lux", "cseiko": "lux", "creverso": "lux", "cgonzo": "lux", "cstrat": "lux", "cwsopc": "ent", "clock": "lux", "cruth": "lux", "ceagle": "lux", "cmartin": "lux", "criaa": "lux", "cbinion": "lux", "cjordan": "lux", "cwsop": "ent", "club": "bell"};
+const CAT_OF = {"comedy": "ent", "mob": "ent", "eiffel": "ent", "magic": "ent", "pianobar": "ent", "highroller": "ent", "musical": "ent", "sphereoz": "ent", "absinthe": "ent", "shadowcreek": "ent", "bottle": "ent", "ringside": "ent", "cabin": "ent", "cabana": "ent", "headliner": "ent", "buyout": "ent", "xsstage": "ent", "cigar": "food", "kings": "food", "robuchon": "food", "cigarbox": "food", "wine": "food", "locker": "food", "mealdeal": "food", "dinerplan": "food", "shirt": "lux", "suit": "lux", "watch": "lux", "ring": "lux", "carlease": "lux", "evening": "lux", "jacket": "lux", "platwatch": "lux", "painting": "lux", "limo": "lux", "birkin": "lux", "sculpture": "lux", "penthouse": "lux", "nobuvilla": "lux", "palacevilla": "lux", "empathy": "lux", "piano": "lux", "db5": "lux", "g4": "lux", "space": "lux", "lambo": "lux", "elvis": "lux", "warhol": "lux", "usedcar": "lux", "newcar": "lux", "luxcar": "lux", "jet": "lux", "apartment": "lux", "condo": "lux", "extstay": "bell", "buspass": "bell", "carrental": "bell", "massage": "bell", "spaday": "bell", "condorent": "bell", "chefhire": "bell", "chef": "bell", "candy": "bell", "crew": "bell", "abakers": "food", "aumbrella": "lux", "abaies": "lux", "avegaswatch": "lux", "akayano": "lux", "apen": "lux", "aanagram": "lux", "akhakiq": "lux", "apanthere": "lux", "aneon": "ent", "acup": "lux", "abasket": "food", "atiffcups": "lux", "abaiesxl": "lux", "aslide": "lux", "akhakim": "lux", "apearl": "lux", "asantos": "lux", "aconquest": "lux", "aneonvip": "ent", "bbook": "lux", "brobe": "lux", "bcandle": "lux", "bscarf": "lux", "bpen": "lux", "bthrow": "lux", "bpoker": "lux", "bpack": "lux", "bdig": "ent", "bglass": "food", "bcandle2": "lux", "bpen2": "lux", "bbasq": "lux", "bgammon": "lux", "bbed": "lux", "bduffle": "lux", "bj12": "lux", "bnavi": "lux", "bmegadig": "ent", "cpen": "lux", "cbill": "lux", "cseiko": "lux", "creverso": "lux", "cgonzo": "lux", "cstrat": "lux", "cwsopc": "ent", "clock": "lux", "cruth": "lux", "ceagle": "lux", "cmartin": "lux", "criaa": "lux", "cbinion": "lux", "cjordan": "lux", "cwsop": "ent"};
 let catN = 0;   // each copy on the page gets its own ids, so a hidden copy can't take another's colours away
 const catSvg = k => CAT_ICONS[k].replaceAll('c' + k + '-', 'c' + k + (++catN) + '-');
 const CAT_NAMES = { ent:'Entertainment', food:'Food and drink', lux:'Luxury', bell:'Concierge' };
 const picOf = (id, art) => CAT_OF[id] ? { svg: catSvg(CAT_OF[id]), cat: CAT_NAMES[CAT_OF[id]] } : art;
 const OFFERS = [
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
-  { id:'shirt',     rank:0, clubOnly:true, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it.
-  { id:'storecard', rank:0, retired:true, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },   // no longer offered (2026-12-11, the players club below took its place); a game that has it keeps it
-  // The players club (Mike, 2026-12-11: "they can join the player's club. The card is offered at a discount - $1,000 buys $2,000 in
-  // casino credit, and you get a free gift - sunglasses", then "Make the chips theirs to keep as reward for playing at the casino.
-  // Normally casinos would give credit that you can use after you've gambled x amount"): pay $1,000, get the Ray-Bans free and
-  // $2,000 of club credit that is yours to keep, paid into your chips once you've bet CLUB.need in all after joining.
-  { id:'club', rank:0, kind:'club', art:'💳', name:'a players club membership', title:'Join the players club', from:'the casino’s players club', price:1000, blurb:'Join the club and every bet you make counts. Play enough and the casino pays you back double, in chips to keep.' },
+  { id:'shirt',     rank:0, clubOnly:true, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it. Never sold: the welcome gift with the players club card.
+  { id:'storecard', rank:0, retired:true, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },   // no longer offered (2026-12-11, the players club took its place); a game that has it keeps it
   { id:'comedy',    rank:0, kind:'treat',  art:'🎤', name:'a VIP table seat at the Laugh Factory', from:'the Horseshoe', price:73, blurb:'Front table, nonstop comics, and a real chance you become part of the act.' },
   { id:'cigar',     rank:0, kind:'treat',  art:CIGAR_ART, name:'a Davidoff Millennium cigar', from:'the Davidoff of Geneva cigar bar on the Strip', price:30, blurb:'One hand-rolled Davidoff, a soft chair at the bar, and nowhere you need to be.' },
   { id:'mob',       rank:0, kind:'treat',  art:'🕵️', name:'a ticket to the Mob Museum', from:'downtown Las Vegas', price:38, blurb:'The Mob’s own story of Las Vegas, told in the old courthouse where its bosses once had to testify.' },
@@ -2105,7 +2100,7 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -2370,7 +2365,12 @@ function settle(){
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
   S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $4 bet earns $1 of prestige
-  if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the players club counts what you bet
+  if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
+  if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
+    if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));
+    S.clubCard.fp = cents(Math.min(S.clubCard.fp, Math.max(0, S.bankroll)));
+    rec.fp = S.clubCard.fp;
+  }
   { const d = S.day || (S.day = { ok:0, all:0, bills:0 }); d.bet = cents((d.bet || 0) + rec.w); d.hands = (d.hands || 0) + 1;
     d.lvl = Math.min(d.lvl == null ? Infinity : d.lvl, life().level); }   // rated against the lowest level you held today, so ranking up mid-day costs nothing
   history.push(rec);
@@ -3042,7 +3042,7 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["club", "Players club card’s at the desk — free to ask."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["club", "Bet $2,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Casino credit opens up once you own an Hermès scarf, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
   [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit opens up with a Louis Vuitton bag, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
@@ -3356,19 +3356,21 @@ function dealerSurrenderWouldWin(h){
   return dt > 21 || pt > dt;
 }
 function dealerHasOffer(id){
+  if (id === 'club') return hasCard();   // the players club card, earned by play (2026-12-11)
   const o = OFFERS.find(x => x.id === id); if (!o) return true;
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
   if (o.kind === 'credit') return !!(S.line && S.line.limit >= o.limit);
   if (o.kind === 'treat') return false;   // shows and smokes can be bought again
-  if (o.kind === 'club') return !!S.club;
   if (o.retired || o.clubOnly) return true;   // nothing to sell
   return owns(id) || tipped(id);
 }
 function dealerUpsell(){
   if (!rules().fence) return '';   // Offers switched off in Rules: the dealer doesn't sell either
   const m = dealerMem(), seen = m.upSeen || (m.upSeen = []);
-  const opts = (DEALER_UPSELL[rankNo()] || []).filter(([id]) => !id || !dealerHasOffer(id)).map(x => x[1]);
+  // no offers before the players club card (Mike, 2026-12-11), so until then the dealer only mentions the card
+  const opts = (hasCard() ? DEALER_UPSELL[rankNo()] || [] : DEALER_UPSELL.flat().filter(([id]) => id === 'club')).filter(([id]) => !id || !dealerHasOffer(id)).map(x => x[1]);
   if (!opts.length) return '';
+  if (!hasCard()){ const n = handsThisGame(); if (m.clubTip != null && n >= m.clubTip && n - m.clubTip < 25) return ''; m.clubTip = n; }   // one line, so at most once every 25 hands
   const fresh = opts.filter(t => !seen.includes(t)), t = pickOne(fresh.length ? fresh : opts);
   seen.push(t); if (seen.length > 12) seen.shift();
   return voiceNote(t, t);
@@ -3675,6 +3677,7 @@ function checkLevel(){
     ['You are now a <b>' + LEVELS[i].name + '</b>.' + (!up && debtCost() > 0 ? ' What you owe is holding you back. Pay it back to climb again.' : ''),
      ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
+  if (up) cardUpgrade();   // the players club card goes up with you (2026-12-11)
 }
 function render(){
   applyMotion();
@@ -3739,6 +3742,7 @@ function render(){
   const short = v => v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v;
   $('limitsV').textContent = shortMoney(minBet()) + (tbl().open ? '+' : '–' + shortMoney(maxBet()));
   const owe = cents(S.card + S.shark);
+  { const f = freePlay(); $('fpV').hidden = !f; $('fpV').textContent = 'Free play ' + money(f); $('fpV').setAttribute('aria-label', money(f) + ' of your chips is free play: bet it, it can’t buy things'); }
   $('oweV').hidden = !owe; $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
   { const net = cents(S.bankroll - owe); $('netV').hidden = !owe; $('netV').textContent = 'Net worth ' + (net < 0 ? 'minus ' + money(-net) : money(net)); $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + (net < 0 ? 'minus ' : '') + money(Math.abs(net))); }
   $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
@@ -4009,7 +4013,7 @@ function renderRecord(){
     if (it.c){
       const c = it.c;
       const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
-        club:'Players club credit paid', card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
+        club:'Players club credit paid', freeplay:'Free play on your players club card', card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
         shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
@@ -4155,6 +4159,7 @@ function moneyMove(amount, k, extra){
   S.bankroll = cents(S.bankroll + amount);
   cashList().push({ t: Date.now(), s: S.session, a: cents(amount), b: S.bankroll, k, ...(extra || {}) });
   if (S.bet > S.bankroll) S.bet = 0;          // a bet not yet dealt can't be bigger than the chips left
+  if (!S.round && S.clubCard && S.clubCard.fp > S.bankroll) S.clubCard.fp = cents(Math.max(0, S.bankroll));   // a bill your own chips couldn't cover took free play too
   if (amount < 0 && !S.round && S.bankroll < floorMin()) brokeCheck = true;   // a bill between hands took your last chips
   touch(); saveLocal(); saveCloudState();
   return before;
@@ -4256,7 +4261,7 @@ function renderExpenses(){
 // Tapping a daily expense: pick what you want, from cheap up to your rank's own (so you can move back up), or send people home
 function openChoice(what, back = () => openCashier('expTop')){   // back: the screen to return to (Your story or the daily costs)
   if ((what === 'candy' || what === 'crew') && !people()[what]){
-    const x = PEOPLE[what], after = prestige(0, personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after), short = S.bankroll < x.fee;
+    const x = PEOPLE[what], after = prestige(0, personPres(what)), r0 = levelOf(prestige()), r1 = levelOf(after), short = spendable() < x.fee;
     fenceSheet(what === 'candy' ? 'Your eye candy' : 'Your entourage', picOf(what, x.art), 'You sent them home. They cost <b>' + money(x.fee) + '</b> a day, and bringing them back costs the first day now.<br>' + cashLine() + '<br><br>With them back, you ' +
       (r1 > r0 ? 'rise to <b>' + LEVELS[r1].name + '</b>.' : 'move up to ' + rankStand(after) + '.') + (short ? '<br><br>You need ' + money(x.fee) + ' in chips to bring them back.' : ''),
       [btn('Not now', () => back()), btn('Bring back', () => { bringBack(what); back(); }, { primary:true, disabled: short })]);
@@ -4362,7 +4367,9 @@ function cashierLabels(){
   // At a glance: your chips, what you owe, what's due, what you can borrow
   const owe = cents(S.card + S.shark), room = cardRoom(), sroom = sharkLeft();
   const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lname.toLowerCase() : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
+  const fp = freePlay();
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
+    ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
     ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
     [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
   // the casino's credit
@@ -4377,8 +4384,6 @@ function cashierLabels(){
        S.line.id === 'openmarker' ? NO_TREASURE : '',
        debtCost() > 0 ? 'Debt slows your climb.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
-  $('clubNote').innerHTML = !S.club ? '' : S.club.paid ? 'Players club: your <b>' + money(CLUB.credit) + '</b> of club credit was paid into your chips.' : 'Players club: bet <b>' + money(clubLeft()) + '</b> more to unlock your ' + money(CLUB.credit) + '. It’s yours to keep.';
-  $('clubNote').hidden = !S.club;
   const cardRows = [['You owe', money(S.card), '', true]];
   if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
   else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added after hand ' + handNo(nextDay) + ' unless you pay first.']);
@@ -5043,7 +5048,7 @@ function brokeAfterHand(skipJuice){
 function sendHome(k){ const p = people(); if (!p[k]) return; S.gone = S.gone || {}; S.gone[k] = p[k]; delete p[k]; dealerEvent('sendHome', {}, 1); }
 function canBringBack(k){ const o = OFFERS.find(x => x.id === k); return !!(S.gone || {})[k] && !people()[k] && rules().host && rankNo() >= o.rank; }
 function bringBack(k){
-  const x = PEOPLE[k]; if (!canBringBack(k) || S.bankroll < x.fee) return;
+  const x = PEOPLE[k]; if (!canBringBack(k) || spendable() < x.fee) return;
   people()[k] = S.gone[k]; delete S.gone[k];
   const before = moneyMove(-x.fee, 'fee', { what: x.name });
   touch(); saveLocal(); saveCloudState(); render();
@@ -5069,7 +5074,7 @@ function peopleFee(k, day){
   const p = people(); if (!p[k] || S.dead || S.round) return pumpSheets(0);
   guyOffer = false;
   const x = { ...PEOPLE[k] }, label = k === 'candy' ? 'Your eye candy' : 'Your entourage';
-  if (S.bankroll < x.fee){
+  if (spendable() < x.fee){   // free play can't pay them
     sendHome(k); touch(); saveLocal(); saveCloudState(); render();
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'left', what: x.name });
     fenceSheet('End of day ' + day, picOf(k, x.art), label + '’s fee is ' + money(x.fee) + '. You can’t pay it, so they left.', [btn('OK', () => hideSheets(), { primary:true })]);
@@ -5448,7 +5453,7 @@ const RERENT_SHARE = 0.65;
 function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0); }
 const niceRound = v => v >= 10000 ? Math.round(v / 500) * 500 : v >= 1000 ? Math.round(v / 50) * 50 : Math.round(v / 10) * 10;
 // Every offer of something for sale shows the chips you have (Mike, 2026-12-07: "show the current amount of money the player has").
-const cashLine = () => 'Your cash: <b>' + money(S.bankroll) + '</b>.';
+const cashLine = () => 'Your cash: <b>' + money(spendable()) + '</b>.';
 // A Super Whale treasure costs 5% more each time it comes back unsold (Mike, 2026-12-07: "have the price go up 5% each time it
 // cycles through and is offered again ... incentivize the player to buy items and not wait"). Counted per game.
 const EXCL_RISE = 1.05;
@@ -5465,14 +5470,27 @@ function offerAtRank(o, r){
 // and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
-// The players club: what it costs, what it pays and after how much betting (CLUB.need is our default; Mike hasn't set it)
-const CLUB = { price: 1000, credit: 2000, need: 2000, gift: 'shirt' };   // $2,000 of betting unlocks it (Mike, 2026-12-11)
-const canOffer = price => price <= S.bankroll * SPEND_SHARE;
+// The players club card is earned, never bought (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the
+// card to whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", and of that credit: "Chips to
+// gamble with"). Once you've bet CARD.need in all this game it is yours after that hand, with CARD.free of free play on it and
+// the Ray-Bans as a welcome gift. Free play is part of your chips but only for betting: offers are paid from your own chips,
+// it is never paid back and costs no interest, a lost bet uses it first and what you win is yours.
+// Nothing is offered before the card (Mike: "Don't show any offer until the offer for the club card").
+const CARD = { need: 2000, free: 500, gift: 'shirt' };
+const CLUB = { credit: 2000, need: 2000 };   // the old paid club (2026-12-11, replaced the same day): a game that joined still gets its $2,000
+// The test pages (opened from a file) set up offers directly, so there a game counts as having the card, and none is handed out,
+// unless a test turns this on (as with FIRST_DAY_HOLD).
+const CARD_HOLD = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
+const hasCard = () => !CARD_HOLD.on || !!(S.clubCard || S.club);   // a game that paid to join the old club has the card
+const cardBet = () => cents(betAtList().reduce((a, x) => a + (x || 0), 0));   // everything bet this game
+const freePlay = () => S.clubCard ? cents(Math.max(0, Math.min(S.clubCard.fp || 0, S.bankroll + inPlay()))) : 0;
+const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your own chips: what offers can be paid with
+const canOffer = price => price <= spendable() * SPEND_SHARE;
 function availableOffers(){
+  if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
   return OFFERS.filter(o => {
-    if (o.rank > r || o.retired || o.clubOnly) return false;   // the Ray-Bans come only with the players club (2026-12-11)
-    if (o.kind === 'club') return !S.club && canOffer(o.price);
+    if (o.rank > r || o.retired || o.clubOnly) return false;   // the Ray-Bans come only with the players club card (2026-12-11)
     // At the top rank there is nothing to climb to, so nothing whose only use is climbing (Mike, 2026-12-07: eye candy and
     // the entourage "doesn't help you advance to the next level. Because there is no next level. Don't offer any services
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
@@ -5487,7 +5505,7 @@ function availableOffers(){
       return canOffer(offerAtRank(o, r).price);
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= S.bankroll : canOffer(o.price));
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price));
     if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
@@ -5497,13 +5515,7 @@ function fenceAfterHand(){
   const n = history.length;
   if (n === S.fenceSeen) return;
   S.fenceSeen = n;
-  if (n - (S.fenceLast || 0) < GUY_GAP) return;
-  // The players club comes first (Mike, 2026-12-11: "can you make the first offer to the player the line of credit with gift? If not,
-  // can you highlight it as a special offer?"): the first time you can afford it, it is the next offer, with no chance roll. Turned
-  // down, it goes back into the usual draw. (It can't be the very first offer: $1,000 is more than half of the $1,000 you start with.)
-  const club = OFFERS.find(o => o.id === 'club');
-  if (club && !S.club && !S.clubFirst && availableOffers().some(x => x.o.id === 'club')){ S.clubFirst = n; S.fenceLast = n; queueSheet(() => fenceOffer(club)); return; }
-  if (Math.random() >= GUY_CHANCE) return;
+  if (n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
   const list = availableOffers(); if (!list.length) return;
   const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
   for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
@@ -5560,7 +5572,7 @@ function offerCard(c){
   const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
-    + '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', S.bankroll]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>'
+    + '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>'
     + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
 }
 // What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
@@ -5587,15 +5599,14 @@ function saveShort(o){
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
 function fenceOffer(o){
-  if (!rules().fence || S.round || S.dead) return pumpSheets(0);
+  if (!rules().fence || S.round || S.dead || !hasCard()) return pumpSheets(0);
   if (o.kind === 'people') return hostOffer(o.id);
   if (lastOnCredit(o)) return pumpSheets(0);   // the winning treasure isn't sold on credit
   const times = o.excl ? exclTimes()[o.id] || 0 : 0;
   if (o.excl) o = Object.assign({}, o, { price: exclPriceAt(o, times) });   // this showing's price
-  if ((o.price || 0) > S.bankroll) return pumpSheets(0);
+  if ((o.price || 0) > spendable()) return pumpSheets(0);
   guyOffer = true;
   const nm = esc(o.name);
-  if (o.kind === 'club') return clubOffer(o);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
@@ -5618,33 +5629,68 @@ function fenceOffer(o){
     { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
-function clubOffer(o){
-  const gift = OFFERS.find(x => x.id === CLUB.gift), get = [rankShort(rankRange(o.price), o.price)];
-  if (!owns(gift.id)) get.push('A free pair of ' + esc(gift.title) + ', yours to keep');
-  get.push('<b>' + money(CLUB.credit) + '</b> of club credit, yours to keep: no interest, never paid back');
-  fenceSheet(o.title, picOf(o.id, o.art), '', [btn('No thanks', () => guyDecline()), btn('Join for ' + money(o.price), () => joinClub(o), { primary:true })],
-    { blurb: o.blurb, price: o.price, get, notes: ['Paid into your chips once you’ve bet ' + money(CLUB.need) + ' in all after joining'], special: true });
-}
-function joinClub(o){
-  guyOffer = false;
-  if (S.club || o.price > S.bankroll || S.round){ hideSheets(); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);
-  const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
-  debtAfterBuy(owed0);
-  S.spent = cents((S.spent || 0) + o.price);
-  S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus);   // the fee counts toward your rank like any purchase
-  S.club = { t: Date.now(), bet: 0 };
-  const gift = OFFERS.find(x => x.id === CLUB.gift); let x = null;
+// The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
+function cardAfterHand(){
+  if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
+  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
+  const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
+  const gift = OFFERS.find(x => x.id === CARD.gift); let x = null;
   if (!owns(gift.id)){   // a gift: it cost nothing, so it counts nothing toward your rank or a marker
     x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: gift.id, item: gift.name, art: gift.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
     stashList().push(x);
   }
-  touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-  flyChips($('bankAmt'), $('openMenu'), o.price, { fade: true });
-  if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-  if (x) cardFly(x);
-  say('You joined the players club' + (x ? ' and got a free pair of ' + gift.title : '') + '. Bet ' + money(CLUB.need) + ' and your ' + money(CLUB.credit) + ' of club credit goes into your chips.' + rankRise(p0, range));
-  dealerBought('buyThing'); tablesAfterHand();
+  touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('openMenu'), $('bankAmt'));
+  queueSheet(() => {
+    guyOffer = false;
+    fenceSheet('Your players club card', '💳', '', [btn('Let’s play', () => { hideSheets(); if (x) cardFly(x); }, { primary:true })],
+      { blurb: 'You’ve bet ' + money(CARD.need) + ' at our tables, so the players club card is yours. It’s free, and it’s loaded.',
+        box: [['Free play', CARD.free], ['Your chips', S.bankroll]], head: 'Your card comes with',
+        get: ['<b>' + money(CARD.free) + '</b> of free play: chips to bet at the tables, never paid back', ...(x ? ['A free pair of ' + esc(gift.title) + ', yours to keep'] : []), 'The casino’s offers, starting now'],
+        notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
+    fireworks(1);
+  });
+}
+// Each new rank upgrades the players club card (Mike, 2026-12-11: "As the player advances, give gifts with the upping of the club
+// card. The player shouldn't have to pay for advancement", then "Yes" to this table): more free play, about 50 hands at the bet the
+// casino expects at that rank, and a gift from that rank's shops, yours to keep, counting nothing toward your rank (as the Ray-Bans).
+// The Super Whale's comes from the Whale shops, since its own things are the treasures that win the game. Only for ranks reached
+// after you have the card (so a game from before the card gets no back pay); a gift you already own is skipped. The casino's
+// cash gift for a new rank (LIFE.gift) is still paid as well.
+const CARD_UP = [null,
+  { fp: 500,    gift: 'atiffcups' },   // Minnow: a set of two Tiffany coffee cups
+  { fp: 1250,   gift: 'brobe' },       // Barracuda: a Wynn signature robe
+  { fp: 2500,   gift: 'bglass' },      // Swordfish: four Château Baccarat wine glasses
+  { fp: 12500,  gift: 'cbill' },       // Shark: a 1928 $1,000 bill
+  { fp: 125000, gift: 'clock' },       // Whale: a Tiffany Lock bangle with diamonds
+  { fp: 500000, gift: 'cruth' },       // Super Whale: a baseball signed by Babe Ruth and Lou Gehrig
+];
+function cardUpgrade(){
+  if (S.round || S.dead) return;
+  const r = Math.max(S.gifted || 0, rankNo());
+  if (!S.clubCard){ if (S.club){ S.clubCard = { t: Date.now(), fp: 0, up: r }; touch(); saveLocal(); } return; }   // a game that paid for the old club: upgrades from its next rank
+  if (S.clubCard.up == null){ S.clubCard.up = r; return; }
+  if (r <= S.clubCard.up) return;
+  let amt = 0; const gifts = [];
+  for (let k = S.clubCard.up + 1; k <= r; k++){
+    const u = CARD_UP[k]; if (!u) continue;
+    amt += u.fp;
+    const g = OFFERS.find(x => x.id === u.gift);
+    if (g && !owns(g.id)){
+      const x = { id: Date.now() + '' + k + Math.floor(Math.random() * 1000), oid: g.id, item: g.name, art: g.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
+      stashList().push(x); gifts.push(x);
+    }
+  }
+  S.clubCard.up = r;
+  if (amt){ moneyMove(amt, 'freeplay', { what: 'free play, ' + LEVELS[r].name + ' card' }); S.clubCard.fp = cents((S.clubCard.fp || 0) + amt); }
+  touch(); saveLocal(); saveCloudState(); render();
+  queueSheet(() => {
+    guyOffer = false;
+    fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => { hideSheets(); gifts.forEach(cardFly); }, { primary:true })],
+      { blurb: 'You’re a ' + LEVELS[r].name + ' now, so the players club tops up your card.',
+        box: [['Free play added', amt], ['Free play now', freePlay()]], head: 'Your upgrade comes with',
+        get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back', ...gifts.map(x => esc(cap1(x.item)) + ', free and yours to keep')],
+        notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
+  });
 }
 // the club's credit is paid once you've bet enough since joining
 const clubLeft = () => S.club && !S.club.paid ? Math.max(0, cents(CLUB.need - (S.club.bet || 0))) : 0;
@@ -5667,7 +5713,7 @@ function takeLine(o){
 }
 function fenceBuy(o){
   guyOffer = false;
-  if (o.price > S.bankroll || S.round) { hideSheets(); return; }
+  if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
   const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
