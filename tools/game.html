@@ -752,6 +752,12 @@ body.still .btn.suggest{animation:none}
   background:radial-gradient(circle at 50% 40%, rgba(255,236,190,.22), rgba(255,236,190,.04) 60%, transparent 70%);border:1px solid rgba(228,197,126,.45)}
 .pro #fenceArt svg{width:54px;height:auto}
 .pro #fenceCat{order:-1;text-align:center;margin:0 0 4px;letter-spacing:.16em;color:var(--gold)}
+/* The players club as a special offer (Mike, 2026-12-11: "highlight it as a special offer"): a thick gold frame with a soft gold
+   glow outside it (nothing drawn inside, so it never crosses the buttons), and its label on a solid gold ribbon with a star, so it reads apart by shape and weight as well as colour. */
+#fenceSheet .panel.pro.special{border:3px solid var(--gold);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45), 0 0 28px rgba(244,208,112,.55), 0 18px 40px rgba(0,0,0,.55)}
+.pro.special #fenceCat{align-self:center;padding:4px 16px;margin:0 auto 6px;border-radius:999px;background:var(--gold);color:#1b1b1b;font-weight:800;letter-spacing:.12em;
+  box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pro .phead{justify-content:center} .pro .phead h2{text-align:center;font-size:27px;line-height:1.15}
 .pro #fenceText{text-align:center}
 .pro .o-rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:8px auto 10px;width:200px;font-size:11px}
@@ -5549,7 +5555,8 @@ function fenceSheet(title, art, html, buttons, card){
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceText').innerHTML = card ? offerCard(card) : html;
   document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
-  { const c = art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner
+  { const c = card && card.special ? '★ Special offer' : art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner; a special offer says so
+  document.querySelector('#fenceSheet .panel').classList.toggle('special', !!(card && card.special));
   $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
   if (typeof art === 'object' && art && art.rank != null){   // your rank's name, large, instead of a picture
     const f = document.createElement('span'); f.className = 'rankword'; f.textContent = LEVELS[art.rank].name;
