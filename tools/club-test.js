@@ -30,7 +30,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'club'))); await p.waitForTimeout(400);
   const card = await sheet(); await shot('club-1-offer');
   check('offerCard', /Join the players club/.test(card) && /\$1,000/.test(card) && /A free pair of Ray-Ban Wayfarers, yours to keep/.test(card)
-    && /\$2,000 of club credit, yours to keep: no interest, never paid back/.test(card) && /Paid into your chips once you’ve bet \$5,000 in all after joining/.test(card) && /Join for \$1,000/.test(card), card);
+    && /\$2,000 of club credit, yours to keep: no interest, never paid back/.test(card) && /Paid into your chips once you’ve bet \$2,000 in all after joining/.test(card) && /Join for \$1,000/.test(card), card);
   const p0 = await p.evaluate(() => __bj.prestige());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   const joined = await p.evaluate(() => { const S = __bj.S, g = S.stash.find(x => x.oid === 'shirt'); return { chips: S.bankroll, club: S.club, gift: g && { paid: g.paid, gift: g.gift }, p: __bj.prestige(), msg: document.getElementById('msg').textContent }; });
@@ -52,7 +52,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     }
     await p.waitForTimeout(700);
     const s = await sheet(); if (s && /club credit is paid/.test(s)) paidSheet = s;
-    if (i === 7){
+    if (i === 3){
       await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
       await p.evaluate(() => document.getElementById('cardBox').scrollIntoView({ block: 'start' })); await p.waitForTimeout(150);
       const note = await p.innerText('#clubNote'), left = await p.evaluate(() => __bj.CLUB.need - __bj.S.club.bet);
@@ -63,8 +63,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   }
   await shot('club-3-paid');
   const after = await p.evaluate(() => { const S = __bj.S, c = S.cash.filter(x => x.k === 'club'); return { club: S.club, entries: c.map(x => x.a), bet: S.club.bet }; });
-  check('paidAfter5000', !!paidSheet && after.club.paid && after.bet >= 5000 && after.bet - 250 < 5000 && after.entries.length === 1 && after.entries[0] === 2000, { paidSheet, after, hands });
-  check('paidMessage', /You’ve bet \$5,000 since you joined the players club, so your \$2,000 of club credit is now in your chips\. It’s yours to keep\./.test(paidSheet || ''), paidSheet);
+  check('paidAfter2000', !!paidSheet && after.club.paid && after.bet >= 2000 && after.bet - 250 < 2000 && after.entries.length === 1 && after.entries[0] === 2000, { paidSheet, after, hands });
+  check('paidMessage', /You’ve bet \$2,000 since you joined the players club, so your \$2,000 of club credit is now in your chips\. It’s yours to keep\./.test(paidSheet || ''), paidSheet);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); }); await p.waitForTimeout(300);
   check('creditScreenSaysPaid', (await p.innerText('#clubNote')) === 'Players club: your $2,000 of club credit was paid into your chips.', await p.innerText('#clubNote'));
   await p.evaluate(() => document.getElementById('cardBox').scrollIntoView({ block: 'start' })); await shot('club-4-credit-after');

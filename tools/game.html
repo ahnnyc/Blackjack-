@@ -1470,7 +1470,10 @@ const LEVELS = [
 // what he owed). S.gifted is the highest rank reached this game; starting over still loses it. Debt still holds back the climb
 // to the NEXT rank, because the bar toward it reads your prestige.
 const lineOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
-const levelOf = v => Math.max(lineOf(v), (S && S.gifted) || 0);
+// No Minnow before the first day ends (Mike, 2026-12-11: "i don't want to jump the player straight to minnow. They should play a
+// day before"): in a game's first DAY hands you stay a Guppy, whatever your prestige; the rank bar says Minnow opens after day 1.
+const firstDayHold = () => { try { return !!(S && !(S.gifted > 0) && handsThisGame() < DAY); } catch (e) { return false; } };   // (before the game has loaded: no hold)
+const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v), (S && S.gifted) || 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2, voice:true };
@@ -1835,12 +1838,13 @@ function rankPct(p = prestige()){
 const barHold = { until: 0, pc: 0 };
 function rankBar(li, nx){
   const el = $('levelPct');
-  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name : '';
+  const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
+  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld ? ' on day 2' : '') : '';
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
   const pc = Date.now() < barHold.until ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
   const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
-  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = pc + '%'; $('rbN').style.left = at;
+  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : pc + '%'; $('rbN').style.left = at;
 }
 // After a purchase the bar under your chips slides from where you were to where you are now, so you see what you got
 // (Mike, 2026-12-03: "buying it should show the rank going up, so the player knows what they got"). Returns the words for
@@ -5454,7 +5458,7 @@ function offerAtRank(o, r){
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
 // The players club: what it costs, what it pays and after how much betting (CLUB.need is our default; Mike hasn't set it)
-const CLUB = { price: 1000, credit: 2000, need: 5000, gift: 'shirt' };
+const CLUB = { price: 1000, credit: 2000, need: 2000, gift: 'shirt' };   // $2,000 of betting unlocks it (Mike, 2026-12-11)
 const canOffer = price => price <= S.bankroll * SPEND_SHARE;
 function availableOffers(){
   const r = rankNo(), top = !LEVELS[r + 1];
