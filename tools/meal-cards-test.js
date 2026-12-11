@@ -9,7 +9,7 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
   ['fine', 50000, 5000, 'Cormorant Garamond', ''], ['chef', 2000000, 200000, 'Playfair Display', ''], ['pent', 6000000, 900000, 'Cinzel', '']];
 (async () => {
   const site = await require('./serve')(), fs = require('fs'), page = site.dir + '/index.html';   // the served copy gets a handle on the game for the test
-  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('/* ---------- boot ---------- */', 'window.__bj = { get S(){ return S; }, MEAL_LUCK, hideSheets, render, stayBill };\n/* ---------- boot ---------- */'));
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('/* ---------- boot ---------- */', 'FIRST_DAY_HOLD.on = false;   // the test jumps straight to each rank\nwindow.__bj = { get S(){ return S; }, MEAL_LUCK, hideSheets, render, stayBill };\n/* ---------- boot ---------- */'));
   const b = await chromium.launch();
   // an iPhone 13 from the home screen: 844 points tall, less the clock bar and home bar (47 and 34), which the test browser doesn't leave
   const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 763 }, reducedMotion: 'reduce' });

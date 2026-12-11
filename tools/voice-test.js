@@ -10,7 +10,7 @@
 // Usage: node tools/voice-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const http = require('http'); const path = require('path');
 const dir = __dirname, root = path.join(dir, '..');
-const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, clearQ(){ dealerQ = []; clearTimeout(dealerPend); dealerHush(); }, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
+const HOOK = "FIRST_DAY_HOLD.on = false; window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, clearQ(){ dealerQ = []; clearTimeout(dealerPend); dealerHush(); }, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
 const page = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>';
 const server = http.createServer((q, r) => {

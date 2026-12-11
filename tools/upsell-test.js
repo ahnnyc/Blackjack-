@@ -13,8 +13,8 @@ fs.writeFileSync(dir + '/up-page.html', '<!doctype html><html><head><meta charse
     const S = __bj.S; __bj.hideSheets(); S.settings.rules.fence = true;
     const said = n => { const set = new Set(); for (let i = 0; i < n; i++) set.add(__bj.dealerUpsell()); return [...set]; };
     const guppy = said(200);
-    const shades = __bj.lines()[0].filter(([id]) => id === 'shirt').map(x => x[1]);
-    S.stash = (S.stash || []).concat({ oid: 'shirt', item: 'designer sunglasses', paid: 150 });
+    const shades = __bj.lines()[0].filter(([id]) => id === 'club').map(x => x[1]);   // the Ray-Bans come with the players club now (2026-12-11)
+    S.club = { t: Date.now(), bet: 0 };   // joined
     const afterOwning = said(200);
     S.settings.rules.fence = false; const offersOff = said(20);
     S.settings.rules.fence = true; S.playPres = 6000000; const superWhale = said(100);
