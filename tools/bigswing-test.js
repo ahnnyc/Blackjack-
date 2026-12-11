@@ -2,7 +2,7 @@
 // hand rigged to win and another rigged to lose, and checks the dealer's remark after each comes from the right list;
 // a $5 hand after that gets neither. Usage: node tools/bigswing-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, lines: k => DEALER_LINES[k] };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, lines: k => DEALER_LINES[k], hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
   const hand = async (bet, order) => {
     await p.evaluate(([bet, order]) => { const S = __bj.S; __bj.hideSheets(); S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks;
       S.talk = Object.assign(S.talk || {}, { restarted: true, streak: 0 }); S.bet = bet; S.bankroll = Math.max(S.bankroll, 1000); __bj.render();
-      document.getElementById('dealerSayT').textContent = ''; }, [bet, order]);
+      __bj.hush(); document.getElementById('dealerSayT').textContent = ''; }, [bet, order]);
     await p.click('#actions button:has-text("Deal")');
     for (let i = 0; i < 60; i++){ await p.waitForTimeout(100);
       const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

@@ -2,7 +2,7 @@
 // draws past you. Sets up finished hands and checks the remark comes for a bad beat and not for ordinary losses.
 // Usage: node tools/badbeat-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, setR(x){ R = x; }, dealerAfterHand, hideSheets, render, beats: () => DEALER_LINES.badBeat, lines: k => DEALER_LINES[k] };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, setR(x){ R = x; }, dealerAfterHand, hideSheets, render, beats: () => DEALER_LINES.badBeat, lines: k => DEALER_LINES[k], hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -12,7 +12,7 @@ fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charse
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   // cards: c % 13 is the rank (0 ace, 9 ten, 12 king)
   const run = (player, dealer, key = 'badBeat', result = 'lose', net = -5) => p.evaluate(([pl, dl, key, result, net]) => {
-    __bj.hideSheets(); document.getElementById('dealerSayT').textContent = '';
+    __bj.hideSheets(); __bj.hush(); document.getElementById('dealerSayT').textContent = '';
     __bj.S.talk = Object.assign(__bj.S.talk || {}, { streak: 0 });
     __bj.setR({ hands: [{ cards: pl.map(c => ({ c })), bet: 5, ret: 0, r: result }], dealer: dl.map(c => ({ c })), phase: 'done', net });
     __bj.dealerAfterHand();
