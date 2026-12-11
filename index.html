@@ -4026,7 +4026,8 @@ function openCashier(at){
   cashierLabels();
   $('cashSheet').hidden = false;
   if (credOpen && !costs) credShow(w);   // came to borrow or pay back: that part is brought onto the screen
-  else if (at && $(at) && !costs) $(at === 'borrowH' ? 'cashH' : at).scrollIntoView({ block:'start' });
+  else if (at === 'borrowH' || at === 'cashH') $('cashSheet').querySelector('.panel').scrollTop = 0;   // the top of the screen: scrolling to the heading cut off the top of Done beside it (2026-12-11)
+  else if (at && $(at) && !costs) $(at).scrollIntoView({ block:'start' });
 }
 function expenseRows(){
   const L = livingL(), rows = [];

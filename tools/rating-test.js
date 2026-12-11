@@ -4,15 +4,16 @@
 // Usage: node tools/rating-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, prestige, minBet, maxBet, rankNo, hideSheets, render, applyMotion, openTables, tableNo, moveTo }; FEATURES.sponsors = true;   /* these checks cover the sponsor, which is on hold in the game */\n";
-fs.writeFileSync(dir + '/rt-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
-  fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+const testPage = require('./test-page'), PAGE = 'rating-test-page.html';
+const url = testPage(PAGE, HOOK, g => g.replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;"));
+const cleanup = () => fs.rmSync(dir + '/' + PAGE, { force: true });
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 797 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/rt-page.html'); await p.waitForTimeout(1500);
+  await p.goto(url); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const shots = process.argv[2];
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
@@ -71,6 +72,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const sw = await sheets('low-super');
   const swMsg = sw.find(s => /^Low bets/.test(s)) || '';
   check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino stopped comping you: \$7,500 for today’s room and meals, taken from your chips\.$/.test(swMsg), sw);
-  out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rt-page.html');
+  out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); cleanup();
+  for (const n of Object.keys(out).filter(n => n !== 'errors' && n !== 'fails')) console.log((fails.includes(n) ? 'FAIL ' : 'PASS ') + n);
+  console.log((errs.length ? 'FAIL' : 'PASS') + ' no page errors' + (errs.length ? ' (' + errs.length + ')' : ''));
+  console.log(fails.length || errs.length ? 'FAIL: rating-test' : 'PASS: rating-test');
   process.exit(fails.length || errs.length ? 1 : 0);
-})();
+})().catch(e => { console.error(e); cleanup(); console.log('FAIL: rating-test (crashed)'); process.exit(1); });
