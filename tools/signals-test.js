@@ -57,9 +57,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
     // switch the warnings on and make the next tap a bad one (a hard 19)
     await p.evaluate(() => { const S = __bj.S, R = __bj.R; R.hands[R.active].cards.push({ c: 9, id: R.uid++ }); __bj.render(); for (const k in S.settings.rules) if (/^warn/.test(k)) S.settings.rules[k] = true; __bj.render(); });
-    await p.waitForTimeout(300); const c2 = await cards(); s = await spot(); await p.touchscreen.tap(s.x, s.y); await p.waitForTimeout(300);
-    const warned = await p.isVisible('#warnSheet');
-    ok(warned && await cards() === c2 && await p.evaluate(() => document.getElementById('signal').textContent === 'HIT' ? getComputedStyle(document.getElementById('signal')).opacity < 0.5 || document.getElementById('signal').hidden : true), 'a bad hit asks "Are you sure?" first, with no HIT word');
+    await p.waitForTimeout(300); const c2 = await cards(); s = await spot(); await p.touchscreen.tap(s.x, s.y); await p.waitForTimeout(1000);   // the advice waits for the pushed card to land
+    const warned = await p.evaluate(() => !document.getElementById('dealerSay').hidden && /Best move/.test(document.getElementById('dealerSayT').textContent) && !!document.querySelector('#actions .btn.suggest'));
+    ok(warned && await cards() === c2 && await p.evaluate(() => document.getElementById('signal').textContent === 'HIT' ? getComputedStyle(document.getElementById('signal')).opacity < 0.5 || document.getElementById('signal').hidden : true), 'a bad hit gets the dealer’s advice first, with no HIT word');
     if (shots && warned) await p.screenshot({ path: shots + '/sig-warn-' + w + '.png' });
     await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(800);
     s = await spot(); await drag(s.x - 20, s.y, Math.max(30, s.x - 230), s.y + 10); await p.waitForTimeout(150);
