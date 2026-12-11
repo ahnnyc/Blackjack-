@@ -22,8 +22,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const start = await p.evaluate(() => ({ chips: __bj.S.bankroll, bet: __bj.cardBet(), card: !!__bj.S.clubCard }));
   check('freshGame', start.chips === 1000 && start.bet === 0 && !start.card, start);
   // the dealer, before the card, mentions only the card
-  const tips = await p.evaluate(() => [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '));
-  check('dealerTipsOnlyCard', tips.split(' | ').every(t => /players club/.test(t)) && /Bet \$2,000 here and the players club card is yours — free\./.test(tips), tips);
+  const tips = await p.evaluate(() => [...Array(30)].map(() => __bj.dealerUpsell()));
+  check('dealerTipsOnlyCard', tips.filter(Boolean).length === 1 && /Bet \$2,000 here and the players club card is yours — free\./.test(tips[0]), tips);   // once, then not again for 25 hands
   // one hand: bet, play it out, close any message; returns what happened
   const hand = async bet => {
     const before = await p.evaluate(bet => { __bj.hideSheets(); const S = __bj.S; S.bet = bet; __bj.render(); return { b: S.bankroll, fp: __bj.freePlay() }; }, bet);
