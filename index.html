@@ -548,7 +548,8 @@ body.still .btn.suggest{animation:none}
 #sharkBox{border:8px solid transparent;border-radius:0;border-image:repeating-linear-gradient(45deg,#f0c419 0 14px,#0b0b0b 14px 28px) 8;background:#140c0b}
 #sharkH{background:#5a0f0a;color:#fff;border-radius:0;margin:-10px -14px 0;letter-spacing:.02em}
 .warnline{margin:-10px -14px 2px;padding:10px 14px;background:#0b0b0b;color:#fff;font-size:17px;font-weight:700;line-height:1.35;border-bottom:3px solid #f0c419}
-.warnline b{color:#f0c419;letter-spacing:.06em}
+.warnline b{color:#f0c419;letter-spacing:.02em}
+.warnline .wl-warn{display:block;margin-top:4px;font-weight:400}
 #sharkH::before{content:"🕴️"}
 .lsub{margin:0;font-size:17px;color:var(--text)}
 .lsub:empty{display:none}
@@ -906,7 +907,7 @@ body.still .card.flip{animation:none}
     </section>
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <h3 class="lhead" id="sharkH">Juice man</h3>
-      <p class="warnline" id="sharkWarn"><b>⚠️ WARNING:</b> until you pay him back, he charges interest every few hands. If you can’t pay, he takes your things, and then he hurts you.</p>
+      <p class="warnline" id="sharkWarn"></p>   <!-- his only words: the terms, then the warning (filled in by cashierLabels) -->
       <div class="exp" id="sharkSum"></div>
       <div id="sharkCtl">
       <div class="row tabs"><button class="btn" type="button" id="sharkPayTab" aria-controls="sharkPayAct">Pay back</button><button class="btn" type="button" id="sharkBorTab" aria-controls="sharkBorAct">Borrow</button></div>
@@ -4251,17 +4252,17 @@ function cashierLabels(){
   $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const firstLine = OFFERS.find(o => o.id === 'storecard'), firstItem = OFFERS.find(o => o.id === firstLine.needs);
-  $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'No credit yet. Buy ' + firstItem.name + ' from ' + firstItem.from + ' and the casino will offer you ' + firstLine.name + '.')
+  $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer it between hands.' : 'No credit yet. Buy ' + firstItem.name + ' to unlock it.')
     : [backed() ? BACKED + capWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
-       onMarker() ? (S.mStop ? 'Your marker bounced, so the casino has stopped your credit until you pay it all back.' : 'No interest and no fee. What you borrow is due at the end of the next day (' + handNo(DAY) + ' hands a day), when the casino cashes it from your chips.') : '',
+       onMarker() ? (S.mStop ? 'Marker bounced. No credit until you pay it all back.' : 'No interest, no fee. Due at the end of tomorrow (' + handNo(DAY) + ' hands). The casino takes it from your chips.') : '',
        S.line.id === 'openmarker' ? NO_TREASURE : '',
-       debtCost() > 0 ? 'Owing money slows your climb to the next rank.' : ''].filter(Boolean).join(' ');
+       debtCost() > 0 ? 'Debt slows your climb.' : ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
   if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
-  else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added to what you owe after hand ' + handNo(nextDay) + ', unless you pay it first.']);
-  cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' + (noBacking() ? ' You also own nothing to borrow against.' : '') : noLimit() ? '' : noBacking() ? BACKED + ', and you own nothing.' : 'Your limit is ' + money(cardLimit()) + (lineFee(1000) > 0 ? ', with a ' + pct(CASH_FEE) + ' fee on what you borrow.' : '.')]);
+  else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added after hand ' + handNo(nextDay) + ' unless you pay first.']);
+  cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' + (noBacking() ? ' You also own nothing to borrow against.' : '') : noLimit() ? '' : noBacking() ? BACKED + ', and you own nothing.' : 'Limit ' + money(cardLimit()) + (lineFee(1000) > 0 ? '. ' + pct(CASH_FEE) + ' fee.' : '.')]);
   sumRows($('cardSum'), cardRows);
   $('cardSum').hidden = $('cardStmt').hidden = !S.line;
   renderLedger(nextDay);
@@ -4279,10 +4280,11 @@ function cashierLabels(){
   credTabs('shark', S.shark > 0, sroom >= 1);
   $('sharkCtl').hidden = !(S.shark > 0) && sroom < 1;
   $('sharkTap').hidden = false; $('cardTap').hidden = false;
-  // One short line about him (Mike, 2026-11-28: "get rid of all that copy about the juice man ... just leave it at that").
-  // The loan's terms, said once, before you borrow (Mike, 2026-12-04: "Explain the loan terms before player accepts").
-  const sharkLine = 'Every ' + SHARK_EVERY + ' hands he takes ' + pct(sharkRate()) + ' interest on what you owe (' + pct(sharkHandRate()) + ' a hand). That doesn’t pay it down. ' + (sharkCutOff() ? 'He has already lent you his interest twice. If you can’t pay it again, he takes your things, then hurts you.' : 'If you can’t pay, he takes your things, then lends you the interest at a higher rate, twice. After that he hurts you.');
-  $('sharkNote').textContent = sharkLine + ' He’ll lend you up to ' + money(sharkLimit()) + (sharkTableCapped() ? ', four times the biggest bet at the ' + deckTable(TABLES[bestOpenTable()]) + '.' : ' as a ' + LEVELS[rankNo()].name + '.');
+  // Only his terms, then the warning (Mike, 2026-12-11: "Remove the purchase text [for] Juice Man. Just emphasize the terms", then
+  // "Yes, keep taking things as a surprise. use only this text: 20% interest every 5 hands. Limit: $5,000. ⚠️ Miss his interest and he
+  // hurts you."). The numbers are his live ones. He still takes your things and still lends you his interest twice; the screen no longer says so.
+  $('sharkWarn').innerHTML = '<b>' + pct(sharkRate()) + ' interest every ' + SHARK_EVERY + ' hands. Limit: ' + money(sharkLimit()) + '.</b><span class="wl-warn">⚠️ Miss his interest and he hurts you.</span>';
+  $('sharkNote').textContent = ''; $('sharkNote').hidden = true;
   const sv = Math.floor(Number($('sharkInput').value) || 0), spv = Math.floor(Number($('sharkPayIn').value) || 0);
   const sb = Math.min(sv, sroom), sp = S.shark > 0 ? Math.min(spv, sharkPayMax()) : 0;
   $('sharkBorrow').textContent = sb > 0 ? 'Borrow ' + money(sb) : 'Borrow';
