@@ -1,6 +1,6 @@
 # Runs every check in tools/ (each tools/*-test.js) whenever a change is put up or the game changes.
-# Mike, 2026-12-12: "yes, set that up after the merge". The checks are split across 8 machines that run at once,
-# so the whole set takes a few minutes instead of about 25 on one machine.
+# Mike, 2026-12-12: "yes, set that up after the merge". The checks are split across 10 machines that run at once:
+# the four longest get one each, so the whole set takes about as long as the longest check (13 to 15 minutes).
 name: Checks
 on:
   pull_request:
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,13 +51,22 @@ jobs:
       - name: Run this machine's share of the checks
         run: |
           cd tools
-          i=0; failed=""
-          for t in $(ls *-test.js | sort); do
-            if [ $((i % 8)) -eq ${{ matrix.part }} ]; then
-              echo "::group::$t"
-              if timeout 1500 node "$t"; then echo "PASS $t"; else echo "FAIL $t"; failed="$failed $t"; fi
-              echo "::endgroup::"
-            fi
-            i=$((i + 1))
+          # the four longest (7 to 15 minutes each on GitHub) get a machine each; the rest are shared by machines 4 to 9
+          LONG="steady-test.js slider-test.js first-day-test.js dealer-test.js"
+          part=${{ matrix.part }}
+          if [ $part -lt 4 ]; then mine=$(echo $LONG | cut -d' ' -f$((part + 1)))
+          else
+            i=0; mine=""
+            for t in $(ls *-test.js | sort); do
+              case " $LONG " in *" $t "*) continue;; esac
+              [ $((i % 6)) -eq $((part - 4)) ] && mine="$mine $t"
+              i=$((i + 1))
+            done
+          fi
+          failed=""
+          for t in $mine; do
+            echo "::group::$t"
+            if timeout 1500 node "$t"; then echo "PASS $t"; else echo "FAIL $t"; failed="$failed $t"; fi
+            echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "Failed:$failed"; exit 1; fi
