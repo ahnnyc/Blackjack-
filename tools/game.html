@@ -1447,16 +1447,24 @@ const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cen
 // The Whale's marker works the same way (Mike, 2026-12-08: "2", that is, the Whale's marker also follows his things), and
 // so does the Shark's (Mike, same day: "why don't we apply the same rules for borrowing to the shark status as well?",
 // then "Yes, cap the Shark at $100,000"): condos and chefs no longer set any marker.
-const BACKED_IDS = ['marker', 'marker2', 'openmarker'];
+// The cage's three lines are backed the same way (Mike, 2026-12-12: "You can only borrow against your stuff."): each is still
+// offered at its rank, but lends half of what you paid for your things, never more than its own limit. They keep their
+// interest and cash fee; selling lowers them, and the casino keeps part of a sale when you owe more than what's left covers.
+// An old save on one of these lines gets the same rule: if it owes more than its things now cover, nothing is taken, it just
+// can't borrow more until it's under.
+const CAGE_LINES = ['card', 'card2', 'gold'];
+const isCageLine = id => CAGE_LINES.includes(id);
+const BACKED_IDS = ['marker', 'marker2', 'openmarker', ...CAGE_LINES];
 const backed = () => !!S.line && BACKED_IDS.includes(S.line.id);
 // the Whale's stays capped at $1,000,000 (Mike, 2026-12-08: "Yes, cap the Whale at $1M"); the Super Whale's has no cap
-const BACKED_CAP = { marker: 100000, marker2: 1000000 };
+const BACKED_CAP = { marker: 100000, marker2: 1000000, card: 10000, card2: 25000, gold: 50000 };
 const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, collateral(stash));
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const BACKED = 'You can borrow half of what you paid for your things';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && collateral() < 1;
 const NO_BACKING = 'You own nothing to borrow against.';
+const lineWord = () => onMarker() ? 'marker' : 'credit line';   // what selling lowers: a marker, or the cage's credit line
 const NO_TREASURE = 'You can’t buy your last treasure, the one that wins, while you owe on it.';
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
@@ -4334,9 +4342,10 @@ function credTabs(w, canPay, canBor){
 function cashierLabels(){
   renderExpenses();
   const ip = inPlay(), n = handsThisGame(), nextDay = (Math.floor(n / DAY) + 1) * DAY, lname = S.line ? cap1(S.line.name.replace(/^(a|an) /, '')) : 'Credit';
+  const lnameLow = S.line ? S.line.name.replace(/^(a|an) /, '') : 'credit';   // as written, so VIP stays VIP (2026-12-12)
   // At a glance: your chips, what you owe, what's due, what you can borrow
   const owe = cents(S.card + S.shark), room = cardRoom(), sroom = sharkLeft();
-  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lname.toLowerCase() : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
+  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lnameLow : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
   const fp = freePlay();
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
@@ -4344,7 +4353,7 @@ function cashierLabels(){
     [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
-  $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
+  $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const nextLine = creditLineAhead();
   $('cardNote').textContent = !S.line ? (nextLine ? 'No credit yet. The casino offers it at ' + LEVELS[nextLine.rank].name + '.' : 'No credit yet. The casino will offer it between hands.')
@@ -5388,6 +5397,7 @@ const MARKER_DUE = 'What you borrow is due at the end of the next day (' + handN
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
+    : isCageLine(o.id) ? [BACKED + capWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, at ' + pct(o.rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.', 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : BACKED_IDS.includes(o.id) ? [BACKED + capWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, with no interest and no fee.', MARKER_DUE, 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
@@ -5405,16 +5415,18 @@ const CREDIT_BLURB = {
   marker2: 'The same handshake deal as your marker, now big enough to bet a fortune.',
   openmarker: 'No ceiling but what you own. Borrow against all of it, interest free.' };
 function creditCard(o){
-  const back = BACKED_IDS.includes(o.id), mk = back || isMarker(o.id) || isCasinoMarker(o.id);
+  const back = BACKED_IDS.includes(o.id), cage = isCageLine(o.id), mk = (back && !cage) || isMarker(o.id) || isCasinoMarker(o.id);
   const limit = back ? backedLimit(o.id) : isMarker(o.id) ? Math.floor(o.limit * LUX_TIERS[luxCount()].share) : o.limit;
-  const get = mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
-  if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
+  // the cage's lines lend against your things (2026-12-12): say so plainly, and what that is now
+  const get = cage ? ['Lends half of what you paid for your things, up to <b>' + money(o.limit) + '</b>', limit > 0 ? 'That’s <b>' + money(limit) + '</b> you can borrow now' : 'You own nothing yet, so <b>nothing</b> to borrow until you buy']
+    : mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
+  if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] && !cage ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
   if (mk){ get.push('No cash fee either'); notes.push('Due by the end of the next day, taken from your chips'); }
   else notes.push(pct(CASH_FEE) + ' fee on each cash withdrawal');
   if (back) notes.push('Selling things lowers it');
   notes.push(DEBT_PERKS.replace(/\.$/, ''));
   if (S.line) notes.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over');
-  return { blurb: CREDIT_BLURB[o.id] || 'From ' + (o.from || 'the casino') + '.', box: [['Credit line', limit >= 1e11 ? 'No limit' : limit], ['Interest', mk ? 'None' : pct(o.rate), mk ? '' : 'a day']], get, notes };
+  return { blurb: CREDIT_BLURB[o.id] || 'From ' + (o.from || 'the casino') + '.', box: [[cage ? 'Lends up to' : 'Credit line', cage ? o.limit : limit >= 1e11 ? 'No limit' : limit], ['Interest', mk ? 'None' : pct(o.rate), mk ? '' : 'a day']], get, notes };
 }
 // the offers you could get now: your rank's first, then any you skipped at lower ranks
 // A rental skipped at its own rank comes back at higher ranks, re-priced for the rank you're at: it costs about two
@@ -5468,7 +5480,7 @@ function availableOffers(){
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
     if (top && (o.kind === 'people' || isTip(o))) return false;
     if (o.kind === 'people') return rules().host && !people()[o.id] && canOffer(PEOPLE[o.id].fee);
-    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && !(BACKED_IDS.includes(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
+    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && !(BACKED_IDS.includes(o.id) && !isCageLine(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
       if (covered(o.covers) || dealOn(o.id)) return false;
       if (o.rank === r) return canOffer(o.price);                     // deals and rentals at their own rank
@@ -5749,12 +5761,12 @@ function fenceSellOffer(x){
   const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0).trim().replace(/\.$/, '');
   if (rk) notes.push(rk);
   if (loses) notes.push(loses.trim().replace(/\.$/, ''));
-  if (backed()) notes.push('Your marker drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
+  if (backed()) notes.push('Your ' + lineWord() + ' drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
   else { const c = sellCreditLine(x); if (c) notes.push(c.replace(/^(<br>)+<b>The casino will notice\.<\/b> /, '').replace(/\.$/, '')); }
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art), '',
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })],
     { blurb: 'The casino buys it back on the spot for half what you paid, in chips.', head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
-      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your marker' : ''].filter(Boolean), notes });
+      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your ' + lineWord() : ''].filter(Boolean), notes });
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
@@ -5765,7 +5777,7 @@ const sellKeep = x => backed() && S.card > 0 ? Math.min(x.offer, Math.max(0, cen
 function sellCreditLine(x){
   if (backed()){
     const after = backedLimit(S.line.id, stashList().filter(y => y !== x)), keep = sellKeep(x);
-    return '<br><br><b>The casino will notice.</b> Selling it lowers your marker to ' + money(after) + '.'
+    return '<br><br><b>The casino will notice.</b> Selling it lowers your ' + lineWord() + ' to ' + money(after) + '.'
       + (keep > 0 ? ' You owe ' + money(S.card) + ' on it, so the casino keeps <b>' + money(keep) + '</b> of the sale to pay it down' + (keep < x.offer ? ', and you get ' + money(cents(x.offer - keep)) + '.' : ', and you get nothing in chips.') : '');
   }
   if (!S.line || !isMarker(S.line.id) || !isLuxOwned(x)) return '';
@@ -5783,7 +5795,7 @@ function fenceSell(x){
   if (keep > 0){ moneyMove(-keep, 'cardpay'); S.card = cents(S.card - keep); markerClock(); }
   hideSheets(); render();
   showMove(before, $('openMenu'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your marker' + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your ' + lineWord() + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
