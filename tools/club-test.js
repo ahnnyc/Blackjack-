@@ -3,7 +3,7 @@
 // offer until the offer for the club card"). Played through on a phone-size screen from a fresh game: nothing is offered (and the
 // dealer only mentions the card) before $2,000 is bet; after the hand that reaches it the card arrives with $500 of free play and the
 // Ray-Bans; free play can be bet but not spent on offers, a lost bet uses it first; offers start afterward; the bank area and the
-// Credit screen show it; a game that paid for the old club keeps it; the scarf still says "Unlocks $10,000 of casino credit".
+// Credit screen show it; a game that paid for the old club keeps it; the scarf no longer mentions credit (credit comes with rank since 2026-12-12).
 // Usage: node tools/club-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
 const url = require('./page')('club-page.html', { hook: 'CARD_HOLD.on = true; window.__bj = { get S(){ return S; }, OFFERS, CARD, fenceOffer, fenceBuy, availableOffers, openCashier, hideSheets, render, applyMotion, prestige, dealerUpsell, cardUpgrade, rankNo, freePlay, spendable, cardBet, cardLeft };', rules: { warn: false } });
@@ -104,9 +104,9 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   // the dealer stops mentioning the card once you have it
   const tips2 = await p.evaluate(() => { __bj.hideSheets(); return [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '); });
   check('dealerNoCardTipAfter', !/players club card/.test(tips2), tips2);
-  // the scarf (and the other credit things) say what they unlock
+  // the scarf no longer says it unlocks credit: credit comes with rank (Mike, 2026-12-12: "Tie casino credit to rank.")
   await p.evaluate(() => { const S = __bj.S; S.line = null; S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(300);
-  check('scarfUnlocks', /Unlocks \$10,000 of casino credit/.test(await sheet() || ''), await sheet());
+  check('scarfNoUnlock', !/Unlocks|casino credit/.test(await sheet() || ''), await sheet());
   // each new rank upgrades the card: more free play and a gift (Mike, 2026-12-11: "Yes" to the table); the rank's cash gift still comes too
   const up0 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1000; S.clubCard.fp = 100; __bj.render(); return { up: S.clubCard.up, rank: __bj.rankNo() }; });
   check('cardStartsAtItsRank', up0.up === up0.rank && up0.rank === 0, up0);

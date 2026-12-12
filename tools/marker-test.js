@@ -1,7 +1,7 @@
 // The casino's marker works like a real one (Mike, 2026-11-30): no interest and no fee; what you owe falls due at the end
 // of the next game day after you first borrow (one day since 2026-12-06; it was 7); the day before, a reminder; on the day, the casino cashes it from your chips;
 // if your chips can't cover it, it bounces (credit stopped, one more day to pay); then the casino takes your chips and
-// your things at half what you paid, gives back anything over, and keeps the credit stopped until you owe nothing.
+// your things at half what they're worth (what you paid unless it has moved), gives back anything over, and keeps the credit stopped until you owe nothing.
 // Borrowing and paying back go through the real Loans screen buttons; days pass through the game's own end-of-day code.
 // Usage: node tools/marker-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
@@ -76,7 +76,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('newClock', (await st()).due === 4, await st());
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; S.stash = [{ id:'a1', oid:'x', item:'a painting', art:'🖼️', paid:30000 }, { id:'a2', oid:'y', item:'a gold watch', art:'⌚', paid:10000 }, { id:'a3', oid:'z', item:'a hat', art:'🎩', paid:100 }]; });
   const d16 = await playTo(300);
-  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what you paid, to cover it\.$/.test(s)), d16);
+  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it\.$/.test(s)), d16);
   check('stopped', (await st()).stop && (await p.evaluate(() => __bj.cardLeft())) === 0, await st());
   const b2 = await borrow(1000);
   check('cantBorrowWhileStopped', b2.dis === true, b2);
@@ -87,7 +87,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
 
   // 7. a day later, still unpaid: the casino collects chips, then things, most valuable first
   const d17 = await playTo(375);
-  check('collected', d17.some(s => /^End of day 5 \| You didn’t pay your marker, so the casino collected the \$39,000 you owed: \/ • Your chips: \$4,000\. \/ • Your things, at half what you paid: a painting, a gold watch and a hat \(\$20,050\)\. \/ • You still owe \$14,950\. Your credit stays stopped until you pay it all back\.$/.test(s)), d17);
+  check('collected', d17.some(s => /^End of day 5 \| You didn’t pay your marker, so the casino collected the \$39,000 you owed: \/ • Your chips: \$4,000\. \/ • Your things, at half what they’re worth: a painting, a gold watch and a hat \(\$20,050\)\. \/ • You still owe \$14,950\. Your credit stays stopped until you pay it all back\.$/.test(s)), d17);
   check('collectedState', JSON.stringify(await st()) === JSON.stringify({ card: 14950, chips: 0, due: 4, late: 5, stop: true, stash: [] }), await st());
   const led4 = await ledger();
   check('ledgerStopped', led4.includes('Credit stopped until paid in full') && led4.includes('Paid back −$25,000'.replace('25,000', '50,050')), led4);
@@ -111,8 +111,10 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('oldSaveClock', (await st()).due === 8 && (await p.evaluate(() => __bj.cardRate())) === 0, await st());
 
   // 10. an ordinary card is untouched: interest and fee as before, no due date
-  await p.evaluate(() => { const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.012 }; S.card = 0; S.bankroll = 1000; __bj.stayAfterHand(); });
+  // (since 2026-12-12 the gold card lends against your things too: a $10,000 thing backs this $1,000)
+  await p.evaluate(() => { const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.012 }; S.card = 0; S.bankroll = 1000; S._stash0 = S.stash; S.stash = (S.stash || []).concat([{ id:'g10', oid:'x10', item:'a thing', art:'🎁', paid:10000 }]); __bj.stayAfterHand(); });
   const b4 = await borrow(1000);
+  await p.evaluate(() => { const S = __bj.S; S.stash = S._stash0; delete S._stash0; });
   check('cardKeepsFee', b4.label === 'Borrow $1,000 (+$50 fee)' && (await st()).card === 1050 && (await st()).due == null, [b4, await st()]);
 
   // 11. the reminder warns when your chips won't cover it

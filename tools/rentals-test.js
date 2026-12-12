@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+\d+% toward Whale, out of a possible \d+%( to \d+%)?\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 7148,   // $3,100 at Shark counts $7,148.72, inside 1% to 10% (2026-12-10)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3574,   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$10,833 \/ for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());

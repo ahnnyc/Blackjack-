@@ -11,7 +11,8 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/cs-page.html'); await p.waitForTimeout(1000); await p.click('#bankStart'); await p.waitForTimeout(300);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.playPres = 70000; S.bankroll = 2800;
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.playPres = 70000; S.bankroll = 2800; S.stash = [{ id:'cs1', oid:'x1', item:'a thing', art:'🎁', paid:100000 }];   // the gold card lends against your things (2026-12-12): $100,000 of them backs its full $50,000
+   
     S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 12000; S.shark = 3000; S.sharkNext = __bj.handsThisGame() + 3; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
     S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.mDue = null; __bj.render(); __bj.hideSheets(); });   // keep the gold card: since 2026-12-05 reaching Shark gives the casino's marker
   const rows = id => p.$$eval('#' + id + ' .er', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
@@ -21,7 +22,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && g[3] === 'You can borrow $133,190', g);
   const c = await rows('cardSum'), k = await rows('sharkSum');
   check('cardBox', c[0] === 'You owe $12,000' && /^Interest Added after hand 75 unless you pay first\. \$480$/.test(c[1]) && /^You can borrow Limit \$50,000\. 5% fee\. \$36,190$/.test(c[2]), c);
-  check('sharkBox', k[0] === 'You owe $3,000' && k[1] === 'His next interest payment In 3 hands. $600' && k[2] === 'You can borrow $97,000', k);
+  check('sharkBox', k[0] === 'You owe $3,000' && /^His next interest payment In 3 hands\. (Short of chips, he takes your things\. )?\$600$/.test(k[1]) && k[2] === 'You can borrow $97,000', k);
   // nothing folds away (Mike, 2026-12-08): pay back, borrow and the statement are all on show, with no tabs
   check('allOpen', (await vis('cardPayAct')) && (await vis('cardBorAct')) && (await vis('sharkPayAct')) && (await vis('sharkBorAct')) && (await vis('cardLedger'))
     && !(await vis('cardPayTab')) && !(await vis('cardBorTab')) && !(await vis('sharkPayTab')) && !(await vis('sharkBorTab')), '');
