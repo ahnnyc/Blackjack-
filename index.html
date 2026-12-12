@@ -416,6 +416,32 @@ body.still #banner.pop{animation:none}
 .hinfo .bet{color:var(--muted)}
 .res{font-size:17px;font-weight:700;padding:2px 10px;border-radius:14px;border:1.5px solid currentColor}
 .res.good{color:var(--good)} .res.bad{color:var(--bad)} .res.even{color:var(--text)}
+/* ---------- a won hand: lift and sparkle (2026-12-12) ----------
+   Mike: "Create a feel good animation when player wins", "The animation should be less than one second", and, of the
+   versions shown, "Go with that c". The winning cards rise a little with a gold edge and gold sparkles burst around
+   them, gone in under a second. A blackjack: the cards rise higher and there are nearly twice the sparkles, no longer.
+   It never holds up play. With the iPhone's Reduce Motion (or Animations off) nothing moves: the cards stay put and
+   brighten, and the sparkles twinkle where they are. The delay (--fxd) carries the time already played, so it carries
+   on smoothly when the screen is redrawn; --i is the card's place in the hand (at most 4), for a small ripple. */
+.hand.wfx{position:relative}
+.hand.wfx .cards{position:relative}
+.hand.wfx .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 2px #f6d27a, 0 0 16px 5px rgba(246,206,110,.85), inset 0 0 0 1.5px rgba(214,166,62,.9), inset 0 0 12px rgba(246,206,110,.45);
+  animation:wfxEdge .75s ease-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+.hand.wfx-big .card::before{box-shadow:0 0 0 2.5px #fbe39a, 0 0 26px 9px rgba(246,206,110,.95), 0 0 50px 16px rgba(246,190,80,.35), inset 0 0 0 2px rgba(214,166,62,.95), inset 0 0 16px rgba(246,206,110,.55)}
+@keyframes wfxEdge{0%{opacity:0}30%{opacity:.85}60%{opacity:.6}100%{opacity:0}}
+.hand.wfx .card{animation:wfxLift .75s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+.hand.wfx-big .card{animation-name:wfxLiftBig}
+@keyframes wfxLift{0%{transform:none}25%{transform:translateY(-9px);box-shadow:0 10px 16px rgba(0,0,0,.5)}65%{transform:translateY(-7px);box-shadow:0 9px 14px rgba(0,0,0,.45)}100%{transform:none}}
+@keyframes wfxLiftBig{0%{transform:none}25%{transform:translateY(-15px) scale(1.04);box-shadow:0 16px 22px rgba(0,0,0,.5)}65%{transform:translateY(-12px) scale(1.03);box-shadow:0 14px 20px rgba(0,0,0,.45)}100%{transform:none}}
+.wfx-spk{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(circle, #fffbea 0 18%, #f6d27a 40%, #c9962e 75%);clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter:drop-shadow(0 0 3px rgba(255,220,130,.9));animation:wfxSpark .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--dl))}
+@keyframes wfxSpark{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1;transform:translate(calc(var(--dx) * .6),calc(var(--dy) * .6)) scale(1) rotate(30deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(80deg)}}
+.hand.wfx-still .card{animation:wfxBright .75s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+@keyframes wfxBright{0%,100%{filter:none}18%,60%{filter:brightness(1.07) saturate(1.1)}40%{filter:brightness(1.02)}}
+.hand.wfx-still .wfx-spk{animation-name:wfxTwinkle;left:calc(var(--x) + var(--dx) * .5);top:calc(var(--y) + var(--dy) * .5)}
+@keyframes wfxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.35}75%{opacity:.9}100%{opacity:0}}
 
 #spot{
   width:78px;height:78px;border-radius:50%;border:2px dashed var(--gold);display:grid;place-items:center;
@@ -637,7 +663,9 @@ body.still .btn.suggest{animation:none}
 #storyPart .ladder .life > span{line-height:1.15}
 #stuffCard{width:100%;aspect-ratio:auto;display:grid;grid-template-columns:78px 1fr;column-gap:12px;row-gap:0;align-items:center;text-align:left;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.4);border-width:2px}
 #stuffCard .tag{display:none}
-#stuffCard .art{grid-row:1 / span 4;font-size:52px;text-align:center}
+#stuffCard .art{grid-row:1 / span 6;font-size:52px;text-align:center}
+#stuffCard > :not(.art):not(.tag){grid-column:2}   /* the words in one column beside the picture, however many lines (2026-12-12) */
+#stuffCard .wy{padding:0}
 #stuffCard .art svg{width:76px;height:auto;margin:0 auto}
 #stuffCard .nm{font-size:19px}
 #stuffCard .pd{font-size:17px}
@@ -664,6 +692,13 @@ body.still .btn.suggest{animation:none}
 .scard .pd{font-size:18px;font-weight:600}
 .scard .wh{font-size:16px;color:#4a4a52}
 .scard .sd{font-size:16px;font-weight:600;color:#3d3d45}
+.scard .wv{font-size:17px;font-weight:700;color:#1d1d23}   /* what it's worth now, with Up ▲ / Down ▼ in words (2026-12-12) */
+.scard .wy{font-size:16px;line-height:1.25;color:#3d3d45;padding:0 10px}
+#fenceText .vrow{display:block;text-align:left;margin:0 0 12px;font-size:17px;line-height:1.35}
+#fenceText .vrow>b{display:block;font-size:18px}
+#fenceText .vmove,#fenceText .vwhy{display:block}
+#fenceText .vwhy{font-style:italic}
+#fenceText .vnote{display:block;font-size:16px;margin-top:4px}
 .scard.empty{border-style:dashed;background:rgba(0,0,0,.15);color:var(--text)}
 .scard.fly{position:fixed;z-index:60;pointer-events:none;width:150px}
 .scard.fly .art{font-size:58px} .scard.fly .art svg{width:72px} .scard.fly .nm{font-size:16px} .scard.fly .pd{font-size:15px}
@@ -1198,9 +1233,13 @@ const LIFE_ART = [
   [[VILLA_ART, 'Villa'], [foodArt('the chef’s table', 46), 'Chef’s table']],
   [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
 ];
-// Prestige: earned from play (every $4 you bet earns $1), plus what you paid for your things (counted once your debts
+// Prestige: barely earned from play (every $100 you bet earns $1), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
-const PRESTIGE_PLAY = 0.25;
+// Play barely raises your rank (Mike, 2026-12-12: "Make rank gain by play minimal. Player must almost always buy to advance."):
+// it was 0.25 (every $4 bet earned $1). A tenth (0.025) still let a plain player reach Barracuda on betting alone in about 4
+// games in 10 over 100 game days (tools/play-rank-test.js), so it is a 25th: every $100 bet earns $1. Prestige already earned
+// stays. The players club card still comes at $2,000 bet: it counts bets, not prestige.
+const PRESTIGE_PLAY = 0.01;
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of prestige
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -1429,7 +1468,7 @@ const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of
 // 2026-12-06, Mike: "closer to what the juice man offers", then "One day"; it was 7 days); borrowing more doesn't move the
 // date, paying it all back clears it. On the day it's due the casino cashes it from your chips. If your chips can't cover
 // it, it bounces: your credit is stopped and you have one more day to pay. Then the casino takes your chips and then your
-// things, most valuable first, counted at MARKER_TAKE of what you paid (the buyback rate), and gives back anything over;
+// things, most valuable first, counted at MARKER_TAKE of what they're worth (the buyback rate; what you paid before 2026-12-12), and gives back anything over;
 // whatever is still owed stays owed, with no interest, and the credit stays stopped until you owe nothing.
 // Applies to all three: the Shark's marker, the Whale's bigger one and the Super Whale's open marker.
 const MARKER_DAYS = 1, MARKER_TAKE = 0.5, CASINO_MARKERS = ['marker', 'marker2', 'openmarker'];
@@ -1457,14 +1496,14 @@ const luxCount = () => Object.keys(luxuryKinds()).length;
 const onCredit = () => onMarker() && S.card > 0;
 const lastOnCredit = o => !!o.excl && onCredit() && !owns(o.id) && exclOwned() === EXCL().length - 1;
 // The open marker is backed by your things (Mike, 2026-12-08: "he can borrow only against the worth of his collection",
-// then yes to half what you paid, open marker only): you can borrow half of what you paid for everything you own, which is
+// then yes to half what you paid, open marker only): you can borrow half of what everything you own is worth (2026-12-12; was what you paid), which is
 // what the casino gives for them if it has to collect, so a bounced open marker is always covered and nothing is left owing.
-const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cents((x.paid || 0) * MARKER_TAKE), 0));
+const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cents(worthOf(x) * MARKER_TAKE), 0));   // what they're worth now (2026-12-12), which starts at what you paid
 // The Whale's marker works the same way (Mike, 2026-12-08: "2", that is, the Whale's marker also follows his things), and
 // so does the Shark's (Mike, same day: "why don't we apply the same rules for borrowing to the shark status as well?",
 // then "Yes, cap the Shark at $100,000"): condos and chefs no longer set any marker.
 // The cage's three lines are backed the same way (Mike, 2026-12-12: "You can only borrow against your stuff."): each is still
-// offered at its rank, but lends half of what you paid for your things, never more than its own limit. They keep their
+// offered at its rank, but lends half of what your things are worth (what you paid, until it moves), never more than its own limit. They keep their
 // interest and cash fee; selling lowers them, and the casino keeps part of a sale when you owe more than what's left covers.
 // An old save on one of these lines gets the same rule: if it owes more than its things now cover, nothing is taken, it just
 // can't borrow more until it's under.
@@ -1476,7 +1515,7 @@ const backed = () => !!S.line && BACKED_IDS.includes(S.line.id);
 const BACKED_CAP = { marker: 100000, marker2: 1000000, card: 10000, card2: 25000, gold: 50000 };
 const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, collateral(stash));
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
-const BACKED = 'You can borrow half of what you paid for your things';
+const BACKED = 'You can borrow half of what your things are worth';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && collateral() < 1;
 const NO_BACKING = 'You own nothing to borrow against.';
@@ -1544,14 +1583,14 @@ const RULES = [
   { g:'Help', k:'warnTake', label:'Warn me before taking insurance' },
   { g:'Help', k:'warnEm', label:'Warn me before taking even money' },
   { g:'Help', k:'warnNo', label:'Warn me before turning down insurance or even money', desc:'Only while the card count shows and says to take it.' },
-  { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
+  { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what you paid. The casino gives you a marker from Shark up, backed by your things: you can borrow half of what you paid for them, up to $100,000 for a Shark and $1,000,000 for a Whale, and with no cap for a Super Whale. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
+  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: something from its shops to raise your rank, something that saves money over time (a home, a chef, a deal), a show or a treat, or a line of credit. What raises your rank also opens the bigger tables. Each offer says what it does for you. You can sell things back for half what they’re worth; what they’re worth starts at what you paid and can go up or down. The casino gives you a marker from Shark up, backed by your things: you can borrow half of what you paid for them, up to $100,000 for a Shark and $1,000,000 for a Whale, and with no cap for a Super Whale. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces. While you owe on a marker, you can’t buy your last Super Whale treasure, the one that wins the game.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1627,7 +1666,21 @@ const Sound = (() => {
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
   }
+  // a small bell: a pure tone with a quiet ring above it, struck and left to fade
+  function bell(c, dest, t, freq, dur, gain){
+    for (const [mul, g0] of [[1, 1], [2.01, 0.28], [3.98, 0.08]]){
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(freq * mul, t);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain * g0, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / mul);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
+    }
+  }
   const make = {
+    // a won hand (Mike, 2026-12-12: "Add a win sfx"): three quick rising bell notes, E G-sharp B, with a little glitter
+    win(c, d, t){ [1318.5, 1661.2, 1975.5].forEach((f, i) => bell(c, d, t + i * 0.075, f, 1.0, 0.16));
+      for (let i = 0; i < 5; i++) burst(c, d, t + 0.12 + i * 0.06 + Math.random() * 0.03, 0.02, 7000 + Math.random() * 3000, 2, 0.05, 'highpass'); },
+    // a blackjack: a fuller run up two octaves, C E G C E, and more glitter
+    bj(c, d, t){ [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => bell(c, d, t + i * 0.065, f, 1.1, 0.15));
+      for (let i = 0; i < 10; i++) burst(c, d, t + 0.1 + i * 0.05 + Math.random() * 0.03, 0.02, 7000 + Math.random() * 3500, 2, 0.06, 'highpass'); },
     // chips: a hard plastic clack, chip on chip — a sharp mid-high snap with almost no ring, a dull knock
     // under it for body, then a smaller second clack a moment later as the chip settles on the stack
     chip(c, d, t){ const v = 0.94 + Math.random() * 0.12, t2 = t + 0.016 + Math.random() * 0.012;
@@ -1652,7 +1705,7 @@ const Sound = (() => {
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3 };
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
@@ -1805,6 +1858,11 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0, extraSpend =
 // before (half to double the middle, averaging the middle). This replaces the 3% minimum of 2026-12-04 and the old rule
 // that a thing counted at least its price: a $3,700,000 penthouse at Whale now counts at most 10% toward Super Whale.
 // At Super Whale there's no next rank, so price only, as before.
+// Things you keep give a bigger boost than things used up (Mike, 2026-12-12: "Make permanent items give a bigger boost than
+// treats", then "Half, and yes, tips and deals count"): a treat, a tip, or a deal or rental that runs out (usedUp) gets half
+// of everything a thing to keep at the same price would get: its middle, its low end, its high end and its roll, so 0.5%
+// to 5% toward the next rank. Things to keep (kind 'rank', and kind 'save' with keep), eye candy and the entourage are
+// unchanged; boosts already earned in old saves stay as they were.
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
 const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
@@ -1817,12 +1875,16 @@ function rankValue(price, p = prestige()){
 // used to give (rankValue), and the roll averages that: two times in three it
 // lands in the lower half (half to the full amount), one time in three in the upper (the full amount to double). Prices stay.
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
-const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() };
-function rankRange(price, p = prestige()){
-  const base = rankValue(price, p);
-  return { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() }, USED_UP_SHARE = 0.5;
+const usedUp = o => !!o && (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep));   // what fenceBuy adds to S.rankBonus
+function rankRange(price, p = prestige(), o = null){
+  const base = rankValue(price, p), full = { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+  if (!usedUp(o)) return full;
+  const k = USED_UP_SHARE;   // exactly half of the thing-to-keep range, and of its roll (2026-12-12)
+  return { base: base * k, lo: full.lo * k, hi: full.hi * k, full, share: k };
 }
 function rollRank(rr){
+  if (rr.full) return rollRank(rr.full) * rr.share;
   const u = Math.min(1, Math.max(0, RANK_LUCK.roll())), f = u < 2 / 3 ? RANGE_LO + (1 - RANGE_LO) * u * 1.5 : 1 + (RANGE_HI - 1) * (u - 2 / 3) * 3;
   return Math.min(rr.hi, Math.max(rr.lo, cents(rr.base * f)));
 }
@@ -2103,7 +2165,7 @@ function run(fn){
   if (busy) return;
   busy = true; msgOverride = ''; render();
   Promise.resolve().then(fn)
-    .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
+    .then(async () => { if (R && R.phase === 'done' && !R.paid){ startWinFx(); render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
@@ -2148,6 +2210,7 @@ async function deal(){
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
   { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
+  if (FX_PREVIEW) fxRig();   // preview links only (?deal=win or ?deal=bj)
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
   let chipsIn = null;
@@ -2369,7 +2432,7 @@ function settle(){
   rec.n = cents(rec.h.reduce((a, h) => a + h.n, 0) + (rec.ins ? rec.ins.n : 0));
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
-  S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $4 bet earns $1 of prestige
+  S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $100 bet earns $1 of prestige (2026-12-12)
   if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
   if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
     if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));
@@ -2865,7 +2928,7 @@ const DEALER_LINES = {
     ["Sold it back — sometimes you need the liquidity.", "Half price stings, but chips are chips.", "A strategic sale — I get it.", "Cash in hand — now play it smart.", "Sold — that covers a few café lattes.", "Half back — not ideal, but practical."],
     ["A tactical sale — very savvy.", "Selling back — just reshuffling the portfolio.", "Half price, but your chips are restocked.", "The casino was lucky to buy it back.", "A smart move — cash is everything here.", "Sold it, so let’s win it back twice over."],
     ["Half price, robbery — the casino should be ashamed!", "You sold it with such grace — truly.", "The casino will treasure your former possession.", "Merely trimming the collection — elegant.", "Half, when your taste was worth double?", "A brilliant sale — the villa barely noticed."],
-    ["You sold it, and the money is in your stack.", "Sold at half what you paid, which is how resale goes.", "That’s turned back into chips.", "It’s gone, and you’ve got cash to play with.", "The sale is done, so your bankroll grew a bit.", "You let it go, and the chips are yours.", "Sold — the cash is in your stack.", "Gone, and the money’s yours.", "Sold at half what you paid — that’s the market.", "Turned into chips — back to work.", "The buyer took it — your bankroll’s a little heavier.", "Cashed out — sometimes you need the chips more."],
+    ["You sold it, and the money is in your stack.", "Sold at half its worth, which is how resale goes.", "That’s turned back into chips.", "It’s gone, and you’ve got cash to play with.", "The sale is done, so your bankroll grew a bit.", "You let it go, and the chips are yours.", "Sold — the cash is in your stack.", "Gone, and the money’s yours.", "Sold at half its worth — that’s the market.", "Turned into chips — back to work.", "The buyer took it — your bankroll’s a little heavier.", "Cashed out — sometimes you need the chips more."],
   ],
   endOfDay: [
     ["Day’s done — back to your friend’s couch.", "Bill’s in — the couch was free, so that helps.", "Food court tab came in — the corn dogs add up.", "End of day — enjoy the walk home.", "Your bill: one couch, one pretzel — simple.", "Walking’s free — everything else has a price.", "Daily bill: one food court burrito.", "Another day done — rest up."],
@@ -2889,10 +2952,10 @@ const DEALER_LINES = {
     ["Welcome to {rank} — noted.", "{rank}, first rung — everybody starts here.", "You made {rank} — the climb begins.", "{rank} — it’s official.", "Ranked up to {rank} — there you go.", "{rank} unlocked — walk proud.", "Promoted to {rank} — the badge is yours.", "{rank} — the player next to you shook your hand.", "You made {rank}, and the cocktail server congratulated you."],
     ["Welcome to {rank} — your room key’s at the desk.", "{rank} — a real bed comes with it.", "Up to {rank} — the pond is impressed.", "{rank}, moving up — I noticed.", "Promoted to {rank} — don’t let it go to your fins.", "{rank} now — look at you climbing.", "{rank} — the table applauded.", "You made {rank}, and the pit boss walked over to say so."],
     ["{rank} — all right, you’re getting stronger.", "Welcome to {rank} — standard room, standard perks.", "{rank} — the diner’s pie case is yours.", "Fine, {rank} — I’m almost impressed.", "Up to {rank} — teeth suit you.", "{rank} — earned fair and square.", "A {rank} now — nicely done.", "Promoted to {rank} — a round of applause.", "{rank} — the pit boss came over to shake your hand.", "You made {rank}, and the rail applauded."],
-    ["{rank} — you earned this one!", "Welcome to {rank} — the deluxe room’s ready.", "{rank}, I’ll admit it — nicely done.", "Up to {rank} — café lattes from here on out.", "A {rank} — the floor is starting to notice.", "{rank} — the café’s got your table reserved!", "Promoted to {rank} — I respect that, honestly.", "You’re a {rank} — sharp play paid off.", "{rank} — the floor supervisor came over to congratulate you.", "You made {rank}, and the table applauded."],
+    ["{rank} — you earned this one!", "Welcome to {rank} — the deluxe room’s ready.", "{rank}, I’ll admit it — nicely done.", "Up to {rank} — café lattes from here on out.", "A {rank} — the floor is starting to notice.", "{rank} — the café’s got your table reserved!", "Promoted to {rank} — I respect that, honestly.", "You’re a {rank} — your taste paid off.", "{rank} — the floor supervisor came over to congratulate you.", "You made {rank}, and the table applauded."],
     ["{rank} — welcome to the high-limit tables!", "Congratulations — {rank} suits you.", "{rank} — tower suite keys coming right up.", "Your suite is ready, {rank} — champagne?", "A {rank} at my table — what an honor.", "{rank} — fine dining is booked for tonight!", "Promoted to {rank} — the pit is buzzing.", "{rank} looks good on you.", "{rank} — the shift manager came out to shake your hand.", "You made {rank}, and the whole pit applauded."],
     ["{rank}, I knew it — I always knew it!", "A {rank} — the villa has been waiting for you!", "{rank} — the chef is crying into the soup!", "The butler is here, {rank} — champagne’s poured.", "{rank} — the cards themselves applaud!", "Everyone stand — a {rank} has arrived!", "Magnificent — {rank} at last, as destiny demanded!", "I’m truly honored to deal to a {rank}.", "{rank} — the whole room rises to applaud!", "You made {rank}, and the casino host is bringing champagne!"],
-    ["Congratulations, you’re a {rank} now.", "You’ve reached {rank}, which took real play.", "{rank} is your new rank, and you earned it.", "You moved up to {rank}.", "Welcome to {rank}, a big step.", "Your play just made you a {rank}.", "You’re now a {rank}, so new perks are waiting.", "{rank}, and the whole floor knows it.", "You’re a {rank} now — congratulations.", "{rank} — you earned every bit of it.", "Welcome to {rank}.", "{rank} — and well deserved.", "The floor just learned you’re a {rank}.", "{rank} — the view from here is better.", "You made {rank} — that took real play.", "{rank}, effective right now.", "{rank}, and the casino manager came down to shake your hand.", "You made {rank}, and the salon stood to applaud."],
+    ["Congratulations, you’re a {rank} now.", "You’ve reached {rank}, and it shows in what you own.", "{rank} is your new rank, and you earned it.", "You moved up to {rank}.", "Welcome to {rank}, a big step.", "Your style just made you a {rank}.", "You’re now a {rank}, so new perks are waiting.", "{rank}, and the whole floor knows it.", "You’re a {rank} now — congratulations.", "{rank} — you earned every bit of it.", "Welcome to {rank}.", "{rank} — and well deserved.", "The floor just learned you’re a {rank}.", "{rank} — the view from here is better.", "You made {rank} — you look the part.", "{rank}, effective right now.", "{rank}, and the casino manager came down to shake your hand.", "You made {rank}, and the salon stood to applaud."],
   ],
   rankDown: [
     ["Down to {rank}; it happens.", "{rank} again — the table’s still here.", "Back to {rank} — plenty of hands left.", "Slid to {rank} — we’ll see how it goes.", "{rank} is a starting point — nothing wrong there.", "Down to {rank} — the shoe keeps dealing."],
@@ -3588,6 +3651,58 @@ async function payoutAnim(){
   R.countFrom = null; R.paid = true;
 }
 
+/* ---------- a won hand: lift and sparkle (Mike, 2026-12-12; the styles say more) ----------
+   A win, a blackjack or a five-card Charlie: that hand's cards rise a little and gold sparkles burst around them, gone
+   in under a second. It runs alongside the chips and never holds up play; the next deal ends it. */
+const FX_LINK = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+// Preview only: ?deal=win or ?deal=bj deals you a winning hand or a blackjack every time. Never on without the link,
+// so normal play (and the home-screen app) never sees it.
+const fxDeal = /^(win|bj)$/.test(FX_LINK.get('deal') || '') ? FX_LINK.get('deal') : '';
+const FX_PREVIEW = !!fxDeal;
+let winFx = null, winFxTimer = 0;
+const WINFX_MS = 900;   // the last of it is over by about 0.85 s (five cards); the styles come off at 0.9 s
+const fxStill = () => reduced || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxLive = () => !!(winFx && R && winFx.R === R && R.phase === 'done' && performance.now() - winFx.at < WINFX_MS);
+function startWinFx(){
+  winFx = null; clearTimeout(winFxTimer);
+  if (!R) return;
+  const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
+  if (!won.length) return;
+  winFx = { R, at: performance.now(), won };   // every winning hand at once
+  Sound.play(R.hands.some(h => h.r === 'bj') ? 'bj' : 'win');   // a bell as it starts (Mike: "Add a win sfx")
+  winFxTimer = setTimeout(endWinFx, WINFX_MS);
+}
+function endWinFx(){
+  winFx = null;
+  document.querySelectorAll('#hands .hand.wfx').forEach(b => { b.classList.remove('wfx', 'wfx-big', 'wfx-still'); b.querySelectorAll('.wfx-spk').forEach(s => s.remove()); });
+}
+// called by render() for each hand it draws, so it carries on when the screen is redrawn
+function dressWinFx(box, cs, i){
+  if (!fxLive() || !winFx.won.includes(i)) return;
+  const big = R.hands[i].r === 'bj';
+  box.classList.add('wfx');
+  if (big) box.classList.add('wfx-big');
+  if (fxStill()) box.classList.add('wfx-still');
+  box.style.setProperty('--fxd', Math.round(-(performance.now() - winFx.at)) + 'ms');
+  [...cs.children].forEach((c, j) => c.style.setProperty('--i', Math.min(j, 4)));
+  const n = big ? 18 : 10;   // sparkles around the cards, the same places on every redraw
+  for (let j = 0; j < n; j++){
+    const a = (j / n) * Math.PI * 2 + (j % 2 ? 0.25 : -0.1), r = (j % 3 === 0 ? 1.08 : 0.92);
+    const s = document.createElement('i'); s.className = 'wfx-spk'; s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--x', (50 + Math.cos(a) * 46 * r) + '%'); s.style.setProperty('--y', (50 + Math.sin(a) * 44 * r) + '%');
+    s.style.setProperty('--dx', Math.round(Math.cos(a) * (big ? 38 : 28)) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * (big ? 32 : 24)) + 'px');
+    s.style.setProperty('--s', ((big ? 30 : 22) + (j % 3) * (big ? 10 : 8)) + 'px');   // 22 to 38 px, a blackjack 30 to 50 (Mike: "make the sparkles bigger") s.style.setProperty('--dl', ((j * 7) % 5) * (big ? 40 : 50) + (big && j % 2 ? 120 : 0) + 'ms');   // the last ends by 0.8 s
+    cs.append(s);
+  }
+}
+// Preview only: the next deal gives you a winning hand (stand on 20 against the dealer's 17) or a blackjack.
+function fxRig(){
+  if (!fxDeal || !S.shoe) return;
+  const c = (rank, suit) => suit * 13 + rank;   // rank 0 = ace ... 12 = king; suit 0 spades, 1 hearts, 2 diamonds, 3 clubs
+  const cards = fxDeal === 'bj' ? [c(0, 0), c(8, 3), c(12, 1), c(6, 2)] : [c(12, 0), c(6, 2), c(11, 1), c(9, 3)];   // you, dealer (face up), you, dealer
+  S.shoe.splice(S.pos, 0, ...cards);
+}
+
 /* ---------- rendering ---------- */
 function cardEl(card, hidden){
   const el = document.createElement('div');
@@ -3652,7 +3767,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you, backed by your things: you can borrow half of what you paid for them' + capWords(o.id) + ', which is <b>' + money(cardLimit()) + '</b> now, with no interest, due at the end of the next day.' + (o.id === 'openmarker' ? ' ' + NO_TREASURE : '');
+    : 'The casino opens ' + o.name + ' for you, backed by your things: you can borrow half of what they’re worth' + capWords(o.id) + ', which is <b>' + money(cardLimit()) + '</b> now, with no interest, due at the end of the next day.' + (o.id === 'openmarker' ? ' ' + NO_TREASURE : '');
 }
 function checkLevel(){
   const i = levelOf(prestige());
@@ -3720,6 +3835,7 @@ function render(){
       info.append(st);
       if (tag.textContent) box.append(tag);
       box.append(cs, info);
+      dressWinFx(box, cs, i);
       if (h.r && R.phase === 'done' && R.hands.length > 1){
         const res = document.createElement('div');
         const net = cents(h.ret - h.bet);
@@ -4829,7 +4945,7 @@ function tablesAfterHand(){
 function nextGoal(){
   const i = rankNo(), nx = LEVELS[i + 1];
   const t = TABLE_RANK.indexOf(i + 1);
-  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. The more you bet, the closer you get.' : 'You’re at the top: Super Whale.';
+  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. What you buy gets you there; betting barely moves it.' : 'You’re at the top: Super Whale.';
 }
 // "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
 function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
@@ -4995,7 +5111,7 @@ function loseList(){
   if (r > 0) out.push('Your rank: <b>' + LEVELS[r].name + '</b>' + (next > 0 ? ', on your way to ' + tableRankName(next) + ', which opens the <b>' + deckTable(TABLES[next]) + '</b>.' : '.'));
   if (opened.length) out.push('The ' + andList(opened) + ' table' + (opened.length > 1 ? 's' : '') + ' you’ve opened.');
   const things = [...new Set(stashList().map(x => x.item))];
-  if (things.length) out.push('Your stuff: ' + esc(things.length > 4 ? things.length + ' things worth ' + money(cents(stashList().reduce((a, x) => a + (x.paid || 0), 0))) : andList(things)) + '.');
+  if (things.length) out.push('Your stuff: ' + esc(things.length > 4 ? things.length + ' things worth ' + money(cents(stashList().reduce((a, x) => a + worthOf(x), 0))) : andList(things)) + '.');
   const p = people(), who = [p.candy && 'your eye candy', p.crew && 'your entourage'].filter(Boolean);
   if (who.length) out.push(cap1(andList(who)) + '.');
   return out;
@@ -5110,6 +5226,7 @@ function stayAfterHand(){
     if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
     if (m % DAY === 0){
       const day = m / DAY;
+      { const moved = moveValues(); if (moved.length) queueSheet(() => valueNote(day, moved)); }   // what your things are worth (2026-12-12)
       ['candy', 'crew'].forEach(k => { if (people()[k]) queueSheet(() => peopleFee(k, day)); });
       if (S.card > 0 && S.line){ const i = cardInterest(), base = S.card, rate = cardRate(); if (i > 0){ S.card = cents(S.card + i); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardint', amt: i }); queueSheet(() => interestNote(day, i, base, rate)); } }
       if (onMarker() && S.card > 0){
@@ -5148,19 +5265,19 @@ function markerCash(day){
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false;
     fenceSheet('Your marker bounced', '📜', 'Your marker for <b>' + money(owed) + '</b> came due, and you have ' + money(S.bankroll) + ' in chips. The casino has stopped your credit.' + bullets([
       'Pay it back by the end of tomorrow (' + markerDueText() + ').',
-      'If you don’t, the casino takes your chips and then your things, at half what you paid, to cover it.']), [payBackBtn(), okBtn()]); });
+      'If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it.']), [payBackBtn(), okBtn()]); });
 }
 function markerCollect(day){
   const owed = S.card, before = S.bankroll, chips = Math.min(S.bankroll, owed);
   if (chips > 0) moneyMove(-chips, 'cardcash');
   let left = cents(owed - chips), got = 0;
   const took = [];
-  for (const x of stashList().slice().sort((a, b) => (b.paid || 0) - (a.paid || 0))){
+  for (const x of stashList().slice().sort((a, b) => worthOf(b) - worthOf(a))){
     if (got >= left) break;
-    took.push(x); got = cents(got + cents((x.paid || 0) * MARKER_TAKE));
+    took.push(x); got = cents(got + cents(worthOf(x) * MARKER_TAKE));
   }
   S.stash = stashList().filter(x => !took.includes(x));
-  took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item: x.item, paid: x.paid, amt: cents((x.paid || 0) * MARKER_TAKE) }));
+  took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item: x.item, paid: x.paid, amt: cents(worthOf(x) * MARKER_TAKE) }));
   const back = Math.max(0, cents(got - left));
   if (back > 0) moneyMove(back, 'cardback');
   S.card = Math.max(0, cents(left - got));
@@ -5168,7 +5285,7 @@ function markerCollect(day){
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openCredit'));
   const lines = [];
   if (chips > 0) lines.push('Your chips: ' + money(chips) + '.');
-  if (took.length) lines.push('Your things, at half what you paid: ' + esc(andList(took.map(x => x.item))) + ' (' + money(got) + ').');
+  if (took.length) lines.push('Your things, at half what they’re worth: ' + esc(andList(took.map(x => x.item))) + ' (' + money(got) + ').');
   if (back > 0) lines.push('It gave you back ' + money(back) + ', the amount over what you owed.');
   lines.push(S.card > 0 ? 'You still owe ' + money(S.card) + '. Your credit stays stopped until you pay it all back.' : 'You owe nothing on it now, and your credit is open again.');
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'You didn’t pay your marker, so the casino collected the <b>' + money(owed) + '</b> you owed:' + bullets(lines), [okBtn()]); });
@@ -5392,7 +5509,7 @@ function creditPerk(o){
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
-  const out = prestigeLines(rankRange(o.price), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
+  const out = prestigeLines(rankRange(o.price, prestige(), o), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
   if (o.keep){ out.push(covered(o.covers) || per <= 0 ? 'You pay nothing for ' + what + ' at the moment.' : 'Also: no more paying for ' + what + ' (' + money(per) + ' a day now).'); return out; }
@@ -5434,7 +5551,7 @@ function creditCard(o){
   const back = BACKED_IDS.includes(o.id), cage = isCageLine(o.id), mk = (back && !cage) || isMarker(o.id) || isCasinoMarker(o.id);
   const limit = back ? backedLimit(o.id) : isMarker(o.id) ? Math.floor(o.limit * LUX_TIERS[luxCount()].share) : o.limit;
   // the cage's lines lend against your things (2026-12-12): say so plainly, and what that is now
-  const get = cage ? ['Lends half of what you paid for your things, up to <b>' + money(o.limit) + '</b>', limit > 0 ? 'That’s <b>' + money(limit) + '</b> you can borrow now' : 'You own nothing yet, so <b>nothing</b> to borrow until you buy']
+  const get = cage ? ['Lends half of what your things are worth, up to <b>' + money(o.limit) + '</b>', limit > 0 ? 'That’s <b>' + money(limit) + '</b> you can borrow now' : 'You own nothing yet, so <b>nothing</b> to borrow until you buy']
     : mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
   if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] && !cage ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
   if (mk){ get.push('No cash fee either'); notes.push('Due by the end of the next day, taken from your chips'); }
@@ -5610,7 +5727,7 @@ function fenceOffer(o){
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
-  const get = [rankShort(rankRange(o.price), o.price)], notes = [];
+  const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
     const n = EXCL().length, have = exclOwned();
@@ -5714,7 +5831,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
+  const p0 = prestige(), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
   debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
@@ -5763,25 +5880,25 @@ function winGame(){
 }
 // the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
 function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), Math.max(900, revealUntil - Date.now() + 300)); }   // after the rank reveal
-// Things sell back for half what you paid
-function sellRankLine(paid, bonus = 0){
-  const now = prestige(), after = prestige(-paid - bonus, 0, cents(paid / 2)), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
+// Things sell back for half what they're worth now (2026-12-12; before, half what you paid)
+function sellRankLine(paid, bonus = 0, gets = cents(paid / 2)){
+  const now = prestige(), after = prestige(-paid - bonus, 0, gets), r0 = levelOf(now), r1 = levelOf(after);   // you get half back in chips
   if (after >= now) return '';
   return ' ' + fallLine(after) + '.';
 }
 function fenceSellOffer(x){
-  x.offer = Math.max(1, Math.floor(x.paid / 2));
+  x.offer = sellFor(x);   // half what it's worth now (2026-12-12), which was half what you paid
   const o = OFFERS.find(y => y.id === x.oid), loses = o && o.covers ? ' You’d start paying for ' + (o.covers === 'room' ? 'your room' : 'your meals') + ' again, unless something else covers it.' : '';
   guyOffer = false;
   // the same card as every offer (Mike, 2026-12-11): what it sells for beside what you paid, then what happens
-  const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0).trim().replace(/\.$/, '');
+  const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0, x.offer).trim().replace(/\.$/, '');
   if (rk) notes.push(rk);
   if (loses) notes.push(loses.trim().replace(/\.$/, ''));
   if (backed()) notes.push('Your ' + lineWord() + ' drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
   else { const c = sellCreditLine(x); if (c) notes.push(c.replace(/^(<br>)+<b>The casino will notice\.<\/b> /, '').replace(/\.$/, '')); }
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art), '',
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })],
-    { blurb: 'The casino buys it back on the spot for half what you paid, in chips.', head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
+    { blurb: 'The casino buys it back on the spot for half what it’s worth, in chips.' + (worthWords(x) ? ' It’s worth ' + money(worthOf(x)) + ' now (' + worthWords(x) + ' on what you paid).' : ''), head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
       get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your ' + lineWord() : ''].filter(Boolean), notes });
 }
 // selling the last thing that keeps your marker open: say what the casino will do
@@ -5804,7 +5921,7 @@ function sellCreditLine(x){
 function fenceSell(x){
   const list = stashList(), i = list.indexOf(x);
   if (i < 0) { hideSheets(); return; }
-  x.offer = Math.max(1, Math.floor(x.paid / 2));
+  x.offer = sellFor(x);   // half what it's worth now (2026-12-12), which was half what you paid
   const keep = sellKeep(x);   // worked out before it leaves your things
   list.splice(i, 1);
   const before = moneyMove(x.offer, 'sell', { item: x.item, paid: x.paid });
@@ -5814,6 +5931,146 @@ function fenceSell(x){
   say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your ' + lineWord() + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
+
+/* ---------- what your things are worth ---------- */
+// Things you own change value (Mike, 2026-12-12: "Also owned stuff may rise or lower in value. Player should get notification
+// if something has gained or lost in value. A reason should be given."). Only things you keep move (kind 'rank' that isn't a
+// tip, and 'save' with keep:true); treats, tips, deals and people don't, and nor does a gift (it cost nothing). x.value is
+// what it's worth now; it starts at what you paid (old saves too: no x.value means it's worth what you paid).
+// At the end of each game day (DAY hands) each thing has a VALUE_MOVE.chance of moving; most days nothing does. A move is
+// usually 5% to 20% (VALUE_MOVE.big of the time, 20% to 50%), up or down with even odds, and the same size either way on a
+// log scale (up 20% then down 20% lands back where it was), so there's no steady drift. It never falls below a quarter of
+// what you paid, nor rises past VALUE_MOVE.cap times it. What it's worth sets what it sells for (half its worth, which was
+// half what you paid) and what an open marker lets you borrow against it, and what the casino counts it at if it collects.
+// It does NOT change your rank: your rank still counts what you paid.
+// The test pages (opened from a file) keep values still, so older tests' sums stay put, unless a test turns VALUE_MOVE.on.
+const VALUE_MOVE = { on: typeof location === 'undefined' || location.protocol !== 'file:', chance: 0.12, big: 0.12, floor: 0.25, cap: 4 };
+const VALUE_LUCK = { roll: () => Math.random() };   // the dice (tests fix them)
+const keepsValue = x => { const o = OFFERS.find(y => y.id === x.oid); return !!o && !isTip(o) && (o.kind === 'rank' || (o.kind === 'save' && !!o.keep)) && (x.paid || 0) > 0 && !x.gift; };
+const worthOf = x => x.value != null ? x.value : (x.paid || 0);
+const sellFor = x => Math.max(1, Math.floor(worthOf(x) / 2));
+// "Up ▲ 12%" or "Down ▼ 8%" against what you paid; '' when it's worth what you paid (a word and an arrow, never colour alone: Mike is colourblind)
+function worthWords(x){
+  const p = x.paid || 0, v = worthOf(x); if (!p || Math.abs(v - p) < 0.5) return '';
+  const pc = Math.round(Math.abs(v - p) / p * 100);
+  return (v > p ? 'Up ▲ ' : 'Down ▼ ') + (pc || '<1') + '%';
+}
+// one day's moves: changes x.value on the things that move and returns [{ x, up, from, to, why }]
+function moveValues(list = stashList()){
+  const out = [];
+  if (!VALUE_MOVE.on) return out;
+  for (const x of list){
+    if (!keepsValue(x) || VALUE_LUCK.roll() >= VALUE_MOVE.chance) continue;
+    const [rb, rs, ru, rw] = [VALUE_LUCK.roll(), VALUE_LUCK.roll(), VALUE_LUCK.roll(), VALUE_LUCK.roll()];   // big?, size, up?, which reason
+    const big = rb < VALUE_MOVE.big, size = big ? 0.2 + 0.3 * rs : 0.05 + 0.15 * rs, up = ru < 0.5;
+    const from = worthOf(x), lo = Math.ceil(x.paid * VALUE_MOVE.floor), hi = Math.floor(x.paid * VALUE_MOVE.cap);   // whole dollars
+    if (up ? from >= hi : from <= lo) continue;   // already at the cap, or the floor: no move that way
+    const to = Math.min(hi, Math.max(lo, Math.round(up ? from * (1 + size) : from / (1 + size))));
+    if (to === from) continue;
+    const news = VALUE_NEWS[x.oid] || VALUE_NEWS_ANY, lines = news[up ? 'up' : 'down'];
+    const why = lines[Math.floor(rw * lines.length) % lines.length];
+    x.value = to; x.why = why; x.whyUp = up;
+    out.push({ x, up, from, to, why });
+  }
+  return out;
+}
+// the message, at the next pause between hands: every thing that moved, in one message
+function valueNote(day, moved){
+  if (S.dead) return pumpSheets(0);
+  moved = moved.filter(m => stashList().includes(m.x));   // sold since
+  if (!moved.length) return pumpSheets(0);
+  guyOffer = false;
+  const ups = moved.filter(m => m.up).length, downs = moved.length - ups;
+  const title = moved.length === 1 ? (ups ? 'Up ▲ in value' : 'Down ▼ in value') : ups && downs ? 'Your things changed value' : ups ? 'Up ▲ in value' : 'Down ▼ in value';
+  const art = moved.length === 1 ? picOf(moved[0].x.oid, moved[0].x.art) : ups >= downs ? '📈' : '📉';
+  const row = m => '<span class="vrow"><b>' + esc(itemName(m.x)) + '</b>'
+    + '<span class="vmove">' + (m.up ? 'Up ▲ ' : 'Down ▼ ') + Math.round(Math.abs(m.to - m.from) / m.from * 100) + '%, now worth <b>' + money(m.to) + '</b> (you paid ' + money(m.x.paid) + ')</span>'
+    + '<span class="vwhy">' + esc(m.why) + '.</span></span>';
+  fenceSheet(title, art, moved.map(row).join('') + '<span class="vnote">It now sells for half what it’s worth. Your rank still counts what you paid.</span>', [btn('See your stuff', () => openStuff(moved[0].x, true)), okBtn()]);
+}
+// Why a thing you own went up or down: one short news line each (Mike, 2026-12-12: "A reason should be given").
+// Believable, about the real item and Las Vegas; no real people named and no claims about any company's finances.
+const VALUE_NEWS = {
+shirt: { up: ['A hit movie put classic black sunglasses back on every face on the Strip', 'Pool season came early in Las Vegas and sunglasses sold out'], down: ['A flood of look-alike sunglasses hit the Strip’s gift shops', 'Cloudy weeks in Las Vegas cooled the sunglasses trade'] },
+abakers: { up: ['Valentine’s week emptied the chocolate counters along the Strip', 'A food magazine named Las Vegas chocolate a must-bring gift'], down: ['Cocoa prices eased, and chocolate boxes got cheaper everywhere', 'After the holidays, chocolate gift boxes went on sale'] },
+aumbrella: { up: ['A rare desert storm week had umbrellas selling out on the Strip', 'Collectors started chasing this umbrella’s print after it was discontinued'], down: ['A new run of the same umbrella came out, so the old one is easy to find', 'Dry months in Las Vegas left umbrellas sitting on the shelves'] },
+abaies: { up: ['A home-decor show made this scent the candle of the season', 'Holiday shoppers cleared the candle shelves at Wynn Plaza'], down: ['A wave of cheaper copycat candles hit the market', 'Spring sales marked down luxury candles across town'] },
+avegaswatch: { up: ['Tourists started hunting the Vegas-only watches before they’re gone', 'The Only in Vegas design was retired, and collectors want it'], down: ['A new Only in Vegas design came out, and the old one cooled', 'Plenty of these watches turned up on resale sites'] },
+akayano: { up: ['A sneaker drop sold out in minutes and resale prices climbed', 'Runners and collectors both started chasing this colorway'], down: ['The shoe was restocked, and resale prices slid', 'A newer sneaker took over the buzz'] },
+apen: { up: ['Classic silver designs came back into fashion this season', 'Silver prices climbed on world markets'], down: ['Silver prices dipped on world markets', 'Used silver pens flooded the resale sites'] },
+aanagram: { up: ['Small leather goods with logos became the gift of the season', 'This keyring color sold out and resale prices rose'], down: ['A new color took the spotlight, and the old one cooled', 'Lots of these keyrings came up for resale at once'] },
+akhakiq: { up: ['Field watches are having a moment with collectors', 'A war film put military-style watches back in demand'], down: ['A new version of the watch came out, and older ones slipped', 'Lots of quartz watches turned up on the used market'] },
+apanthere: { up: ['Panther designs had a big season on the runways', 'Small leather pieces from the big jewelers sold out for the holidays'], down: ['Lots of these card holders came up for resale', 'Shoppers moved on to newer small leather goods'] },
+suit: { up: ['A museum show on 1960s Hermès sent vintage prices up', 'Vintage silk scarves became the hot buy at the Strip’s resale shops'], down: ['A big estate sale put dozens of vintage scarves on the market', 'Buyers turned from vintage silk to new prints this season'] },
+acup: { up: ['A streetwear collab cup sold out and collectors came looking', 'Streetwear fans started collecting the brand’s homeware'], down: ['A new cup design came out and the old one cooled', 'Plenty of these cups showed up on resale sites'] },
+abasket: { up: ['Holiday gift demand cleared the chocolate kiosks', 'Cocoa prices climbed after a poor harvest'], down: ['After the holidays, gift baskets went on sale', 'Cocoa prices eased after a good harvest'] },
+atiffcups: { up: ['Wedding season made designer homeware the gift to give', 'The cups were discontinued and collectors want the set'], down: ['A new homeware line drew shoppers away', 'Lots of these cup sets turned up on resale sites'] },
+abaiesxl: { up: ['Big candles became the décor piece in every new Las Vegas suite', 'A scent shortage made large candles hard to find'], down: ['Spring sales marked down large candles across town', 'Copycat candles crowded the market'] },
+aslide: { up: ['This cardholder color sold out and resale prices rose', 'Leather goods from Spanish houses had a big season'], down: ['A new color took the spotlight, and the old one slipped', 'Lots of these came up for resale at once'] },
+akhakim: { up: ['Hand-wound watches are back in fashion with collectors', 'A watch fair at the Wynn had buyers chasing field watches'], down: ['A newer model came out and older ones slipped', 'Lots of mechanical field watches hit the used market'] },
+apearl: { up: ['Akoya pearl harvests came in small this year', 'Pearls were the big look at a Las Vegas fashion week'], down: ['A big pearl harvest brought prices down', 'Pearls fell out of fashion for the season'] },
+asantos: { up: ['Collectors started chasing luxury lighters again', 'Gold-tone accessories had a big season'], down: ['Fewer people smoke, and lighters cooled at resale', 'Lots of luxury lighters turned up at an estate sale'] },
+aconquest: { up: ['Sports watches are in high demand with collectors', 'A watch fair at Caesars had buyers chasing steel watches'], down: ['A new version came out and older ones slipped', 'Steel sports watches cooled after a busy year'] },
+apartment: { up: ['Rents climbed as new jobs came to Las Vegas', 'A new arena nearby made the neighborhood popular'], down: ['A wave of new apartments opened nearby', 'Higher mortgage rates cooled home prices in Las Vegas'] },
+usedcar: { up: ['Mid-century furniture is back in fashion', 'A design show in Las Vegas had buyers chasing leather armchairs'], down: ['Leather furniture went on sale across town', 'Buyers moved on to lighter, modern furniture'] },
+watch: { up: ['Travel bags sold out as visitors to Las Vegas hit a record', 'Vintage-style duffels became the bag of the season'], down: ['A new duffel design took over the spotlight', 'Lots of these bags turned up on resale sites'] },
+bbook: { up: ['A documentary on Las Vegas magic sent fans looking for the book', 'The book went out of print, and collectors want it'], down: ['A new printing of the book came out', 'Coffee-table books went on sale after the holidays'] },
+brobe: { up: ['Hotel robes became the souvenir everyone wants', 'The robe’s design was changed, and the old one is now sought after'], down: ['A new robe design came out', 'Lots of hotel robes turned up for resale'] },
+bcandle: { up: ['Wood-smoke scents became the season’s favorite', 'Holiday shoppers cleared the candle shelves'], down: ['Spring sales marked down large candles', 'Copycat candles crowded the market'] },
+bscarf: { up: ['Check patterns came back on the runways', 'Cashmere prices rose after a hard winter for goat herders'], down: ['Check patterns fell out of fashion this season', 'Cashmere prices eased after a good year'] },
+bpen: { up: ['Fountain pens are back in fashion with collectors', 'A pen show in Las Vegas drew crowds of buyers'], down: ['A newer edition of the pen came out', 'Lots of used fountain pens hit the resale market'] },
+bthrow: { up: ['Cashmere prices rose after a hard winter for goat herders', 'Soft cashmere blankets became the hotel-suite must-have'], down: ['Cashmere prices eased after a good year', 'Blankets went on sale after the winter'] },
+bpoker: { up: ['A big poker tournament on the Strip set off a rush for home poker sets', 'Game nights came back into fashion in Las Vegas'], down: ['Poker on phones drew players away from home games', 'Lots of fancy poker sets came up for resale'] },
+bpack: { up: ['Nylon backpacks came back on the runways', 'This backpack sold out and resale prices rose'], down: ['A newer backpack took over the buzz', 'Lots of these backpacks turned up on resale sites'] },
+condo: { up: ['Condo prices climbed as new jobs came to Las Vegas', 'A new resort nearby made the area more popular'], down: ['A wave of new condos opened nearby', 'Higher mortgage rates cooled condo prices'] },
+newcar: { up: ['Home gyms are in demand after a fitness craze', 'Gym equipment got scarce, and used prices rose'], down: ['Gyms reopened across town, and home gyms cooled', 'Lots of home gyms turned up for resale'] },
+ring: { up: ['Diamond prices rose after a big mine closed', 'Wedding season on the Strip set off a rush for diamond rings'], down: ['Diamond prices dipped after a big new mine opened', 'Lab-made diamonds pulled buyers away from mined stones'] },
+bglass: { up: ['Crystal glassware became a favorite wedding gift again', 'Wine collectors started chasing crystal glasses'], down: ['Crystal went on sale after the holidays', 'Lots of crystal glass sets came up at estate sales'] },
+bcandle2: { up: ['Big statement candles became the décor piece in new suites', 'This candle sold out for the holidays'], down: ['Spring sales marked down designer candles', 'Copycat candles crowded the market'] },
+bpen2: { up: ['Big fountain pens are back in fashion with collectors', 'A pen show in Las Vegas drew crowds of buyers'], down: ['Lots of used fountain pens hit the resale market', 'A special edition drew collectors away from the classic'] },
+bbasq: { up: ['A museum show on the artist sent his books up in value', 'The book went out of print, and collectors want it'], down: ['A new printing of the book came out', 'Art books went on sale after the holidays'] },
+bgammon: { up: ['Backgammon came back into fashion in Las Vegas lounges', 'Leather game sets became the gift of the season'], down: ['Board games went on sale after the holidays', 'Lots of leather game sets came up for resale'] },
+bbed: { up: ['Hotel-quality beds became the home buy of the year', 'Mattress makers raised prices across the board'], down: ['Mattress sales swept the stores this month', 'A new bed model came out and the old one slipped'] },
+bduffle: { up: ['Leather travel bags sold out as visitors to Las Vegas hit a record', 'This duffel’s leather became hard to find'], down: ['A newer bag took over the buzz', 'Lots of leather duffels came up for resale'] },
+bj12: { up: ['Ceramic watches are back in demand with collectors', 'A watch fair at the Wynn had buyers chasing black watches'], down: ['A new version of the watch came out', 'Lots of ceramic watches turned up on the used market'] },
+bnavi: { up: ['Pilot watches are hot with collectors this year', 'An air show over Nellis set off a rush for pilot watches'], down: ['A newer model came out and older ones slipped', 'Lots of chronographs hit the used market'] },
+carlease: { up: ['A dinosaur film sent fossil prices soaring', 'A big fossil auction set a new record for T. rex teeth'], down: ['A big fossil find put many teeth on the market', 'New rules on fossil sales made buyers cautious'] },
+chef: { up: ['Private chefs are in short supply on the Strip', 'A cooking show made private chefs the luxury of the year'], down: ['New restaurants opened, and private chefs cost less to hire', 'More chefs came to Las Vegas looking for work'] },
+luxcar: { up: ['Marble prices rose after a quarry in Italy closed for a season', 'Spa bathrooms are the must-have in Las Vegas homes'], down: ['Marble prices eased after a busy quarry year', 'Buyers turned to modern stone over marble'] },
+evening: { up: ['Gold prices rose on world markets', 'Gold chains came back on the runways'], down: ['Gold prices dipped on world markets', 'Lots of gold jewelry came up at estate sales'] },
+jacket: { up: ['A cold winter had shearling jackets selling out', 'Fine leather prices rose this year'], down: ['A warm winter left shearling jackets on the racks', 'Lots of shearling jackets came up for resale'] },
+platwatch: { up: ['Platinum prices rose on world markets', 'Collectors are chasing precious-metal watches'], down: ['Platinum prices dipped on world markets', 'A newer model took collectors’ attention'] },
+wine: { up: ['A small harvest in Burgundy sent top wines up in price', 'A record wine auction raised prices for the great vintages'], down: ['A big cellar sale put many top bottles on the market', 'Wine buyers held back after a slow auction season'] },
+painting: { up: ['A gallery show on the Strip drew big crowds and buyers', 'Prints and paintings from the gallery sold well at auction'], down: ['The art market cooled after a slow auction season', 'Lots of similar paintings came up for resale'] },
+cpen: { up: ['Gold-trimmed pens are hot with collectors this year', 'This edition sold out and collectors came looking'], down: ['A new edition took collectors’ attention', 'Lots of luxury pens hit the resale market'] },
+cbill: { up: ['Old banknotes sold for records at a coin show in Las Vegas', 'Collectors are chasing big-number bills from the 1920s'], down: ['A big collection of old bills came up for sale', 'Paper money cooled after a busy auction year'] },
+cseiko: { up: ['Japanese watches are the collectors’ favorite this year', 'A watch fair at the Wynn had buyers chasing white dials'], down: ['A newer model came out and older ones slipped', 'Lots of these watches hit the used market'] },
+creverso: { up: ['Art Deco watches are in fashion with collectors', 'A design museum show sent flip-over watches up'], down: ['A new version came out and older ones slipped', 'Lots of these watches turned up on the used market'] },
+cgonzo: { up: ['A new film about the writer and Las Vegas sent fans looking for his things', 'Pop-culture relics sold for records at auction'], down: ['Pop-culture relics cooled after a slow auction season', 'Several of the writer’s belongings came up for sale at once'] },
+cstrat: { up: ['A rock documentary sent vintage guitar prices soaring', 'A 1950s guitar sold for a record at auction'], down: ['A big guitar collection came up for sale at once', 'Vintage guitars cooled after a busy auction year'] },
+penthouse: { up: ['Luxury home prices in Las Vegas climbed again', 'A new resort nearby made the area more popular'], down: ['Higher mortgage rates cooled luxury home prices', 'Several penthouses nearby came up for sale at once'] },
+limo: { up: ['A film about the star sent her belongings up in value', 'Hollywood costumes sold for records at auction'], down: ['Hollywood relics cooled after a slow auction season', 'Several of the star’s belongings came up for sale at once'] },
+birkin: { up: ['A rare-bag auction set a new record', 'Collectors are chasing rare handbags more than ever'], down: ['Several rare handbags came up for sale at once', 'Rare bags cooled after a busy auction year'] },
+sculpture: { up: ['A museum show on the artist sent his works up in value', 'A big art auction set new records for the artist'], down: ['The art market cooled after a slow auction season', 'Several works by the artist came up for sale at once'] },
+clock: { up: ['Diamond prices rose after a big mine closed', 'Gold prices rose on world markets'], down: ['Diamond prices dipped after a big new mine opened', 'Gold prices dipped on world markets'] },
+cruth: { up: ['A baseball film sent old signed balls up in value', 'A signed ball from the 1920s sold for a record'], down: ['Several signed balls came up for sale at once', 'Sports collectibles cooled after a slow season'] },
+ceagle: { up: ['Steel and gold sports watches are hot with collectors', 'Rose gold is the color of the year'], down: ['A newer model came out and older ones slipped', 'Gold prices dipped on world markets'] },
+cmartin: { up: ['A folk music documentary sent vintage guitar prices up', 'A 1920s guitar sold for a record at auction'], down: ['A big guitar collection came up for sale at once', 'Vintage guitars cooled after a busy auction year'] },
+criaa: { up: ['An anniversary of the band’s first US tour sent their memorabilia up', 'A record award sold for a record at auction'], down: ['Several gold record awards came up for sale at once', 'Music memorabilia cooled after a slow season'] },
+cbinion: { up: ['Old Las Vegas casino pieces sold for records at auction', 'Collectors are chasing big-number bills from the 1930s'], down: ['A big collection of old bills came up for sale', 'Paper money cooled after a busy auction year'] },
+cjordan: { up: ['A basketball documentary sent rookie cards soaring', 'A top-grade rookie card sold for a record'], down: ['Several top-grade cards came up for sale at once', 'Sports cards cooled after a busy year'] },
+jet: { up: ['Diamond prices rose after a big mine closed', 'A flawless diamond sold for a record at auction'], down: ['Diamond prices dipped after a big new mine opened', 'Lab-made diamonds pulled buyers away from mined stones'] },
+piano: { up: ['A show about Las Vegas legends sent stage relics up', 'A famous piano sold for a record at auction'], down: ['Stage relics cooled after a slow auction season', 'Several showbiz relics came up for sale at once'] },
+db5: { up: ['A new spy film sent classic movie relics up in value', 'A classic motoring auction in Las Vegas set new records'], down: ['Classic motoring cooled after a slow auction season', 'Several 1960s sports models came up for sale at once'] },
+g4: { up: ['Used private aircraft are in short supply', 'Fuel prices fell, and private flying got popular again'], down: ['Fuel prices climbed, and buyers held off on older aircraft', 'Newer, more efficient aircraft drew buyers away'] },
+space: { up: ['A hit film about the doll sent vintage dolls up in value', 'A vintage toy auction set new records'], down: ['Vintage toys cooled after a slow auction season', 'Several early dolls came up for sale at once'] },
+lambo: { up: ['It sold out, and waiting lists drove used prices up', 'A supercar show in Las Vegas drew crowds of buyers'], down: ['A newer model was announced', 'Several of these came up for sale at once'] },
+elvis: { up: ['A film about the singer sent his stage clothes up in value', 'Stage costumes sold for records at a Las Vegas auction'], down: ['Stage costumes cooled after a slow auction season', 'Several stage costumes came up for sale at once'] },
+warhol: { up: ['A museum show on early science sent rare books up', 'A first edition sold for a record at auction'], down: ['Rare books cooled after a slow auction season', 'Several early science books came up for sale at once'] },
+};
+// for anything without its own lines (a thing added later)
+const VALUE_NEWS_ANY = { up: ['Collectors in Las Vegas came looking for pieces like yours', 'A busy convention week on the Strip raised prices for luxury goods', 'Resale prices for luxury goods rose this season'],
+  down: ['A slow week on the Strip cooled the luxury resale market', 'Lots of similar pieces came up for resale', 'Buyers moved on to the season’s new things'] };
 
 /* ---------- your stuff, as cards you flip through ---------- */
 let stuffAt = 0;
@@ -5832,6 +6089,7 @@ function fillCard(el, x){
   const pic = picOf(x.oid, x.art), a = mk('art', pic && pic.svg ? '' : pic); a.setAttribute('aria-hidden', 'true'); if (pic && pic.svg) a.innerHTML = pic.svg;   // our own drawing, never player text
   mk('nm', itemName(x));
   mk('pd num', 'Paid ' + money(x.paid));
+  if (keepsValue(x)){ const w = worthWords(x); mk('wv num', 'Worth ' + money(worthOf(x)) + (w ? ' · ' + w : '')); if (x.why && w) mk('wy', x.why + '.'); }   // what it's worth now (2026-12-12)
   mk('sd num', 'Counts toward your rank');
   mk('wh', 'Bought ' + new Date(x.t).toLocaleDateString(undefined, { month:'short', day:'numeric' }) + (x.hand ? ', hand ' + x.hand : ''));
 }
@@ -5916,15 +6174,15 @@ function renderStuff(){
   const list = stuffOrder(), x = list[stuffAt];
   const cost = list.reduce((a, y) => a + y.paid, 0);
   const pp = people(), with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
-  $('stuffNote').textContent = list.length ? 'All of it counts toward your rank.'
+  $('stuffNote').textContent = list.length ? 'All of it counts toward your rank at what you paid. What it’s worth can go up or down.'
     : (rules().fence ? 'Nothing yet. What you buy from the casino’s shops lands here.' : 'Nothing. Offers are switched off in Settings.');
   $('stuffStage').hidden = $('stuffNav').hidden = !list.length;
   fillCard($('stuffCard'), x);
-  $('stuffCard').setAttribute('aria-label', x ? itemName(x) + ', paid ' + money(x.paid) : 'No stuff yet');
+  $('stuffCard').setAttribute('aria-label', x ? itemName(x) + ', paid ' + money(x.paid) + (keepsValue(x) ? ', worth ' + money(worthOf(x)) + (worthWords(x) ? ', ' + worthWords(x).replace(/ [▲▼]/, '') : '') : '') : 'No stuff yet');
   $('stuffPos').textContent = list.length ? (stuffAt + 1) + ' of ' + list.length : '';
   $('stuffPrev').disabled = stuffAt <= 0; $('stuffNext').disabled = stuffAt >= list.length - 1;
   $('stuffSell').hidden = !x;
-  $('stuffSell').textContent = x ? 'Sell for ' + money(Math.max(1, Math.floor(x.paid / 2))) : '';
+  $('stuffSell').textContent = x ? 'Sell for ' + money(sellFor(x)) : '';
 }
 async function flipStuff(dir){
   const list = stuffOrder(), to = stuffAt + dir;

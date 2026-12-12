@@ -27,22 +27,22 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   check('whaleCapped', whale.limit === 1000000 && whaleSmall.limit === 300000 && whaleSmall.left === 300000, { whale, whaleSmall });
   await setUp(0, 'marker2');
   const whaleGiven = await p.evaluate(() => { const S = __bj.S; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0.03 }; return __bj.giveRankLine(5); });
-  check('whaleRankLine', /backed by your things: you can borrow half of what you paid for them, never more than \$1,000,000, which is <b>\$1,000,000<\/b> now, with no interest/.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
+  check('whaleRankLine', /backed by your things: you can borrow half of what they’re worth, never more than \$1,000,000, which is <b>\$1,000,000<\/b> now, with no interest/.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('cardBor'); }); await p.waitForTimeout(400);
   const whaleNote = await p.evaluate(() => document.getElementById('cardNote').textContent);
-  check('whaleScreen', /You can borrow half of what you paid for your things, never more than \$1,000,000\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
+  check('whaleScreen', /You can borrow half of what your things are worth, never more than \$1,000,000\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
   if (shots) await p.screenshot({ path: shots + '/whale-marker.png' });
 
   // the borrow screen names the limit and where it comes from, and never says No limit
   await setUp(1000000);
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(400);
   const screen = await p.evaluate(() => document.getElementById('cardSheet') ? document.getElementById('cardSheet').innerText : document.body.innerText);
-  check('screenSays', /You can borrow half of what you paid for your things\./.test(screen) && /\$4,000,000/.test(screen) && /All \$4,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
+  check('screenSays', /You can borrow half of what your things are worth\./.test(screen) && /\$4,000,000/.test(screen) && /All \$4,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
   if (shots) await p.screenshot({ path: shots + '/open-marker-backed.png' });
 
   // given at Super Whale: the limit in words
   const given = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.line = null; S.card = 0; S.mDue = null; return __bj.giveRankLine(6); });
-  check('rankLine', /backed by your things: you can borrow half of what you paid for them, which is <b>\$5,000,000<\/b> now, with no interest/.test(given), given);
+  check('rankLine', /backed by your things: you can borrow half of what they’re worth, which is <b>\$5,000,000<\/b> now, with no interest/.test(given), given);
 
   // selling says what the marker drops to
   await setUp(0);

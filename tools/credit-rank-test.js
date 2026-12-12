@@ -70,7 +70,7 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   const keep = await p.evaluate(() => __bj.sellKeep(Object.assign(__bj.stashList()[0], { offer: 5000 }))); check('saleKeepsPart', keep === 5000, keep);
   // still offered at its rank with nothing owned, and the card says what it lends against
   const t = await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.stash = []; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
-  check('offerCardSaysBacked', /half of what you paid for your things, up to \$50,000/.test(t) && /nothing to borrow until you buy/i.test(t), t);
+  check('offerCardSaysBacked', /half of what your things are worth, up to \$50,000/.test(t) && /nothing to borrow until you buy/i.test(t), t);
   const t2 = await p.evaluate(() => { const S = __bj.S; S.stash = [{ id: 'x1', oid: 'ring', item: 'a ring', paid: 20000, t: 1 }]; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
   check('offerCardSaysNow', /\$10,000 you can borrow now/.test(t2), t2);
   check('noErrors', !errs.length, errs);
