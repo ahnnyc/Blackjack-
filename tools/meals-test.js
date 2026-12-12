@@ -19,6 +19,9 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const menus = await p.evaluate(() => __bj.LIFE.map(L => { const m = __bj.MENUS[L.eat]; if (!m) return [L.eat, 0]; const all = m.flat(); return [L.eat, all.length, new Set(all.map(x => x[0])).size, m.map(x => x.length).join('/'), all.every(x => Array.isArray(x) && x.length === 2 && x[0] && x[1])]; }));
   check('menus', menus.every(m => m[1] === 24 && m[2] === 24 && m[3] === '8/8/8' && m[4]), menus);
   check('noMealPlans', await p.evaluate(() => !__bj.availableOffers().some(x => ['mealdeal', 'dinerplan'].includes(x.o.id)) && __bj.OFFERS.find(o => o.id === 'chefhire').retired !== true), '');
+  // no meal is for sale (Mike, 2026-12-11: "do not offer meals as purchase items"): every offer that is a meal is retired
+  const sold = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.name && o.id !== 'chefhire' && /dinner|lunch|brunch|breakfast|tasting menu|\bmeal\b|feast/i.test(o.name + ' ' + (o.blurb || ''))).map(o => o.id));
+  check('noMealsSold', sold.length === 0, sold);
   const bill = async (pres, set, i, name) => {
     await p.evaluate(([pres, set, i]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.playPres = pres; S.card = 0; S.shark = 0; S.deals = {}; S.stash = []; S.mealW = 0; S.mealN = 0; S.gifted = 0; S.level = 0; Object.assign(S, set); __bj.render(); __bj.hideSheets(); S.day = { ok:0, all:0, bills:0 }; window.__b0 = S.bankroll; __bj.stayBill(i, 1); }, [pres, set, i]);
     await p.waitForTimeout(250);
@@ -38,6 +41,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
   check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ \/ [\d,]+ \/ COMPED \/ On the house, as always\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
+  check('youHad', [g, w, sw].every(t => / \/ You had the [^|/]+ \/ /.test(t)), [g, w, sw]);   // each card says you ate it (Mike, 2026-12-11: "make it clear the player had the meal")
   // Meal comps by where you eat (Mike, 2026-12-08: "it would be unusual to get comped before that", "The house shouldn't comp
   // me on fast food meals", Shark about half). The luckiest roll (0) never comps fast food or the food court, even betting big
   // or in debt, which comped before.
