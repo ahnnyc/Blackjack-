@@ -1,7 +1,7 @@
 // Play barely raises your rank, and things you own change value with a reason (Mike, 2026-12-12: "Make rank gain by play
 // minimal. Player must almost always buy to advance. Also owned stuff may rise or lower in value. Player should get
 // notification if something has gained or lost in value. A reason should be given.").
-// Checks: betting alone from Guppy over 100 game days almost never reaches Barracuda; every kept thing has rise and fall
+// Checks: betting alone from Guppy over 100 game days almost never reaches Shark (Barracuda before the 5x of 2026-12-12); every kept thing has rise and fall
 // reasons; values never fall below a quarter of what you paid and don't drift; what a thing sells for and what an open
 // marker lends follow its worth; rank doesn't move when a value does; the end-of-day message names each thing, Up ▲ / Down ▼,
 // the new worth against what you paid and the reason, at 16px or more with 4.5:1 contrast; Your stuff shows the worth.
@@ -36,9 +36,12 @@ function playOnly(days, edge){
 const plain = playOnly(100), sharp = playOnly(30, 0.01);
 console.log('Play alone, 100 game days, house edge: Minnow ' + (plain(1) * 100).toFixed(1) + '%, Barracuda ' + (plain(2) * 100).toFixed(1) + '%');
 console.log('Play alone, 30 game days, a 1% winning counter: Minnow ' + (sharp(1) * 100).toFixed(1) + '%, Barracuda ' + (sharp(2) * 100).toFixed(1) + '%');
-check('playRate', PLAY <= 0.01, PLAY);
-check('playAloneNoBarracuda', plain(2) <= 0.02, plain(2));
-check('counterNoBarracuda30Days', sharp(2) === 0, sharp(2));
+// Mike, 2026-12-12, later the same day: "5x the boost for play." Every $20 bet now earns $1 (0.05), so betting alone does reach
+// Barracuda (about 98 games in 100 over 100 game days; a 1% counter in 38 of 100 within 30 days) and Swordfish in about 58 in 100.
+// These checks now hold the line one rank higher: betting alone almost never reaches Shark, and a counter never does in 30 days.
+check('playRate', PLAY <= 0.05, PLAY);
+check('playAloneRarelyShark', plain(4) <= 0.06, plain(4));
+check('counterNoShark30Days', sharp(4) === 0, sharp(4));
 
 // 2. in the game
 const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, VALUE_NEWS, VALUE_MOVE, VALUE_LUCK, moveValues, valueNote, worthOf, sellFor, keepsValue, collateral, prestige, rankNo, rankPct, render, hideSheets, openStuff, stayAfterHand, fenceSellOffer, fenceSell, isTip, applyMotion, handsThisGame, DAY };', rules: { warn: false, fence: false } });
