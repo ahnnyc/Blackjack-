@@ -3641,8 +3641,8 @@ function dressWinFx(box, cs, i){
     const a = (j / n) * Math.PI * 2 + (j % 2 ? 0.25 : -0.1), r = (j % 3 === 0 ? 1.08 : 0.92);
     const s = document.createElement('i'); s.className = 'wfx-spk'; s.setAttribute('aria-hidden', 'true');
     s.style.setProperty('--x', (50 + Math.cos(a) * 46 * r) + '%'); s.style.setProperty('--y', (50 + Math.sin(a) * 44 * r) + '%');
-    s.style.setProperty('--dx', Math.round(Math.cos(a) * (big ? 30 : 20)) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * (big ? 26 : 18)) + 'px');
-    s.style.setProperty('--s', ((big ? 16 : 12) + (j % 3) * 4) + 'px'); s.style.setProperty('--dl', ((j * 7) % 5) * (big ? 40 : 50) + (big && j % 2 ? 120 : 0) + 'ms');   // the last ends by 0.8 s
+    s.style.setProperty('--dx', Math.round(Math.cos(a) * (big ? 38 : 28)) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * (big ? 32 : 24)) + 'px');
+    s.style.setProperty('--s', ((big ? 30 : 22) + (j % 3) * (big ? 10 : 8)) + 'px');   // 22 to 38 px, a blackjack 30 to 50 (Mike: "make the sparkles bigger") s.style.setProperty('--dl', ((j * 7) % 5) * (big ? 40 : 50) + (big && j % 2 ? 120 : 0) + 'ms');   // the last ends by 0.8 s
     cs.append(s);
   }
 }
