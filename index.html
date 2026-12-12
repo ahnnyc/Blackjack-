@@ -416,6 +416,32 @@ body.still #banner.pop{animation:none}
 .hinfo .bet{color:var(--muted)}
 .res{font-size:17px;font-weight:700;padding:2px 10px;border-radius:14px;border:1.5px solid currentColor}
 .res.good{color:var(--good)} .res.bad{color:var(--bad)} .res.even{color:var(--text)}
+/* ---------- a won hand: lift and sparkle (2026-12-12) ----------
+   Mike: "Create a feel good animation when player wins", "The animation should be less than one second", and, of the
+   versions shown, "Go with that c". The winning cards rise a little with a gold edge and gold sparkles burst around
+   them, gone in under a second. A blackjack: the cards rise higher and there are nearly twice the sparkles, no longer.
+   It never holds up play. With the iPhone's Reduce Motion (or Animations off) nothing moves: the cards stay put and
+   brighten, and the sparkles twinkle where they are. The delay (--fxd) carries the time already played, so it carries
+   on smoothly when the screen is redrawn; --i is the card's place in the hand (at most 4), for a small ripple. */
+.hand.wfx{position:relative}
+.hand.wfx .cards{position:relative}
+.hand.wfx .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 2px #f6d27a, 0 0 16px 5px rgba(246,206,110,.85), inset 0 0 0 1.5px rgba(214,166,62,.9), inset 0 0 12px rgba(246,206,110,.45);
+  animation:wfxEdge .75s ease-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+.hand.wfx-big .card::before{box-shadow:0 0 0 2.5px #fbe39a, 0 0 26px 9px rgba(246,206,110,.95), 0 0 50px 16px rgba(246,190,80,.35), inset 0 0 0 2px rgba(214,166,62,.95), inset 0 0 16px rgba(246,206,110,.55)}
+@keyframes wfxEdge{0%{opacity:0}30%{opacity:.85}60%{opacity:.6}100%{opacity:0}}
+.hand.wfx .card{animation:wfxLift .75s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+.hand.wfx-big .card{animation-name:wfxLiftBig}
+@keyframes wfxLift{0%{transform:none}25%{transform:translateY(-9px);box-shadow:0 10px 16px rgba(0,0,0,.5)}65%{transform:translateY(-7px);box-shadow:0 9px 14px rgba(0,0,0,.45)}100%{transform:none}}
+@keyframes wfxLiftBig{0%{transform:none}25%{transform:translateY(-15px) scale(1.04);box-shadow:0 16px 22px rgba(0,0,0,.5)}65%{transform:translateY(-12px) scale(1.03);box-shadow:0 14px 20px rgba(0,0,0,.45)}100%{transform:none}}
+.wfx-spk{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(circle, #fffbea 0 18%, #f6d27a 40%, #c9962e 75%);clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter:drop-shadow(0 0 3px rgba(255,220,130,.9));animation:wfxSpark .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--dl))}
+@keyframes wfxSpark{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1;transform:translate(calc(var(--dx) * .6),calc(var(--dy) * .6)) scale(1) rotate(30deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(80deg)}}
+.hand.wfx-still .card{animation:wfxBright .75s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 25ms)}
+@keyframes wfxBright{0%,100%{filter:none}18%,60%{filter:brightness(1.07) saturate(1.1)}40%{filter:brightness(1.02)}}
+.hand.wfx-still .wfx-spk{animation-name:wfxTwinkle;left:calc(var(--x) + var(--dx) * .5);top:calc(var(--y) + var(--dy) * .5)}
+@keyframes wfxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.35}75%{opacity:.9}100%{opacity:0}}
 
 #spot{
   width:78px;height:78px;border-radius:50%;border:2px dashed var(--gold);display:grid;place-items:center;
@@ -1545,7 +1571,7 @@ const RULES = [
   { g:'Help', k:'warnTake', label:'Warn me before taking insurance' },
   { g:'Help', k:'warnEm', label:'Warn me before taking even money' },
   { g:'Help', k:'warnNo', label:'Warn me before turning down insurance or even money', desc:'Only while the card count shows and says to take it.' },
-  { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
+  { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
@@ -1628,7 +1654,21 @@ const Sound = (() => {
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
   }
+  // a small bell: a pure tone with a quiet ring above it, struck and left to fade
+  function bell(c, dest, t, freq, dur, gain){
+    for (const [mul, g0] of [[1, 1], [2.01, 0.28], [3.98, 0.08]]){
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(freq * mul, t);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain * g0, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / mul);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
+    }
+  }
   const make = {
+    // a won hand (Mike, 2026-12-12: "Add a win sfx"): three quick rising bell notes, E G-sharp B, with a little glitter
+    win(c, d, t){ [1318.5, 1661.2, 1975.5].forEach((f, i) => bell(c, d, t + i * 0.075, f, 1.0, 0.16));
+      for (let i = 0; i < 5; i++) burst(c, d, t + 0.12 + i * 0.06 + Math.random() * 0.03, 0.02, 7000 + Math.random() * 3000, 2, 0.05, 'highpass'); },
+    // a blackjack: a fuller run up two octaves, C E G C E, and more glitter
+    bj(c, d, t){ [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => bell(c, d, t + i * 0.065, f, 1.1, 0.15));
+      for (let i = 0; i < 10; i++) burst(c, d, t + 0.1 + i * 0.05 + Math.random() * 0.03, 0.02, 7000 + Math.random() * 3500, 2, 0.06, 'highpass'); },
     // chips: a hard plastic clack, chip on chip — a sharp mid-high snap with almost no ring, a dull knock
     // under it for body, then a smaller second clack a moment later as the chip settles on the stack
     chip(c, d, t){ const v = 0.94 + Math.random() * 0.12, t2 = t + 0.016 + Math.random() * 0.012;
@@ -1653,7 +1693,7 @@ const Sound = (() => {
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3 };
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
@@ -1806,6 +1846,11 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0, extraSpend =
 // before (half to double the middle, averaging the middle). This replaces the 3% minimum of 2026-12-04 and the old rule
 // that a thing counted at least its price: a $3,700,000 penthouse at Whale now counts at most 10% toward Super Whale.
 // At Super Whale there's no next rank, so price only, as before.
+// Things you keep give a bigger boost than things used up (Mike, 2026-12-12: "Make permanent items give a bigger boost than
+// treats", then "Half, and yes, tips and deals count"): a treat, a tip, or a deal or rental that runs out (usedUp) gets half
+// of everything a thing to keep at the same price would get: its middle, its low end, its high end and its roll, so 0.5%
+// to 5% toward the next rank. Things to keep (kind 'rank', and kind 'save' with keep), eye candy and the entourage are
+// unchanged; boosts already earned in old saves stay as they were.
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
 const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
@@ -1818,12 +1863,16 @@ function rankValue(price, p = prestige()){
 // used to give (rankValue), and the roll averages that: two times in three it
 // lands in the lower half (half to the full amount), one time in three in the upper (the full amount to double). Prices stay.
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
-const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() };
-function rankRange(price, p = prestige()){
-  const base = rankValue(price, p);
-  return { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() }, USED_UP_SHARE = 0.5;
+const usedUp = o => !!o && (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep));   // what fenceBuy adds to S.rankBonus
+function rankRange(price, p = prestige(), o = null){
+  const base = rankValue(price, p), full = { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+  if (!usedUp(o)) return full;
+  const k = USED_UP_SHARE;   // exactly half of the thing-to-keep range, and of its roll (2026-12-12)
+  return { base: base * k, lo: full.lo * k, hi: full.hi * k, full, share: k };
 }
 function rollRank(rr){
+  if (rr.full) return rollRank(rr.full) * rr.share;
   const u = Math.min(1, Math.max(0, RANK_LUCK.roll())), f = u < 2 / 3 ? RANGE_LO + (1 - RANGE_LO) * u * 1.5 : 1 + (RANGE_HI - 1) * (u - 2 / 3) * 3;
   return Math.min(rr.hi, Math.max(rr.lo, cents(rr.base * f)));
 }
@@ -2104,7 +2153,7 @@ function run(fn){
   if (busy) return;
   busy = true; msgOverride = ''; render();
   Promise.resolve().then(fn)
-    .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
+    .then(async () => { if (R && R.phase === 'done' && !R.paid){ startWinFx(); render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
@@ -2149,6 +2198,7 @@ async function deal(){
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
   { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
+  if (FX_PREVIEW) fxRig();   // preview links only (?deal=win or ?deal=bj)
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
   let chipsIn = null;
@@ -3589,6 +3639,58 @@ async function payoutAnim(){
   R.countFrom = null; R.paid = true;
 }
 
+/* ---------- a won hand: lift and sparkle (Mike, 2026-12-12; the styles say more) ----------
+   A win, a blackjack or a five-card Charlie: that hand's cards rise a little and gold sparkles burst around them, gone
+   in under a second. It runs alongside the chips and never holds up play; the next deal ends it. */
+const FX_LINK = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+// Preview only: ?deal=win or ?deal=bj deals you a winning hand or a blackjack every time. Never on without the link,
+// so normal play (and the home-screen app) never sees it.
+const fxDeal = /^(win|bj)$/.test(FX_LINK.get('deal') || '') ? FX_LINK.get('deal') : '';
+const FX_PREVIEW = !!fxDeal;
+let winFx = null, winFxTimer = 0;
+const WINFX_MS = 900;   // the last of it is over by about 0.85 s (five cards); the styles come off at 0.9 s
+const fxStill = () => reduced || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxLive = () => !!(winFx && R && winFx.R === R && R.phase === 'done' && performance.now() - winFx.at < WINFX_MS);
+function startWinFx(){
+  winFx = null; clearTimeout(winFxTimer);
+  if (!R) return;
+  const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
+  if (!won.length) return;
+  winFx = { R, at: performance.now(), won };   // every winning hand at once
+  Sound.play(R.hands.some(h => h.r === 'bj') ? 'bj' : 'win');   // a bell as it starts (Mike: "Add a win sfx")
+  winFxTimer = setTimeout(endWinFx, WINFX_MS);
+}
+function endWinFx(){
+  winFx = null;
+  document.querySelectorAll('#hands .hand.wfx').forEach(b => { b.classList.remove('wfx', 'wfx-big', 'wfx-still'); b.querySelectorAll('.wfx-spk').forEach(s => s.remove()); });
+}
+// called by render() for each hand it draws, so it carries on when the screen is redrawn
+function dressWinFx(box, cs, i){
+  if (!fxLive() || !winFx.won.includes(i)) return;
+  const big = R.hands[i].r === 'bj';
+  box.classList.add('wfx');
+  if (big) box.classList.add('wfx-big');
+  if (fxStill()) box.classList.add('wfx-still');
+  box.style.setProperty('--fxd', Math.round(-(performance.now() - winFx.at)) + 'ms');
+  [...cs.children].forEach((c, j) => c.style.setProperty('--i', Math.min(j, 4)));
+  const n = big ? 18 : 10;   // sparkles around the cards, the same places on every redraw
+  for (let j = 0; j < n; j++){
+    const a = (j / n) * Math.PI * 2 + (j % 2 ? 0.25 : -0.1), r = (j % 3 === 0 ? 1.08 : 0.92);
+    const s = document.createElement('i'); s.className = 'wfx-spk'; s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--x', (50 + Math.cos(a) * 46 * r) + '%'); s.style.setProperty('--y', (50 + Math.sin(a) * 44 * r) + '%');
+    s.style.setProperty('--dx', Math.round(Math.cos(a) * (big ? 38 : 28)) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * (big ? 32 : 24)) + 'px');
+    s.style.setProperty('--s', ((big ? 30 : 22) + (j % 3) * (big ? 10 : 8)) + 'px');   // 22 to 38 px, a blackjack 30 to 50 (Mike: "make the sparkles bigger") s.style.setProperty('--dl', ((j * 7) % 5) * (big ? 40 : 50) + (big && j % 2 ? 120 : 0) + 'ms');   // the last ends by 0.8 s
+    cs.append(s);
+  }
+}
+// Preview only: the next deal gives you a winning hand (stand on 20 against the dealer's 17) or a blackjack.
+function fxRig(){
+  if (!fxDeal || !S.shoe) return;
+  const c = (rank, suit) => suit * 13 + rank;   // rank 0 = ace ... 12 = king; suit 0 spades, 1 hearts, 2 diamonds, 3 clubs
+  const cards = fxDeal === 'bj' ? [c(0, 0), c(8, 3), c(12, 1), c(6, 2)] : [c(12, 0), c(6, 2), c(11, 1), c(9, 3)];   // you, dealer (face up), you, dealer
+  S.shoe.splice(S.pos, 0, ...cards);
+}
+
 /* ---------- rendering ---------- */
 function cardEl(card, hidden){
   const el = document.createElement('div');
@@ -3721,6 +3823,7 @@ function render(){
       info.append(st);
       if (tag.textContent) box.append(tag);
       box.append(cs, info);
+      dressWinFx(box, cs, i);
       if (h.r && R.phase === 'done' && R.hands.length > 1){
         const res = document.createElement('div');
         const net = cents(h.ret - h.bet);
@@ -5393,7 +5496,7 @@ function creditPerk(o){
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
-  const out = prestigeLines(rankRange(o.price), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
+  const out = prestigeLines(rankRange(o.price, prestige(), o), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
   if (o.keep){ out.push(covered(o.covers) || per <= 0 ? 'You pay nothing for ' + what + ' at the moment.' : 'Also: no more paying for ' + what + ' (' + money(per) + ' a day now).'); return out; }
@@ -5606,7 +5709,7 @@ function fenceOffer(o){
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
-  const get = [rankShort(rankRange(o.price), o.price)], notes = [];
+  const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
   { const c = OFFERS.find(x => x.needs === o.id && !x.retired); if (c && (!S.line || c.limit > S.line.limit)) get.push('Unlocks <b>' + money(c.limit) + '</b> of casino credit'); }   // the same words on each (2026-12-11)
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
@@ -5711,7 +5814,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
+  const p0 = prestige(), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
   debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
