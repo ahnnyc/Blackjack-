@@ -21,7 +21,11 @@ const PLAY = Number((src.match(/const PRESTIGE_PLAY = ([\d.]+)/) || [0, 0.25])[1
 // Since 2026-12-12 (Mike: "Four hours" a rank for a player who never buys) the game earns per hand by rank (playEarn): read
 // it when it's there, else fall back to the flat rate above.
 const PLAY_HANDS = Number((src.match(/const PLAY_HANDS = (\d+)/) || [0, 600])[1]);
-const PE = src.match(/const playEarn = ([^\n]+);\n/), playEarn = PE ? eval(PE[1]) : (w => PLAY * w);
+// Since Mike's "Both, wrong moves earn nothing." (2026-12-12) it also takes whether the round was won and played all right:
+// this player gets every move right in the game's assumed share of rounds (PLAY_RIGHT_SHARE).
+const PEI = src.indexOf('const PLAY_RIGHT_SHARE');
+const PE = PEI > -1 ? eval(src.slice(PEI, src.indexOf(';\n', src.indexOf('const playEarn')) + 2) + '({ playEarn, RS: PLAY_RIGHT_SHARE })') : null;
+const playEarn = PE ? PE.playEarn : (w => PLAY * w), RIGHT_SHARE = PE ? PE.RS : 1;
 const NOBUY = !!process.env.NOBUY;   // NOBUY=1: a player who never buys
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05], DAY = 75;
 const TABLES = [[5, 250, -0.005], [25, 5000, -0.0045], [500, 25000, -0.0025], [2500, 100000, 0], [25000, Infinity, 0]], TABLE_RANK = [0, 1, 3, 5, 6];
@@ -57,7 +61,7 @@ for (let pl = 0; pl < PLAYERS; pl++){
       if (ti < 0) break;   // can't cover a bet: start over
       const bet = Math.min(want, TABLES[ti][1]);
       if (chips < bet) break;
-      chips += draw(DIST[ti]) * bet; const pe = playEarn(bet, r); play += pe; tot[r].play += pe; tot[r].hands++; h++;
+      const out = draw(DIST[ti]); chips += out * bet; const pe = playEarn(bet, r, out > 0, rnd() < RIGHT_SHARE); play += pe; tot[r].play += pe; tot[r].hands++; h++;
       if (h >= MAXH) break attempt;
       // offers: no sooner than 10 hands after the last, then a 1 in 4 chance each hand
       if (!NOBUY && h - fenceLast >= 10 && rnd() < 0.25){

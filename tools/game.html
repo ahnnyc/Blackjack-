@@ -1228,8 +1228,15 @@ const LIFE_ART = [
 // this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
 // four hours at 150 hands an hour), scaled down when you bet under your rank's usual bet (LIFE level). This replaces the flat
 // rate (PRESTIGE_PLAY 0.01, every $100 bet earned $1). Prestige already earned stays. At Super Whale play earns nothing more.
+// Wins and right moves earn the rank (Mike, 2026-12-12: "Both, wrong moves earn nothing."): a round you win earns twice
+// what a push or loss earns, and a round with any wrong move (the same right-move check as the game-over review) earns
+// nothing. A round with no move to make, such as a blackjack, counts as right. PLAY_NORM keeps an average player at about
+// four hours a rank. ASSUMPTIONS, not measured: 85% of rounds played all right and 43% of rounds won, so 0.85 x 1.43.
 const PLAY_HANDS = 600;
-const playEarn = (w, r) => r + 1 >= LEVELS.length ? 0 : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS * Math.min(1, w / LIFE[r].level);
+const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
+const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
+const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
+  : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of prestige
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -2333,6 +2340,7 @@ function noteMove(best, kind, h){
   // this game's record of your moves, for the review on the game-over screen (Mike, 2026-11-29)
   const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 });
   pl.all++; if (!best || best === kind){ pl.right++; return; }
+  if (R) R.wrong = true;   // this round earns no rank (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
   if (!h) return;
   const v = val(h.cards), up = R.dealer[0].c, two = h.cards.length === 2 && rk(h.cards[0].c) === rk(h.cards[1].c);
   const name = c => rk(c) === 0 ? 'ace' : rk(c) >= 9 ? '10' : String(cv(c));
@@ -2422,7 +2430,7 @@ function settle(){
   rec.n = cents(rec.h.reduce((a, h) => a + h.n, 0) + (rec.ins ? rec.ins.n : 0));
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
-  S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo()));   // 1/600 of the gap to the next rank at the usual bet (Mike, 2026-12-12)
+  S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo(), rec.n > 0, !R.wrong));   // a win earns double, a wrong move nothing (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
   if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
   if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
     if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));
