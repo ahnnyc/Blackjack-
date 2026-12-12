@@ -3,7 +3,7 @@
 // gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
 // exactly what it gave, and eye candy rolls too. Usage: node tools/rank-range-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres, fenceBuy, rankPct };\n";
 fs.writeFileSync(dir + '/rr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
@@ -64,9 +64,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
-    if (!(m ? +m[1] >= 1 && +(m[2] || m[1]) <= 10 : top)) bad.push(id);
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id);   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
+    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= (used ? 5 : 10) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
   }
-  check('everyOfferIn1To10', bad.length === 0, bad);
+  check('everyOfferIn1To10_usedUpTo5', bad.length === 0, bad);
   // the boost follows the price (Mike, 2026-12-10: "Cheaper offers should have less boost"): at every rank, of all the offers
   // that can be on sale there, a dearer one never counts for less; among that rank's own offers, it counts for more. Offers
   // from lower ranks that cost under 0.1% of the gap all sit at the bottom, 1% to 4%
@@ -84,6 +85,40 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
         if (rr.hi > gap * 0.1 + 1 || rr.lo < gap * 0.01 - 1) bad.push(L[r].name + ' ' + o.id + ' ' + rr.lo + '-' + rr.hi); } }
     return bad; });
   check('neverOver10OrUnder1', over.length === 0, over);
+  // things used up give half (Mike, 2026-12-12: "Make permanent items give a bigger boost than treats", then "Half, and yes,
+  // tips and deals count"): a treat, a tip and a deal that runs out each count exactly half what a thing to keep at the same
+  // price counts, at every roll; a thing to keep and a home you keep are unchanged
+  const half = await p.evaluate(() => { const O = __bj.OFFERS, res = {}, S = __bj.S;
+    const pick = { treat: O.find(o => o.kind === 'treat' && !o.retired && !o.tip), tip: O.find(o => o.tip && !o.retired), deal: O.find(o => o.kind === 'save' && !o.keep && !o.retired), home: O.find(o => o.kind === 'save' && o.keep && !o.retired), thing: O.find(o => o.kind === 'rank' && !o.retired && !o.excl && !o.tip) };
+    for (const [k, o] of Object.entries(pick)){
+      const keep = Object.assign({}, o, { kind: 'rank', keep: undefined, tip: undefined }), r = [];
+      for (const u of [0, 0.3, 2 / 3, 0.9, 1]){ __bj.RANK_LUCK.roll = () => u;
+        // bought for real: what it adds to your rank, against the same price bought as a thing to keep
+        const buy = x => { S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.deals = {}; S.tipped = {}; S.bankroll = 1e9; S.playPres = 0; S.level = 0; S.gifted = 0; __bj.hideSheets(); __bj.fenceBuy(x); __bj.hideSheets();
+          return Math.round(((S.usedPaid || 0) + (S.rankBonus || 0) + S.stash.reduce((a, y) => a + y.paid + (y.bonus || 0), 0)) * 100) / 100; };
+        const rrU = __bj.rankRange(o.price, 0, o), rrK = __bj.rankRange(o.price, 0, keep);
+        r.push({ u, got: buy(o), keepGot: buy(keep), roll: __bj.rollRank(rrU), keepRoll: __bj.rollRank(rrK), rr: rrU, rrK }); }
+      res[k] = { id: o.id, price: o.price, r }; }
+    return res; });
+  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
+  for (const k of ['home', 'thing']) check('full_' + k, half[k].r.every(x => x.got === x.keepGot && x.roll === x.keepRoll && x.rr.hi === x.rrK.hi && !x.rr.full), half[k]);
+  // on the offer card: a treat and a thing to keep at the same price, side by side; the treat shows half
+  await reset(0, 2 / 3);
+  const cards = await p.evaluate(() => { const O = __bj.OFFERS, t = O.filter(o => o.kind === 'treat' && !o.retired && o.rank === 0).sort((a, b) => b.price - a.price)[0];
+    const read = o => { __bj.hideSheets(); __bj.fenceOffer(o); const x = document.getElementById('fenceText').innerText; __bj.hideSheets(); return x; };
+    return { id: t.id, price: t.price, treat: read(t), keep: read(Object.assign({}, t, { kind: 'rank' })) }; });
+  const nums = t => (t.match(/(\d+)%(?: to (\d+)%)? closer/) || []).slice(1).map(Number);
+  const [ta, tb] = nums(cards.treat), [ka, kb] = nums(cards.keep);
+  check('cardTreatHalf', kb > 0 && tb > 0 && tb < kb && tb <= 5 && Math.abs(tb * 2 - kb) <= 1, [cards, ta, tb, ka, kb]);
+  // nothing over 10%, and nothing used up over 5%, at any rank, for any offer on sale
+  const caps = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;
+    for (let r = 0; r < L.length - 1; r++){ const gap = L[r + 1].at - L[r].at;
+      for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people')){
+        const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1;
+        __bj.RANK_LUCK.roll = () => 1; const most = __bj.rollRank(rr);
+        if (rr.hi > gap * top + 1 || most > gap * top + 1) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
+    return bad; });
+  check('usedUpNeverOver5_keepNeverOver10', caps.length === 0, caps);
   out.errors = errors; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rr-page.html');
   process.exit(fails.length || errors.length ? 1 : 0);
 })();

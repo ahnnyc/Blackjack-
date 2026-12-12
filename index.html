@@ -1793,6 +1793,11 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0, extraSpend =
 // before (half to double the middle, averaging the middle). This replaces the 3% minimum of 2026-12-04 and the old rule
 // that a thing counted at least its price: a $3,700,000 penthouse at Whale now counts at most 10% toward Super Whale.
 // At Super Whale there's no next rank, so price only, as before.
+// Things you keep give a bigger boost than things used up (Mike, 2026-12-12: "Make permanent items give a bigger boost than
+// treats", then "Half, and yes, tips and deals count"): a treat, a tip, or a deal or rental that runs out (usedUp) gets half
+// of everything a thing to keep at the same price would get: its middle, its low end, its high end and its roll, so 0.5%
+// to 5% toward the next rank. Things to keep (kind 'rank', and kind 'save' with keep), eye candy and the entourage are
+// unchanged; boosts already earned in old saves stay as they were.
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
 const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
@@ -1805,12 +1810,16 @@ function rankValue(price, p = prestige()){
 // used to give (rankValue), and the roll averages that: two times in three it
 // lands in the lower half (half to the full amount), one time in three in the upper (the full amount to double). Prices stay.
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
-const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() };
-function rankRange(price, p = prestige()){
-  const base = rankValue(price, p);
-  return { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() }, USED_UP_SHARE = 0.5;
+const usedUp = o => !!o && (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep));   // what fenceBuy adds to S.rankBonus
+function rankRange(price, p = prestige(), o = null){
+  const base = rankValue(price, p), full = { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
+  if (!usedUp(o)) return full;
+  const k = USED_UP_SHARE;   // exactly half of the thing-to-keep range, and of its roll (2026-12-12)
+  return { base: base * k, lo: full.lo * k, hi: full.hi * k, full, share: k };
 }
 function rollRank(rr){
+  if (rr.full) return rollRank(rr.full) * rr.share;
   const u = Math.min(1, Math.max(0, RANK_LUCK.roll())), f = u < 2 / 3 ? RANGE_LO + (1 - RANGE_LO) * u * 1.5 : 1 + (RANGE_HI - 1) * (u - 2 / 3) * 3;
   return Math.min(rr.hi, Math.max(rr.lo, cents(rr.base * f)));
 }
@@ -5379,7 +5388,7 @@ function creditPerk(o){
 function saveLines(o){
   const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
-  const out = prestigeLines(rankRange(o.price), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
+  const out = prestigeLines(rankRange(o.price, prestige(), o), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
   if (cl) out.push(...cl);   // a rental: first; a purchase: after what it does for your rank
   if (o.keep){ out.push(covered(o.covers) || per <= 0 ? 'You pay nothing for ' + what + ' at the moment.' : 'Also: no more paying for ' + what + ' (' + money(per) + ' a day now).'); return out; }
@@ -5592,7 +5601,7 @@ function fenceOffer(o){
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
     [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
-  const get = [rankShort(rankRange(o.price), o.price)], notes = [];
+  const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
   { const c = OFFERS.find(x => x.needs === o.id && !x.retired); if (c && (!S.line || c.limit > S.line.limit)) get.push('Unlocks <b>' + money(c.limit) + '</b> of casino credit'); }   // the same words on each (2026-12-11)
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
@@ -5697,7 +5706,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
+  const p0 = prestige(), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
   debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
