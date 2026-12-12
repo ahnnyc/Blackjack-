@@ -401,6 +401,69 @@ body.still #banner.pop{animation:none}
 .hinfo .bet{color:var(--muted)}
 .res{font-size:17px;font-weight:700;padding:2px 10px;border-radius:14px;border:1.5px solid currentColor}
 .res.good{color:var(--good)} .res.bad{color:var(--bad)} .res.even{color:var(--text)}
+/* ---------- a won hand lights up: four versions for Mike to choose from (2026-12-12) ----------
+   Gold light on the winning cards for about 1.3 seconds (1.5 for a blackjack, which gets the bigger version). It never
+   moves the cards' values or the money, and never holds up play. With the iPhone's Reduce Motion (or Animations off)
+   nothing moves: each version is drawn with light and brightness only. The delay (--fxd) carries the time already
+   played, so the light carries on smoothly when the screen is redrawn. */
+.hand.wfx{position:relative}
+.hand.wfx .cards{position:relative}
+.hand.wfx .card::before,.hand.wfx .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.hand.wfx .card::before{box-shadow:0 0 0 2px #f6d27a, 0 0 16px 5px rgba(246,206,110,.85), inset 0 0 0 1.5px rgba(214,166,62,.9), inset 0 0 12px rgba(246,206,110,.45)}
+.hand.wfx-big .card::before{box-shadow:0 0 0 2.5px #fbe39a, 0 0 26px 9px rgba(246,206,110,.95), 0 0 50px 16px rgba(246,190,80,.35), inset 0 0 0 2px rgba(214,166,62,.95), inset 0 0 16px rgba(246,206,110,.55)}
+/* A. Gold glow: a warm gold edge that pulses twice and fades (a blackjack: brighter and wider, and the cards brighten too) */
+.hand.wfx-a .card::before{animation:wfxPulse 1.3s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 70ms)}
+.hand.wfx-a.wfx-big .card::before{animation-duration:1.5s}
+.hand.wfx-a.wfx-big .card{animation:wfxBright 1.5s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 70ms)}
+@keyframes wfxPulse{0%{opacity:0}16%{opacity:1}36%{opacity:.3}56%{opacity:1}100%{opacity:0}}
+@keyframes wfxBright{0%,100%{filter:none}16%,56%{filter:brightness(1.07) saturate(1.1)}36%{filter:brightness(1.02)}}
+/* B. Shimmer sweep: a bright gold sheen crosses each card in turn (a blackjack: two passes, then the gold edge lingers).
+   Without motion the cards light up one after another instead. */
+.hand.wfx-b .card::after{background:linear-gradient(112deg, transparent 34%, rgba(255,214,120,.0) 38%, rgba(255,206,104,.55) 45%, rgba(255,252,236,.95) 50%, rgba(255,206,104,.55) 55%, transparent 62%) no-repeat;
+  background-size:260% 100%;mix-blend-mode:normal;animation:wfxSweep .62s cubic-bezier(.4,.1,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 120ms)}
+.hand.wfx-b .card::before{animation:wfxEdge 1.3s ease-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 120ms)}
+.hand.wfx-b.wfx-big .card::after{animation:wfxSweep2 1.05s cubic-bezier(.4,.1,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 120ms)}
+.hand.wfx-b.wfx-big .card::before{animation:wfxEdge 1.5s ease-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 120ms)}
+@keyframes wfxSweep{0%{opacity:1;background-position:100% 0}99%{opacity:1;background-position:0 0}100%{opacity:0;background-position:0 0}}
+@keyframes wfxSweep2{0%{opacity:1;background-position:100% 0}45%{opacity:1;background-position:0 0}46%{opacity:0;background-position:100% 0}50%{opacity:1;background-position:100% 0}99%{opacity:1;background-position:0 0}100%{opacity:0}}
+@keyframes wfxEdge{0%{opacity:0}30%{opacity:.85}60%{opacity:.6}100%{opacity:0}}
+.hand.wfx-b.wfx-still .card::after{background:radial-gradient(120% 90% at 30% 20%, rgba(255,250,228,.85), rgba(255,214,120,.45) 60%, rgba(255,206,104,.15));animation:wfxWash .7s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 160ms)}
+.hand.wfx-b.wfx-big.wfx-still .card::after{animation:wfxWash2 1.1s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 160ms)}
+@keyframes wfxWash{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
+@keyframes wfxWash2{0%{opacity:0}20%{opacity:.55}45%{opacity:.1}65%{opacity:.6}100%{opacity:0}}
+/* C. Lift and sparkle: the cards rise a little and gold sparkles burst around them (a blackjack: higher, and twice the
+   sparkles). Without motion the cards stay put, glow, and the sparkles twinkle where they are. */
+.hand.wfx-c .card{animation:wfxLift 1.3s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 60ms)}
+.hand.wfx-c.wfx-big .card{animation:wfxLiftBig 1.5s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 60ms)}
+.hand.wfx-c .card::before{animation:wfxEdge 1.3s ease-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 60ms)}
+@keyframes wfxLift{0%{transform:none}22%{transform:translateY(-9px);box-shadow:0 10px 16px rgba(0,0,0,.5)}70%{transform:translateY(-7px);box-shadow:0 9px 14px rgba(0,0,0,.45)}100%{transform:none}}
+@keyframes wfxLiftBig{0%{transform:none}20%{transform:translateY(-15px) scale(1.04);box-shadow:0 16px 22px rgba(0,0,0,.5)}72%{transform:translateY(-12px) scale(1.03);box-shadow:0 14px 20px rgba(0,0,0,.45)}100%{transform:none}}
+.wfx-spk{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(circle, #fffbea 0 18%, #f6d27a 40%, #c9962e 75%);clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter:drop-shadow(0 0 3px rgba(255,220,130,.9));animation:wfxSpark .8s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--fxd, 0ms) + var(--dl))}
+@keyframes wfxSpark{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1;transform:translate(calc(var(--dx) * .6),calc(var(--dy) * .6)) scale(1) rotate(30deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(80deg)}}
+.hand.wfx-c.wfx-still .card{animation:wfxBright 1.3s ease-in-out both;animation-delay:calc(var(--fxd, 0ms) + var(--i, 0) * 60ms)}
+.hand.wfx-c.wfx-still .wfx-spk{animation-name:wfxTwinkle;animation-duration:1s;left:calc(var(--x) + var(--dx) * .5);top:calc(var(--y) + var(--dy) * .5)}
+@keyframes wfxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.35}75%{opacity:.9}100%{opacity:0}}
+/* D. Table spotlight: the felt dims a touch around the winning hand, which brightens for a moment (a blackjack: deeper
+   dimming, a gold pool of light, and a gold edge on the cards). It is light only, so it is the same with Reduce Motion. */
+#winLight{position:fixed;left:0;right:0;z-index:3;pointer-events:none;opacity:0}
+#winLight[hidden]{display:none}
+#winLight.on{animation:wfxLight 1.3s ease-in-out both;animation-delay:var(--fxd, 0ms);
+  background:radial-gradient(ellipse var(--rw) var(--rh) at var(--x) var(--y), rgba(255,230,160,.14) 0, rgba(255,230,160,.07) 55%, rgba(0,0,0,.36) 100%)}
+#winLight.on.big{animation-duration:1.5s;background:radial-gradient(ellipse var(--rw) var(--rh) at var(--x) var(--y), rgba(255,214,120,.26) 0, rgba(255,214,120,.1) 50%, rgba(0,0,0,.52) 100%)}
+@keyframes wfxLight{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0}}
+.hand.wfx-d{z-index:3}
+.hand.wfx-d .card{animation:wfxSpot 1.3s ease-in-out both;animation-delay:var(--fxd, 0ms)}
+.hand.wfx-d.wfx-big .card{animation-duration:1.5s}
+.hand.wfx-d.wfx-big .card::before{animation:wfxEdge 1.5s ease-out both;animation-delay:var(--fxd, 0ms)}
+@keyframes wfxSpot{0%,100%{filter:none}20%,65%{filter:brightness(1.1) saturate(1.08)}}
+/* the preview's chooser (only with ?winfx= or ?deal= in the link) */
+#fxPick{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top, 0px) + 2px);z-index:70;display:flex;gap:4px;align-items:center;
+  background:rgba(10,20,16,.92);border:1.5px solid var(--gold);border-radius:12px;padding:3px 6px;font-size:14px;color:var(--text);white-space:nowrap}
+#fxPick button{font:inherit;font-weight:700;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1.5px solid rgba(228,197,126,.5);background:transparent;color:var(--text)}
+#fxPick button[aria-pressed="true"]{background:var(--gold);color:#1a1a1a;border-color:var(--gold);text-decoration:underline}
+#fxPick .sep{width:1px;height:22px;background:rgba(228,197,126,.5);margin:0 2px}
 
 #spot{
   width:78px;height:78px;border-radius:50%;border:2px dashed var(--gold);display:grid;place-items:center;
@@ -2075,7 +2138,7 @@ function run(fn){
   if (busy) return;
   busy = true; msgOverride = ''; render();
   Promise.resolve().then(fn)
-    .then(async () => { if (R && R.phase === 'done' && !R.paid){ render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
+    .then(async () => { if (R && R.phase === 'done' && !R.paid){ startWinFx(); render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
@@ -2120,6 +2183,7 @@ async function deal(){
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
   { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
+  if (FX_PREVIEW) fxRig();   // preview links only (?deal=win or ?deal=bj)
   dealerAtDeal(bet, prevBet, chipsBefore);
   R.msg = 'Dealing…';
   let chipsIn = null;
@@ -3560,6 +3624,90 @@ async function payoutAnim(){
   R.countFrom = null; R.paid = true;
 }
 
+/* ---------- a won hand lights up (Mike, 2026-12-12: "Create a feel good animation when player wins") ----------
+   A win, a blackjack or a five-card Charlie lights up that hand's cards for about 1.3 seconds (a blackjack: the bigger
+   version, 1.5 seconds). Four versions for Mike to choose from: a = gold glow, b = shimmer sweep, c = lift and sparkle,
+   d = table spotlight. It runs alongside the chips and never holds up play; the next deal ends it. */
+const FX_LINK = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+// Preview only: ?winfx=a|b|c|d picks the version and ?deal=win|bj deals you a winning hand or a blackjack every time.
+// Neither is ever on without the link, so normal play (and the home-screen app) never sees them.
+const FX_PREVIEW = FX_LINK.has('winfx') || FX_LINK.has('deal');
+let winFxKind = /^[abcd]$/.test(FX_LINK.get('winfx') || '') ? FX_LINK.get('winfx') : 'a';
+let fxDeal = FX_PREVIEW && /^(win|bj)$/.test(FX_LINK.get('deal') || '') ? FX_LINK.get('deal') : '';
+let winFx = null, winFxTimer = 0;
+const fxStill = () => reduced || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxLive = () => !!(winFx && R && winFx.R === R && R.phase === 'done' && performance.now() - winFx.at < winFx.ms);
+function startWinFx(){
+  winFx = null; clearTimeout(winFxTimer);
+  if (!R) return;
+  const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
+  if (!won.length) return;
+  const big = R.hands.some(h => h.r === 'bj'), ms = big ? 1500 : 1300;
+  winFx = { R, at: performance.now(), won, big, ms: ms + (won.length - 1) * 150 + 400 };
+  winFxTimer = setTimeout(endWinFx, winFx.ms + 50);
+}
+function endWinFx(){
+  winFx = null;
+  document.querySelectorAll('#hands .hand.wfx').forEach(b => { b.classList.remove('wfx', 'wfx-a', 'wfx-b', 'wfx-c', 'wfx-d', 'wfx-big', 'wfx-still'); b.querySelectorAll('.wfx-spk').forEach(s => s.remove()); });
+  const l = $('winLight'); if (l){ l.className = ''; l.hidden = true; }
+}
+// called by render() for each hand it draws, so the light carries on when the screen is redrawn
+function dressWinFx(box, cs, i){
+  if (!fxLive() || !winFx.won.includes(i)) return;
+  const k = winFxKind, big = R.hands[i].r === 'bj', t = performance.now() - winFx.at - winFx.won.indexOf(i) * 150;
+  box.classList.add('wfx', 'wfx-' + k);
+  if (big) box.classList.add('wfx-big');
+  if (fxStill()) box.classList.add('wfx-still');
+  box.style.setProperty('--fxd', Math.round(-t) + 'ms');
+  [...cs.children].forEach((c, j) => c.style.setProperty('--i', j));
+  if (k === 'c'){   // sparkles around the cards, the same places on every redraw
+    const n = big ? 18 : 10;
+    for (let j = 0; j < n; j++){
+      const a = (j / n) * Math.PI * 2 + (j % 2 ? 0.25 : -0.1), r = (j % 3 === 0 ? 1.08 : 0.92);
+      const s = document.createElement('i'); s.className = 'wfx-spk'; s.setAttribute('aria-hidden', 'true');
+      s.style.setProperty('--x', (50 + Math.cos(a) * 46 * r) + '%'); s.style.setProperty('--y', (50 + Math.sin(a) * 44 * r) + '%');
+      s.style.setProperty('--dx', Math.round(Math.cos(a) * (big ? 30 : 20)) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * (big ? 26 : 18)) + 'px');
+      s.style.setProperty('--s', ((big ? 16 : 12) + (j % 3) * 4) + 'px'); s.style.setProperty('--dl', ((j * 7) % 5) * (big ? 90 : 60) + (big && j % 2 ? 380 : 0) + 'ms');
+      cs.append(s);
+    }
+  }
+}
+// the spotlight (version d): the felt dims around the winning hands
+function placeWinLight(){
+  let l = $('winLight');
+  const boxes = fxLive() && winFxKind === 'd' ? [...document.querySelectorAll('#hands .hand.wfx-d .cards')] : [];
+  if (!boxes.length){ if (l){ l.className = ''; l.hidden = true; } return; }
+  if (!l){ l = document.createElement('div'); l.id = 'winLight'; l.setAttribute('aria-hidden', 'true'); $('app').prepend(l); }   // over the felt, under the hand, the result and the bottom panel
+  const t = $('table').getBoundingClientRect(), rs = boxes.map(b => b.getBoundingClientRect());
+  const x0 = Math.min(...rs.map(r => r.left)), x1 = Math.max(...rs.map(r => r.right)), y0 = Math.min(...rs.map(r => r.top)), y1 = Math.max(...rs.map(r => r.bottom));
+  l.hidden = false; l.className = 'on' + (winFx.big ? ' big' : '');
+  l.style.top = Math.round(t.top) + 'px'; l.style.height = Math.round(t.height) + 'px';
+  l.style.setProperty('--x', Math.round((x0 + x1) / 2) + 'px'); l.style.setProperty('--y', Math.round((y0 + y1) / 2 - t.top) + 'px');
+  l.style.setProperty('--rw', Math.round((x1 - x0) / 2 + 70) + 'px'); l.style.setProperty('--rh', Math.round((y1 - y0) / 2 + 60) + 'px');
+  l.style.setProperty('--fxd', Math.round(-(performance.now() - winFx.at)) + 'ms');
+}
+// Preview only: the next deal gives you a winning hand (stand on 20 against the dealer's 17) or a blackjack.
+function fxRig(){
+  if (!fxDeal || !S.shoe) return;
+  const c = (rank, suit) => suit * 13 + rank;   // rank 0 = ace ... 12 = king; suit 0 spades, 1 hearts, 2 diamonds, 3 clubs
+  const cards = fxDeal === 'bj' ? [c(0, 0), c(8, 3), c(12, 1), c(6, 2)] : [c(12, 0), c(6, 2), c(11, 1), c(9, 3)];   // you, dealer (face up), you, dealer
+  S.shoe.splice(S.pos, 0, ...cards);
+}
+function fxChooser(){
+  if (!FX_PREVIEW || $('fxPick')) return;
+  const bar = document.createElement('div'); bar.id = 'fxPick';
+  const lab = document.createElement('span'); lab.textContent = 'Win effect';
+  bar.append(lab);
+  const keep = () => { try { const u = new URL(location.href); u.searchParams.set('winfx', winFxKind); if (fxDeal) u.searchParams.set('deal', fxDeal); else u.searchParams.delete('deal'); window.history.replaceState(null, '', u); } catch (e) {} };
+  const pick = (v, txt, on, set) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-pressed', String(on())); b.dataset.v = v;
+    b.addEventListener('click', () => { set(); keep(); bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x._on()))); });
+    b._on = on; return b; };
+  for (const k of ['a', 'b', 'c', 'd']) bar.append(pick(k, k.toUpperCase(), () => winFxKind === k, () => { winFxKind = k; }));
+  const sep = document.createElement('span'); sep.className = 'sep'; bar.append(sep);
+  for (const [v, txt] of [['win', 'Win'], ['bj', 'BJ'], ['', 'Real']]) bar.append(pick('deal-' + v, txt, () => fxDeal === v, () => { fxDeal = v; }));
+  document.body.append(bar);
+}
+
 /* ---------- rendering ---------- */
 function cardEl(card, hidden){
   const el = document.createElement('div');
@@ -3692,6 +3840,7 @@ function render(){
       info.append(st);
       if (tag.textContent) box.append(tag);
       box.append(cs, info);
+      dressWinFx(box, cs, i);
       if (h.r && R.phase === 'done' && R.hands.length > 1){
         const res = document.createElement('div');
         const net = cents(h.ret - h.bet);
@@ -3702,6 +3851,7 @@ function render(){
       hs.append(box);
     });
   }
+  placeWinLight();
 
   // decks in the shoe
   $('shoeLabel').textContent = S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks');
@@ -6206,6 +6356,7 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
 addEventListener('pagehide', () => { if (S.updatedAt){ saveLocal(); saveHistLocal(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+fxChooser();
 loadLocal();
 migrate();
 if (!S.round) render();
