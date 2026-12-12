@@ -1204,7 +1204,9 @@ const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of p
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
 // Sponsors are on hold (Mike, 2026-11-28): no sponsor pays, and nothing mentions one. Set sponsors back to true to restore them.
-const FEATURES = { sponsors: false };
+// The dealer's recorded voice is off (Mike, 2026-12-12: "Let's shut off audio voice"): never spoken, and its switch is gone
+// from Settings. The clips stay in voice/; set voice back to true to restore it.
+const FEATURES = { sponsors: false, voice: false };
 const sponsorOf = L => FEATURES.sponsors && !L.comped ? L.sponsor : null;
 const PEOPLE = {
   candy: { name:'eye candy', fee:300,  prestige:5000,  art:'🥂' },
@@ -1529,7 +1531,7 @@ const RULES = [
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
-  { g:'Display', k:'voice', label:'Dealer’s voice', desc:'The dealer says each remark out loud. Needs Sounds on; the slider above still sets how often the dealer talks.' },
+  ...!FEATURES.voice ? [] : [{ g:'Display', k:'voice', label:'Dealer’s voice', desc:'The dealer says each remark out loud. Needs Sounds on; the slider above still sets how often the dealer talks.' }],
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
@@ -3091,7 +3093,7 @@ const noShoe = t => S.settings.decks !== 1 ? t : t.replace(/\bof shoe left/g, 'o
 const voiceId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const VOICE_OF = new Map();
 function voiceNote(shown, template){ VOICE_OF.delete(shown); VOICE_OF.set(shown, voiceId(template)); if (VOICE_OF.size > 40) VOICE_OF.delete(VOICE_OF.keys().next().value); return shown; }
-const voiceOn = () => !!rules().sound && rules().voice !== false && talkOn();   // the shuffle call shows with talk Off, but is not spoken then
+const voiceOn = () => FEATURES.voice && !!rules().sound && rules().voice !== false && talkOn();   // the shuffle call shows with talk Off, but is not spoken then
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
   const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];

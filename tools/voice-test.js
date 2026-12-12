@@ -7,10 +7,14 @@
 //  - tapping the bubble stops its clip; a new remark stops the old one
 //  - Dealer's voice off, Sounds off, or talk Off (the shuffle call still shows) plays nothing and fetches nothing
 //  - a missing clip is silent and harmless; the switch sits right under the dealer's talk slider and starts On
+// Since 2026-12-12 the voice is shut off (Mike: "Let's shut off audio voice", FEATURES.voice false). While it is off, the
+// test checks only that: with Sounds on, the dealer talking every hand and a saved game that had the voice on, remarks
+// still show, no clip is asked for, fetched or played, and Settings has no Dealer's voice switch. Turn it back on and the
+// full checks above run again.
 // Usage: node tools/voice-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const http = require('http'); const path = require('path');
 const dir = __dirname, root = path.join(dir, '..');
-const HOOK = "FIRST_DAY_HOLD.on = false; window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, clearQ(){ dealerQ = []; clearTimeout(dealerPend); dealerHush(); }, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
+const HOOK = "FIRST_DAY_HOLD.on = false; window.__bj = { FEATURES, get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, renderRules, Sound, voiceId, clearQ(){ dealerQ = []; clearTimeout(dealerPend); dealerHush(); }, voiceNote, noShoe, DEALER_LINES, DEALER_UPSELL, get hist(){ return history.length; } }; window.TABLES = TABLES;\n";
 const page = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>';
 const server = http.createServer((q, r) => {
@@ -85,6 +89,17 @@ const server = http.createServer((q, r) => {
     }
   }
   const rich = () => { const S = __bj.S; S.playPres = 6000000; S.bankroll = 2000000; S.open = [true, true, true, true]; __bj.render(); };
+  if (!(await p.evaluate(() => __bj.FEATURES.voice))){   // the voice is shut off (2026-12-12)
+    const n0 = asked.length;
+    await play(10); await play(10, rich);
+    const off = await p.evaluate(() => { __bj.renderRules(); return { shown: window.__said.length, events: window.__voiceLog.filter(e => e.ev === 'ask' || e.ev === 'play').length,
+      voicing: __bj.Sound.voicing, switchShown: !!document.getElementById('sw-voice') || /Dealer’s voice/.test(document.getElementById('settingsList').textContent) }; });
+    off.fetched = asked.length - n0; off.errors = errs;
+    console.log(JSON.stringify(off, null, 1));
+    const ok = off.shown > 5 && off.events === 0 && off.fetched === 0 && !off.voicing && !off.switchShown && !errs.length;
+    console.log(ok ? 'PASS' : 'FAIL');
+    await b.close(); server.close(); process.exit(ok ? 0 : 1);
+  }
   await play(25);
   await play(25, rich);
   await play(6, () => { const S = __bj.S; S.settings.decks = 1; S.shoe = null; __bj.render(); });   // a 1-deck table: the "deck" wording has its own clips
