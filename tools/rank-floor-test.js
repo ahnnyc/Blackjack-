@@ -23,14 +23,15 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['pct_' + id] = m ? +m[1] : top ? 'rank up / top' : t;
-    if (!(m ? +m[1] >= 1 && +(m[2] || m[1]) <= 10 : top)) low.push(id);
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id);   // used up: half, 0.5% (shown 0%) to 5% (2026-12-12)
+    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= (used ? 5 : 10) && +(m[2] || m[1]) > 0 : top)) low.push(id);
   }
-  check('everyOfferIn1To10', low.length === 0, low);
-  // a cigar ($30, 3% of the $1,000 to Minnow) counts $35.26 (2026-12-10: 1% to 10%, by price)
+  check('everyOfferIn1To10_usedUpTo5', low.length === 0, low);
+  // a cigar ($30, 3% of the $1,000 to Minnow) counts $17.63: half of $35.26, as it is used up (2026-12-12; 2026-12-10: 1% to 10%, by price)
   const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.playPres = 0; __bj.hideSheets();
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('cigarCounts35', (await p.evaluate(() => __bj.prestige())) === cig + 35, [cig, await p.evaluate(() => __bj.prestige())]);
+  check('cigarCounts17', (await p.evaluate(() => __bj.prestige())) === cig + 17, [cig, await p.evaluate(() => __bj.prestige())]);
   // a scarf at Shark costs $506 (0.2% of the $225,000 gap): counts $5,318.36, and selling takes it all away
   const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
