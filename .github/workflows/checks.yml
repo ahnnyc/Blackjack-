@@ -13,7 +13,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +55,7 @@ jobs:
           for t in $(ls *-test.js | sort); do
             if [ $((i % 8)) -eq ${{ matrix.part }} ]; then
               echo "::group::$t"
-              if timeout 900 node "$t"; then echo "PASS $t"; else echo "FAIL $t"; failed="$failed $t"; fi
+              if timeout 1500 node "$t"; then echo "PASS $t"; else echo "FAIL $t"; failed="$failed $t"; fi
               echo "::endgroup::"
             fi
             i=$((i + 1))

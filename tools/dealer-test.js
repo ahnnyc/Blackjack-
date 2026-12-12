@@ -68,7 +68,15 @@ const shots = process.argv[2];
     await p.screenshot({ path: shots + '/dealer-guppy-tall.png' });
   }
   // tapping the bubble closes it
-  await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay('Tap test.'); }); await p.click('#dealerSay'); await p.waitForTimeout(500);
+  // first let any remark from the last hand show and go (one still waiting in line came up after the tap and made this
+  // fail now and then, on GitHub and on the live game alike, 2026-12-12), then tap the test remark once it is up
+  await p.evaluate(() => __bj.hideSheets());
+  await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return box.hidden || box.classList.contains('out'); }, null, { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(2500);
+  await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return box.hidden || box.classList.contains('out'); }, null, { timeout: 20000 }).catch(() => {});
+  await p.evaluate(() => __bj.dealerSay('Tap test.'));
+  await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return !box.hidden && !box.classList.contains('out') && document.getElementById('dealerSayT').textContent === 'Tap test.'; }, null, { timeout: 10000 }).catch(() => {});
+  await p.click('#dealerSay'); await p.waitForTimeout(500);
   const closed = await p.evaluate(() => document.getElementById('dealerSay').hidden);
   // switch off: no more remarks
   // the shuffle notice shows even with talk off (Mike, 2026-12-07), so it does not count here: the game marks it (class shuf),
