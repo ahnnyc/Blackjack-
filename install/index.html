@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get Vegas Whale on your phone</title>
+<meta name="description" content="Casino blackjack on your phone. Put Vegas Whale on your home screen in one tap.">
+<meta name="theme-color" content="#07021a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vegas Whale">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Vegas Whale">
+<meta property="og:description" content="Casino blackjack on your phone. Tap to put it on your home screen.">
+<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png">
+<!-- The same manifest as the game: its start address is the game, so adding this page to the home screen adds the game. -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Text is never under 16px; every text colour is at least 4.5:1 against the background it sits on. */
+:root{
+  --bg:#07021a; --panel:#170a35; --line:#4a2d80;
+  --ink:#f6f1ff; --muted:#d6cbef;            /* 17.9:1 and 12.0:1 on --bg, 15.9:1 and 10.6:1 on --panel */
+  --gold:#f4d070; --gold-ink:#1a0b2e;         /* button: 11.9:1 */
+  --pink:#ff7ad9;                              /* neon accent, 7.4:1 on --bg */
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#2a0c4d 0%,var(--bg) 60%) var(--bg) no-repeat;
+  color:var(--ink);font:400 18px/1.45 "IBM Plex Sans Condensed",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+main{max-width:520px;margin:0 auto}
+header{text-align:center}
+.icon{width:132px;height:132px;border-radius:30px;display:block;margin:0 auto 14px;
+  box-shadow:0 0 0 2px #f4d07055,0 0 28px #ff7ad966,0 0 60px #7a3cff55}
+h1{font:400 52px/1.05 Lobster,"Brush Script MT",cursive;margin:0;color:#fff;letter-spacing:.5px;
+  text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 26px var(--pink),0 0 44px #b44dff}
+.tag{margin:10px auto 0;max-width:30ch;font-size:19px;color:var(--ink)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:17px}
+.card{margin-top:24px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px 18px}
+h2{margin:0 0 12px;font-size:22px;font-weight:700;color:var(--gold)}
+p{margin:0 0 12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:14px 18px;border-radius:14px;
+  font-family:inherit;font-weight:700;font-size:21px;line-height:1.2;text-decoration:none;cursor:pointer;border:2px solid var(--gold)}
+.btn.main{background:var(--gold);color:var(--gold-ink);box-shadow:0 0 20px #f4d07055}
+.btn.second{background:transparent;color:var(--gold)}
+.btn + .btn, .btn + p, p + .btn{margin-top:12px}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0;padding-top:0}
+ol.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.sym{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:36px;height:36px;margin:0 3px;
+  border-radius:9px;background:#fff;color:#0a64d8}
+.sym svg{width:24px;height:24px}
+.sym.dots{font-weight:700;font-size:20px;letter-spacing:1px;color:#111;width:44px}
+b{color:#fff}
+.note{color:var(--muted);font-size:17px}
+.note b{color:var(--ink)}
+.saved{display:flex;gap:10px;align-items:flex-start;margin-top:24px;color:var(--muted);font-size:17px}
+.saved svg{flex:0 0 22px;margin-top:2px}
+.link{color:var(--gold);font-weight:600}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.addr{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;padding:12px;border-radius:12px;background:#0d0524;border:1px solid var(--line);
+  color:var(--ink);font-size:17px;user-select:all;-webkit-user-select:all}
+.qrwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr{width:240px;height:240px;border-radius:12px;display:block}
+.status{min-height:1.4em;margin:10px 0 0;color:var(--ink);font-weight:600}
+.big{font-size:20px}
+footer{margin-top:28px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="icon" src="../icon-512.png" alt="Vegas Whale icon: a whale spouting gold coins at night" width="132" height="132">
+    <h1>Vegas Whale</h1>
+    <p class="tag">Casino blackjack on your phone. Walk in with $1,000 and bet your way from Guppy to Super Whale.</p>
+    <p class="sub">Free, no sign-up, no real money. Once it's on your phone it plays with no internet.</p>
+  </header>
+
+  <!-- Running from the home screen already -->
+  <section class="card" data-for="installed" hidden>
+    <h2>You already have it</h2>
+    <p>Vegas Whale is on this phone's home screen, and you're in it now.</p>
+    <a class="btn main" href="../">Open the game</a>
+  </section>
+
+  <!-- Android, Chrome or Edge, and computers whose browser offers its own install -->
+  <section class="card" data-for="android" hidden>
+    <h2>Put it on your home screen</h2>
+    <div id="promptBox" hidden>
+      <button class="btn main" id="installBtn" type="button">Install Vegas Whale</button>
+      <p class="note" style="margin-top:10px">One tap. Your phone asks once, then the icon is on your home screen like any app.</p>
+    </div>
+    <div id="doneBox" hidden>
+      <p class="big"><b>Installed.</b> Look for Vegas Whale on your home screen.</p>
+      <a class="btn main" href="../">Open the game</a>
+    </div>
+    <div id="stepsBox">
+      <ol class="steps">
+        <li><div>Tap the browser's menu button <span class="sym dots" aria-label="three dots">&#8942;</span>, at the top right of the screen.</div></li>
+        <li><div>Tap <b>Install app</b> or <b>Add to Home screen</b>.</div></li>
+        <li><div>Tap <b>Install</b>. The icon appears on your home screen.</div></li>
+      </ol>
+      <p class="note" style="margin-top:12px"><b>Already have it?</b> Look for Vegas Whale on your home screen. <b>No Install in the menu?</b> You may be inside another app (Instagram, Facebook, Gmail). Copy the link and open it in Chrome:</p>
+      <div class="copyrow"><span class="addr" data-addr></span><button class="btn second" type="button" data-copy style="flex:0 0 auto;width:auto;margin:0">Copy link</button></div>
+      <p class="status" data-copied aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- iPhone in Safari -->
+  <section class="card" data-for="ios" hidden>
+    <h2>Put it on your home screen</h2>
+    <p>iPhones have no install button, so it takes three taps in Safari:</p>
+    <ol class="steps">
+      <li><div>Tap the <b>Share</b> button
+        <span class="sym" aria-label="Share symbol: a square with an arrow pointing up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 14V2.5"/><path d="M8.5 6 12 2.5 15.5 6"/></svg></span>.
+        <span class="note">Don't see it? Tap <span class="sym dots" aria-label="three dots">&middot;&middot;&middot;</span> at the bottom right first, then Share.</span></div></li>
+      <li><div>Scroll down and tap <b>Add to Home Screen</b>
+        <span class="sym" aria-label="Add symbol: a square with a plus sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>.</div></li>
+      <li><div>Tap <b>Add</b> at the top right. The whale icon appears on your home screen.</div></li>
+    </ol>
+    <p class="note" style="margin-top:12px"><b>No Add to Home Screen?</b> You're probably inside another app. Copy the link, open <b>Safari</b>, and paste it into the address bar:</p>
+    <div class="copyrow"><span class="addr" data-addr></span><button class="btn second" type="button" data-copy style="flex:0 0 auto;width:auto;margin:0">Copy link</button></div>
+    <p class="status" data-copied aria-live="polite"></p>
+  </section>
+
+  <!-- iPhone, but in Chrome or inside another app -->
+  <section class="card" data-for="ios-other" hidden>
+    <h2>Open this page in Safari</h2>
+    <p>On an iPhone only <b>Safari</b> can put Vegas Whale on your home screen. This browser can't.</p>
+    <ol class="steps">
+      <li><div>Tap <b>Copy link</b> below.</div></li>
+      <li><div>Open the <b>Safari</b> app.</div></li>
+      <li><div>Tap the address bar, paste, and go. This page opens again with the steps.</div></li>
+    </ol>
+    <div class="copyrow"><span class="addr" data-addr></span></div>
+    <button class="btn main" type="button" data-copy>Copy link</button>
+    <p class="status" data-copied aria-live="polite"></p>
+  </section>
+
+  <!-- Computer -->
+  <section class="card" data-for="desktop" hidden>
+    <h2>Get it on your phone</h2>
+    <div class="qrwrap">
+      <!--QR start (tools/install-qr.py)--><svg class="qr" viewBox="0 0 41 41" role="img" aria-label="QR code that opens https://ahnnyc.github.io/Blackjack-/install/" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM7,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM14,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM27,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM33,4h1v1h-1zM34,4h1v1h-1zM35,4h1v1h-1zM36,4h1v1h-1zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM15,5h1v1h-1zM17,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM25,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM36,5h1v1h-1zM4,6h1v1h-1zM6,6h1v1h-1zM7,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM13,6h1v1h-1zM14,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM25,6h1v1h-1zM26,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM33,6h1v1h-1zM34,6h1v1h-1zM36,6h1v1h-1zM4,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM24,7h1v1h-1zM25,7h1v1h-1zM26,7h1v1h-1zM27,7h1v1h-1zM28,7h1v1h-1zM30,7h1v1h-1zM32,7h1v1h-1zM33,7h1v1h-1zM34,7h1v1h-1zM36,7h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM13,8h1v1h-1zM15,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM24,8h1v1h-1zM27,8h1v1h-1zM30,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM36,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM13,9h1v1h-1zM16,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM23,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM26,9h1v1h-1zM28,9h1v1h-1zM30,9h1v1h-1zM36,9h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM32,10h1v1h-1zM33,10h1v1h-1zM34,10h1v1h-1zM35,10h1v1h-1zM36,10h1v1h-1zM12,11h1v1h-1zM14,11h1v1h-1zM21,11h1v1h-1zM24,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM9,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM18,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM30,12h1v1h-1zM33,12h1v1h-1zM35,12h1v1h-1zM36,12h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM8,13h1v1h-1zM9,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM27,13h1v1h-1zM30,13h1v1h-1zM31,13h1v1h-1zM33,13h1v1h-1zM34,13h1v1h-1zM36,13h1v1h-1zM4,14h1v1h-1zM6,14h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM21,14h1v1h-1zM27,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM32,14h1v1h-1zM33,14h1v1h-1zM35,14h1v1h-1zM36,14h1v1h-1zM5,15h1v1h-1zM6,15h1v1h-1zM7,15h1v1h-1zM8,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM30,15h1v1h-1zM31,15h1v1h-1zM33,15h1v1h-1zM36,15h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM19,16h1v1h-1zM22,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM32,16h1v1h-1zM33,16h1v1h-1zM7,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM20,17h1v1h-1zM22,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM31,17h1v1h-1zM33,17h1v1h-1zM34,17h1v1h-1zM35,17h1v1h-1zM6,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM25,18h1v1h-1zM30,18h1v1h-1zM33,18h1v1h-1zM34,18h1v1h-1zM4,19h1v1h-1zM6,19h1v1h-1zM8,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM32,19h1v1h-1zM34,19h1v1h-1zM5,20h1v1h-1zM7,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM17,20h1v1h-1zM19,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM34,20h1v1h-1zM5,21h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM15,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM21,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM32,21h1v1h-1zM33,21h1v1h-1zM35,21h1v1h-1zM36,21h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM26,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM34,22h1v1h-1zM35,22h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM7,23h1v1h-1zM8,23h1v1h-1zM9,23h1v1h-1zM14,23h1v1h-1zM17,23h1v1h-1zM20,23h1v1h-1zM24,23h1v1h-1zM25,23h1v1h-1zM28,23h1v1h-1zM30,23h1v1h-1zM32,23h1v1h-1zM35,23h1v1h-1zM36,23h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM9,24h1v1h-1zM10,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM27,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM35,24h1v1h-1zM4,25h1v1h-1zM5,25h1v1h-1zM6,25h1v1h-1zM7,25h1v1h-1zM8,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM25,25h1v1h-1zM27,25h1v1h-1zM30,25h1v1h-1zM33,25h1v1h-1zM36,25h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM20,26h1v1h-1zM22,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM30,26h1v1h-1zM31,26h1v1h-1zM35,26h1v1h-1zM36,26h1v1h-1zM5,27h1v1h-1zM7,27h1v1h-1zM8,27h1v1h-1zM9,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM16,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM28,27h1v1h-1zM35,27h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM19,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM31,28h1v1h-1zM32,28h1v1h-1zM35,28h1v1h-1zM36,28h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM15,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM23,29h1v1h-1zM27,29h1v1h-1zM28,29h1v1h-1zM32,29h1v1h-1zM33,29h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM9,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h1v1h-1zM16,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM20,30h1v1h-1zM23,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM30,30h1v1h-1zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM12,31h1v1h-1zM13,31h1v1h-1zM16,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM27,31h1v1h-1zM28,31h1v1h-1zM32,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM36,31h1v1h-1zM4,32h1v1h-1zM6,32h1v1h-1zM7,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM14,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM21,32h1v1h-1zM24,32h1v1h-1zM27,32h1v1h-1zM28,32h1v1h-1zM29,32h1v1h-1zM30,32h1v1h-1zM31,32h1v1h-1zM32,32h1v1h-1zM34,32h1v1h-1zM4,33h1v1h-1zM6,33h1v1h-1zM7,33h1v1h-1zM8,33h1v1h-1zM10,33h1v1h-1zM12,33h1v1h-1zM14,33h1v1h-1zM15,33h1v1h-1zM17,33h1v1h-1zM21,33h1v1h-1zM22,33h1v1h-1zM23,33h1v1h-1zM24,33h1v1h-1zM25,33h1v1h-1zM31,33h1v1h-1zM33,33h1v1h-1zM34,33h1v1h-1zM35,33h1v1h-1zM36,33h1v1h-1zM4,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM10,34h1v1h-1zM12,34h1v1h-1zM16,34h1v1h-1zM21,34h1v1h-1zM23,34h1v1h-1zM25,34h1v1h-1zM30,34h1v1h-1zM31,34h1v1h-1zM33,34h1v1h-1zM4,35h1v1h-1zM10,35h1v1h-1zM13,35h1v1h-1zM15,35h1v1h-1zM16,35h1v1h-1zM17,35h1v1h-1zM19,35h1v1h-1zM20,35h1v1h-1zM21,35h1v1h-1zM22,35h1v1h-1zM23,35h1v1h-1zM26,35h1v1h-1zM27,35h1v1h-1zM28,35h1v1h-1zM30,35h1v1h-1zM31,35h1v1h-1zM32,35h1v1h-1zM36,35h1v1h-1zM4,36h1v1h-1zM5,36h1v1h-1zM6,36h1v1h-1zM7,36h1v1h-1zM8,36h1v1h-1zM9,36h1v1h-1zM10,36h1v1h-1zM12,36h1v1h-1zM13,36h1v1h-1zM17,36h1v1h-1zM18,36h1v1h-1zM19,36h1v1h-1zM20,36h1v1h-1zM22,36h1v1h-1zM24,36h1v1h-1zM25,36h1v1h-1zM27,36h1v1h-1zM32,36h1v1h-1zM34,36h1v1h-1z" fill="#000"/></svg><!--QR end-->
+      <p style="text-align:center;margin:0">Point your phone's camera at this code. The page opens with the steps for your phone.</p>
+    </div>
+    <p class="note" style="margin-top:14px;text-align:center">Or send yourself this link: <span class="link" data-addr-text></span></p>
+  </section>
+
+  <p class="saved"><svg viewBox="0 0 24 24" fill="none" stroke="#d6cbef" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+    <span>Your chips and progress are saved on that phone only. A different phone or browser starts a new game.</span></p>
+
+  <footer>
+    <a class="btn second" href="../" id="playLink">Play in the browser now</a>
+  </footer>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var standalone = navigator.standalone === true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+  var iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // On an iPhone every browser is Safari underneath, but only Safari itself offers Add to Home Screen reliably.
+  var iOSOther = iOS && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Twitter|Snapchat|Line\/|GoogleApp|Pinterest|TikTok|musical_ly|Messenger/.test(ua);
+  var android = /Android/.test(ua);
+  var phone = android || /Mobi/.test(ua);
+
+  var pick = standalone ? 'installed' : iOS ? (iOSOther ? 'ios-other' : 'ios') : phone ? 'android' : 'desktop';
+  var forced = new URLSearchParams(location.search).get('show');   // for checking each version: ?show=ios
+  if (/^(installed|android|ios|ios-other|desktop)$/.test(forced || '')) pick = forced;
+  document.querySelector('[data-for="' + pick + '"]').hidden = false;
+  document.documentElement.dataset.version = pick;
+  if (pick === 'installed') document.getElementById('playLink').hidden = true;   // "Open the game" already says it
+
+  var addr = location.origin + location.pathname;
+  document.querySelectorAll('[data-addr]').forEach(function (e) { e.textContent = addr; });
+  document.querySelectorAll('[data-addr-text]').forEach(function (e) { e.textContent = 'https://ahnnyc.github.io/Blackjack-/install/'; });
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('section'), out = box.querySelector('[data-copied]');
+      function done(ok) { out.textContent = ok ? 'Link copied. Now open ' + (iOS ? 'Safari' : 'Chrome') + ' and paste it.' : 'Press and hold the link above, then tap Copy.'; }
+      function fallback() {
+        var t = document.createElement('textarea'); t.value = addr; t.setAttribute('readonly', '');
+        t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(t);
+        t.select(); t.setSelectionRange(0, addr.length);
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        t.remove(); done(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(function () { done(true); }, fallback);
+      else fallback();
+    });
+  });
+
+  // Chrome, Edge and Samsung Internet offer their own one-tap install once they decide the game qualifies.
+  var deferred = null;
+  var promptBox = document.getElementById('promptBox'), stepsBox = document.getElementById('stepsBox'), doneBox = document.getElementById('doneBox');
+  addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (pick === 'android') { promptBox.hidden = false; stepsBox.hidden = true; }
+  });
+  document.getElementById('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    var ev = deferred; deferred = null;
+    ev.prompt();
+    ev.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') { promptBox.hidden = true; doneBox.hidden = false; }
+      else { promptBox.hidden = true; stepsBox.hidden = false; }   // the prompt is only offered once; the menu still works
+    }, function () { promptBox.hidden = true; stepsBox.hidden = false; });
+  });
+  addEventListener('appinstalled', function () {
+    if (pick === 'android') { promptBox.hidden = true; stepsBox.hidden = true; doneBox.hidden = false; }
+  });
+
+  // The game's offline helper: lets the browser offer the install, and saves the game so it opens with no internet.
+  if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () {}); });
+})();
+</script>
+</body>
+</html>

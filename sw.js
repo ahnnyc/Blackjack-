@@ -2,7 +2,7 @@
 // The game page itself is fetched fresh whenever the phone is online, so an update shows
 // on the very next open; the saved copy is used only when offline or the network is slow.
 // Change VERSION whenever index.html changes.
-const VERSION = 'bj-2026-12-12.1';
+const VERSION = 'bj-2026-12-12.2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PAGE_WAIT_MS = 3000;   // how long to wait for the network before using the saved copy
 // The dealer's voice clips (voice/*.mp3, 83 MB in all) are never saved in advance: each is fetched the first time its line
@@ -42,6 +42,19 @@ self.addEventListener('fetch', e => {
       if (res.ok) e.waitUntil(cache.put(req, res.clone()).then(() => cache.keys())
         .then(keys => Promise.all(keys.slice(0, Math.max(0, keys.length - VOICE_KEEP)).map(k => cache.delete(k)))).catch(() => {}));
       return res;
+    })());
+    return;
+  }
+
+  // Any other page on the site (the install page, test pages): network first, its own saved copy if offline.
+  // Only the game itself may be saved as index.html, or opening the install page would replace the offline game (2026-12-12).
+  const home = new URL(self.registration.scope).pathname;
+  if (req.mode === 'navigate' && url.pathname !== home && url.pathname !== home + 'index.html') {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      const res = await fetch(req, { cache: 'no-cache' }).catch(() => null);
+      if (res && res.ok) { e.waitUntil(cache.put(url.pathname, res.clone())); return res; }
+      return (await cache.match(url.pathname)) || res || new Response('Offline', { status: 503, statusText: 'Offline' });
     })());
     return;
   }
