@@ -4952,7 +4952,7 @@ function tablesAfterHand(){
 function nextGoal(){
   const i = rankNo(), nx = LEVELS[i + 1];
   const t = TABLE_RANK.indexOf(i + 1);
-  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. What you buy gets you there; betting barely moves it.' : 'You’re at the top: Super Whale.';
+  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. Play gets you there; buying is faster.' : 'You’re at the top: Super Whale.';
 }
 // "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
 function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
