@@ -1188,9 +1188,7 @@ const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of p
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
 // Sponsors are on hold (Mike, 2026-11-28): no sponsor pays, and nothing mentions one. Set sponsors back to true to restore them.
-// The dealer's recorded voice is off (Mike, 2026-12-12: "Let's shut off audio voice"): never spoken, and its switch is gone
-// from Settings. The clips stay in voice/; set voice back to true to restore it.
-const FEATURES = { sponsors: false, voice: false };
+const FEATURES = { sponsors: false };
 const sponsorOf = L => FEATURES.sponsors && !L.comped ? L.sponsor : null;
 const PEOPLE = {
   candy: { name:'eye candy', fee:300,  prestige:5000,  art:'🥂' },
@@ -1483,7 +1481,7 @@ const firstDayHold = () => { try { return FIRST_DAY_HOLD.on && !!(S && !(S.gifte
 const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v), (S && S.gifted) || 0);
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
-  charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2, voice:true };
+  charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
@@ -1515,7 +1513,6 @@ const RULES = [
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
-  ...!FEATURES.voice ? [] : [{ g:'Display', k:'voice', label:'Dealer’s voice', desc:'The dealer says each remark out loud. Needs Sounds on; the slider above still sets how often the dealer talks.' }],
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
@@ -1630,46 +1627,8 @@ const Sound = (() => {
     const g = c.createGain(); g.gain.value = LEVEL[name]; g.connect(lim); make[name](c, g, t);
     if (window.__soundLog && c === ctx) window.__soundLog.push({ name, at: performance.now() + (t - c.currentTime) * 1000 });
   }
-  // The dealer's recorded voice (Mike, 2026-12-10: "can you apply eleven labs voice to the dealer?"): one clip per line,
-  // voice/<id>.mp3, fetched only when its line is said, through the same audio the sounds use (so it starts after the first
-  // touch, and the iPhone's silent switch mutes it too). Only one clip at a time; a missing clip is simply silent.
-  // VOICE_LEVEL was set by measuring (2026-12-10): at 1 a clip's loudest 0.4 s is about 3 dB above the loudest card sound
-  // (four cards dealt); 1.4 puts it about 6 dB above, with its peaks still about 4 dB under full scale.
-  const VOICE_LEVEL = 1.4, VOICE_DIR = 'voice/', vMem = new Map();   // the last few clips, decoded
-  let vSrc = null, vTok = 0;
-  const vLog = (id, ev, note) => { if (window.__voiceLog){ window.__voiceLog.push({ id, ev, note, at: performance.now() }); if (window.__voiceShow) window.__voiceShow(); } };
-  function voiceCancel(){ vTok++; }   // a clip still loading never starts
-  function voiceStop(){
-    vTok++; if (!vSrc) return;
-    const s = vSrc; vSrc = null; try { s.onended = null; s.stop(); } catch (e) {}
-    vLog(s._id, 'stop');
-  }
-  async function voice(id){
-    voiceStop(); const tok = vTok;
-    try {
-      if (location.protocol === 'file:') return;   // a page opened from a file can't fetch clips (the test pages)
-      const c = ac(); if (!c || c.state !== 'running'){ vLog(id, 'no sound yet', c ? c.state : 'none'); return; }
-      let buf = vMem.get(id);
-      if (!buf){
-        vLog(id, 'ask');
-        const res = await fetch(VOICE_DIR + id + '.mp3');
-        if (!res.ok){ vLog(id, 'download failed', res.status); return; }
-        const data = await res.arrayBuffer(); if (tok !== vTok){ vLog(id, 'dropped while downloading'); return; }
-        buf = await new Promise((ok, no) => { const p = c.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
-        vLog(id, 'unpacked');
-      }
-      vMem.delete(id); vMem.set(id, buf); if (vMem.size > 12) vMem.delete(vMem.keys().next().value);
-      if (tok !== vTok || !rules().sound){ vLog(id, 'dropped before playing'); return; }
-      const src = c.createBufferSource(); src.buffer = buf; src._id = id;
-      const g = c.createGain(); g.gain.value = VOICE_LEVEL;
-      const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
-      src.connect(g); g.connect(lim); lim.connect(out);
-      src.onended = () => { if (vSrc === src){ vSrc = null; vLog(id, 'end'); } };
-      src.start(); vSrc = src; vLog(id, 'play', 'sound ' + c.state);
-    } catch (e) { vLog(id, 'error', (e && (e.name || e.message)) || String(e)); }
-  }
   return {
-    count, make, sound, buffers, SLEVEL, voice, voiceStop, voiceCancel, get voicing(){ return vSrc ? vSrc._id : ''; }, get state(){ return ctx ? ctx.state : 'not started'; },
+    count, make, sound, buffers, SLEVEL, get state(){ return ctx ? ctx.state : 'not started'; },
     play(name, delayMs = 0, n = 1, gapMs = 0){
       count[name] = (count[name] || 0) + 1;
       if (!rules().sound) return;
@@ -3071,13 +3030,6 @@ const talkOn = () => talkLevel() > 0;
 // "Don't say shoe with single deck"). Footwear ("good shoes", "shaking in its shoes") and the Horseshoe are left alone.
 const noShoe = t => S.settings.decks !== 1 ? t : t.replace(/\bof shoe left/g, 'of cards left').replace(/\bshoes pay\b/g, 'decks pay')
   .replace(/\bShoe\b/g, 'Deck').replace(/\bshoe\b/g, 'deck');
-// The dealer's voice: each line's clip is voice/<id>.mp3, id = FNV-1a of the line as written above (fill-ins still in it;
-// at a 1-deck table, the "deck" wording), the same as tools/voice/extract-lines.js. A picked line notes its clip here, by
-// the words it shows, so dealerSay finds it without any caller changing.
-const voiceId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-const VOICE_OF = new Map();
-function voiceNote(shown, template){ VOICE_OF.delete(shown); VOICE_OF.set(shown, voiceId(template)); if (VOICE_OF.size > 40) VOICE_OF.delete(VOICE_OF.keys().next().value); return shown; }
-const voiceOn = () => FEATURES.voice && !!rules().sound && rules().voice !== false && talkOn();   // the shuffle call shows with talk Off, but is not spoken then
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
   const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];
@@ -3096,7 +3048,7 @@ function dealerPick(key, vars = {}){
   const at = bag.findIndex(fits), x = bag.splice(at, 1)[0]; bags[id] = bag; (m.last || (m.last = {}))[id] = x;
   const t = opts[x];
   const said = t.replace(/\{(\w+)\}/g, (mm, k) => vars[k] != null ? vars[k] : mm);
-  return voiceNote(noShoe(said.charAt(0).toUpperCase() + said.slice(1)), noShoe(t));
+  return noShoe(said.charAt(0).toUpperCase() + said.slice(1));
 }
 // how much longer the remark on screen needs to be read: about 1.5 to 3 seconds in all, by its length
 let dealerShownAt = 0, dealerShownLen = 0;
@@ -3140,8 +3092,6 @@ function dealerShow(text, always = false, shuf = false){
   $('dealerSayT').textContent = text; box.classList.toggle('shuf', shuf);   // the shuffle call gets its own color
   box.classList.remove('out'); box.hidden = false; placeMiddle();
   document.body.classList.add('saying');
-  const vid = VOICE_OF.get(text); if (vid && voiceOn()) Sound.voice(vid);
-  else { Sound.voiceStop(); if (window.__voiceLog) window.__voiceLog.push({ id: vid || '', ev: vid ? 'not spoken: a switch is off' : 'not spoken: no recording', at: performance.now() }); }   // its clip, in place of any other
   dealerWait(2600 + text.length * 45, sheetOpen() || box.classList.contains('wait'));   // longer lines stay up longer; behind a pop-up its time starts once it closes
 }
 // The messages in the middle of the table, top to bottom: the rank reveal, the dealer's remark, the result, the HIT/STAND word.
@@ -3175,10 +3125,8 @@ function dealerWait(ms, waited){
     dealerHush('timer');
   }, waited ? 400 : ms);
 }
-// Tapping the bubble, or anything else that clears it, stops its clip; when it fades on its own the clip finishes its sentence.
 // A tap or the timer moves on to the next remark in line; anything else (a new table, talk switched off) drops the chatter waiting.
 function dealerHush(why){
-  if (why === 'timer') Sound.voiceCancel(); else Sound.voiceStop();
   if (why == null){ dealerQ = dealerQ.filter(x => x.always); if (!dealerQ.length) clearTimeout(dealerPend); }
   const box = $('dealerSay'); if (!box || box.hidden) return;
   clearTimeout(dealerHide);
@@ -3377,7 +3325,7 @@ function dealerUpsell(){
   if (!hasCard()){ const n = handsThisGame(); if (m.clubTip != null && n >= m.clubTip && n - m.clubTip < 25) return ''; m.clubTip = n; }   // one line, so at most once every 25 hands
   const fresh = opts.filter(t => !seen.includes(t)), t = pickOne(fresh.length ? fresh : opts);
   seen.push(t); if (seen.length > 12) seen.shift();
-  return voiceNote(t, t);
+  return t;
 }
 function dealerChit(){
   const roll = Math.random();
@@ -3944,7 +3892,7 @@ function renderRules(){
   });
   $('resetRules').disabled = locked;
 }
-function settingsChanged(){ if (!talkOn()) dealerHush(); if (!voiceOn()) Sound.voiceStop(); touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
+function settingsChanged(){ if (!talkOn()) dealerHush(); touch(); saveLocal(); saveCloudState(); renderRules(); render(); }
 
 /* ---------- record sheet ---------- */
 function stats(list){
