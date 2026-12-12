@@ -1,7 +1,7 @@
-// The won-hand sparkles (Mike, 2026-12-12: "Create a feel good animation when player wins", "The animation should be
-// less than one second", then "These are too subtle. Can you just do a sparkle overlay or something?"). On a win and a
+// The won-hand lift and sparkle (Mike, 2026-12-12: "Create a feel good animation when player wins", "The animation
+// should be less than one second", then, of the versions shown, "Go with that c"). On a win and a
 // blackjack, with motion and with the iPhone's Reduce Motion, plays the real hand from the preview link (?deal=..) and
-// times the sparkles from the moment they start to the moment the last of them is gone: it must be under 1 second. Also times a five-card hand (the longest
+// times the effect from the moment they start to the moment the last of them is gone: it must be under 1 second. Also times a five-card hand (the longest
 // ripple), checks the sparkles are gone and play goes on afterwards, and that without the link nothing is rigged.
 // Usage: node tools/winfx-test.js
 const { chromium } = require('playwright');
@@ -34,7 +34,7 @@ const WATCH = () => new Promise(res => {
     await p.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.hidden = true); });
     return { ctx, p, errs };
   };
-  for (const v of ['sparkle']) for (const deal of ['win', 'bj']) for (const mode of ['motion', 'still']) {
+  for (const v of ['lift-and-sparkle']) for (const deal of ['win', 'bj']) for (const mode of ['motion', 'still']) {
     const { ctx, p, errs } = await open(`?deal=${deal}`, mode);
     await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")');
     await p.evaluate('window.__fxGiveUp = performance.now() + 25000; window.__fxRun = (' + WATCH.toString() + ')(); 0');
