@@ -1480,6 +1480,11 @@ const lineOf = v => LEVELS.reduce((a, l, i) => v >= l.at ? i : a, 0);
 const FIRST_DAY_HOLD = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
 const firstDayHold = () => { try { return FIRST_DAY_HOLD.on && !!(S && !(S.gifted > 0) && handsThisGame() < DAY); } catch (e) { return false; } };   // (before the game has loaded: no hold)
 const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v), (S && S.gifted) || 0);
+// The rank your progress is measured from. Usually your rank; but while the first day holds you at Guppy with Minnow (or more)
+// already earned, purchases count toward the rank after the one you've earned (Mike, 2026-12-11: "I'm buying goods with 0 rank
+// boost. That's wrong."): they used to be measured toward Minnow, already past, so every one showed +0%.
+const rankOn = v => { const l = levelOf(v); return l === 0 && firstDayHold() ? lineOf(v) : l; };
+const heldOn = v => rankOn(v) > levelOf(v);   // earned a rank that opens on day 2
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
@@ -1775,7 +1780,7 @@ function prestige(extraThings = 0, extraPeople = 0, extraChips = 0, extraSpend =
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05];   // price as a share of the gap: bottom, top; the middle of the range at each
 const rankPlace = (price, gap) => Math.min(1, Math.max(0, Math.log(Math.max(price, 1e-9) / gap / RANK_SPAN[0]) / Math.log(RANK_SPAN[1] / RANK_SPAN[0])));
 function rankValue(price, p = prestige()){
-  const r = levelOf(p), nx = LEVELS[r + 1]; if (!nx) return price;
+  const r = rankOn(p), nx = LEVELS[r + 1]; if (!nx) return price;
   const gap = nx.at - LEVELS[r].at;
   return cents(gap * (RANK_MID[0] + (RANK_MID[1] - RANK_MID[0]) * rankPlace(price, gap)));   // to the cent, so a $38 offer still beats a $35 one
 }
@@ -1797,7 +1802,7 @@ function rollRank(rr){
 const personPres = k => { const v = (S.peoplePres || {})[k]; return v != null ? v : PEOPLE[k].prestige; };
 // Players never see prestige as a number: only their rank and how far along they are toward the next one.
 function rankPct(p = prestige()){
-  const i = levelOf(p), nx = LEVELS[i + 1];
+  const i = rankOn(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
 // The rank bar at the top: your rank's name on the left, the next one's on the right, filled as far as you have come.
@@ -1809,7 +1814,7 @@ function rankBar(li, nx){
   $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld ? ' on day 2' : '') : '';
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
-  const pc = Date.now() < barHold.until ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
+  const pc = dayHeld ? 100 : Date.now() < barHold.until ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
   const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
   $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : pc + '%'; $('rbN').style.left = at;
 }
@@ -1820,6 +1825,14 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   const p1 = prestige(), l0 = levelOf(p0), l1 = levelOf(p1), nx = LEVELS[l1 + 1];
   if (p1 <= p0) return '';
   if (l1 !== l0 || !nx) return '';
+  // held at Guppy on the first day: the bar stays full toward Minnow; the boost counts toward the rank after the one earned
+  if (heldOn(p1)){
+    const r0 = rankOn(p0), r1 = rankOn(p1), day2 = 'Counts from day 2';
+    const pct = r1 > r0 ? 100 - rankPct(p0) : rankPct(p1) - rankPct(p0), to = LEVELS[r1 > r0 ? r0 + 1 : r1 + 1];
+    if (!to) return '';
+    if (range) showReveal(pct, to.name, day2 + '. Could have been ' + range);
+    return ' ' + (pct > 0 ? '+' + pct + '%' : 'A little closer') + ' toward ' + to.name + ', counts from day 2' + (range ? ', out of a possible ' + range : '') + '.';
+  }
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
@@ -1879,7 +1892,7 @@ function rangeWords(rr, person, p = prestige(), spend = 0){
 }
 // What selling or sending people home does to your rank now that ranks are kept: you stay put, further from the next one
 function fallLine(after){ const r = levelOf(after); return after < LEVELS[r].at || !LEVELS[r + 1] ? 'You stay a <b>' + LEVELS[r].name + '</b>' : 'You fall back to ' + rankStand(after); }
-function rankStand(p = prestige()){ const nx = LEVELS[levelOf(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name : 'the top rank'; }
+function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$100 in free chips and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
   '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
@@ -5040,7 +5053,7 @@ function peopleFee(k, day){
   // day: "make it half"), so 0.5% to 5% of the way, rolled like an offer
   const p0 = prestige(), got = Math.round(rollRank(rankRange(x.fee, p0)) * PEOPLE_DAY_SHARE);
   S.usedPaid = cents((S.usedPaid || 0) + x.fee); S.rankBonus = cents((S.rankBonus || 0) + got - x.fee);
-  const p1 = prestige(), nx = LEVELS[levelOf(p0) + 1], up = nx && levelOf(p1) === levelOf(p0) ? rankPct(p1) - rankPct(p0) : 0;
+  const p1 = prestige(), nx = LEVELS[rankOn(p0) + 1], up = nx && rankOn(p1) === rankOn(p0) ? rankPct(p1) - rankPct(p0) : 0;
   touch(); saveLocal(); saveCloudState();
   render(); flyChips($('bankAmt'), $('top'), x.fee, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
@@ -5324,14 +5337,14 @@ const bullets = lines => '<br><br>' + lines.map(l => '• ' + l).join('<br>');
 // rr is the offer's range (rankRange): it says the least and the most it could do, and you find out which when you buy
 function prestigeLines(rr, person, spend = 0){
   const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
-  const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = levelOf(now), rl = levelOf(lo), rh = levelOf(hi), out = [];
+  const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = rankOn(now), rl = rankOn(lo), rh = rankOn(hi), out = [], d2 = firstDayHold() ? ' (counts from day 2)' : '';
   if (hi <= now) out.push('Impresses the casino.');
-  else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>, where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next rank:.*$/, ''));
+  else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>' + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next rank:.*$/, ''));
   else if (r0 < LEVELS.length - 1){
     const a = Math.max(0, rankPct(lo) - rankPct(now)), nx = LEVELS[r0 + 1].name;
     if (rh > r0) out.push('Impresses the casino: gets you ' + (a > 0 ? 'at least ' + a + '%' : 'a little') + ' closer to <b>' + nx + '</b>, and could make you one, where you can get ' + RANK_GETS[r0 + 1] + '. You find out when you buy.');
     else { const b = Math.max(0, rankPct(hi) - rankPct(now));
-      out.push('Impresses the casino: gets you ' + (b > 0 ? (a === b ? a + '%' : a + '% to ' + b + '%') + ' closer' : 'a little closer') + ' to <b>' + nx + '</b>, where you can get ' + RANK_GETS[r0 + 1] + '.' + (a !== b ? ' You find out how much when you buy.' : '')); }
+      out.push('Impresses the casino: gets you ' + (b > 0 ? (a === b ? a + '%' : a + '% to ' + b + '%') + ' closer' : 'a little closer') + ' to <b>' + nx + '</b>' + d2 + ', where you can get ' + RANK_GETS[r0 + 1] + '.' + (a !== b ? ' You find out how much when you buy.' : '')); }
   } else out.push('Impresses the casino.');
   return out;
 }
@@ -5531,12 +5544,12 @@ function offerCard(c){
 // What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
 function rankShort(rr, spend, person){
   const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
-  const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = levelOf(now), rl = levelOf(lo), rh = levelOf(hi);
+  const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = rankOn(now), rl = rankOn(lo), rh = rankOn(hi), d2 = firstDayHold() ? ', from day 2' : '';
   if (hi <= now || r0 >= LEVELS.length - 1) return 'Impresses the casino';
-  if (rl > r0) return 'Makes you a <b>' + LEVELS[rl].name + '</b>';
+  if (rl > r0) return 'Makes you a <b>' + LEVELS[rl].name + '</b>' + d2;
   const a = Math.max(0, rankPct(lo) - rankPct(now)), b = Math.max(0, rankPct(hi) - rankPct(now)), nx = '<b>' + LEVELS[r0 + 1].name + '</b>';
   if (rh > r0) return (a > 0 ? 'At least <b>' + a + '%</b> closer to ' : 'Closer to ') + nx + ', and could make you one';
-  return b > 0 ? '<b>' + (a === b ? a + '%' : a + '% to ' + b + '%') + '</b> closer to ' + nx : 'A little closer to ' + nx;
+  return (b > 0 ? '<b>' + (a === b ? a + '%' : a + '% to ' + b + '%') + '</b> closer to ' + nx : 'A little closer to ' + nx) + d2;
 }
 // what a money-saving offer saves, short: [advantages, catches]
 function saveShort(o){
