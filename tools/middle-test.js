@@ -43,9 +43,11 @@ const shots = process.argv[2];
     if (shots) await p.screenshot({ path: shots + '/middle-after-' + tag + '.png' });
     await p.waitForTimeout(4500); const resultBack = await state();
     out[tag] = { inFlight: inFlight.shown, landed: landed.shown, centred, band: landed.band, mid: landed.mid,
-      resultFirst: [resultFirst.shown, resultFirst.banner], remarkThen: [remarkThen.shown, remarkThen.banner, remarkThen.apart], resultBack: [resultBack.shown, resultBack.banner] };
+      resultFirst: [resultFirst.shown, resultFirst.banner], remarkThen: [remarkThen.shown, remarkThen.banner, remarkThen.apart], resultBack: [resultBack.shown, resultBack.banner, resultBack.text] };
+    // "the remark fades" means this test's remark: at talk Rarely the game may still add its own remark on the tie ("Tie — the
+    // deck shrugs."), which then shows after it, rightly; that made this check fail now and then (GitHub, 2026-12-12)
     out[tag].ok = !inFlight.shown && landed.shown && centred && !resultFirst.shown && resultFirst.banner === '1' &&
-      remarkThen.shown && remarkThen.banner === '1' && remarkThen.apart && !resultBack.shown && resultBack.banner === '1';
+      remarkThen.shown && remarkThen.banner === '1' && remarkThen.apart && !(resultBack.shown && resultBack.text === 'Even money. Nobody hurt.') && resultBack.banner === '1';
     await p.context().close();
   }
   out.errors = errs; console.log(JSON.stringify(out));

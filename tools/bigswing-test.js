@@ -25,6 +25,9 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
     return p.textContent('#dealerSayT');
   };
   const WIN = [9, 9, 9, 7], LOSE = [9, 9, 7, 9];   // you 20 v dealer 18; you 18 v dealer 20
+  // the big-bet remark comes 9 times in 10 by design (else an ordinary one), so this check failed about 1 run in 10
+  // (GitHub, 2026-12-12); pin the game's dice low so it always comes, and the check is whether the right list is used
+  await p.evaluate(() => { Math.random = () => 0.01; });
   for (let i = 0; i < 6; i++) await hand(5, i % 2 ? WIN : LOSE);
   const bigWin = await hand(50, WIN);
   const bigLose = await hand(50, LOSE);
