@@ -17,6 +17,7 @@ const grab = name => { const i = src.indexOf('const ' + name + ' = '); const j =
 const CIGAR_ART = '', CIGARBOX_ART = '';
 const OFFERS = eval(grab('OFFERS')), LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
 const PEOPLE = eval('(' + grab('PEOPLE') + ')');
+const PLAY = Number((src.match(/const PRESTIGE_PLAY = ([\d.]+)/) || [0, 0.25])[1]);   // prestige per $1 bet, read from the game
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05], DAY = 75;
 const TABLES = [[5, 250, -0.005], [25, 5000, -0.0045], [500, 25000, -0.0025], [2500, 100000, 0], [25000, Infinity, 0]], TABLE_RANK = [0, 1, 3, 5, 6];
 const BASE = [[1.5, .045], [2, .058], [1, .3355], [0, .085], [-1, .4295], [-2, .047]];
@@ -51,7 +52,7 @@ for (let pl = 0; pl < PLAYERS; pl++){
       if (ti < 0) break;   // can't cover a bet: start over
       const bet = Math.min(want, TABLES[ti][1]);
       if (chips < bet) break;
-      chips += draw(DIST[ti]) * bet; play += 0.25 * bet; tot[r].play += 0.25 * bet; tot[r].hands++; h++;
+      chips += draw(DIST[ti]) * bet; play += PLAY * bet; tot[r].play += PLAY * bet; tot[r].hands++; h++;
       if (h >= MAXH) break attempt;
       // offers: no sooner than 10 hands after the last, then a 1 in 4 chance each hand
       if (h - fenceLast >= 10 && rnd() < 0.25){
