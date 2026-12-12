@@ -1680,7 +1680,7 @@ const Sound = (() => {
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 8, bj: 8 };   // the win bells were raised from 1.6, and ring longer (Mike, 2026-12-12: "make the win bell louder")
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
