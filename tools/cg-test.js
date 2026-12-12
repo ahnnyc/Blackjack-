@@ -38,7 +38,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.S.fenceLast = 1e9; });
   await playHand(); await closeAll();
   const s1 = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.S.playPres, min: __bj.minBet(), level: document.getElementById('levelBtn').textContent }));
-  check('prestigeFromPlay', s1.pres === 0.05 &&   // a $5 bet earns 5 cents (every $100 bet earns $1 since 2026-12-12)
+  check('prestigeFromPlay', s1.pres === 0.25 &&   // a $5 bet earns 25 cents (every $20 bet earns $1; Mike, 2026-12-12: "5x the boost for play.")
     s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
