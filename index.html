@@ -1204,7 +1204,9 @@ const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of p
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
 // Sponsors are on hold (Mike, 2026-11-28): no sponsor pays, and nothing mentions one. Set sponsors back to true to restore them.
-const FEATURES = { sponsors: false };
+// The dealer's recorded voice is off (Mike, 2026-12-12: "Let's shut off audio voice"): never spoken, and its switch is gone
+// from Settings. The clips stay in voice/; set voice back to true to restore it.
+const FEATURES = { sponsors: false, voice: false };
 const sponsorOf = L => FEATURES.sponsors && !L.comped ? L.sponsor : null;
 const PEOPLE = {
   candy: { name:'eye candy', fee:300,  prestige:5000,  art:'🥂' },
@@ -1213,6 +1215,8 @@ const PEOPLE = {
 // Offers, by rank. Below Whale, homes and a chef are rentals for a set number of days (anywhere:true: they keep
 // working if you change rank, and don't count toward your rank); at Whale a penthouse is a real purchase at a real
 // price, which counts toward your rank. retired: no longer offered, but still works for anyone who already has it.
+// No meal is ever sold (Mike, 2026-12-11: "do not offer meals as purchase items. it confuses with the meals the player
+// automatically has"): the Tournament of Kings dinner show and the Robuchon tasting menu are retired.
 // No transport anywhere since 2026-12-04 (Mike): the bus pass, cars, limo and jet became things for your home, clothes
 // and jewelry, kept under the same ids so old saves still hold them.
 // rank: raises your prestige; save: cuts a daily cost (homes and the chef for good,
@@ -1282,7 +1286,7 @@ const OFFERS = [
   { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to Penn & Teller', from:'the Rio', price:128, blurb:'Two legends, real tricks, and jokes you’ll still be repeating tomorrow. At the Rio since 2001.' },
   { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night of dueling pianos at the Piano Bar', from:'Harrah’s', price:66, blurb:'Shout out a song and two pianists race to play it. By the second chorus the whole room is singing.' },
-  { id:'kings',     rank:1, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121, blurb:'Jousting knights, a roaring crowd, and a feast you eat with your hands like royalty.' },
+  { id:'kings',     rank:1, retired:true, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121, blurb:'Jousting knights, a roaring crowd, and a feast you eat with your hands like royalty.' },
   { id:'highroller', rank:1, kind:'treat',  art:'🎡', name:'a Happy Half Hour ride on the High Roller', from:'the LINQ', price:67, blurb:'Thirty minutes on a 550-foot wheel above the Strip, with an open bar right in your cabin.' },
   { id:'acup', rank:1, kind:'rank', art:'🥤', name:'a BAPE double-wall cup', title:'A BAPE cup', from:'the BAPE store at Wynn Plaza', price:59, blurb:'A double-wall cup from A Bathing Ape, the Tokyo streetwear label. Cold drinks stay cold.' },
   { id:'abasket', rank:1, kind:'rank', art:'🧺', name:'an Ethel M Deluxe chocolate gift basket', title:'An Ethel M gift basket', from:'the Ethel M Chocolates kiosk at the Forum Shops at Caesars', price:120, blurb:'A whole basket of small-batch Las Vegas chocolates. Share it, or don’t.' },
@@ -1320,7 +1324,7 @@ const OFFERS = [
   { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of twenty Davidoff Churchill robustos', from:'Davidoff of Geneva', price:544, blurb:'Twenty big Davidoff cigars in a box of your own, one for every win still to come.' },
   { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a spa day package at Canyon Ranch', from:'the Venetian', price:355, blurb:'A whole day of pampering at one of the biggest spas in Las Vegas. Walk out feeling brand new.' },
   { id:'shadowcreek', rank:3, kind:'treat',  art:'⛳', name:'a round of golf at Shadow Creek', from:'MGM Resorts', price:1250, blurb:'The private course Steve Wynn built in the desert: green, quiet, and almost impossible to get onto.' },
-  { id:'robuchon',  rank:3, kind:'treat',  art:'🍽️', name:'the tasting menu at Joël Robuchon', from:'the MGM Grand', price:485, blurb:'Course after course of French cooking from the chef who held more Michelin stars than anyone.' },
+  { id:'robuchon',  rank:3, retired:true, kind:'treat',  art:'🍽️', name:'the tasting menu at Joël Robuchon', from:'the MGM Grand', price:485, blurb:'Course after course of French cooking from the chef who held more Michelin stars than anyone.' },
   { id:'bglass', rank:3, kind:'rank', art:'🍷', name:'a set of four Château Baccarat wine glasses', title:'Baccarat wine glasses', from:'Wynn at Home, the shop of Wynn Las Vegas', price:500, blurb:'French crystal glasses shaped to show off every bottle. Fill them with something good.' },
   { id:'bcandle2', rank:3, kind:'rank', art:'🕯️', name:'a seven-wick Baobab Collection candle', title:'A seven-wick candle', from:'Wynn at Home, the shop of Wynn Las Vegas', price:765, blurb:'A giant candle with seven wicks that smells of fine leather. Enough glow for a whole suite.' },
   { id:'bpen2', rank:3, kind:'rank', art:'🖋️', name:'a Montblanc Meisterstück 149 fountain pen', title:'A Montblanc 149 pen', from:'the Montblanc boutique at the Forum Shops at Caesars', price:1380, blurb:'The biggest, boldest Meisterstück, with a gold nib. Some deals deserve a heavier pen.' },
@@ -1527,7 +1531,7 @@ const RULES = [
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, and cards swish as they’re collected. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
-  { g:'Display', k:'voice', label:'Dealer’s voice', desc:'The dealer says each remark out loud. Needs Sounds on; the slider above still sets how often the dealer talks.' },
+  ...!FEATURES.voice ? [] : [{ g:'Display', k:'voice', label:'Dealer’s voice', desc:'The dealer says each remark out loud. Needs Sounds on; the slider above still sets how often the dealer talks.' }],
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
   { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
@@ -3089,7 +3093,7 @@ const noShoe = t => S.settings.decks !== 1 ? t : t.replace(/\bof shoe left/g, 'o
 const voiceId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const VOICE_OF = new Map();
 function voiceNote(shown, template){ VOICE_OF.delete(shown); VOICE_OF.set(shown, voiceId(template)); if (VOICE_OF.size > 40) VOICE_OF.delete(VOICE_OF.keys().next().value); return shown; }
-const voiceOn = () => !!rules().sound && rules().voice !== false && talkOn();   // the shuffle call shows with talk Off, but is not spoken then
+const voiceOn = () => FEATURES.voice && !!rules().sound && rules().voice !== false && talkOn();   // the shuffle call shows with talk Off, but is not spoken then
 function dealerPick(key, vars = {}){
   const list = DEALER_LINES[key]; if (!list) return '';
   const r = Math.min(rankNo(), list.length - 1); let opts = list[r] || [];
@@ -3376,8 +3380,8 @@ function dealerHasOffer(id){
   const o = OFFERS.find(x => x.id === id); if (!o) return true;
   if (o.kind === 'people') return !rules().host || !!(S.people || {})[id];
   if (o.kind === 'credit') return !!(S.line && S.line.limit >= o.limit);
+  if (o.retired || o.clubOnly) return true;   // nothing to sell (before treats, so a retired treat is never pitched)
   if (o.kind === 'treat') return false;   // shows and smokes can be bought again
-  if (o.retired || o.clubOnly) return true;   // nothing to sell
   return owns(id) || tipped(id);
 }
 function dealerUpsell(){
@@ -5317,7 +5321,7 @@ const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'cou
 function mealCard(L, i, place, raw, mood, stamp, note){
   const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
   const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
-  let dish = cap1(raw.replace(/^(a|an|the) /, '')), side = '';
+  let dish = 'You had the ' + raw.replace(/^(a|an|the) /i, ''), side = '';   // said as what you ate, so it never reads as a menu to order from (Mike, 2026-12-11: "make it clear the player had the meal")
   if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
   const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
   const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
