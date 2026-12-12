@@ -8,7 +8,7 @@
 // things cover keeps its debt and can't borrow more; selling keeps part of the sale; the offer card says it plainly.
 // Usage: node tools/credit-rank-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const url = require('./page')('cr-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, availableOffers, hideSheets, render, applyMotion, openCashier, fenceOffer, dealerUpsell, renderStoryCredit, rankNo, cardLimit, cardLeft, sellKeep, stashList, cardRate, lineFee };' });
+const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, availableOffers, hideSheets, render, applyMotion, openCashier, fenceOffer, dealerUpsell, renderStoryCredit, rankNo, cardLimit, cardLeft, sellKeep, stashList, cardRate, lineFee };' });
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();

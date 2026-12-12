@@ -19,12 +19,15 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = true; S.playPres = 70000; S.bankroll = 30000; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 0; S.deals = {}; S.stash = []; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
   const things = paid => p.evaluate(paid => { const S = __bj.S; S.stash = paid.map((v, i) => ({ id: 'k' + i, oid: 'x' + i, item: 'thing ' + i, art: '🎁', paid: v })); __bj.render(); }, paid);
-  // 1. a Shark holding a $50,000 gold card and owning little: no marker replaces it, at the rank-up or as an offer
+  // 1. a Shark holding the $50,000 gold card and owning $60,000 of things: since 2026-12-12 the gold card lends only
+  // against your things too ($30,000 here), so the marker lends at least as much, with no interest, and replaces it
   await things([60000]);
+  check('goldBacked', (await p.evaluate(() => __bj.cardLimit())) === 30000, await p.evaluate(() => __bj.cardLimit()));
   const kept = await p.evaluate(() => { const t = __bj.giveRankLine(4); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('noDowngrade', kept.t === '' && kept.line === 'gold' && kept.limit === 50000, kept);
+  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 30000, kept);
   check('noMarkerOfferWhenSmaller', !(await offerIds()).includes('marker'), await offerIds());
   // 2. owning more: the marker is offered, and it says how it works
+  await p.evaluate(() => { __bj.S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; });
   await things([150000]);
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);

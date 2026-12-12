@@ -111,8 +111,10 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('oldSaveClock', (await st()).due === 8 && (await p.evaluate(() => __bj.cardRate())) === 0, await st());
 
   // 10. an ordinary card is untouched: interest and fee as before, no due date
-  await p.evaluate(() => { const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.012 }; S.card = 0; S.bankroll = 1000; __bj.stayAfterHand(); });
+  // (since 2026-12-12 the gold card lends against your things too: a $10,000 thing backs this $1,000)
+  await p.evaluate(() => { const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.012 }; S.card = 0; S.bankroll = 1000; S._stash0 = S.stash; S.stash = (S.stash || []).concat([{ id:'g10', oid:'x10', item:'a thing', art:'🎁', paid:10000 }]); __bj.stayAfterHand(); });
   const b4 = await borrow(1000);
+  await p.evaluate(() => { const S = __bj.S; S.stash = S._stash0; delete S._stash0; });
   check('cardKeepsFee', b4.label === 'Borrow $1,000 (+$50 fee)' && (await st()).card === 1050 && (await st()).due == null, [b4, await st()]);
 
   // 11. the reminder warns when your chips won't cover it
