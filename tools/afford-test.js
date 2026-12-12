@@ -23,8 +23,8 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   // treasures are exempt: at Super Whale with $8,000,000 every treasure up to the chips shows, even above half
   const sw = await at(5000000, 8000000), tre = sw.filter(x => x.excl);
   check('treasuresShow', tre.length >= 6 && tre.some(x => x.price > 4000000), tre);
-  // credit is unaffected: with $10 in chips a Minnow who owns the scarf still gets casino credit
-  const cr = await p.evaluate(() => { const S = __bj.S; S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = [{ id: 'x', oid: 'suit', item: 'x', paid: 506, t: 1 }]; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
+  // credit is unaffected: with $10 in chips a Minnow still gets casino credit (no item needed since 2026-12-12)
+  const cr = await p.evaluate(() => { const S = __bj.S; S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
   check('creditUnaffected', cr.includes('card'), cr);
   // few chips, fewer offers; the timer runs with nothing to offer and shows no empty card
   const few = (await at(0, 50)).length, many = (await at(0, 1000)).length;

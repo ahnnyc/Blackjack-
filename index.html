@@ -1321,7 +1321,11 @@ const OFFERS = [
   { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7, blurb:'The same comfy room for a smaller bill, all week long.' },
   { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60, blurb:'Slip the server a big tip and see how fast the casino learns your name.' },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
   { id:'suit',      rank:1, kind:'rank',   art:'🧣', name:'a 1960s Hermès silk scarf', title:'A vintage Hermès scarf', from:'a vintage shop in Paris', price:506, blurb:'A 1961 Hermès silk square called Le Timbalier, printed in Lyon. Rare, vintage, and impossible to wear without feeling fabulous.' },   // was a Suitsupply suit, then AirPods Max (Mike, 2026-12-06: "no to airpods"); a Paris vintage shop (Resee) listed the 1961 Le Timbalier at €452, about $506
-  { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015, needs:'suit' },
+  // Casino credit comes with rank, not with a purchase (Mike, 2026-12-12: "I should have casino credit at least when I'm
+  // swordfish", then "Tie casino credit to rank."): $10,000 from Minnow, $25,000 from Barracuda, $50,000 from Swordfish, each
+  // offered from its own rank whatever you own. The scarf, the Keepall and the ring no longer unlock anything; they are ordinary
+  // things that raise your rank. A game that already has a line keeps it.
+  { id:'card',      rank:1, kind:'credit', art:'💳', name:'casino credit', from:'the casino cage', limit:10000, rate:0.015 },
   { id:'magic',     rank:1, kind:'treat',  art:'🎩', name:'a ticket to Penn & Teller', from:'the Rio', price:128, blurb:'Two legends, real tricks, and jokes you’ll still be repeating tomorrow. At the Rio since 2001.' },
   { id:'pianobar',  rank:1, kind:'treat',  art:'🍸', name:'a night of dueling pianos at the Piano Bar', from:'Harrah’s', price:66, blurb:'Shout out a song and two pianists race to play it. By the second chorus the whole room is singing.' },
   { id:'kings',     rank:1, retired:true, kind:'treat',  art:'👑', name:'a seat at the Tournament of Kings dinner show', from:'Excalibur', price:121, blurb:'Jousting knights, a roaring crowd, and a feast you eat with your hands like royalty.' },
@@ -1340,7 +1344,7 @@ const OFFERS = [
   { id:'apartment', rank:2, retired:true, kind:'save',   art:'🏢', name:'an apartment',               price:2500,    covers:'room', keep:true },
   { id:'usedcar',   rank:2, retired:true, kind:'rank',   art:'🛋️', name:'a leather armchair',         price:4000 },
   { id:'watch',     rank:2, kind:'rank',   art:'🧳', name:'a Louis Vuitton Keepall duffel', title:'A Louis Vuitton Keepall', from:'Louis Vuitton on the Strip', price:2710, blurb:'Louis Vuitton’s soft travel bag, made since 1930. Toss it in the back seat and everyone knows you travel in style.' },   // was a gold-tone TAG Heuer (Mike, 2026-12-06: "Louis Vuitton duffel"); the monogram-canvas Keepall Bandoulière 50 on Louis Vuitton’s US site
-  { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015, needs:'watch' },
+  { id:'card2',     rank:2, kind:'credit', art:'💳', name:'more casino credit', from:'the casino cage', limit:25000, rate:0.015 },
   { id:'musical',   rank:2, kind:'treat',  art:'🎪', name:'a prime seat at O by Cirque du Soleil', from:'the Bellagio', price:269, blurb:'Acrobats fly through the air and dive into a pool that appears and vanishes before your eyes.' },
   { id:'massage',   rank:2, kind:'treat',  art:'💆', name:'a 50-minute aromatherapy massage at Qua Baths & Spa', from:'Caesars Palace', price:152, blurb:'Fifty minutes of warm scented oils at a Roman-style spa. Your shoulders will thank you.' },
   { id:'sphereoz',  rank:2, kind:'treat',  art:'🌈', name:'a ticket to The Wizard of Oz at Sphere', from:'the Sphere', price:198, blurb:'The 1939 classic, rebuilt to wrap all the way around you on the Sphere’s giant screen.' },
@@ -1358,7 +1362,7 @@ const OFFERS = [
   { id:'condo',     rank:3, retired:true, kind:'save',   art:'🏙️', name:'a condo',                    price:8000,    covers:'room', keep:true },
   { id:'newcar',    rank:3, retired:true, kind:'rank',   art:'🏋️', name:'a home gym',                 price:30000 },
   { id:'ring',      rank:3, kind:'rank',   art:'💍', name:'a Tiffany diamond ring', title:'A Tiffany diamond ring', from:'Tiffany & Co. at the Forum Shops at Caesars', price:8249, blurb:'A Tiffany diamond in the famous little box. Nothing on the casino floor sparkles quite like it.' },
-  { id:'gold',      rank:3, kind:'credit', art:'💳', name:'VIP casino credit', from:'the casino cage', limit:50000, rate:0.012, needs:'ring' },
+  { id:'gold',      rank:3, kind:'credit', art:'💳', name:'VIP casino credit', from:'the casino cage', limit:50000, rate:0.012 },
   { id:'cigarbox',  rank:3, kind:'treat',  art:CIGARBOX_ART, name:'a box of twenty Davidoff Churchill robustos', from:'Davidoff of Geneva', price:544, blurb:'Twenty big Davidoff cigars in a box of your own, one for every win still to come.' },
   { id:'spaday',    rank:3, kind:'treat',  art:'🧖', name:'a spa day package at Canyon Ranch', from:'the Venetian', price:355, blurb:'A whole day of pampering at one of the biggest spas in Las Vegas. Walk out feeling brand new.' },
   { id:'shadowcreek', rank:3, kind:'treat',  art:'⛳', name:'a round of golf at Shadow Creek', from:'MGM Resorts', price:1250, blurb:'The private course Steve Wynn built in the desert: green, quiet, and almost impossible to get onto.' },
@@ -1498,16 +1502,24 @@ const collateral = (stash = stashList()) => cents(stash.reduce((a, x) => a + cen
 // The Whale's marker works the same way (Mike, 2026-12-08: "2", that is, the Whale's marker also follows his things), and
 // so does the Shark's (Mike, same day: "why don't we apply the same rules for borrowing to the shark status as well?",
 // then "Yes, cap the Shark at $100,000"): condos and chefs no longer set any marker.
-const BACKED_IDS = ['marker', 'marker2', 'openmarker'];
+// The cage's three lines are backed the same way (Mike, 2026-12-12: "You can only borrow against your stuff."): each is still
+// offered at its rank, but lends half of what your things are worth (what you paid, until it moves), never more than its own limit. They keep their
+// interest and cash fee; selling lowers them, and the casino keeps part of a sale when you owe more than what's left covers.
+// An old save on one of these lines gets the same rule: if it owes more than its things now cover, nothing is taken, it just
+// can't borrow more until it's under.
+const CAGE_LINES = ['card', 'card2', 'gold'];
+const isCageLine = id => CAGE_LINES.includes(id);
+const BACKED_IDS = ['marker', 'marker2', 'openmarker', ...CAGE_LINES];
 const backed = () => !!S.line && BACKED_IDS.includes(S.line.id);
 // the Whale's stays capped at $1,000,000 (Mike, 2026-12-08: "Yes, cap the Whale at $1M"); the Super Whale's has no cap
-const BACKED_CAP = { marker: 100000, marker2: 1000000 };
+const BACKED_CAP = { marker: 100000, marker2: 1000000, card: 10000, card2: 25000, gold: 50000 };
 const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, collateral(stash));
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const BACKED = 'You can borrow half of what your things are worth';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && collateral() < 1;
 const NO_BACKING = 'You own nothing to borrow against.';
+const lineWord = () => onMarker() ? 'marker' : 'credit line';   // what selling lowers: a marker, or the cage's credit line
 const NO_TREASURE = 'You can’t buy your last treasure, the one that wins, while you owe on it.';
 const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
@@ -3099,9 +3111,9 @@ const DEALER_LINES = {
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
   [["club", "Bet $2,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
-  [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Casino credit opens up once you own an Hermès scarf, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
-  [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit opens up with a Louis Vuitton bag, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
-  [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with a diamond on your hand, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
+  [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Every Minnow gets casino credit at the cage, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
+  [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit comes with Barracuda, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
+  [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with Swordfish, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
   [["condorent", "Veer Towers rents by the month — worth a look."], ["carlease", "A real Tyrannosaurus tooth — older than every casino in town."], ["chefhire", "Mahler Staffing can find you a personal chef."], ["candy", "Attractive company at your side impresses the pit."], ["evening", "A gold necklace — made for nights like this."], ["jacket", "Loro Piana at Crystals just got shearling jackets — very you."], ["platwatch", "A platinum Omega at Wynn — a fine choice."], ["wine", "Wally’s has a Romanée-Conti made for you."], ["painting", "Park West Gallery has paintings your walls deserve."], ["bottle", "A table at XS tonight — you’ve earned it."], ["ringside", "Floor seats for the UFC are still open."], ["ringside", "Have you seen a fight from the floor at T-Mobile?"], ["cabin", "Your own High Roller cabin on New Year’s Eve — think about it."], ["cabana", "A cabana at Encore Beach Club — worth it."], ["", "Our boutique holds pieces for players like you."]],
   [["penthouse", "Turnberry Place has a penthouse for sale — just your size."], ["limo", "Marilyn Monroe’s own pink Pucci dress — one of a kind."], ["birkin", "A diamond Himalaya Birkin — the bag people wait years for."], ["crew", "An entourage would complete the picture, if I may."], ["sculpture", "A Picasso terracotta — worthy of your villa."], ["headliner", "A suite at the Sphere — I’ll call ahead."], ["headliner", "The band sounds better from your own Sphere suite."], ["locker", "A cigar locker at Eight — with your name in brass."], ["locker", "Eight at Resorts World has your own locker waiting."], ["nobuvilla", "The Nobu Villa has a night free — just your size."], ["palacevilla", "A Caesars villa for the night — you’ve earned the columns."], ["", "Every shop in the casino would stay open late for you."]],
   [["piano", "Liberace’s piano — for you, they might part with it!"], ["db5", "Bond’s own DB5 is for sale — smoke screen and all."], ["g4", "A Gulfstream of your own — no more waiting on anyone’s schedule."], ["space", "The very first Barbie — older than most casinos on the Strip."], ["lambo", "A Revuelto would look right out front."], ["elvis", "Elvis’s own jumpsuit and cape — the King’s, for the star of this room."], ["warhol", "Galileo’s first book — the only copy outside a library."], ["piano", "Liberace’s piano deserves a grand home — only you."], ["buyout", "Take all of Omnia for a night — why share?"], ["buyout", "Omnia is yours for a night — just say the word."], ["empathy", "The Empathy Suite at the Palms — Damien Hirst designed it."], ["xsstage", "The stage table at XS on Saturday — the DJ will wave."], ["openmarker", "An open marker, no limit — the cage awaits your signature."], ["", "Name anything in our shops — it’s practically yours."]],
@@ -4462,9 +4474,10 @@ function credTabs(w, canPay, canBor){
 function cashierLabels(){
   renderExpenses();
   const ip = inPlay(), n = handsThisGame(), nextDay = (Math.floor(n / DAY) + 1) * DAY, lname = S.line ? cap1(S.line.name.replace(/^(a|an) /, '')) : 'Credit';
+  const lnameLow = S.line ? S.line.name.replace(/^(a|an) /, '') : 'credit';   // as written, so VIP stays VIP (2026-12-12)
   // At a glance: your chips, what you owe, what's due, what you can borrow
   const owe = cents(S.card + S.shark), room = cardRoom(), sroom = sharkLeft();
-  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lname.toLowerCase() : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
+  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lnameLow : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
   const fp = freePlay();
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
@@ -4472,10 +4485,10 @@ function cashierLabels(){
     [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
-  $('cardSub').textContent = S.line ? 'Your ' + lname.toLowerCase() : '';
+  $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
-  const firstLine = OFFERS.find(o => o.kind === 'credit' && o.needs && !o.retired), firstItem = OFFERS.find(o => o.id === firstLine.needs);
-  $('cardNote').textContent = !S.line ? (owns(firstItem.id) ? 'No credit yet. The casino will offer it between hands.' : 'No credit yet. Buy ' + firstItem.name + ' to unlock it.')
+  const nextLine = creditLineAhead();
+  $('cardNote').textContent = !S.line ? (nextLine ? 'No credit yet. The casino offers it at ' + LEVELS[nextLine.rank].name + '.' : 'No credit yet. The casino will offer it between hands.')
     : [backed() ? BACKED + capWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Marker bounced. No credit until you pay it all back.' : 'No interest, no fee. Due at the end of tomorrow (' + handNo(DAY) + ' hands a day). The casino takes it from your chips.') : '',
@@ -5517,6 +5530,7 @@ const MARKER_DUE = 'What you borrow is due at the end of the next day (' + handN
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
+    : isCageLine(o.id) ? [BACKED + capWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, at ' + pct(o.rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.', 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : BACKED_IDS.includes(o.id) ? [BACKED + capWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, with no interest and no fee.', MARKER_DUE, 'Buying more raises it; selling lowers it, and if you owe more than what’s left covers, the casino keeps that much of the sale.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   out.push(DEBT_PERKS);
@@ -5534,16 +5548,18 @@ const CREDIT_BLURB = {
   marker2: 'The same handshake deal as your marker, now big enough to bet a fortune.',
   openmarker: 'No ceiling but what you own. Borrow against all of it, interest free.' };
 function creditCard(o){
-  const back = BACKED_IDS.includes(o.id), mk = back || isMarker(o.id) || isCasinoMarker(o.id);
+  const back = BACKED_IDS.includes(o.id), cage = isCageLine(o.id), mk = (back && !cage) || isMarker(o.id) || isCasinoMarker(o.id);
   const limit = back ? backedLimit(o.id) : isMarker(o.id) ? Math.floor(o.limit * LUX_TIERS[luxCount()].share) : o.limit;
-  const get = mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
-  if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
+  // the cage's lines lend against your things (2026-12-12): say so plainly, and what that is now
+  const get = cage ? ['Lends half of what your things are worth, up to <b>' + money(o.limit) + '</b>', limit > 0 ? 'That’s <b>' + money(limit) + '</b> you can borrow now' : 'You own nothing yet, so <b>nothing</b> to borrow until you buy']
+    : mk ? [] : ['Borrow up to <b>' + money(limit) + '</b> whenever you like'], notes = [];   // a marker's box already says how much
+  if (back) get.push('Rises as you buy more' + (BACKED_CAP[o.id] && !cage ? ', up to ' + money(BACKED_CAP[o.id]) : ''));
   if (mk){ get.push('No cash fee either'); notes.push('Due by the end of the next day, taken from your chips'); }
   else notes.push(pct(CASH_FEE) + ' fee on each cash withdrawal');
   if (back) notes.push('Selling things lowers it');
   notes.push(DEBT_PERKS.replace(/\.$/, ''));
   if (S.line) notes.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over');
-  return { blurb: CREDIT_BLURB[o.id] || 'From ' + (o.from || 'the casino') + '.', box: [['Credit line', limit >= 1e11 ? 'No limit' : limit], ['Interest', mk ? 'None' : pct(o.rate), mk ? '' : 'a day']], get, notes };
+  return { blurb: CREDIT_BLURB[o.id] || 'From ' + (o.from || 'the casino') + '.', box: [[cage ? 'Lends up to' : 'Credit line', cage ? o.limit : limit >= 1e11 ? 'No limit' : limit], ['Interest', mk ? 'None' : pct(o.rate), mk ? '' : 'a day']], get, notes };
 }
 // the offers you could get now: your rank's first, then any you skipped at lower ranks
 // A rental skipped at its own rank comes back at higher ranks, re-priced for the rank you're at: it costs about two
@@ -5585,6 +5601,8 @@ const cardBet = () => cents(betAtList().reduce((a, x) => a + (x || 0), 0));   //
 const freePlay = () => S.clubCard ? cents(Math.max(0, Math.min(S.clubCard.fp || 0, S.bankroll + inPlay()))) : 0;
 const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your own chips: what offers can be paid with
 const canOffer = price => price <= spendable() * SPEND_SHARE;
+// with no line yet: the first casino credit line above your rank, or null once one is open to you (2026-12-12, credit by rank)
+const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.kind === 'credit' && !o.retired && o.rank <= r) ? null : OFFERS.filter(o => o.kind === 'credit' && !o.retired && o.rank > r).sort((a, b) => a.rank - b.rank)[0] || null; };
 function availableOffers(){
   if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
@@ -5595,7 +5613,7 @@ function availableOffers(){
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
     if (top && (o.kind === 'people' || isTip(o))) return false;
     if (o.kind === 'people') return rules().host && !people()[o.id] && canOffer(PEOPLE[o.id].fee);
-    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && (!o.needs || owns(o.needs)) && !(BACKED_IDS.includes(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
+    if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && !(BACKED_IDS.includes(o.id) && !isCageLine(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
       if (covered(o.covers) || dealOn(o.id)) return false;
       if (o.rank === r) return canOffer(o.price);                     // deals and rentals at their own rank
@@ -5711,7 +5729,6 @@ function fenceOffer(o){
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
   const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
-  { const c = OFFERS.find(x => x.needs === o.id && !x.retired); if (c && (!S.line || c.limit > S.line.limit)) get.push('Unlocks <b>' + money(c.limit) + '</b> of casino credit'); }   // the same words on each (2026-12-11)
   if (o.excl){   // a Super Whale treasure says what it is part of (Mike, 2026-12-06); no rank line, which says nothing at the top rank
     const n = EXCL().length, have = exclOwned();
     get.length = 0;
@@ -5877,12 +5894,12 @@ function fenceSellOffer(x){
   const keep = sellKeep(x), notes = [], rk = sellRankLine(x.paid, x.bonus || 0, x.offer).trim().replace(/\.$/, '');
   if (rk) notes.push(rk);
   if (loses) notes.push(loses.trim().replace(/\.$/, ''));
-  if (backed()) notes.push('Your marker drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
+  if (backed()) notes.push('Your ' + lineWord() + ' drops to ' + money(backedLimit(S.line.id, stashList().filter(y => y !== x))) + (keep > 0 ? '. You owe ' + money(S.card) + ', so the casino keeps ' + money(keep) + ' of the sale' : ''));
   else { const c = sellCreditLine(x); if (c) notes.push(c.replace(/^(<br>)+<b>The casino will notice\.<\/b> /, '').replace(/\.$/, '')); }
   fenceSheet('Sell ' + esc(x.item.replace(/^(a|an) /, '')) + '?', picOf(x.oid, x.art), '',
     [btn('Keep it', () => openStuff(x)), btn('Sell for ' + money(x.offer), () => fenceSell(x), { primary:true })],
     { blurb: 'The casino buys it back on the spot for half what it’s worth, in chips.' + (worthWords(x) ? ' It’s worth ' + money(worthOf(x)) + ' now (' + worthWords(x) + ' on what you paid).' : ''), head: 'What happens', box: [[keep > 0 ? 'Sells for' : 'You get', x.offer], ['You paid', x.paid]],
-      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your marker' : ''].filter(Boolean), notes });
+      get: [x.offer > keep ? '<b>' + money(cents(x.offer - keep)) + '</b> in chips, right now' : '', keep > 0 ? 'Pays <b>' + money(keep) + '</b> off your ' + lineWord() : ''].filter(Boolean), notes });
 }
 // selling the last thing that keeps your marker open: say what the casino will do
 // selling something that counts toward the marker: say what the casino will do
@@ -5893,7 +5910,7 @@ const sellKeep = x => backed() && S.card > 0 ? Math.min(x.offer, Math.max(0, cen
 function sellCreditLine(x){
   if (backed()){
     const after = backedLimit(S.line.id, stashList().filter(y => y !== x)), keep = sellKeep(x);
-    return '<br><br><b>The casino will notice.</b> Selling it lowers your marker to ' + money(after) + '.'
+    return '<br><br><b>The casino will notice.</b> Selling it lowers your ' + lineWord() + ' to ' + money(after) + '.'
       + (keep > 0 ? ' You owe ' + money(S.card) + ' on it, so the casino keeps <b>' + money(keep) + '</b> of the sale to pay it down' + (keep < x.offer ? ', and you get ' + money(cents(x.offer - keep)) + '.' : ', and you get nothing in chips.') : '');
   }
   if (!S.line || !isMarker(S.line.id) || !isLuxOwned(x)) return '';
@@ -5911,7 +5928,7 @@ function fenceSell(x){
   if (keep > 0){ moneyMove(-keep, 'cardpay'); S.card = cents(S.card - keep); markerClock(); }
   hideSheets(); render();
   showMove(before, $('openMenu'), $('bankAmt'));
-  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your marker' + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
+  say('Sold ' + x.item + ' for ' + money(x.offer) + '.' + (keep > 0 ? ' The casino kept ' + money(keep) + ' of it to pay down your ' + lineWord() + (S.card > 0 ? '.' : ', which is now paid off.') : '')); dealerEvent('sold', {}, 1);
   creditWatch(); touch(); saveLocal(); saveCloudState(); pumpSheets(400);
 }
 
@@ -6147,8 +6164,8 @@ function renderStoryCredit(){
         onMarker() ? ['Due', S.card > 0 ? (S.mStop && S.mLate * DAY <= handsThisGame() ? 'Overdue' : markerDueText()) : 'Nothing owed'] : ['Interest', pct(cardRate()) + ' a day']],
       [backed() ? (noBacking() ? NO_BACKING : BACKED + capWords(S.line.id) + '.') : isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
   } else {
-    const firstLine = OFFERS.find(o => o.kind === 'credit' && o.needs && !o.retired), firstItem = OFFERS.find(o => o.id === firstLine.needs);
-    part('Casino credit', null, owns(firstItem.id) ? 'None yet. The casino will offer you ' + firstLine.name + ' between hands.' : 'None yet. Buy ' + firstItem.name + ' and the casino will offer you ' + firstLine.name + '.');
+    const nextLine = creditLineAhead();
+    part('Casino credit', null, nextLine ? 'None yet. The casino offers it at ' + LEVELS[nextLine.rank].name + '.' : 'None yet. The casino will offer it between hands.');
   }
   part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'No more rescues: if you can’t pay his interest, he hurts you.' : '');
   if ($('storyBorrow')) $('storyBorrow').hidden = !!S.dead;
