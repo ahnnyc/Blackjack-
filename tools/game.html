@@ -1217,13 +1217,19 @@ const LIFE_ART = [
   [[VILLA_ART, 'Villa'], [foodArt('the chef’s table', 46), 'Chef’s table']],
   [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
 ];
-// Prestige: barely earned from play (every $100 you bet earns $1), plus what you paid for your things (counted once your debts
+// Prestige: earned from play (see playEarn), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
-// Play barely raises your rank (Mike, 2026-12-12: "Make rank gain by play minimal. Player must almost always buy to advance."):
+// Before that, play barely raised your rank (Mike, 2026-12-12: "Make rank gain by play minimal. Player must almost always buy to advance."):
 // it was 0.25 (every $4 bet earned $1). A tenth (0.025) still let a plain player reach Barracuda on betting alone in about 4
 // games in 10 over 100 game days (tools/play-rank-test.js), so it is a 25th: every $100 bet earns $1. Prestige already earned
 // stays. The players club card still comes at $2,000 bet: it counts bets, not prestige.
-const PRESTIGE_PLAY = 0.01;
+// Play earns rank at a steady pace per rank (Mike, 2026-12-12: "I want the player to slowly but reasonably progress without
+// purchasing but see time savings with purchasing", then "Four hours" a rank for a player who never buys, then "Set gameplay to
+// this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
+// four hours at 150 hands an hour), scaled down when you bet under your rank's usual bet (LIFE level). This replaces the flat
+// rate (PRESTIGE_PLAY 0.01, every $100 bet earned $1). Prestige already earned stays. At Super Whale play earns nothing more.
+const PLAY_HANDS = 600;
+const playEarn = (w, r) => r + 1 >= LEVELS.length ? 0 : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS * Math.min(1, w / LIFE[r].level);
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) costs $1 of prestige
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -2416,7 +2422,7 @@ function settle(){
   rec.n = cents(rec.h.reduce((a, h) => a + h.n, 0) + (rec.ins ? rec.ins.n : 0));
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
-  S.playPres = cents((S.playPres || 0) + rec.w * PRESTIGE_PLAY);   // every $100 bet earns $1 of prestige (2026-12-12)
+  S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo()));   // 1/600 of the gap to the next rank at the usual bet (Mike, 2026-12-12)
   if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
   if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
     if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));

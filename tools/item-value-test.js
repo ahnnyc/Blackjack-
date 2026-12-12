@@ -1,7 +1,7 @@
-// Play barely raises your rank, and things you own change value with a reason (Mike, 2026-12-12: "Make rank gain by play
-// minimal. Player must almost always buy to advance. Also owned stuff may rise or lower in value. Player should get
+// Play raises your rank about one rank per four hours (Mike, 2026-12-12: "Four hours"; it was "Make rank gain by play
+// minimal"), and things you own change value with a reason (Mike, 2026-12-12: "Also owned stuff may rise or lower in value. Player should get
 // notification if something has gained or lost in value. A reason should be given.").
-// Checks: betting alone from Guppy over 100 game days almost never reaches Barracuda; every kept thing has rise and fall
+// Checks: betting alone takes 600 hands a rank at the usual bet; every kept thing has rise and fall
 // reasons; values never fall below a quarter of what you paid and don't drift; what a thing sells for and what an open
 // marker lends follow its worth; rank doesn't move when a value does; the end-of-day message names each thing, Up ▲ / Down ▼,
 // the new worth against what you paid and the reason, at 16px or more with 4.5:1 contrast; Your stuff shows the worth.
@@ -10,35 +10,21 @@ const fs = require('fs'), { chromium } = require('playwright'), shots = process.
 const src = fs.readFileSync(__dirname + '/game.html', 'utf8');
 const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
 
-// 1. play alone: a player who never buys, bets the larger of the rank's usual bet and 1/40 of their chips at the best table
-// they can sit at, starts over with $1,000 when broke (keeping what prestige they had, which is generous), for 100 game days.
-const PLAY = Number(src.match(/const PRESTIGE_PLAY = ([\d.]+)/)[1]);
-const LV = [0, 1000, 5000, 10000, 25000, 250000, 5000000], BET = [5, 10, 25, 50, 250, 2500, 10000];
-const TB = [[5, 250, -0.005, 0], [25, 5000, -0.0045, 1], [500, 25000, -0.0025, 3], [2500, 100000, 0, 5]];
-const BASE = [[1.5, .045], [2, .058], [1, .3355], [0, .085], [-1, .4295], [-2, .047]];
-const dist = e => { const ev = BASE.reduce((a, [v, p]) => a + v * p, 0), d = (e - ev) / 2; return BASE.map(([v, p]) => [v, v === 1 ? p + d : v === -1 ? p - d : p]); };
-function playOnly(days, edge){
-  let seed = 11; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const D = TB.map(t => dist(edge != null ? edge : t[2])), draw = d => { let u = rnd(); for (const [v, p] of d){ u -= p; if (u <= 0) return v; } return -2; };
-  const lvl = p => LV.reduce((a, l, i) => p >= l ? i : a, 0), N = 1000, top = [0, 0, 0, 0, 0, 0, 0];
-  for (let n = 0; n < N; n++){
-    let chips = 1000, pres = 0;
-    for (let h = 1; h <= days * 75; h++){
-      const r = lvl(pres), want = Math.max(BET[r], Math.floor(chips / 40)); let ti = -1;
-      TB.forEach((t, i) => { if (r >= t[3] && chips >= t[0] && t[0] <= want) ti = i; });
-      if (ti < 0){ chips = 1000; continue; }
-      const bet = Math.min(want, TB[ti][1]); chips += draw(D[ti]) * bet; pres += PLAY * bet;
-    }
-    top[lvl(pres)]++;
-  }
-  return r => top.slice(r).reduce((a, b) => a + b, 0) / N;
-}
-const plain = playOnly(100), sharp = playOnly(30, 0.01);
-console.log('Play alone, 100 game days, house edge: Minnow ' + (plain(1) * 100).toFixed(1) + '%, Barracuda ' + (plain(2) * 100).toFixed(1) + '%');
-console.log('Play alone, 30 game days, a 1% winning counter: Minnow ' + (sharp(1) * 100).toFixed(1) + '%, Barracuda ' + (sharp(2) * 100).toFixed(1) + '%');
-check('playRate', PLAY <= 0.01, PLAY);
-check('playAloneNoBarracuda', plain(2) <= 0.02, plain(2));
-check('counterNoBarracuda30Days', sharp(2) === 0, sharp(2));
+// 1. play alone (Mike, 2026-12-12: "Four hours" a rank for a player who never buys; this replaced "Make rank gain by play
+// minimal", so the old checks that betting alone almost never reached Barracuda and PRESTIGE_PLAY <= 0.01 are gone). Each hand
+// earns 1/600 of the gap to the next rank at the rank's usual bet (less below it), read from the game's own playEarn.
+const grab = name => { const i = src.indexOf('const ' + name + ' = '); return src.slice(src.indexOf('=', i) + 1, src.indexOf('\n];', i) + 2); };
+const LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
+const PLAY_HANDS = Number(src.match(/const PLAY_HANDS = (\d+)/)[1]);
+const playEarn = eval(src.match(/const playEarn = ([^\n]+);\n/)[1]);
+const handsTo = (r, bet) => { let p = LEVELS[r].at, n = 0; while (p < LEVELS[r + 1].at && n < 1e6){ p += playEarn(bet, r); n++; } return n; };
+const pace = LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level));
+console.log('Hands per rank, never buying, at the usual bet: ' + pace.join(', ') + ' (' + pace.map(n => (n / 150).toFixed(1) + 'h').join(', ') + ' at 150 an hour)');
+check('playHands600', PLAY_HANDS === 600, PLAY_HANDS);
+check('fourHoursEachRank', pace.every(n => n >= 599 && n <= 601), pace);
+check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
+check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r].level * 10) === pace[r]), 0);
+check('superWhaleEarnsNothing', playEarn(1e6, 6) === 0, playEarn(1e6, 6));
 
 // 2. in the game
 const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, VALUE_NEWS, VALUE_MOVE, VALUE_LUCK, moveValues, valueNote, worthOf, sellFor, keepsValue, collateral, prestige, rankNo, rankPct, render, hideSheets, openStuff, stayAfterHand, fenceSellOffer, fenceSell, isTip, applyMotion, handsThisGame, DAY };', rules: { warn: false, fence: false } });

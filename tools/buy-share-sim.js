@@ -1,7 +1,7 @@
 // Models a typical climb and says how much of each rank's progress comes from purchases and how much from play
 // (Mike, 2026-12-11: "I want to make purchasing items and experiences as the main driver of advancing in rank").
 // Reads the offers, ranks, daily costs and companions straight from tools/game.html (or the file given), so it can be run on
-// any version: node tools/buy-share-sim.js [game.html] [--before]   (--before: offers up to all your chips, the old rule)
+// any version: node tools/buy-share-sim.js [game.html] [--before]   (--before: offers up to all your chips, the old rule; NOBUY=1: never buys)
 // The player: bets the larger of the rank's usual bet and 1/40 of their chips, at the best table that takes that bet; gets an
 // offer about every 14 hands (the game's own timing and weighting); buys every offer the game shows that costs at most half
 // their chips (a careful player under the old rule, which showed offers up to all their chips); hires eye candy and the
@@ -18,6 +18,11 @@ const CIGAR_ART = '', CIGARBOX_ART = '';
 const OFFERS = eval(grab('OFFERS')), LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
 const PEOPLE = eval('(' + grab('PEOPLE') + ')');
 const PLAY = Number((src.match(/const PRESTIGE_PLAY = ([\d.]+)/) || [0, 0.25])[1]);   // prestige per $1 bet, read from the game
+// Since 2026-12-12 (Mike: "Four hours" a rank for a player who never buys) the game earns per hand by rank (playEarn): read
+// it when it's there, else fall back to the flat rate above.
+const PLAY_HANDS = Number((src.match(/const PLAY_HANDS = (\d+)/) || [0, 600])[1]);
+const PE = src.match(/const playEarn = ([^\n]+);\n/), playEarn = PE ? eval(PE[1]) : (w => PLAY * w);
+const NOBUY = !!process.env.NOBUY;   // NOBUY=1: a player who never buys
 const RANK_SPAN = [0.001, 0.8], RANK_MID = [0.02, 0.05], DAY = 75;
 const TABLES = [[5, 250, -0.005], [25, 5000, -0.0045], [500, 25000, -0.0025], [2500, 100000, 0], [25000, Infinity, 0]], TABLE_RANK = [0, 1, 3, 5, 6];
 const BASE = [[1.5, .045], [2, .058], [1, .3355], [0, .085], [-1, .4295], [-2, .047]];
@@ -52,10 +57,10 @@ for (let pl = 0; pl < PLAYERS; pl++){
       if (ti < 0) break;   // can't cover a bet: start over
       const bet = Math.min(want, TABLES[ti][1]);
       if (chips < bet) break;
-      chips += draw(DIST[ti]) * bet; play += PLAY * bet; tot[r].play += PLAY * bet; tot[r].hands++; h++;
+      chips += draw(DIST[ti]) * bet; const pe = playEarn(bet, r); play += pe; tot[r].play += pe; tot[r].hands++; h++;
       if (h >= MAXH) break attempt;
       // offers: no sooner than 10 hands after the last, then a 1 in 4 chance each hand
-      if (h - fenceLast >= 10 && rnd() < 0.25){
+      if (!NOBUY && h - fenceLast >= 10 && rnd() < 0.25){
         const cap = chips * share, top = !LEVELS[r + 1];
         const list = OFFERS.filter(o => {
           if (o.rank > r || o.retired || o.kind === 'credit') return false;
@@ -96,8 +101,8 @@ for (let pl = 0; pl < PLAYERS; pl++){
 }
 if (STEADY) console.log('Steady chips by rank: ' + STEADY_CHIPS.slice(0, 6).map((c, i) => LEVELS[i].name + ' $' + c.toLocaleString('en-US')).join(', '));
 const pc = (a, b) => b > 0 ? Math.round(100 * a / b) + '%' : '-';
-console.log((BEFORE ? 'BEFORE (offers up to all your chips; old list)' : 'AFTER (offers up to half your chips)') + ' — ' + PLAYERS + ' players, ' + file.split('/').pop());
+console.log((NOBUY ? 'NEVER BUYS' : BEFORE ? 'BEFORE (offers up to all your chips; old list)' : 'AFTER (offers up to half your chips)') + ' — ' + PLAYERS + ' players, ' + file.split('/').pop());
 let P = 0, B = 0;
 LEVELS.slice(0, 6).forEach((l, i) => { const t = tot[i]; P += t.play; B += t.buy;
-  console.log(l.name.padEnd(10), 'purchases ' + pc(t.buy, t.buy + t.play).padStart(4), '| play ' + pc(t.play, t.buy + t.play).padStart(4), '| things kept per stay ' + (t.keep / Math.max(1, t.reached)).toFixed(1), '| purchases per stay ' + (t.n / Math.max(1, t.reached)).toFixed(1), '| times reached', t.reached, '| hands per stay', Math.round(t.hands / Math.max(1, t.reached))); });
+  console.log(l.name.padEnd(10), 'purchases ' + pc(t.buy, t.buy + t.play).padStart(4), '| play ' + pc(t.play, t.buy + t.play).padStart(4), '| things kept per stay ' + (t.keep / Math.max(1, t.reached)).toFixed(1), '| purchases per stay ' + (t.n / Math.max(1, t.reached)).toFixed(1), '| times reached', t.reached, '| hands per stay', Math.round(t.hands / Math.max(1, t.reached)), '| hours per stay at 150 an hour', (t.hands / Math.max(1, t.reached) / 150).toFixed(1)); });
 console.log('All ranks: purchases ' + pc(B, B + P) + ', play ' + pc(P, B + P) + '; reached Super Whale: ' + tot[6].reached + ' of ' + PLAYERS);
