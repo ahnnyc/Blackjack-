@@ -2,7 +2,7 @@
 // offered collectibles to buy investments ... Remove any mention that these items impress the casino employees ... The dealer
 // shouldn't comment on those purchases"). On a phone-size screen: the first collectible offered is preceded, once, by the card
 // that introduces them; the offer shows its photo; buying it brings no remark from the dealer; the second offer has no intro;
-// no offer anywhere says it impresses the casino; there are 50, each with a photo and a story.
+// no offer anywhere says it impresses the casino; there are 53, each with a photo and a story.
 // Usage: node tools/collectibles-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
 const url = require('./page')('co-page.html', { hook: 'COLL_INTRO.on = true; window.__bj = { get S(){ return S; }, OFFERS, COLL_PICS, fenceOffer, hideSheets, render, applyMotion };' });
@@ -15,7 +15,7 @@ const url = require('./page')('co-page.html', { hook: 'COLL_INTRO.on = true; win
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
   const all = await p.evaluate(() => __bj.OFFERS.filter(o => o.coll).map(o => ({ id: o.id, pic: !!__bj.COLL_PICS[o.id], story: (o.blurb || '').split(' ').length, retired: !!o.retired })));
-  check('fiftyCollectibles', all.length === 50 && all.every(x => x.pic && !x.retired && x.story >= 8), all.filter(x => !x.pic || x.retired || x.story < 8));
+  check('allCollectibles', all.length === 53 && all.every(x => x.pic && !x.retired && x.story >= 8), all.filter(x => !x.pic || x.retired || x.story < 8));
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'k01'))); await p.waitForTimeout(700);
   const intro = await p.textContent('#fenceSheet');
   check('introFirst', /Collectibles/.test(intro) && /as your rank grows/i.test(intro) && /investments/.test(intro), intro.slice(0, 160));
