@@ -37,7 +37,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   check('listsFiveTables', rows.length === 5, rows);
   await p.evaluate(() => __bj.hideSheets());
   // a Swordfish with $30,000 has the 4-deck and 2-deck tables open (already told about them, so the game does not push them up after a hand)
-  await p.evaluate(() => { const S = __bj.S; S.playPres = 10000; S.bankroll = 30000; S.upTold = 2; __bj.hideSheets(); __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 10000; S.bankroll = 30000; S.upTold = 2; __bj.hideSheets(); __bj.render(); });
   await list();
   // choose a table: only one your rank has opened has a button to press; then wait until you are sitting at it
   const pick = async i => { const b = await p.$(`#tablesList .trow:nth-child(${i + 1}) button:not([disabled])`);

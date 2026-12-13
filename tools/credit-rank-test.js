@@ -17,7 +17,7 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
-  const credit = (pres, line) => p.evaluate(([pres, line]) => { const S = __bj.S; S.playPres = pres; S.gifted = 0; S.bankroll = 5000; S.stash = []; S.line = line; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = 5000;
+  const credit = (pres, line) => p.evaluate(([pres, line]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.gifted = 0; S.bankroll = 5000; S.stash = []; S.line = line; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = 5000;
     return { rank: __bj.rankNo(), offered: __bj.availableOffers().filter(x => x.o.kind === 'credit').map(x => x.o.id + ':' + x.o.limit) }; }, [pres, line]);
   // nothing owned: each rank's own line is offered
   const g = await credit(0, null); check('guppyNoCredit', g.rank === 0 && !g.offered.length, g);
@@ -51,7 +51,7 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   const gold = { id: 'gold', name: 'VIP casino credit', limit: 50000, rate: 0.012 };
   // a Swordfish: things count toward your rank, so a big collection needs a big juice-man debt to stay below Shark
   const lend = (paid, line, owe = 0) => p.evaluate(([paid, line, owe]) => { const S = __bj.S; S.gifted = 3; S.bankroll = 5000; S.line = line; S.card = owe;
-    S.playPres = Math.max(0, 12000 - paid); S.shark = paid > 20000 ? 2 * (paid - 12000) + 5000 : 0;
+    S.presHigh = 0, S.playPres = Math.max(0, 12000 - paid); S.shark = paid > 20000 ? 2 * (paid - 12000) + 5000 : 0;
     S.stash = paid ? [{ id: 'x1', oid: 'ring', item: 'a Tiffany diamond ring', art: '💍', paid, t: 1 }] : []; __bj.render(); __bj.hideSheets();
     return { rank: __bj.rankNo(), line: S.line && S.line.id, limit: __bj.cardLimit(), left: __bj.cardLeft(), rate: __bj.cardRate(), fee: __bj.lineFee(1000), owe: S.card }; }, [paid, line, owe]);
   const l20 = await lend(20000, gold); check('own20kBorrow10k', l20.rank === 3 && l20.line === 'gold' && l20.limit === 10000 && l20.left === 10000, l20);

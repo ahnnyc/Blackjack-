@@ -23,7 +23,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const sold = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.name && o.id !== 'chefhire' && /dinner|lunch|brunch|breakfast|tasting menu|\bmeal\b|feast/i.test(o.name + ' ' + (o.blurb || ''))).map(o => o.id));
   check('noMealsSold', sold.length === 0, sold);
   const bill = async (pres, set, i, name) => {
-    await p.evaluate(([pres, set, i]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.playPres = pres; S.card = 0; S.shark = 0; S.deals = {}; S.stash = []; S.mealW = 0; S.mealN = 0; S.gifted = 0; S.level = 0; Object.assign(S, set); __bj.render(); __bj.hideSheets(); S.day = { ok:0, all:0, bills:0 }; window.__b0 = S.bankroll; __bj.stayBill(i, 1); }, [pres, set, i]);
+    await p.evaluate(([pres, set, i]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.presHigh = 0, S.playPres = pres; S.card = 0; S.shark = 0; S.deals = {}; S.stash = []; S.mealW = 0; S.mealN = 0; S.gifted = 0; S.level = 0; Object.assign(S, set); __bj.render(); __bj.hideSheets(); S.day = { ok:0, all:0, bills:0 }; window.__b0 = S.bankroll; __bj.stayBill(i, 1); }, [pres, set, i]);
     await p.waitForTimeout(250);
     const t = (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
     if (shots && name) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/meal-' + name + '.png' });

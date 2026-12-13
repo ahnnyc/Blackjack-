@@ -22,7 +22,7 @@ const NEW = ['abakers', 'avegaswatch', 'apanthere', 'aconquest', 'bpoker', 'bnav
   const START = [0, 1000, 5000, 10000, 25000, 250000];
   for (const id of NEW){
     const r = await p.evaluate(([id, START]) => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id);
-      S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.peoplePres = {}; S.line = null; S.card = 0; S.gifted = o.rank; S.playPres = START[o.rank] + 1; S.bankroll = o.price * 2 + 50; __bj.render(); __bj.hideSheets(); S.bankroll = o.price * 2 + 50; __bj.render();
+      S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.peoplePres = {}; S.line = null; S.card = 0; S.gifted = o.rank; S.presHigh = 0, S.playPres = START[o.rank] + 1; S.bankroll = o.price * 2 + 50; __bj.render(); __bj.hideSheets(); S.bankroll = o.price * 2 + 50; __bj.render();
       return { offered: __bj.availableOffers().some(x => x.o.id === id), rank: o.rank }; }, [id, START]);
     check(id + ' offered', r.offered, r);
     const before = await p.evaluate(() => ({ p: __bj.prestige(), chips: __bj.S.bankroll }));
@@ -45,8 +45,8 @@ const NEW = ['abakers', 'avegaswatch', 'apanthere', 'aconquest', 'bpoker', 'bnav
   const mk = await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = 0; S.line = null;
     const buy = id => { const o = __bj.OFFERS.find(x => x.id === id); S.stash.push({ id: 'n' + id, oid: id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: 1 }); return o.price; };
     const paid = buy('avegaswatch') + buy('aconquest') + buy('bpoker');
-    const below = (S.gifted = 3, S.playPres = 12000, __bj.render(), __bj.availableOffers().some(x => x.o.id === 'marker'));
-    S.gifted = 4; S.playPres = 30000; S.bankroll = 1000; __bj.render(); __bj.hideSheets();
+    const below = (S.gifted = 3, S.presHigh = 0, S.playPres = 12000, __bj.render(), __bj.availableOffers().some(x => x.o.id === 'marker'));
+    S.gifted = 4; S.presHigh = 0, S.playPres = 30000; S.bankroll = 1000; __bj.render(); __bj.hideSheets();
     const o = __bj.OFFERS.find(x => x.id === 'marker'); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; __bj.render();
     return { paid, limit: __bj.cardLimit(), belowShark: below }; });
   check('lowerRankThingsBackSharkMarker', Math.abs(mk.limit - mk.paid / 2) < 0.01, mk);

@@ -14,7 +14,7 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const open = async () => { await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300); };
   // a Whale who has used both rescues
-  await p.evaluate(() => { const S = __bj.S; S.playPres = 250000; S.buyBonus = 0; S.shark = 0; S.sharkRescues = 2; S.bankroll = 5000; S.line = null; S.card = 0; S.stash = []; });
+  await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 250000; S.buyBonus = 0; S.shark = 0; S.sharkRescues = 2; S.bankroll = 5000; S.line = null; S.card = 0; S.stash = []; });
   const st = await p.evaluate(() => ({ rank: __bj.rankNo(), cutOff: __bj.sharkCutOff(), max: __bj.sharkMax(), left: __bj.sharkLeft() }));
   check('stillLendsAfterTwoRescues', st.rank === 5 && st.cutOff && st.max === 400000 && st.left === 400000, st);
   await open();

@@ -14,7 +14,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/tip-page.html'); await p.waitForTimeout(1500);
   await p.click('#bankStart'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.playPres = 1200; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.presHigh = 0, S.playPres = 1200; __bj.render(); __bj.hideSheets(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'buspass'))); await p.waitForTimeout(300);
   const sheet = (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
   check('sheet', /^Tip the server big \| ◆ \/ [^/]+ \/ PRICE \/ \$60 \/ YOUR CASH \/ [^/]+ \/ WHAT YOU GET \/ .*closer to [^/]+ \/ One use only$/.test(sheet) && !/candle/i.test(sheet), sheet);

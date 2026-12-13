@@ -18,11 +18,11 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000000; S.settings.rules.stay = true; __bj.hideSheets(); });
   // Swordfish: no car to rent any more (transport went, 2026-12-04); that slot became an espresso machine, then a big tip for the dealer (Mike, 2026-12-04)
-  await p.evaluate(() => { __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });
   check('carRental', /^Tip the dealer big \| ◆ \/ [^/]+ \/ PRICE \/ \$900 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:(\d+% (to \d+% )?|At least \d+% |A little )closer to [A-Za-z ]+(, and could make you one)?|Impresses the casino|Makes you a [A-Za-z ]+) \/ One use only$/.test(await offer('carrental') || '') && !/30 days|getting around|\bcar\b|where you can get/i.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
   await p.evaluate(() => __bj.hideSheets());
   // Shark: rent a condo, which counts nothing toward rank
-  await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
   const pres0 = await p.evaluate(() => __bj.prestige());
   check('condoRent', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$3,100 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:(\d+% (to \d+% )?|At least \d+% |A little )closer to [A-Za-z ]+(, and could make you one)?|Impresses the casino|Makes you a [A-Za-z ]+) \/ Saves \$2,900 on your room over 30 days( \/ Waiting costs \$[\d,]+ a day for your room)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
   check('rentButton', (await p.textContent('#fenceBtns button:last-child')) === 'Rent for $3,100', await p.textContent('#fenceBtns button:last-child'));
@@ -35,7 +35,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$10,833 \/ for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());
   check('carLease', /^A T\. rex tooth \| ◆ \/ A real T\. rex tooth, almost five inches long and about 66 million years old\.[^/]* \/ PRICE \/ \$27,500 \/ .*Yours to keep$/.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Buy for $27,500', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
-  await p.evaluate(() => { __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
   check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // Whale: buy a penthouse at a real price, which counts toward rank
   await p.evaluate(() => { __bj.S.deals = {}; });   // the condo rental ended
@@ -51,7 +51,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$7,300 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:(\d+% (to \d+% )?|At least \d+% |A little )closer to [A-Za-z ]+(, and could make you one)?|Impresses the casino|Makes you a [A-Za-z ]+) \/ Saves \$3,950 on your room over 30 days( \/ Waiting costs \$[\d,]+ a day for your room)?$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // nothing to rent once everything is comped
-  await p.evaluate(() => { __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });
   check('noRentalsWhenComped', !(await p.evaluate(() => __bj.availableOffers().some(x => x.o.days))), await p.evaluate(() => __bj.availableOffers().map(x => x.o.id)));
   // retired offers never come up
   check('retiredNotOffered', !(await p.evaluate(() => __bj.availableOffers().some(x => ['apartment','usedcar','condo','newcar','chef','luxcar'].includes(x.o.id)))), await p.evaluate(() => __bj.availableOffers().map(x => x.o.id)));

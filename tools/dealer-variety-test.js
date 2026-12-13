@@ -17,14 +17,14 @@ const OFTEN = ['bigWin', 'bigLose', 'dealerBust', 'dealerBustBig', 'colorPlay', 
   check('tenOrMoreLines', short.length === 0, short);
   // at each rank, as many big wins in a row as there are lines: every one different
   const runs = await p.evaluate(() => { const S = __bj.S, bad = [];
-    for (let r = 0; r < 7; r++){ S.playPres = [0, 1000, 5000, 10000, 25000, 250000, 5000000][r]; S.level = r; S.talk = { streak: 0, quiet: 0, minRun: 0 };
+    for (let r = 0; r < 7; r++){ S.presHigh = 0, S.playPres = [0, 1000, 5000, 10000, 25000, 250000, 5000000][r]; S.level = r; S.talk = { streak: 0, quiet: 0, minRun: 0 };
       for (const k of ['bigWin', 'bigLose', 'dealerBust']){ const n = __bj.DEALER_LINES[k][Math.min(r, __bj.DEALER_LINES[k].length - 1)].length, said = new Set();
         for (let i = 0; i < n; i++) said.add(__bj.dealerPick(k)); if (said.size !== n) bad.push(k + ' at rank ' + r + ': ' + said.size + ' of ' + n); } }
     return bad; });
   check('eachLineOnceFirst', runs.length === 0, runs);
   // a bust with an ace up: never a line about a ten, and no repeat until every line that fits has been said
   const ace = await p.evaluate(() => { const S = __bj.S, bad = [];
-    for (let r = 0; r < 7; r++){ S.playPres = [0, 1000, 5000, 10000, 25000, 250000, 5000000][r]; S.level = r; S.talk = { streak: 0, quiet: 0, minRun: 0 };
+    for (let r = 0; r < 7; r++){ S.presHigh = 0, S.playPres = [0, 1000, 5000, 10000, 25000, 250000, 5000000][r]; S.level = r; S.talk = { streak: 0, quiet: 0, minRun: 0 };
       const fit = __bj.DEALER_LINES.dealerBustBig[r].filter(t => !/\bten\b/i.test(t)).length, said = [];
       for (let i = 0; i < fit; i++) said.push(__bj.dealerPick('dealerBustBig', { up: 'ace' }));
       if (said.some(t => /\bten\b/i.test(t))) bad.push('rank ' + r + ' named a ten');

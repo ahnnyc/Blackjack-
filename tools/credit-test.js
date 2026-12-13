@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   const shot = async n => { if (shots && await p.isVisible('#fenceSheet')) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/cr-' + n + '.png' }); };
   const offerIds = () => p.evaluate(() => __bj.availableOffers().map(x => x.o.id));
   await p.click('#bankStart'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = true; S.playPres = 70000; S.bankroll = 30000; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 0; S.deals = {}; S.stash = []; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = true; S.presHigh = 0, S.playPres = 70000; S.bankroll = 30000; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 0; S.deals = {}; S.stash = []; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
   const things = paid => p.evaluate(paid => { const S = __bj.S; S.stash = paid.map((v, i) => ({ id: 'k' + i, oid: 'x' + i, item: 'thing ' + i, art: '🎁', paid: v })); __bj.render(); }, paid);
   // 1. a Shark holding the $50,000 gold card and owning $60,000 of things: since 2026-12-12 the gold card lends only
   // against your things too ($30,000 here), so the marker lends at least as much, with no interest, and replaces it

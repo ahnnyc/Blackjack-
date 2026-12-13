@@ -21,7 +21,7 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
   if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); }
   check('offline', await p.evaluate(() => !navigator.onLine && !!navigator.serviceWorker.controller), '');
   const meal = (pres, chips, i, roll, set) => p.evaluate(([pres, chips, i, roll, set]) => {
-    const { S, MEAL_LUCK, hideSheets, render, stayBill } = __bj; MEAL_LUCK.roll = () => roll; hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.playPres = pres; S.bankroll = chips;
+    const { S, MEAL_LUCK, hideSheets, render, stayBill } = __bj; MEAL_LUCK.roll = () => roll; hideSheets(); S.settings.rules.motion = false; S.settings.rules.stay = true; S.fenceLast = 1e9; S.presHigh = 0, S.playPres = pres; S.bankroll = chips;
     S.card = 0; S.shark = 0; S.deals = {}; S.stash = []; S.level = 0; S.dishLast = {}; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.choice = {}; S.gifted = 0; S.mealW = 0; S.mealN = 0; Object.assign(S, set || {}); render(); hideSheets(); S.day = { ok:0, all:0, bills:0 };
     document.getElementById('fenceText').textContent = ''; const b0 = S.bankroll; stayBill(i, 1); return b0;   // emptied first, so the card read is this meal's
   }, [pres, chips, i, roll, set]);

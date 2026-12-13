@@ -48,16 +48,16 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('sold', `const S = __bj.S; const x = { id: 'x' + Math.random(), oid: 'shirt', item: 'a pair of designer sunglasses', paid: 150 }; S.stash = (S.stash || []).concat(x); __bj.fenceSellOffer(x); document.querySelector('#fenceBtns .primary').click();`, 3);
   await check('endOfDay', `__bj.fenceSheet('End of day 3: your room', '🛏️', 'Bill', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('lowDay', `__bj.fenceSheet('Low bets today', '📉', 'Docked', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
-  await check('rankUp', `const S = __bj.S; S.bankroll = 1000; S.card = 0; S.shark = 0; S.playPres = 1200; __bj.render();`, 3);
+  await check('rankUp', `const S = __bj.S; S.bankroll = 1000; S.card = 0; S.shark = 0; S.presHigh = 0, S.playPres = 1200; __bj.render();`, 3);
   // a rank you reach is kept (2026-12-05): losing prestige brings no rank-down remark and no Rank down screen
-  { await p.evaluate(() => { __bj.hideSheets(); __bj.resetEvt(); document.getElementById('dealerSayT').textContent = ''; const S = __bj.S; S.playPres = 0; __bj.render(); });
+  { await p.evaluate(() => { __bj.hideSheets(); __bj.resetEvt(); document.getElementById('dealerSayT').textContent = ''; const S = __bj.S; S.presHigh = 0, S.playPres = 0; __bj.render(); });
     await p.waitForTimeout(300); const t = await p.textContent('#dealerSayT'), h = (await p.isVisible('#fenceSheet')) ? await p.textContent('#fenceH') : '';
     const down = await p.evaluate(t => !!t && __bj.lines('rankDown').flat().some(l => t.toLowerCase() === l.toLowerCase()), t);
     results.rankKept = !down && h !== 'Rank down' ? 'ok' : 'FAILED (' + t + ' / ' + h + ')'; await p.evaluate(() => __bj.hideSheets()); }
   // tables, people, time
-  await check('tableOpen', `const S = __bj.S; S.bankroll = 1000; S.openSeen = 1; S.playPres = 1000; S.level = 1; S.gifted = 1; __bj.tablesAfterHand();`, 3);
+  await check('tableOpen', `const S = __bj.S; S.bankroll = 1000; S.openSeen = 1; S.presHigh = 0, S.playPres = 1000; S.level = 1; S.gifted = 1; __bj.tablesAfterHand();`, 3);
   await check('cutOff', `const S = __bj.S; S.table = 1; S.settings.decks = 4; S.bankroll = 10; S.bet = 0; S.shortAt = null; S.shark = 1e7; S.line = null; __bj.tablesAfterHand(); S.shark = 0;`, 3);
-  await check('hirePeople', `const S = __bj.S; S.bankroll = 100000; S.playPres = 30000; S.people = {}; __bj.render(); __bj.hideSheets(); __bj.hostOffer('candy'); document.querySelector('#fenceBtns .primary').click();`, 3);
+  await check('hirePeople', `const S = __bj.S; S.bankroll = 100000; S.presHigh = 0, S.playPres = 30000; S.people = {}; __bj.render(); __bj.hideSheets(); __bj.hostOffer('candy'); document.querySelector('#fenceBtns .primary').click();`, 3);
   await check('sendHome', `const S = __bj.S; S.people = { candy: true }; __bj.sendHome('candy');`, 3);
   await check('welcomeBack', `__bj.fenceSheet('Welcome back', { rank: 0 }, 'Hi', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('longSession', `__bj.setVisit(299); ` + hand([H([9, 7], 'win')], [9, 7], 10));

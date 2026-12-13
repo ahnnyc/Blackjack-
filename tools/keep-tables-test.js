@@ -17,7 +17,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : '';
   const setup = (x) => p.evaluate(x => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
     Object.assign(S.settings.rules, { motion:false, fence:false, stay:false, host:false }); __bj.applyMotion(); S.fenceLast = 1e9;
-    S.playPres = 300000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.table = 3; S.settings.decks = 1; S.bet = 0; S.shortAt = null; S.upTold = 3;
+    S.presHigh = 0, S.playPres = 300000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.table = 3; S.settings.decks = 1; S.bet = 0; S.shortAt = null; S.upTold = 3;
     S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null; S.card = 0; S.line = null; S.stash = []; Object.assign(S, x); __bj.render(); __bj.sheetQueue.length = 0; __bj.hideSheets(); }, x);
   const after = async () => { await p.evaluate(() => __bj.tablesAfterHand()); await p.waitForTimeout(700); return { table: await p.evaluate(() => __bj.tableNo()), rank: await p.evaluate(() => __bj.rankNo()), sheet: await sheet() }; };
 

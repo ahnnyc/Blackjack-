@@ -16,7 +16,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.goto('file://' + dir + '/rbt-page.html'); await p.waitForTimeout(1200);
     await p.click('#bankStart'); await p.waitForTimeout(300);
     for (const pp of [7000, 6000000]){
-      await p.evaluate(pp => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, pp);
+      await p.evaluate(pp => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.presHigh = 0, S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, pp);
       await p.waitForTimeout(300);
       const g = await p.evaluate(() => {
         const r = id => { const e = document.getElementById(id); if (!e || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
@@ -29,7 +29,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       const row = w >= 360 ? g.from.t >= g.top.t && g.from.b <= g.credit.b + 2 : g.from.t >= g.credit.b - 2;   // beside the buttons, or a row under them below 360px
       check(w + (pp > 5e6 ? ' super' : ' barracuda'), g.inTop && clear && inside && row && (pp > 5e6 || g.t >= 60), g);
     }
-    await p.evaluate(() => { __bj.S.playPres = 7000; __bj.render(); __bj.hideSheets(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 7000; __bj.render(); __bj.hideSheets(); }); await p.waitForTimeout(200);
     await p.click('#rbMid', { force: true }); await p.waitForTimeout(500);
     check(w + ' tapOpensStory', await p.evaluate(() => [...document.querySelectorAll('.sheet')].some(s => !s.hidden && /Your record|Where you are/i.test(s.innerText))), '');
     await ctx.close();
