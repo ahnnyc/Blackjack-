@@ -2,11 +2,11 @@
 // and download the app", then "Go with the password screen inside the page").
 // A light lock: it stops someone who finds the address, not someone who reads the code on GitHub.
 // Each phone asks once and remembers. A phone that already has a game saved is let straight in, so players who had the
-// game before the lock never see it. Capitals and spaces around the word don't matter (phones capitalise the first letter).
-// To change the password: put the new word's SHA-256 (of the word in lower case) in KEY, and change VERSION in sw.js.
+// game before the lock never see it. Capitals and spaces don't matter (phones capitalise the first letter; a phrase may be typed with or without spaces).
+// To change the password: put the SHA-256 of the new password, in lower case with the spaces taken out, in KEY, and change VERSION in sw.js.
 // Not shown on this computer (localhost), so the checks in tools/ open the game as before; lock-test.js uses 127.0.0.1.
 (function () {
-  var KEY = '';   // empty = no password asked; set when Mike chooses the word
+  var KEY = 'eac1886c983b7acfa9bd004566277e55fd9685ba62d56a2691d2b6cd4bd55979';   // chosen by Mike 2026-12-13; empty = no password asked
   var OK = 'vw-unlocked';
   if (!KEY || location.hostname === 'localhost') return;
   try {
@@ -57,7 +57,7 @@
     var form = box.querySelector('form'), input = box.querySelector('input'), msg = box.querySelector('.msg');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var word = input.value.trim().toLowerCase();
+      var word = input.value.replace(/\s+/g, '').toLowerCase();   // spaces anywhere and capitals don't matter
       if (!word) { msg.textContent = 'Type the password first.'; input.focus(); return; }
       crypto.subtle.digest('SHA-256', new TextEncoder().encode(word)).then(function (buf) {
         var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');

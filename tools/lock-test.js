@@ -28,8 +28,8 @@ const PASSWORD = 'testword';   // the check swaps its own word into its copy of 
   check(/isn.t the password/.test(await p.textContent('#vw-lock .msg')), 'wrong word refused in words');
   check(!(await p.isVisible('#app')), 'wrong word: game still hidden');
   if (shots) await p.screenshot({ path: shots + '/lock-wrong.png' });
-  await p.fill('#vw-pw', '  Test' + PASSWORD.slice(4) + ' '); await p.click('#vw-lock button'); await p.waitForTimeout(500);
-  check(!(await p.isVisible('#vw-lock')) && await p.isVisible('#app'), 'right word (capital, spaces) opens the game');
+  await p.fill('#vw-pw', '  Test ' + PASSWORD.slice(4) + ' '); await p.click('#vw-lock button'); await p.waitForTimeout(500);
+  check(!(await p.isVisible('#vw-lock')) && await p.isVisible('#app'), 'right word (capital, spaces inside and around) opens the game');
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(600);
   check(!(await p.isVisible('#vw-lock')) && await p.isVisible('#app'), 'remembered after reload');
   await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1200);
