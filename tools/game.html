@@ -689,11 +689,6 @@ body.still .btn.suggest{animation:none}
 .scard .sd{font-size:16px;font-weight:600;color:#3d3d45}
 .scard .wv{font-size:17px;font-weight:700;color:#1d1d23}   /* what it's worth now, with Up ▲ / Down ▼ in words (2026-12-12) */
 .scard .wy{font-size:16px;line-height:1.25;color:#3d3d45;padding:0 10px}
-#fenceText .vrow{display:block;text-align:left;margin:0 0 12px;font-size:17px;line-height:1.35}
-#fenceText .vrow>b{display:block;font-size:18px}
-#fenceText .vmove,#fenceText .vwhy{display:block}
-#fenceText .vwhy{font-style:italic}
-#fenceText .vnote{display:block;font-size:16px;margin-top:4px}
 .scard.empty{border-style:dashed;background:rgba(0,0,0,.15);color:var(--text)}
 .scard.fly{position:fixed;z-index:60;pointer-events:none;width:150px}
 .scard.fly .art{font-size:58px} .scard.fly .art svg{width:72px} .scard.fly .nm{font-size:16px} .scard.fly .pd{font-size:15px}
@@ -5246,7 +5241,7 @@ function stayAfterHand(){
     if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
     if (m % DAY === 0){
       const day = m / DAY;
-      { const moved = moveValues(); if (moved.length) queueSheet(() => valueNote(day, moved)); }   // what your things are worth (2026-12-12)
+      moveValues();   // what your things are worth (2026-12-12). No message (Mike, 2026-12-12: "We turn off the updates in item purchase values. Keep the values either going up or going down that the player can see when they go to their items list, but don't show updates in real time."): Your stuff shows each worth, Up ▲ / Down ▼ and the reason
       ['candy', 'crew'].forEach(k => { if (people()[k]) queueSheet(() => peopleFee(k, day)); });
       if (S.card > 0 && S.line){ const i = cardInterest(), base = S.card, rate = cardRate(); if (i > 0){ S.card = cents(S.card + i); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardint', amt: i }); queueSheet(() => interestNote(day, i, base, rate)); } }
       if (onMarker() && S.card > 0){
@@ -5954,7 +5949,8 @@ function fenceSell(x){
 
 /* ---------- what your things are worth ---------- */
 // Things you own change value (Mike, 2026-12-12: "Also owned stuff may rise or lower in value. Player should get notification
-// if something has gained or lost in value. A reason should be given."). Only things you keep move (kind 'rank' that isn't a
+// if something has gained or lost in value. A reason should be given."; later that day: "We turn off the updates in item purchase
+// values ... don't show updates in real time", so no message: the change, Up ▲ / Down ▼ and reason show only in Your stuff). Only things you keep move (kind 'rank' that isn't a
 // tip, and 'save' with keep:true); treats, tips, deals and people don't, and nor does a gift (it cost nothing). x.value is
 // what it's worth now; it starts at what you paid (old saves too: no x.value means it's worth what you paid).
 // At the end of each game day (DAY hands) each thing has a VALUE_MOVE.chance of moving; most days nothing does. A move is
@@ -5993,20 +5989,6 @@ function moveValues(list = stashList()){
     out.push({ x, up, from, to, why });
   }
   return out;
-}
-// the message, at the next pause between hands: every thing that moved, in one message
-function valueNote(day, moved){
-  if (S.dead) return pumpSheets(0);
-  moved = moved.filter(m => stashList().includes(m.x));   // sold since
-  if (!moved.length) return pumpSheets(0);
-  guyOffer = false;
-  const ups = moved.filter(m => m.up).length, downs = moved.length - ups;
-  const title = moved.length === 1 ? (ups ? 'Up ▲ in value' : 'Down ▼ in value') : ups && downs ? 'Your things changed value' : ups ? 'Up ▲ in value' : 'Down ▼ in value';
-  const art = moved.length === 1 ? picOf(moved[0].x.oid, moved[0].x.art) : ups >= downs ? '📈' : '📉';
-  const row = m => '<span class="vrow"><b>' + esc(itemName(m.x)) + '</b>'
-    + '<span class="vmove">' + (m.up ? 'Up ▲ ' : 'Down ▼ ') + Math.round(Math.abs(m.to - m.from) / m.from * 100) + '%, now worth <b>' + money(m.to) + '</b> (you paid ' + money(m.x.paid) + ')</span>'
-    + '<span class="vwhy">' + esc(m.why) + '.</span></span>';
-  fenceSheet(title, art, moved.map(row).join('') + '<span class="vnote">It now sells for half what it’s worth. Your rank still counts what you paid.</span>', [btn('See your stuff', () => openStuff(moved[0].x, true)), okBtn()]);
 }
 // Why a thing you own went up or down: one short news line each (Mike, 2026-12-12: "A reason should be given").
 // Believable, about the real item and Las Vegas; no real people named and no claims about any company's finances.

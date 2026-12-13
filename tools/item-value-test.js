@@ -3,8 +3,10 @@
 // notification if something has gained or lost in value. A reason should be given.").
 // Checks: betting alone takes 600 hands a rank at the usual bet; every kept thing has rise and fall
 // reasons; values never fall below a quarter of what you paid and don't drift; what a thing sells for and what an open
-// marker lends follow its worth; rank doesn't move when a value does; the end-of-day message names each thing, Up ▲ / Down ▼,
-// the new worth against what you paid and the reason, at 16px or more with 4.5:1 contrast; Your stuff shows the worth.
+// marker lends follow its worth; rank doesn't move when a value does; values move at the end of a day with no message
+// (Mike, 2026-12-12: "We turn off the updates in item purchase values. Keep the values either going up or going down that the
+// player can see when they go to their items list, but don't show updates in real time."); Your stuff shows the worth,
+// Up ▲ / Down ▼ and the reason, at 16px or more with 4.5:1 contrast.
 // Usage: node tools/item-value-test.js [shotsdir]
 const fs = require('fs'), { chromium } = require('playwright'), shots = process.argv[2];
 const src = fs.readFileSync(__dirname + '/game.html', 'utf8');
@@ -36,7 +38,7 @@ check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r]
 check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));
 
 // 2. in the game
-const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, VALUE_NEWS, VALUE_MOVE, VALUE_LUCK, moveValues, valueNote, worthOf, sellFor, keepsValue, collateral, prestige, rankNo, rankPct, render, hideSheets, openStuff, stayAfterHand, fenceSellOffer, fenceSell, isTip, applyMotion, handsThisGame, DAY };', rules: { warn: false, fence: false } });
+const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, VALUE_NEWS, VALUE_MOVE, VALUE_LUCK, moveValues, worthOf, sellFor, keepsValue, collateral, prestige, rankNo, rankPct, render, hideSheets, openStuff, stayAfterHand, fenceSellOffer, fenceSell, isTip, applyMotion, handsThisGame, DAY };', rules: { warn: false, fence: false } });
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
@@ -96,7 +98,7 @@ const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; win
     const a = __bj.collateral(); S.stash[0].value = 100000; const c = __bj.collateral(); return { a, c }; });
   check('markerFollowsWorth', lend.a === 34925 && lend.c === 50000, lend);
 
-  // the end-of-day message, and Your stuff, on a phone
+  // the end of a day moves values silently, and Your stuff shows them, on a phone
   await p.evaluate(() => { const S = __bj.S, O = id => __bj.OFFERS.find(o => o.id === id);
     S.stash = ['ring', 'suit', 'bpoker'].map((id, i) => ({ id: 'm' + i, oid: id, item: O(id).name, art: O(id).art, paid: O(id).price, t: Date.now() - i * 1000, game: S.session, hand: 12 + i }));
     S.bankroll = 20000; __bj.render(); });
@@ -108,31 +110,40 @@ const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; win
     const seq = [0, 0.5, (0.15 - 0.05) / 0.15, 0.2, 0,   0, 0.5, (0.1 - 0.05) / 0.15, 0.8, 0,   0.9];
     __bj.VALUE_LUCK.roll = () => seq[i++] ?? 0.99;
     __bj.stayAfterHand(); __bj.VALUE_LUCK.roll = keep;
-    await new Promise(r => setTimeout(r, 900));
-    const sh = document.getElementById('fenceSheet');
-    for (let k = 0; k < 6 && !sh.hidden && !/value/.test(document.getElementById('fenceH').textContent); k++){ __bj.hideSheets(); await new Promise(r => setTimeout(r, 700)); }
-    const rows = [...document.querySelectorAll('#fenceText .vrow')];
-    const lum = c => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
-    const bgOf = el => { for (let e = el; e; e = e.parentElement){ const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c) && !/,\s*0\.\d+\)$/.test(c)) return c; } return 'rgb(0,0,0)'; };
-    const els = [...document.querySelectorAll('#fenceText .vrow, #fenceText .vrow *, #fenceText .vnote')];
-    const small = els.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length;
-    const contrast = Math.min(...els.map(e => { const a = lum(getComputedStyle(e).color), b2 = lum(bgOf(e)); return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05); }));
-    return { shown: !sh.hidden, title: document.getElementById('fenceH').textContent, rows: rows.map(r => r.innerText.replace(/\s+/g, ' ')), small, contrast };
+    // watch every message that comes up between hands, answering each, for anything about value
+    const seen = [], sh = document.getElementById('fenceSheet');
+    for (let k = 0; k < 10; k++){ await new Promise(r => setTimeout(r, 700));
+      if (!sh.hidden){ seen.push(document.getElementById('fenceH').textContent + ' | ' + document.getElementById('fenceText').innerText.replace(/\s+/g, ' ')); __bj.hideSheets(); } }
+    const w = id => __bj.worthOf(S.stash.find(x => x.oid === id));
+    return { seen, ring: w('ring'), suit: w('suit'), poker: w('bpoker') };
   });
-  console.log('Message: ' + msg.title + ' | ' + msg.rows.join(' | '));
-  check('messageShown', msg.shown && msg.title === 'Your things changed value', msg);
-  check('messageOneEach', msg.rows.length === 2, msg.rows);
-  check('messageUp', msg.rows.some(r => /^Tiffany diamond ring Up ▲ 15%, now worth \$9,486 \(you paid \$8,249\) Diamond prices rose after a big mine closed\.$/.test(r)), msg.rows);
-  check('messageDown', msg.rows.some(r => /^1960s Hermès silk scarf Down ▼ 9%, now worth \$460 \(you paid \$506\) A big estate sale put dozens of vintage scarves on the market\.$/.test(r)), msg.rows);
-  check('messageText16px', msg.small === 0, msg.small);
-  check('messageContrast', msg.contrast >= 4.5, msg.contrast);
-  if (shots) await p.screenshot({ path: shots + '/value-message.png' });
-  await p.click('#fenceBtns button:has-text("See your stuff")'); await p.waitForTimeout(700);
-  const card = await p.evaluate(() => ({ text: document.getElementById('stuffCard').innerText.replace(/\s+/g, ' '), sell: document.getElementById('stuffSell').textContent, label: document.getElementById('stuffCard').getAttribute('aria-label') }));
+  // other end-of-day messages (the room, a new rank) still come; none may be about value
+  console.log('Messages after the day ended: ' + (msg.seen.length ? msg.seen.join(' || ') : 'none'));
+  check('valuesMoveAtDayEnd', msg.ring === 9486 && msg.suit === 460 && msg.poker === 2500, msg);
+  check('noValueMessage', !msg.seen.some(t => /in value|changed value|Up ▲|Down ▼|now worth/i.test(t)), msg.seen);
+  check('noValueRowsOnPage', await p.evaluate(() => !document.querySelector('.vrow')), 0);
+  const look = async oid => { await p.evaluate(id => __bj.openStuff(__bj.S.stash.find(x => x.oid === id), true), oid); await p.waitForTimeout(500);
+    return p.evaluate(() => {
+      const lum = c => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement){ const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c) && !/,\s*0\.\d+\)$/.test(c)) return c; } return 'rgb(0,0,0)'; };
+      const card = document.getElementById('stuffCard');
+      const els = [...card.querySelectorAll('*')].filter(e => /Worth|Up ▲|Down ▼/.test(e.textContent) && ![...e.children].some(c => /Worth/.test(c.textContent)) || e.nextElementSibling && /Worth/.test(e.textContent));
+      const why = [...card.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.length > 20 && !/Worth|Paid|Sell/.test(e.textContent));
+      const all = els.concat(why);
+      return { text: card.innerText.replace(/\s+/g, ' '), sell: document.getElementById('stuffSell').textContent,
+        small: all.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.textContent + ' ' + getComputedStyle(e).fontSize),
+        contrast: Math.min(...all.map(e => { const a = lum(getComputedStyle(e).color), b2 = lum(bgOf(e)); return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05); })) }; }); };
+  const card = await look('ring');
   console.log('Your stuff: ' + card.text + ' | ' + card.sell);
-  check('stuffShowsWorth', /Paid \$8,249 Worth \$9,486 · Up ▲ 15%/.test(card.text) && /Diamond prices rose/.test(card.text), card.text);
+  check('stuffShowsWorthUp', /Paid \$8,249 Worth \$9,486 · Up ▲ 15%/.test(card.text) && /Diamond prices rose after a big mine closed/.test(card.text), card.text);
   check('stuffSellsAtWorth', card.sell === 'Sell for $4,743', card.sell);
+  check('stuffText16px', !card.small.length, card.small);
+  check('stuffContrast', card.contrast >= 4.5, card.contrast);
   if (shots){ const el = await p.$('#stuffGt'); if (el) await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await p.screenshot({ path: shots + '/your-stuff.png' }); }
+  const down = await look('suit');
+  console.log('Your stuff: ' + down.text);
+  check('stuffShowsWorthDown', /Paid \$506 Worth \$460 · Down ▼ 9%/.test(down.text) && /A big estate sale put dozens of vintage scarves on the market/.test(down.text), down.text);
+  await p.evaluate(() => __bj.hideSheets());
   // an old save's thing with no worth yet: worth what was paid, no Up/Down
   const old = await p.evaluate(() => { const x = __bj.S.stash.find(y => y.oid === 'bpoker'); return { w: __bj.worthOf(x), v: x.value }; });
   check('oldSaveWorthPaid', old.w === 2500 && old.v === undefined, old);
