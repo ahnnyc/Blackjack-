@@ -2,7 +2,7 @@
 // whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", "Chips to gamble with", "Don't show any
 // offer until the offer for the club card"). Played through on a phone-size screen from a fresh game: nothing is offered (and the
 // dealer only mentions the card) before $2,000 is bet; after the hand that reaches it the card arrives with $500 of free play and the
-// Ray-Bans; free play can be bet but not spent on offers, a lost bet uses it first; offers start afterward; the bank area and the
+// no free item (the Ray-Bans went 2026-12-13); free play can be bet but not spent on offers, a lost bet uses it first; offers start afterward; the bank area and the
 // Credit screen show it; a game that paid for the old club keeps it; the scarf no longer mentions credit (credit comes with rank since 2026-12-12).
 // Usage: node tools/club-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
@@ -50,10 +50,10 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   check('noOffersBeforeCard', early.length === 0 && hands > 1, early);
   check('cardAt2000', !!award && betAtAward >= 2000 && betAtAward - 250 * 3 < 2000, { betAtAward, hands });   // a split or double can add more than one bet
   check('awardSheet', /Your players club card/.test(award && award.sheet) && /\$500 of free play: chips to bet at the tables, never paid back/.test(award && award.sheet)
-    && /A free pair of Ray-Ban Wayfarers, yours to keep/.test(award && award.sheet) && /The casino’s offers, starting now/.test(award && award.sheet)
+    && !/yours to keep/.test(award && award.sheet) && /The casino’s offers, starting now/.test(award && award.sheet)
     && /Free play can’t buy things/.test(award && award.sheet), award && award.sheet);
   const got = await p.evaluate(() => { const S = __bj.S, g = S.stash.find(x => x.oid === 'shirt'), c = S.cash.filter(x => x.k === 'freeplay'); return { fp: S.clubCard.fp, gift: g && { paid: g.paid, gift: g.gift }, entries: c.map(x => x.a) }; });
-  check('cardContents', got.fp === 500 && got.gift && got.gift.paid === 0 && got.gift.gift && got.entries.length === 1 && got.entries[0] === 500, got);
+  check('cardContents', got.fp === 500 && !got.gift && got.entries.length === 1 && got.entries[0] === 500, got);
   // the award sheet: every text at least 16px, every text at least 4.5:1 against what's behind it
   const design = await p.evaluate(() => {
     const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return { L: 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]), a: m[3] == null ? 1 : m[3] }; };
@@ -114,11 +114,11 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   for (let k = 0; k < 3 && await p.isVisible('#fenceSheet') && !/Your card is upgraded/.test(await sheet()); k++){ await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400); }
   const upSheet = await sheet(); await shot('club-5-upgrade');
   const m = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, chips: S.bankroll, cups: S.stash.filter(x => x.oid === 'atiffcups').map(x => x.paid), rankGift: S.cash.filter(x => x.k === 'gift').map(x => x.a) }; });
-  check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1600 && m.cups.length === 1 && m.cups[0] === 0 && m.rankGift.includes(100), m);
-  check('upgradeSheet', /Your card is upgraded/.test(upSheet || '') && /You’re a Minnow now/.test(upSheet) && /\$500 more free play/.test(upSheet) && /A set of two Tiffany coffee cups, free and yours to keep/.test(upSheet), upSheet);
+  check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1600 && m.cups.length === 0 && m.rankGift.includes(100), m);
+  check('upgradeSheet', /Your card is upgraded/.test(upSheet || '') && /You’re a Minnow now/.test(upSheet) && /\$500 more free play/.test(upSheet) && !/yours to keep/.test(upSheet), upSheet);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 25000; __bj.render(); __bj.hideSheets(); });   // three ranks at once: Barracuda, Swordfish, Shark
   const sh = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, gifts: ['brobe', 'bglass', 'cbill'].map(id => (S.stash.find(x => x.oid === id) || {}).paid) }; });
-  check('sharkUpgrades', sh.fp === 600 + 1250 + 2500 + 12500 && sh.up === 4 && sh.gifts.every(v => v === 0), sh);
+  check('sharkUpgrades', sh.fp === 600 + 1250 + 2500 + 12500 && sh.up === 4 && sh.gifts.every(v => v === undefined), sh);
   const again = await p.evaluate(() => { const S = __bj.S, f = S.clubCard.fp; __bj.render(); return S.clubCard.fp === f; });
   check('upgradeOnce', again, '');
   // a game that paid for the old club has the card (offers continue) and gets no free play

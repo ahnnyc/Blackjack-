@@ -1,7 +1,7 @@
 // No Minnow before the first day ends (Mike, 2026-12-11: "i don't want to jump the player straight to minnow. They should play a
 // day before"). Plays a real first day twice on a phone-size screen, accepting every offer and earning the players club card: once at
 // a normal $25 bet, once at the table's top $250. Reports the hand on which Minnow arrives, which must be no sooner than hand 75, when the first day ends;
-// while held, the rank bar says "Minnow on day 2". Also: the card and its free Ray-Bans (earned at $2,000 of bets, 2026-12-11)
+// while held, the rank bar says "Minnow on day 2". Also: the card (no free Ray-Bans since 2026-12-13) (earned at $2,000 of bets, 2026-12-11)
 // count nothing toward your rank.
 // Usage: node tools/first-day-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
@@ -41,7 +41,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     }
     const j = await p.evaluate(() => ({ card: !!__bj.S.clubCard, gift: __bj.S.stash.find(x => x.oid === 'shirt') }));
     check('cardEarned at $' + bet, j.card, j);
-    check('giftCountsNothing at $' + bet, j.gift && j.gift.paid === 0 && !j.gift.bonus, j.gift);
+    check('noFreeItem at $' + bet, !j.gift, j.gift);   // the card brings no free item (Mike, 2026-12-13)
     console.log('bet $' + bet + ': Minnow on hand ' + minnowAt + (held ? ' (enough for Minnow by hand ' + held.n + ', held until the day ended)' : ' (never needed holding)') + ', offers taken ' + bought);
     check('noMinnowBeforeDay1 at $' + bet, minnowAt == null || minnowAt >= 75, minnowAt);
     if (held) check('barSaysAfterDay1 at $' + bet, held.to === 'Minnow on day 2', held);
