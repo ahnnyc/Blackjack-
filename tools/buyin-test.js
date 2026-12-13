@@ -43,14 +43,14 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bet = 0; __bj.render(); });
   // the Tables screen shows progress
   const pad = n => p.evaluate(n => { const H = __bj.history, last = H[H.length - 1]; while (H.length < n) H.push({ ...last, t: Date.now() }); }, n);
-  await pad(70); await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.S.playPres = 600; __bj.openTables(); }); await p.waitForTimeout(300);
+  await pad(70); await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.S.presHigh = 0, __bj.S.playPres = 600; __bj.openTables(); }); await p.waitForTimeout(300);
   const r1 = await rows();
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-1-tables.png' });
   check('tablesScreen', /^6 decks \/ \$5 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $25 to $5,000 / 🔒 Opens at Minnow. You’re a Guppy.' && /Opens at Swordfish\. You’re a Guppy\./.test(r1[2]) && /Opens at Whale\./.test(r1[3]), r1);
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
   check('tablesNote', /Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale\. Once open, a table stays open if your rank falls\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // reaching Minnow opens the 4-deck table, with a message
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.playPres = 1000; __bj.S.level = 1; __bj.S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.S.level = 1; __bj.S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
   // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
@@ -59,7 +59,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
   check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
   // the 1-deck table: opened at Whale, then losing below $2,500 asks, or moves you down to the best table you can afford
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.presHigh = 0, S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
   // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
@@ -80,14 +80,14 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.newGame(false); }); await p.waitForTimeout(400);
   check('startOverLosesTables', (await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent])).join() === '0,false,false,false,0', await p.evaluate(() => [__bj.tableNo(), __bj.canSit(1), __bj.canSit(2), __bj.canSit(3), __bj.S.spent]));
   // part way: a Minnow is told the next table and the rank that opens it
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 1500; __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 1500; __bj.S.bankroll = 2; __bj.S.bet = 0; __bj.brokeAfterHand(); }); await p.waitForTimeout(900);
   const broke2 = await sheet();
   check('brokeShowsProgress', /Leave town and you lose: \/ • Your rank: Minnow, on your way to Swordfish, which opens the 2-deck table\. \/ • The 4-deck table you’ve opened\.$/.test(broke2 || ''), broke2);
   if (shots && broke2) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-7-broke.png' });
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 500; __bj.S.bankroll = 1000; });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 500; __bj.S.bankroll = 1000; });
   // buying things raises your rank: a purchase moves you 1% to 10% of the way (Mike, 2026-12-10), so a Guppy just short of
   // Minnow is made one by it, and its offer says it opens the 4-deck table
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 995; __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 995; __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
   const suit = await sheet();
   check('offerSaysTable', /(Makes you a Minnow|closer to Minnow, and could make you one)/.test(suit || '') && !/opens the/.test(suit || ''), suit);   // the rank line only: which table a rank opens is a rank perk, left off the card (Mike, 2026-12-11: \"Don't show the next rank perks\")
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });

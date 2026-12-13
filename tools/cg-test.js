@@ -45,7 +45,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('prestigeFromPlay', s1.pres === s1.want && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
-  check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each cash withdrawal \/ Debt slows your climb to the next rank$/.test(await sheet() || ''), await sheet());
+  check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each cash withdrawal$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
   check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#cardSub')) === 'Your players club card'
@@ -88,24 +88,25 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('noSponsorBelowShark', (await sheet()) === null, await sheet()); await closeAll();
   // at Shark the sponsor pays 75% for good play, nothing for bad
   const pp = await p.evaluate(() => __bj.S.playPres);
-  await p.evaluate(() => { __bj.S.playPres = 30000; __bj.S.day = { ok: 98, all: 100, bills: 100 }; __bj.sponsorDay(1); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.S.day = { ok: 98, all: 100, bills: 100 }; __bj.sponsorDay(1); }); await p.waitForTimeout(300);
   check('sponsorPays', /Your sponsor, an energy drink, pays \$75/.test(await sheet() || ''), await sheet()); await closeAll();
   await p.evaluate(() => { __bj.S.day = { ok: 80, all: 100, bills: 100 }; __bj.sponsorDay(2); }); await p.waitForTimeout(300);
   check('sponsorWithholds', /nothing today/.test(await sheet() || ''), await sheet()); await closeAll();
-  await p.evaluate(pp => { __bj.S.playPres = pp; }, pp);
+  await p.evaluate(pp => { __bj.S.presHigh = 0, __bj.S.playPres = pp; }, pp);
   // 6) interest once a day on what you owe
   await p.evaluate(() => { const S = __bj.S, H = __bj.history; S.card = 1000; const last = H[H.length - 1]; while (H.filter(r => r.s === S.session).length < 149) H.push({ ...last, t: Date.now() }); S.staySeen = 149; S.settings.rules.stay = false; });
   await playHand(); await closeAll();
   check('dailyInterest', (await p.evaluate(() => __bj.S.card)) === 1015, await p.evaluate(() => __bj.S.card));
   // 7) no minimum by rank: a Barracuda at the 6-deck table can bet the table's $5
-  await p.evaluate(() => { __bj.S.card = 0; __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
+  await p.evaluate(() => { __bj.S.card = 0; __bj.S.presHigh = 0, __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,5', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
   check('limitsSign', /\$5–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
+  // (a Barracuda's $10,000: debt no longer pulls the rank down, so he lends at your rank; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
   const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
-  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 interest\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his interest: $400|His interest plus $2,500 to play with|His interest plus your casino credit ($2,000)|No thanks', [rescue, rb]);
+  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 interest\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his interest: $400|His interest plus $10,000 to play with|His interest plus your casino credit ($2,000)|No thanks', [rescue, rb]);
   const bank0 = await p.evaluate(() => __bj.S.bankroll);
   await p.click('#fenceBtns button:has-text("Cover his interest")'); await p.waitForTimeout(400);
   const after = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, bank: __bj.S.bankroll }));

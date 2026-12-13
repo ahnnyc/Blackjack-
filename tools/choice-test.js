@@ -14,7 +14,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const rows = () => p.$$eval('#expList .er', rs => rs.map(r => (r.tagName === 'BUTTON' ? '[tap] ' : '') + r.innerText.replace(/\n+/g, ' | ')));
   await p.click('#bankStart'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.presHigh = 0, S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); });
   await p.waitForTimeout(300);
   const r0 = await rows();
   check('tappableRows', r0.filter(x => x.startsWith('[tap]')).length === 3 && !/Lower/.test(r0.join(' ')), r0);
@@ -62,7 +62,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   await p.locator('#expList button.er', { hasText: 'Entourage' }).click(); await p.waitForTimeout(900);
   check('shortOff', /You need \$2,500 in chips/.test(await p.innerText('#fenceText')) && await p.evaluate(() => document.querySelector('#fenceBtns button:last-child').disabled), await p.innerText('#fenceText'));
   // below the rank that offers them: no bring-back row
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 50000; S.playPres = 30000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 50000; S.presHigh = 0, S.playPres = 30000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   check('belowRankHidden', !(await rows()).some(x => /Entourage/.test(x)), await rows());
   // neutral pictures
   check('noManWoman', !/A man|A woman|a man|a woman/.test(require('fs').readFileSync(dir + '/game.html', 'utf8')), '');
@@ -70,7 +70,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.people = {}; __bj.S.gone = {}; });
   // Super Whale: the penthouse and the meals are both comped by the casino, so neither can be changed (Mike, 2026-12-08:
   // "Make Super Whale meals comped by the casino"); an older cheaper meal choice no longer applies
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 6000000; (__bj.S.choice || (__bj.S.choice = {})).meals = 2; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 6000000; (__bj.S.choice || (__bj.S.choice = {})).meals = 2; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   check('superNoChoices', !(await rows()).some(x => /^\[tap\] (Room|Meals)/.test(x)) && (await rows()).some(x => /^Meals \| Anywhere you like \|.*\| comped$/.test(x)), await rows());
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/ch-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
