@@ -1250,11 +1250,13 @@ const LIFE_ART = [
 // this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
 // four hours at 150 hands an hour), scaled down when you bet under your rank's usual bet (LIFE level). This replaces the flat
 // rate (PRESTIGE_PLAY 0.01, every $100 bet earned $1). Prestige already earned stays. At Super Whale play earns nothing more.
+// Then twice as fast (Mike, 2026-12-12: "Two hours" a rank for a player who never buys; 2026-12-13 confirmed "Two"): each hand
+// earns 1/300 of the gap (300 hands is two hours at 150 an hour). Everything else in this rule is unchanged.
 // Wins and right moves earn the rank (Mike, 2026-12-12: "Both, wrong moves earn nothing."): a round you win earns twice
 // what a push or loss earns, and a round with any wrong move (the same right-move check as the game-over review) earns
 // nothing. A round with no move to make, such as a blackjack, counts as right. PLAY_NORM keeps an average player at about
-// four hours a rank. ASSUMPTIONS, not measured: 85% of rounds played all right and 43% of rounds won, so 0.85 x 1.43.
-const PLAY_HANDS = 600;
+// two hours a rank. ASSUMPTIONS, not measured: 85% of rounds played all right and 43% of rounds won, so 0.85 x 1.43.
+const PLAY_HANDS = 300;   // was 600 (four hours) until 2026-12-12's "Two hours"
 const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0

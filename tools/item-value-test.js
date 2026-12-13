@@ -1,7 +1,7 @@
-// Play raises your rank about one rank per four hours (Mike, 2026-12-12: "Four hours"; it was "Make rank gain by play
+// Play raises your rank about one rank per two hours (Mike, 2026-12-12: "Two hours", which replaced "Four hours"; it was "Make rank gain by play
 // minimal"), and things you own change value with a reason (Mike, 2026-12-12: "Also owned stuff may rise or lower in value. Player should get
 // notification if something has gained or lost in value. A reason should be given.").
-// Checks: betting alone takes 600 hands a rank at the usual bet; every kept thing has rise and fall
+// Checks: betting alone takes 300 hands a rank at the usual bet; every kept thing has rise and fall
 // reasons; values never fall below a quarter of what you paid and don't drift; what a thing sells for and what an open
 // marker lends follow its worth; rank doesn't move when a value does; values move at the end of a day with no message
 // (Mike, 2026-12-12: "We turn off the updates in item purchase values. Keep the values either going up or going down that the
@@ -14,12 +14,12 @@ const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'F
 
 // 1. play alone (Mike, 2026-12-12: "Four hours" a rank for a player who never buys; this replaced "Make rank gain by play
 // minimal", so the old checks that betting alone almost never reached Barracuda and PRESTIGE_PLAY <= 0.01 are gone). Each hand
-// earns 1/600 of the gap to the next rank at the rank's usual bet (less below it), read from the game's own playEarn.
+// earns 1/300 of the gap ("Two hours", 2026-12-12; it was 1/600, "Four hours") to the next rank at the rank's usual bet (less below it), read from the game's own playEarn.
 const grab = name => { const i = src.indexOf('const ' + name + ' = '); return src.slice(src.indexOf('=', i) + 1, src.indexOf('\n];', i) + 2); };
 const LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
 const PLAY_HANDS = Number(src.match(/const PLAY_HANDS = (\d+)/)[1]);
 // Since Mike's "Both, wrong moves earn nothing." (2026-12-12) a won round earns double and a round with a wrong move nothing,
-// divided by PLAY_NORM so the game's assumed average player (PLAY_RIGHT_SHARE right, PLAY_WIN_SHARE won) still takes 600 hands.
+// divided by PLAY_NORM so the game's assumed average player (PLAY_RIGHT_SHARE right, PLAY_WIN_SHARE won) still takes 300 hands.
 const PE = src.slice(src.indexOf('const PLAY_RIGHT_SHARE'), src.indexOf(';\n', src.indexOf('const playEarn')) + 2);
 const { playEarn, PLAY_NORM, RS, WS } = eval(PE + '({ playEarn, PLAY_NORM, RS: PLAY_RIGHT_SHARE, WS: PLAY_WIN_SHARE })');
 const avgEarn = (bet, r) => RS * (WS * playEarn(bet, r, true, true) + (1 - WS) * playEarn(bet, r, false, true));
@@ -31,8 +31,8 @@ const handsTo = (r, bet) => { let p = LEVELS[r].at, n = 0; while (p < LEVELS[r +
   check('wrongMoveEarnsNothing', playEarn(w, 1, true, false) === 0 && playEarn(w, 1, false, false) === 0, 0); }
 const pace = LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level));
 console.log('Hands per rank, never buying, at the usual bet: ' + pace.join(', ') + ' (' + pace.map(n => (n / 150).toFixed(1) + 'h').join(', ') + ' at 150 an hour)');
-check('playHands600', PLAY_HANDS === 600, PLAY_HANDS);
-check('fourHoursEachRank', pace.every(n => n >= 599 && n <= 601), pace);
+check('playHands300', PLAY_HANDS === 300, PLAY_HANDS);
+check('twoHoursEachRank', pace.every(n => n >= 299 && n <= 301), pace);
 check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
 check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r].level * 10) === pace[r]), 0);
 check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));

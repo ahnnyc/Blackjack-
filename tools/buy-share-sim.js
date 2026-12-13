@@ -18,7 +18,7 @@ const CIGAR_ART = '', CIGARBOX_ART = '';
 const OFFERS = eval(grab('OFFERS')), LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
 const PEOPLE = eval('(' + grab('PEOPLE') + ')');
 const PLAY = Number((src.match(/const PRESTIGE_PLAY = ([\d.]+)/) || [0, 0.25])[1]);   // prestige per $1 bet, read from the game
-// Since 2026-12-12 (Mike: "Four hours" a rank for a player who never buys) the game earns per hand by rank (playEarn): read
+// Since 2026-12-12 (Mike: "Four hours", then "Two hours" a rank for a player who never buys) the game earns per hand by rank (playEarn): read
 // it when it's there, else fall back to the flat rate above.
 const PLAY_HANDS = Number((src.match(/const PLAY_HANDS = (\d+)/) || [0, 600])[1]);
 // Since Mike's "Both, wrong moves earn nothing." (2026-12-12) it also takes whether the round was won and played all right:

@@ -39,9 +39,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(); await closeAll();
   const s1 = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.S.playPres, min: __bj.minBet(), level: document.getElementById('levelBtn').textContent,
     won: __bj.history[__bj.history.length - 1].n > 0, right: __bj.S.play.right === __bj.S.play.all }));
-  // a $5 bet at Guppy: 1/600 of the $1,000 gap to Minnow (Mike, 2026-12-12: "Four hours" a rank), then (Mike, 2026-12-12: "Both,
-  // wrong moves earn nothing.") twice that for a win, nothing after a wrong move, all over 1.2155: $2.74 won, $1.37 not, $0 wrong
-  s1.want = !s1.right ? 0 : s1.won ? 2.74 : 1.37;
+  // a $5 bet at Guppy: 1/300 of the $1,000 gap to Minnow (Mike, 2026-12-12: "Two hours" a rank; it was 1/600 for "Four hours"), then (Mike, 2026-12-12: "Both,
+  // wrong moves earn nothing.") twice that for a win, nothing after a wrong move, all over 1.2155: $5.48 won, $2.74 not, $0 wrong
+  s1.want = !s1.right ? 0 : s1.won ? 5.48 : 2.74;
   check('prestigeFromPlay', s1.pres === s1.want && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
@@ -67,7 +67,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === Math.floor(s1.pres + 43.57), await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ 2% to [89]% closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11)
+  check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ [23]% to [89]% closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11); 2% or 3% at the low end, by how far the first hands moved the bar (twice as far since "Two hours", 2026-12-12)
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 4% of the way to Minnow' && rb.n === '4%' && /4%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
