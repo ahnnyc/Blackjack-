@@ -30,6 +30,7 @@ page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
