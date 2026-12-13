@@ -4809,7 +4809,6 @@ function showDead(){
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
-  if (owesJuice() && !firstVisit) return juiceNoLeave();   // a second door to the same place
   const settings = S.settings, cash = S.cash || [];
   if (firstVisit && !history.length){ S = freshState(); S.settings = settings; S.settings.decks = TABLES[0].d; }
   else {
@@ -5113,13 +5112,10 @@ addEventListener('visibilitychange', () => {
 
 /* ---------- welcome / start over ---------- */
 const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leaving town until he's paid (Mike, 2026-11-30)
-function juiceNoLeave(){
-  guyOffer = false;
-  fenceSheet('The juice man', JUICE_ART, 'You owe the juice man <b>' + money(S.shark) + '</b>. Nobody leaves town owing him. Pay him back first.',
-    [btn('Pay him back', () => openCashier('sharkPay')), btn('OK', () => hideSheets(), { primary:true })]);
-}
+// Start over always starts a fresh game, even owing the juice man (Mike, 2026-12-13: "when I start over from the game from
+// the settings or from the record, just let me start over the game from scratch"; it used to say pay him back first, and he
+// was stuck). Leaving town when you run out of chips still isn't offered while you owe him: those buttons stay hidden.
 function openBank(first, leave){
-  if (!first && owesJuice()) return juiceNoLeave();
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
   $('bankNote').innerHTML = first
     ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. Bigger tables open as your rank climbs: tap the Limits sign.'

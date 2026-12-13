@@ -30,13 +30,13 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   const a1 = await p.evaluate(() => ({ owe: __bj.S.shark, chips: __bj.S.bankroll, n: __bj.S.sharkRescues, stash: __bj.S.stash.length }));
   check('bridgeTaken', a1.owe === 112000 && a1.chips === 100000 && a1.n === 1 && a1.stash === 2, a1);
 
-  // 2. owing him: no leaving town, no starting over
-  await p.evaluate(() => { __bj.hideSheets(); __bj.openBank(false, true); }); await p.waitForTimeout(500);
-  const leave = await sheet(); await shot('2-noleave');
-  check('noLeaveTown', /^The juice man \| You owe the juice man \$112,000\. Nobody leaves town owing him\. Pay him back first\.$/.test(leave || '') && !(await p.isVisible('#bankSheet')), leave);
-  await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
-  await p.evaluate(() => { __bj.hideSheets(); }); await p.click('#newBankBtn', { force: true }).catch(() => {}); await p.waitForTimeout(500);
-  check('noStartOver', !(await p.isVisible('#bankSheet')), await sheet());
+  // 2. owing him: Start over on the Record page still opens, ready to wipe the game (Mike, 2026-12-13: "just let me start
+  // over the game from scratch"; tools/start-over-test.js starts one), and Cancel keeps it; out of chips, there's still no Leave town
+  await p.evaluate(() => { __bj.hideSheets(); __bj.openBank(false); }); await p.waitForTimeout(500);   // what the Record page's Start over does (start-over-test taps the real button)
+  await shot('2-startover');
+  check('startOverOpens', (await p.isVisible('#bankSheet')) && (await p.textContent('#bankH')) === 'Start over?', await p.textContent('#bankH'));
+  if (await p.isVisible('#bankCancel')) await p.click('#bankCancel'); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300);
+  check('cancelKeepsGame', (await p.evaluate(() => __bj.S.shark)) === 112000, await p.evaluate(() => __bj.S.shark));
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 0; __bj.render(); }); await p.waitForTimeout(300);
   const row = await p.$$eval('#actions button', bs => bs.map(x => x.innerText));
   check('noLeaveButton', !row.includes('Leave town') && row.includes('Borrow'), row);
