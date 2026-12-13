@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/ltc-page.html', '<!doctype html><html><head><meta chars
   await p.click('#bankStart'); await p.waitForTimeout(400);
   const SIX = ['piano', 'db5', 'g4', 'space', 'lambo', 'elvis'];
   // owned: which treasures you already have; owe: what you owe on the open marker
-  const setUp = (owned, owe) => p.evaluate(([owned, owe]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.bankroll = 3e7; S.shark = 0; S.gifted = 6; S.level = 6; S.playPres = 0; S.exclTimes = {};
+  const setUp = (owned, owe) => p.evaluate(([owned, owe]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.bankroll = 3e7; S.shark = 0; S.gifted = 6; S.level = 6; S.presHigh = 0, S.playPres = 0; S.exclTimes = {};
     S.stash = owned.map((id, i) => { const o = __bj.OFFERS.find(x => x.id === id); return { id: 't' + i, oid: id, item: o.name, art: o.art, paid: o.price, t: 1, game: S.session, hand: 1 }; });
     S.line = { id: 'openmarker', name: 'an open marker', limit: 1e12, rate: 0.006 }; S.card = owe; S.mDue = owe ? 99 : null; S.mStop = false; S.dead = null; __bj.render();
     return { rank: __bj.rankNo(), excl: __bj.availableOffers().filter(x => x.o.excl).map(x => x.o.id) }; }, [owned, owe]);

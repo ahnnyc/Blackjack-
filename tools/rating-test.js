@@ -43,7 +43,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => __bj.hideSheets());
   await playHand(); await sheets();
   // a Whale may sit at the 6-deck table and bet $5
-  await p.evaluate(() => { const S = __bj.S; S.playPres = 300000; S.bankroll = 200000; S.people = { candy:true, crew:true }; __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 300000; S.bankroll = 200000; S.people = { candy:true, crew:true }; __bj.render(); });
   check('whaleAnyBet', (await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()])).join() === '5,0,5,250', await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()]));
   // a low day: averaging $250 as a Whale
   await endOfDay({ ok:149, all:149, bills:1000, bet:149 * 250, hands:149, lvl:2500 });
@@ -65,7 +65,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const up = await sheets();
   check('rankUpMidDay', !up.some(s => /^Low bets/.test(s)), up);
   // a Super Whale betting $100 loses the comps: today's comped room, meals and car are charged
-  await p.evaluate(() => { const S = __bj.S; S.playPres = 6000000; S.bankroll = 2000000; __bj.moveTo(1); __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 6000000; S.bankroll = 2000000; __bj.moveTo(1); __bj.render(); });
   await endOfDay({ ok:149, all:149, bills:0, bet:149 * 100, hands:149, lvl:10000, comped:2500 });
   const before = await p.evaluate(() => __bj.S.bankroll);
   await playHand(100);

@@ -48,7 +48,7 @@ const shots = process.argv[2];
     }
     await p.waitForTimeout(400);
   }
-  const rich = () => { const S = __bj.S; S.playPres = 6000000; S.bankroll = 2000000; S.open = [true, true, true, true]; __bj.render(); };
+  const rich = () => { const S = __bj.S; S.presHigh = 0, S.playPres = 6000000; S.bankroll = 2000000; S.open = [true, true, true, true]; __bj.render(); };
   await play(150);
   const low = await p.evaluate(() => window.__said.slice());
   const handsLow = await p.evaluate(() => __bj.hist), deadLow = await p.evaluate(() => __bj.dead);
@@ -63,7 +63,7 @@ const shots = process.argv[2];
       await p.evaluate(() => { __bj.hideSheets(); __bj.dealerSay(__bj.dealerPick('timid')); });
       await p.waitForTimeout(150); await p.screenshot({ path: shots + '/dealer-whale-' + tag + '.png' });
     }
-    await p.evaluate(() => { const S = __bj.S; S.playPres = 0; S.bankroll = 995; __bj.hideSheets(); __bj.render(); __bj.dealerSay('Over 21. Can you even count, dumbass?'); });
+    await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 0; S.bankroll = 995; __bj.hideSheets(); __bj.render(); __bj.dealerSay('Over 21. Can you even count, dumbass?'); });
     await p.setViewportSize({ width: 390, height: 797 }); await p.waitForTimeout(150);
     await p.screenshot({ path: shots + '/dealer-guppy-tall.png' });
   }

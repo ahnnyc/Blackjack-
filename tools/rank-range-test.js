@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.goto('file://' + dir + '/rr-page.html'); await p.waitForTimeout(1500);
   await p.click('#bankStart'); await p.waitForTimeout(400);
   const reset = (pres, luck) => p.evaluate(([pres, luck]) => { const S = __bj.S; S.settings.rules.motion = false; S.settings.rules.host = true; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 1e7;
-    S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = pres; S.level = 0; S.gifted = 0; __bj.RANK_LUCK.roll = () => luck; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, [pres, luck]);
+    S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = pres; S.level = 0; S.gifted = 0; __bj.RANK_LUCK.roll = () => luck; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, [pres, luck]);
   // the dice: half at 0, the old amount at 2/3, double at 1; averages the old amount
   const dice = await p.evaluate(() => { const rr = { base: 1000, lo: 500, hi: 2000 }; const at = u => { __bj.RANK_LUCK.roll = () => u; return __bj.rollRank(rr); };
     const ends = [at(0), at(2 / 3), at(1)]; let sum = 0, n = 200000; for (let i = 0; i < n; i++) sum += at(Math.random()); return { ends, mean: Math.round(sum / n) }; });
@@ -60,7 +60,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // ranking more than 9 or ten percent max. It could be as low as one percent")
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
   for (const id of ids){
-    const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
+    const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
@@ -94,7 +94,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       const keep = Object.assign({}, o, { kind: 'rank', keep: undefined, tip: undefined }), r = [];
       for (const u of [0, 0.3, 2 / 3, 0.9, 1]){ __bj.RANK_LUCK.roll = () => u;
         // bought for real: what it adds to your rank, against the same price bought as a thing to keep
-        const buy = x => { S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.deals = {}; S.tipped = {}; S.bankroll = 1e9; S.playPres = 0; S.level = 0; S.gifted = 0; __bj.hideSheets(); __bj.fenceBuy(x); __bj.hideSheets();
+        const buy = x => { S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.deals = {}; S.tipped = {}; S.bankroll = 1e9; S.presHigh = 0, S.playPres = 0; S.level = 0; S.gifted = 0; __bj.hideSheets(); __bj.fenceBuy(x); __bj.hideSheets();
           return Math.round(((S.usedPaid || 0) + (S.rankBonus || 0) + S.stash.reduce((a, y) => a + y.paid + (y.bonus || 0), 0)) * 100) / 100; };
         const rrU = __bj.rankRange(o.price, 0, o), rrK = __bj.rankRange(o.price, 0, keep);
         r.push({ u, got: buy(o), keepGot: buy(keep), roll: __bj.rollRank(rrU), keepRoll: __bj.rollRank(rrK), rr: rrU, rrK }); }

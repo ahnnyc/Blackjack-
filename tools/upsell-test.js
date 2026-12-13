@@ -17,7 +17,7 @@ fs.writeFileSync(dir + '/up-page.html', '<!doctype html><html><head><meta charse
     S.clubCard = { t: Date.now(), fp: 0 };   // earned
     const afterOwning = said(200);
     S.settings.rules.fence = false; const offersOff = said(20);
-    S.settings.rules.fence = true; S.playPres = 6000000; const superWhale = said(100);
+    S.settings.rules.fence = true; S.presHigh = 0, S.playPres = 6000000; const superWhale = said(100);
     return { guppyHeard: guppy.length, guppyLines: __bj.lines()[0].length, shadesBefore: shades.some(t => guppy.includes(t)),
       shadesAfterOwning: shades.some(t => afterOwning.includes(t)), offersOff, superWhaleFromRank6: superWhale.every(t => __bj.lines()[6].some(x => x[1] === t)) };
   });

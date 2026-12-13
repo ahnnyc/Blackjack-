@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
-  const rankTo = async (pres, name) => { await p.evaluate(v => { __bj.S.playPres = v; __bj.render(); }, pres); await p.waitForTimeout(700);
+  const rankTo = async (pres, name) => { await p.evaluate(v => { __bj.S.presHigh = 0, __bj.S.playPres = v; __bj.render(); }, pres); await p.waitForTimeout(700);
     const s = await sheet(); if (shots && name) await p.screenshot({ path: shots + '/' + name + '.png' }); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300); return s; };
   const bank = () => p.evaluate(() => __bj.S.bankroll);
   const bill = async (i) => { await p.evaluate(i => { __bj.S.day = { ok:0, all:0, bills:0 }; __bj.stayBill(i, 1); }, i); await p.waitForTimeout(300); const s = await sheet(); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200); return s; };
@@ -42,14 +42,14 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   check('roomComped', /^End of day 1: your room \| A night in a deluxe room at the casino: comped by the casino$/.test(await bill(3) || ''), await bill(3));
   check('whoSwordfish', /You stay in a deluxe room at the casino, comped, and eat at a café: \$95 a day in all\./.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // the rank's name in words (the fish badges were removed 2026-12-03) on the new-rank message and on Welcome back
-  await p.evaluate(() => { __bj.S.playPres = 30000; __bj.render(); }); await p.waitForTimeout(700);
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.render(); }); await p.waitForTimeout(700);
   check('badgeOnNewRank', (await p.$eval('#fenceArt', e => e.querySelector('.rankword') ? 'rankword ' + e.textContent : e.innerHTML)) === 'rankword Shark', await p.$eval('#fenceArt', e => e.innerHTML));
   if (shots) await p.screenshot({ path: shots + '/badge-marlin.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.welcomeBack(); }); await p.waitForTimeout(300);
   check('badgeOnWelcome', (await p.$eval('#fenceArt', e => e.textContent)) === 'Shark' && !!(await p.$('#fenceArt .rankword')), await p.$eval('#fenceArt', e => e.innerHTML));
   if (shots) await p.screenshot({ path: shots + '/badge-welcome.png' });
   await p.evaluate(() => __bj.hideSheets());
-  await p.evaluate(() => { __bj.S.playPres = 10000; __bj.render(); }); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets());
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 10000; __bj.render(); }); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets());
   // dropping back and climbing again gives no second gift
   await rankTo(5000); b0 = await bank();
   const again = await rankTo(10000);

@@ -11,7 +11,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/cs-page.html'); await p.waitForTimeout(1000); await p.click('#bankStart'); await p.waitForTimeout(300);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.playPres = 70000; S.bankroll = 2800; S.stash = [{ id:'cs1', oid:'x1', item:'a thing', art:'🎁', paid:100000 }];   // the gold card lends against your things (2026-12-12): $100,000 of them backs its full $50,000
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.presHigh = 0, S.playPres = 70000; S.bankroll = 2800; S.stash = [{ id:'cs1', oid:'x1', item:'a thing', art:'🎁', paid:100000 }];   // the gold card lends against your things (2026-12-12): $100,000 of them backs its full $50,000
    
     S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 12000; S.shark = 3000; S.sharkNext = __bj.handsThisGame() + 3; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
     S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.mDue = null; __bj.render(); __bj.hideSheets(); });   // keep the gold card: since 2026-12-05 reaching Shark gives the casino's marker

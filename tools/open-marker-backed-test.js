@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   await p.goto('file://' + dir + '/omb-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   await p.click('#bankStart'); await p.waitForTimeout(400);
-  const setUp = (owe, line = 'openmarker') => p.evaluate(([owe, line]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.bankroll = 100000; S.shark = 0; S.gifted = 6; S.level = 6; S.playPres = 0;
+  const setUp = (owe, line = 'openmarker') => p.evaluate(([owe, line]) => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.bankroll = 100000; S.shark = 0; S.gifted = 6; S.level = 6; S.presHigh = 0, S.playPres = 0;
     S.stash = [{ id: 'a1', oid: 'piano', item: 'Liberace’s piano', art: '🎹', paid: 2000000, t: 1, game: S.session, hand: 1 }, { id: 'a2', oid: 'db5', item: 'James Bond’s Aston Martin DB5', art: '🚗', paid: 8000000, t: 1, game: S.session, hand: 1 }];
     const o = __bj.OFFERS.find(x => x.id === line); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; S.card = owe; S.mDue = owe ? 99 : null; S.mStop = false; S.mLate = null; __bj.render();
     return { limit: __bj.cardLimit(), left: __bj.cardLeft(), noLimit: __bj.noLimit() }; }, [owe, line]);

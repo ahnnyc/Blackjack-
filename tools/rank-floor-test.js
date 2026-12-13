@@ -19,7 +19,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const low = [];
   for (const id of ids){
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {};
-      S.playPres = __bj.LEVELS[o.rank].at; __bj.hideSheets(); o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o);
+      S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; __bj.hideSheets(); o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o);
       return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['pct_' + id] = m ? +m[1] : top ? 'rank up / top' : t;
@@ -28,12 +28,12 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   }
   check('everyOfferIn1To10_usedUpTo5', low.length === 0, low);
   // a cigar ($30, 3% of the $1,000 to Minnow) counts $17.63: half of $35.26, as it is used up (2026-12-12; 2026-12-10: 1% to 10%, by price)
-  const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.playPres = 0; __bj.hideSheets();
+  const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.presHigh = 0, S.playPres = 0; __bj.hideSheets();
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('cigarCounts17', (await p.evaluate(() => __bj.prestige())) === cig + 17, [cig, await p.evaluate(() => __bj.prestige())]);
   // a scarf at Shark costs $506 (0.2% of the $225,000 gap): counts $5,318.36, and selling takes it all away
-  const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
+  const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.presHigh = 0, S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ p: __bj.prestige(), x: __bj.stashList()[0] }));

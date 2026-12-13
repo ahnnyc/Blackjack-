@@ -21,7 +21,7 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   check('set', set.n === 7 && set.total === 22304965 && set.ranks.join() === '6' && set.kinds.join() === 'rank' && !set.dup.length, set);
 
   // offered only at Super Whale
-  const at = async r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 3e7; S.card = 0; S.shark = 0; S.stash = []; S.gifted = r; S.level = r; S.playPres = 0; __bj.render(); return { rank: __bj.rankNo(), excl: __bj.availableOffers().filter(x => x.o.excl).length }; }, r);
+  const at = async r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 3e7; S.card = 0; S.shark = 0; S.stash = []; S.gifted = r; S.level = r; S.presHigh = 0, S.playPres = 0; __bj.render(); return { rank: __bj.rankNo(), excl: __bj.availableOffers().filter(x => x.o.excl).length }; }, r);
   const whale = await at(5), sw = await at(6);
   check('onlySuperWhale', whale.rank === 5 && whale.excl === 0 && sw.rank === 6 && sw.excl === 7, { whale, sw });
 

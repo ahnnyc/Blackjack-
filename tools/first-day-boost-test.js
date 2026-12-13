@@ -32,7 +32,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   };
   const st = () => p.evaluate(() => ({ n: __bj.handsThisGame(), r: __bj.rankNo(), line: __bj.lineOf(__bj.prestige()), to: document.getElementById('rbTo').textContent, bar: document.getElementById('levelPct').dataset.pc }));
   // betting barely raises rank since 2026-12-12 (every $100 earns $1), so the day starts just short of Minnow: a few hands earn it
-  await p.evaluate(() => { __bj.S.playPres = 990; });
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 990; });
   let s = await st();
   for (let i = 0; i < 74 && !(s.line >= 1 && s.r === 0); i++){ await hand(); s = await st(); }
   check('heldOnDay1', s.line >= 1 && s.r === 0 && s.n < 75, s);

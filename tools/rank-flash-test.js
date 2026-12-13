@@ -17,7 +17,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.goto('file://' + dir + '/rft-page.html'); await p.waitForTimeout(1200);
     check(tag + ' noFlashOnLoad', !(await p.evaluate(() => document.getElementById('levelPct').classList.contains('flash'))), '');
     await p.click('#bankStart'); await p.waitForTimeout(300);
-    const set = pp => p.evaluate(([pp, motion]) => { const S = __bj.S; S.settings.rules.motion = motion; __bj.applyMotion(); S.fenceLast = 1e9; S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); return __bj.rankPct(); }, [pp, motion]);
+    const set = pp => p.evaluate(([pp, motion]) => { const S = __bj.S; S.settings.rules.motion = motion; __bj.applyMotion(); S.fenceLast = 1e9; S.presHigh = 0, S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); return __bj.rankPct(); }, [pp, motion]);
     const state = () => p.evaluate(() => { const n = document.getElementById('rbN'), f = document.getElementById('rbFill'); return { on: document.getElementById('levelPct').classList.contains('flash'), nAnim: getComputedStyle(n).animationName, fAnim: getComputedStyle(f).animationName, n: n.textContent }; });
     await set(7000); await p.waitForTimeout(1000);
     const a = await set(7000); await p.waitForTimeout(60);

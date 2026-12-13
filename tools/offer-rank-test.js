@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
   check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 193, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
   // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your rank even if you have debt"); debt costs half its size
-  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.playPres = (S.playPres || 0) + 300; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.presHigh = 0, S.playPres = (S.playPres || 0) + 300; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
   const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
   const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());

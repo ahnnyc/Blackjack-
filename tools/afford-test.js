@@ -13,7 +13,7 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
-  const at = (pres, chips) => p.evaluate(([pres, chips]) => { const S = __bj.S; S.playPres = pres; S.gifted = 0; S.bankroll = chips; S.stash = []; S.line = null; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = chips;   // reaching a rank can hand out free chips; set them again
+  const at = (pres, chips) => p.evaluate(([pres, chips]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.gifted = 0; S.bankroll = chips; S.stash = []; S.line = null; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = chips;   // reaching a rank can hand out free chips; set them again
     return __bj.availableOffers().map(x => ({ id: x.o.id, kind: x.o.kind, excl: !!x.o.excl, price: x.o.kind === 'people' ? __bj.PEOPLE[x.o.id].fee : x.o.price || 0 })); }, [pres, chips]);
   const RANKS = [0, 1000, 5000, 10000, 25000, 250000, 5000000];
   for (const [ri, pres] of RANKS.entries()) for (const chips of [40, 300, 1000, 5000, 30000, 250000, 3000000, 30000000]){
@@ -24,7 +24,7 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   const sw = await at(5000000, 8000000), tre = sw.filter(x => x.excl);
   check('treasuresShow', tre.length >= 6 && tre.some(x => x.price > 4000000), tre);
   // credit is unaffected: with $10 in chips a Minnow still gets casino credit (no item needed since 2026-12-12)
-  const cr = await p.evaluate(() => { const S = __bj.S; S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
+  const cr = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
   check('creditUnaffected', cr.includes('card'), cr);
   // few chips, fewer offers; the timer runs with nothing to offer and shows no empty card
   const few = (await at(0, 50)).length, many = (await at(0, 1000)).length;

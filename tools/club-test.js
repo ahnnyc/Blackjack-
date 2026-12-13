@@ -105,18 +105,18 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const tips2 = await p.evaluate(() => { __bj.hideSheets(); return [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '); });
   check('dealerNoCardTipAfter', !/players club card/.test(tips2), tips2);
   // the scarf no longer says it unlocks credit: credit comes with rank (Mike, 2026-12-12: "Tie casino credit to rank.")
-  await p.evaluate(() => { const S = __bj.S; S.line = null; S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const S = __bj.S; S.line = null; S.presHigh = 0, S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(300);
   check('scarfNoUnlock', !/Unlocks|casino credit/.test(await sheet() || ''), await sheet());
   // each new rank upgrades the card: more free play and a gift (Mike, 2026-12-11: "Yes" to the table); the rank's cash gift still comes too
   const up0 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1000; S.clubCard.fp = 100; __bj.render(); return { up: S.clubCard.up, rank: __bj.rankNo() }; });
   check('cardStartsAtItsRank', up0.up === up0.rank && up0.rank === 0, up0);
-  await p.evaluate(() => { __bj.S.playPres = 1000; __bj.render(); }); await p.waitForTimeout(400);   // Minnow
+  await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.render(); }); await p.waitForTimeout(400);   // Minnow
   for (let k = 0; k < 3 && await p.isVisible('#fenceSheet') && !/Your card is upgraded/.test(await sheet()); k++){ await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400); }
   const upSheet = await sheet(); await shot('club-5-upgrade');
   const m = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, chips: S.bankroll, cups: S.stash.filter(x => x.oid === 'atiffcups').map(x => x.paid), rankGift: S.cash.filter(x => x.k === 'gift').map(x => x.a) }; });
   check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1600 && m.cups.length === 1 && m.cups[0] === 0 && m.rankGift.includes(100), m);
   check('upgradeSheet', /Your card is upgraded/.test(upSheet || '') && /You’re a Minnow now/.test(upSheet) && /\$500 more free play/.test(upSheet) && /A set of two Tiffany coffee cups, free and yours to keep/.test(upSheet), upSheet);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.playPres = 25000; __bj.render(); __bj.hideSheets(); });   // three ranks at once: Barracuda, Swordfish, Shark
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 25000; __bj.render(); __bj.hideSheets(); });   // three ranks at once: Barracuda, Swordfish, Shark
   const sh = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, gifts: ['brobe', 'bglass', 'cbill'].map(id => (S.stash.find(x => x.oid === id) || {}).paid) }; });
   check('sharkUpgrades', sh.fp === 600 + 1250 + 2500 + 12500 && sh.up === 4 && sh.gifts.every(v => v === 0), sh);
   const again = await p.evaluate(() => { const S = __bj.S, f = S.clubCard.fp; __bj.render(); return S.clubCard.fp === f; });
@@ -125,7 +125,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const old = await p.evaluate(() => { const S = __bj.S; delete S.clubCard; S.club = { t: 1, bet: 0, paid: 1 }; S.bankroll = 3000; __bj.render(); return { offers: __bj.availableOffers().length, fp: __bj.freePlay() }; });
   check('oldClubKept', old.offers > 0 && old.fp === 0, old);
   const oldUp = await p.evaluate(() => { const S = __bj.S; S.gifted = 4; __bj.render(); __bj.cardUpgrade(); const a = { fp: S.clubCard && S.clubCard.fp, up: S.clubCard && S.clubCard.up };
-    S.playPres = 250000; __bj.render(); __bj.hideSheets(); a.whaleFp = S.clubCard.fp; return a; });
+    S.presHigh = 0, S.playPres = 250000; __bj.render(); __bj.hideSheets(); a.whaleFp = S.clubCard.fp; return a; });
   check('oldClubNoBackPay', oldUp.fp === 0 && oldUp.up === 4 && oldUp.whaleFp === 125000, oldUp);   // then the Whale upgrade as normal
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); await b.close(); process.exit(fails.length ? 1 : 0);

@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/story-page.html'); await p.waitForTimeout(1200);
     const setup = (o) => p.evaluate(o => { const S = __bj.S; __bj.hideSheets();
-      S.playPres = o.bet / 4; S.stash = o.stash || []; S.card = o.card || 0; S.shark = o.shark || 0; S.line = o.line || null; S.bankroll = o.chips; S.gifted = o.peak || 0; S.people = o.people || {};
+      S.presHigh = 0, S.playPres = o.bet / 4; S.stash = o.stash || []; S.card = o.card || 0; S.shark = o.shark || 0; S.line = o.line || null; S.bankroll = o.chips; S.gifted = o.peak || 0; S.people = o.people || {};
       __bj.history.length = 0; if (o.bet) for (let k = 0; k < o.hands; k++) __bj.history.push({ s: S.session, w: o.bet / o.hands, n: k === 3 ? o.best : 0, h: [], d: [] });
       __bj.render(); __bj.openStuff(); }, o);
     const shots = [
@@ -47,7 +47,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
     check('Credit opens Loans ' + W, await p.isVisible('#cashSheet') && /You can borrow/.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
     if (W === 390) {
       // a picture on your rung opens the choices; picking a cheaper one comes back to Your story, living cheaper
-      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000 / 4; S.stash = []; S.card = 0; S.shark = 0; S.people = {}; S.choice = {}; S.bankroll = 5000; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
+      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.presHigh = 0, S.playPres = 30000 / 4; S.stash = []; S.card = 0; S.shark = 0; S.people = {}; S.choice = {}; S.bankroll = 5000; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
       const taps = await p.$$eval('#storyLadder li.here .life button', bs => bs.map(b => b.textContent));
       check('rung pictures tappable', taps.length >= 1, JSON.stringify(taps));
       await p.click('#storyLadder li.here .life button >> nth=0'); await p.waitForTimeout(800);
@@ -59,7 +59,7 @@ fs.writeFileSync(dir + '/story-page.html', '<!doctype html><html><head><meta cha
       await p.click('#storyDay'); await p.waitForTimeout(400);
       check('day cost opens the bill', await p.isVisible('#cashSheet') && /Daily costs/.test(await p.innerText('#cashSheet')), await p.isVisible('#cashSheet'));
       // eye candy: tap, send home, back to Your story, then it offers Bring back
-      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.playPres = 30000; S.people = { candy: true }; S.settings.rules.host = true; S.gone = {}; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
+      await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.presHigh = 0, S.playPres = 30000; S.people = { candy: true }; S.settings.rules.host = true; S.gone = {}; __bj.render(); __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(200);
       await p.click('#storyPeople button'); await p.waitForTimeout(900);
       await p.click('#fenceSheet button:has-text("Send home")'); await p.waitForTimeout(500);
       check('send home returns to story', await p.isVisible('#recordSheet'), await p.isVisible('#recordSheet'));

@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/fw-page.html', '<!doctype html><html><head><meta charse
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), mid: Math.round((r.top + r.bottom) / 2), vh: innerHeight, left: Math.round(r.left), right: Math.round(r.right), vw: innerWidth, op: getComputedStyle(s.querySelector('.panel')).opacity }; });
     const fits = bx => bx && bx.top >= 0 && bx.bottom <= bx.vh && bx.left >= 0 && bx.right <= bx.vw && Math.abs(bx.mid - bx.vh / 2) <= 24;
     // rank up to Swordfish with fireworks
-    await p.evaluate(() => { __bj.S.playPres = 10000; __bj.render(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 10000; __bj.render(); }); await p.waitForTimeout(500);
     const early = await p.evaluate(() => ({ wait: document.getElementById('fenceSheet').classList.contains('fw-wait'), shown: !document.getElementById('fenceSheet').hidden }));
     if (shots && w === 390) await p.screenshot({ path: shots + '/fw-early.png' });
     await p.waitForTimeout(1900);
@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/fw-page.html', '<!doctype html><html><head><meta charse
     check('rankMsgCentered' + w, fits(await panelBox()), await panelBox());
     await p.evaluate(() => __bj.hideSheets());
     // a tap during the fireworks shows the message at once
-    await p.evaluate(() => { __bj.S.playPres = 25000; __bj.render(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 25000; __bj.render(); }); await p.waitForTimeout(500);
     await p.mouse.click(10, 10); await p.waitForTimeout(100);
     check('tapShowsMessage' + w, !(await p.evaluate(() => document.getElementById('fenceSheet').classList.contains('fw-wait'))) && /Shark/.test(await p.textContent('#fenceText')), await p.textContent('#fenceText'));
     await p.evaluate(() => __bj.hideSheets());
@@ -41,7 +41,7 @@ fs.writeFileSync(dir + '/fw-page.html', '<!doctype html><html><head><meta charse
       await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200);
     }
     // Animations off: no fireworks
-    await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.playPres = 250000; __bj.render(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.presHigh = 0, S.playPres = 250000; __bj.render(); }); await p.waitForTimeout(500);
     check('noFireworksWhenOff' + w, !(await p.evaluate(() => document.getElementById('fenceSheet').classList.contains('fw-wait'))) && /Whale/.test(await p.textContent('#fenceText')), await p.textContent('#fenceText'));
     out['errors' + w] = errs; if (errs.length) fails.push('errors' + w);
     await ctx.close();
