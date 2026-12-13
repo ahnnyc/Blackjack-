@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/tr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'db5')); });
   await p.waitForTimeout(300);
   const offer = (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
-  check('offerText', /Bond/.test(offer) && /One of 7 treasures: own all 7 and you win the game \(you own 0\)/.test(offer) && !/Impresses the casino|closer to/.test(offer) && /\$6,385,000/.test(offer) && /you win the game/i.test(offer), offer);
+  check('offerText', /Bond/.test(offer) && /One of 7 treasures: own all 7 and you win the game \(you own 0\)/.test(offer) && !/Counts toward your rank|closer to/.test(offer) && /\$6,385,000/.test(offer) && /you win the game/i.test(offer), offer);
   await shot('treasure-offer');
 
   // buying six doesn't end the game; the seventh does

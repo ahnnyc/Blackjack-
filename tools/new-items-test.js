@@ -2,11 +2,12 @@
 // player to own possessions so that later if he has to borrow, there are things that he can borrow against"), played through
 // the real offer card on a phone-size screen: each new thing can be offered and bought, moves you 1% to 10% toward the next
 // rank, shows in What you own, sells back for half, and, once you reach Shark, counts toward the casino marker even when it
-// was bought at a lower rank. Also: every rank below Super Whale has at least 9 things to keep, each with a category icon.
+// was bought at a lower rank. Also: every rank below Super Whale has at least 9 things to keep, each with a category icon or a photo.
 // Usage: node tools/new-items-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
-const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, CAT_OF, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers };' });
-const NEW = ['abakers', 'avegaswatch', 'apanthere', 'aconquest', 'bpoker', 'bnavi', 'cbill', 'cstrat', 'clock', 'cjordan'];
+const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, CAT_OF, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers };' });
+// the collectibles replaced the shop goods (2026-12-13): the cheapest and dearest at each rank
+const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42', 'k43', 'k50'];
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
@@ -18,7 +19,7 @@ const NEW = ['abakers', 'avegaswatch', 'apanthere', 'aconquest', 'bpoker', 'bnav
   // enough of them, each with an icon
   const counts = await p.evaluate(() => [0, 1, 2, 3, 4, 5].map(r => __bj.OFFERS.filter(o => o.rank === r && !o.retired && !o.tip && (o.kind === 'rank' || o.keep)).length));
   check('nineOrMorePerRank', counts.every(n => n >= 9), counts);
-  check('everyOfferHasIcon', await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.price && !__bj.CAT_OF[o.id]).map(o => o.id)).then(a => !a.length), '');
+  check('everyOfferHasIcon', await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.price && !__bj.CAT_OF[o.id] && !__bj.COLL_PICS[o.id]).map(o => o.id)).then(a => !a.length), '');
   const START = [0, 1000, 5000, 10000, 25000, 250000];
   for (const id of NEW){
     const r = await p.evaluate(([id, START]) => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id);
@@ -44,7 +45,7 @@ const NEW = ['abakers', 'avegaswatch', 'apanthere', 'aconquest', 'bpoker', 'bnav
   // things bought at Guppy, Minnow and Barracuda count toward the Shark's marker (half of what you paid, up to $100,000)
   const mk = await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = 0; S.line = null;
     const buy = id => { const o = __bj.OFFERS.find(x => x.id === id); S.stash.push({ id: 'n' + id, oid: id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: 1 }); return o.price; };
-    const paid = buy('avegaswatch') + buy('aconquest') + buy('bpoker');
+    const paid = buy('k05') + buy('k12') + buy('k20');
     const below = (S.gifted = 3, S.presHigh = 0, S.playPres = 12000, __bj.render(), __bj.availableOffers().some(x => x.o.id === 'marker'));
     S.gifted = 4; S.presHigh = 0, S.playPres = 30000; S.bankroll = 1000; __bj.render(); __bj.hideSheets();
     const o = __bj.OFFERS.find(x => x.id === 'marker'); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; __bj.render();

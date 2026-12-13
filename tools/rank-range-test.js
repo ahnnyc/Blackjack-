@@ -62,7 +62,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   for (const id of ids){
     const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
-    const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Impresses the casino\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Impresses/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
+    const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
     const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id);   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
     if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= (used ? 5 : 10) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
