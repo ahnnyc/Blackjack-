@@ -5,7 +5,7 @@
 // Usage: const site = await require('./serve')(); ... site.url, site.dir (the copy), await site.close()
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
-const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'install/index.html'];
+const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'install/index.html', 'lock.js'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 module.exports = () => new Promise(resolve => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vw-site-'));
