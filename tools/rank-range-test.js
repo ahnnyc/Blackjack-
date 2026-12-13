@@ -1,9 +1,9 @@
 // What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
 // buying rolls a value in that range, the message reveals it ("+7% toward Minnow, out of a possible 3% to 12%"), a low roll
 // gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
-// exactly what it gave, and eye candy rolls too. Usage: node tools/rank-range-test.js
+// exactly what it gave from the figure underneath (the bar keeps it, 2026-12-12), and eye candy rolls too. Usage: node tools/rank-range-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres, fenceBuy, rankPct };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, rawPres, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres, fenceBuy, rankPct };\n";
 fs.writeFileSync(dir + '/rr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
@@ -40,10 +40,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pct, counting);   // still on its way up a moment after buying
     check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 2% to 8%', card);
     check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 2% to 8%\\.').test(say || ''), say);
-    // selling takes back exactly what it gave
+    // selling takes back exactly what it gave from the figure underneath, but the bar keeps it (2026-12-12: "It should never drop.")
     await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-    check('sellTakesBack_' + luck, (await p.evaluate(() => __bj.prestige())) === 0, await p.evaluate(() => __bj.prestige()));   // back where it started (chips you hold don't count)
+    check('sellTakesBack_' + luck, (await p.evaluate(() => [__bj.rawPres(), __bj.prestige()])).join() === '0,' + r.p, await p.evaluate(() => [__bj.rawPres(), __bj.prestige()]));   // underneath, back where it started (chips you hold don't count); the bar stays
   }
   // a $25 offer at Guppy (2.5% of the gap) is worth $34.45, so $17.23 to $68.90: inside 1% to 10%
   await reset(0, 0);
