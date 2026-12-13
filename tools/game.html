@@ -198,6 +198,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   #top .rankbar .rb-mid{margin-right:46px}
   #top .rankbar .rb-n{left:calc(100% + 6px) !important;top:50%;transform:translateY(-50%)}
   #top #levelPct.rise #rbN{animation-name:rbPopEnd}
+  #top #levelPct.rise.flash #rbN{animation-name:rbPopEnd, rbFlashN}
 }
 @keyframes rbPopEnd{0%,100%{transform:translateY(-50%) scale(1)}25%,70%{transform:translateY(-50%) scale(1.35)}}
 @media (max-width:359px){
@@ -207,6 +208,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 }
 #levelPct.rise #rbN{animation:rbPop 2.4s ease-out}   /* the rank bar rising after a purchase */
 @keyframes rbPop{0%,100%{transform:translateX(-50%) scale(1)}25%,70%{transform:translateX(-50%) scale(1.35)}}
+/* A flash when the share goes up (Mike, 2026-12-12: "Can you create a little flash for the ranking percentage every time
+   it goes up so the player notices it"): the number and the filled part of the bar brighten with a gold glow and fade
+   back, in 0.8 s (under a second, like the win animation). Only brightness and glow, nothing moves or grows, so it still
+   shows with Reduce Motion or Animations off; at rest nothing changes. With the purchase pop it runs alongside it. */
+#levelPct.flash #rbN{animation:rbFlashN .8s ease-out}
+#levelPct.rise.flash #rbN{animation:rbPop 2.4s ease-out, rbFlashN .8s ease-out}
+#levelPct.flash #rbFill{animation:rbFlashF .8s ease-out}
+@keyframes rbFlashN{0%,100%{filter:none;text-shadow:none}18%,40%{filter:brightness(1.45);text-shadow:0 0 4px #fff4cc, 0 0 12px rgba(246,206,110,.95), 0 0 22px rgba(246,190,80,.7)}}
+@keyframes rbFlashF{0%,100%{filter:none;box-shadow:none}18%,40%{filter:brightness(1.5);box-shadow:0 0 0 1.5px #fff4cc, 0 0 10px 3px rgba(246,206,110,.95), 0 0 20px 6px rgba(246,190,80,.55)}}
 /* How far to the next rank, as a bar (Mike, 2026-12-03: "a graph where the current rank fish is on the left and the
    next rank fish is on the right"): this rank, a track that fills from it, the next rank. The share is said in words
    above a marker at the fill's end, so it never rests on colour. */
@@ -1890,6 +1900,13 @@ function rankPct(p = prestige()){
 // The rank bar at the top: your rank's name on the left, the next one's on the right, filled as far as you have come.
 // The marker never runs past either end of the track, and the number is centred over it.
 const barHold = { until: 0, pc: 0 };
+// the flash when the share goes up (2026-12-12, the styles say more): never on the first draw, a drop or a new rank;
+// after a purchase it fires when the climbing bar lands (riseUntil keeps the redraw from firing it early)
+let shownRank = null, riseUntil = 0, flashTimer = 0;
+function rankFlash(){
+  const el = $('levelPct'); clearTimeout(flashTimer); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  flashTimer = setTimeout(() => el.classList.remove('flash'), 850);
+}
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
@@ -1899,6 +1916,10 @@ function rankBar(li, nx){
   const pc = dayHeld ? 100 : Date.now() < barHold.until ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
   const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
   $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : pc + '%'; $('rbN').style.left = at;
+  if (Date.now() >= riseUntil){
+    const was = shownRank; shownRank = { li, pc: dayHeld ? -1 : pc };
+    if (was && was.li === li && !dayHeld && pc > was.pc) setTimeout(() => { if (Date.now() >= riseUntil) rankFlash(); }, 0);
+  }
 }
 // After a purchase the bar under your chips slides from where you were to where you are now, so you see what you got
 // (Mike, 2026-12-03: "buying it should show the rank going up, so the player knows what they got"). Returns the words for
@@ -1920,6 +1941,7 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
   const wait = range ? Math.max(0, cardFlyUntil - Date.now()) : 0, dur = range ? REVEAL_COUNT : 1600;
   if (wait && !reduced){ barHold.until = Date.now() + wait; barHold.pc = pc0; }
+  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + dur; riseUntil = Date.now() + land + 50; setTimeout(rankFlash, land); }   // flash as the bar lands
   if (!reduced){
     els.forEach(e => { e.style.transition = 'none'; });
     $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = pc0 + '%';
