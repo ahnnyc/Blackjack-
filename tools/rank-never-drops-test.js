@@ -63,7 +63,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const seen = await p.evaluate(() => window.__seen.filter(([r, n]) => n !== ''));
   const order = ['Guppy', 'Minnow', 'Barracuda', 'Swordfish', 'Shark', 'Whale', 'Super Whale'];
   const drops = seen.filter((v, i) => i && (order.indexOf(v[0]) < order.indexOf(seen[i - 1][0]) || (v[0] === seen[i - 1][0] && parseInt(v[1]) < parseInt(seen[i - 1][1]))));
-  check('barNeverFell', seen.length > 2 && drops.length === 0, { readings: seen.length, shares: [...new Set(seen.map(v => v.join(' ')))], drops });
+  check('barNeverFell', seen.some(v => v[1] === start[1]) && seen.some(v => v[1] === bought[1]) && drops.length === 0,   // how many readings depends on the machine; both shares must have been seen
+     { readings: seen.length, shares: [...new Set(seen.map(v => v.join(' ')))], drops });
   // the mark is saved with the game: reload and the bar is where it was
   await p.reload(); await p.waitForTimeout(1500);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(300);
