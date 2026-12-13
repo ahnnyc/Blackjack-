@@ -5758,7 +5758,7 @@ const SPEND_SHARE = 0.5;
 // the Ray-Bans as a welcome gift. Free play is part of your chips but only for betting: offers are paid from your own chips,
 // it is never paid back and costs no interest, a lost bet uses it first and what you win is yours.
 // Nothing is offered before the card (Mike: "Don't show any offer until the offer for the club card").
-const CARD = { need: 2000, free: 500, gift: 'shirt' };
+const CARD = { need: 2000, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
 const CLUB = { credit: 2000, need: 2000 };   // the old paid club (2026-12-11, replaced the same day): a game that joined still gets its $2,000
 // The test pages (opened from a file) set up offers directly, so there a game counts as having the card, and none is handed out,
 // unless a test turns this on (as with FIRST_DAY_HOLD).
@@ -5926,35 +5926,29 @@ function cardAfterHand(){
   if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
   S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
   const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
-  const gift = OFFERS.find(x => x.id === CARD.gift); let x = null;
-  if (!owns(gift.id)){   // a gift: it cost nothing, so it counts nothing toward your rank or a marker
-    x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: gift.id, item: gift.name, art: gift.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
-    stashList().push(x);
-  }
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('openMenu'), $('bankAmt'));
   queueSheet(() => {
     guyOffer = false;
-    fenceSheet('Your players club card', '💳', '', [btn('Let’s play', () => { hideSheets(); if (x) cardFly(x); }, { primary:true })],
+    fenceSheet('Your players club card', '💳', '', [btn('Let’s play', () => hideSheets(), { primary:true })],
       { blurb: 'You’ve bet ' + money(CARD.need) + ' at our tables, so the players club card is yours. It’s free, and it’s loaded.',
         box: [['Free play', CARD.free], ['Your chips', S.bankroll]], head: 'Your card comes with',
-        get: ['<b>' + money(CARD.free) + '</b> of free play: chips to bet at the tables, never paid back', ...(x ? ['A free pair of ' + esc(gift.title) + ', yours to keep'] : []), 'The casino’s offers, starting now'],
+        get: ['<b>' + money(CARD.free) + '</b> of free play: chips to bet at the tables, never paid back', 'The casino’s offers, starting now'],
         notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
     fireworks(1);
   });
 }
 // Each new rank upgrades the players club card (Mike, 2026-12-11: "As the player advances, give gifts with the upping of the club
 // card. The player shouldn't have to pay for advancement", then "Yes" to this table): more free play, about 50 hands at the bet the
-// casino expects at that rank, and a gift from that rank's shops, yours to keep, counting nothing toward your rank (as the Ray-Bans).
-// The Super Whale's comes from the Whale shops, since its own things are the treasures that win the game. Only for ranks reached
-// after you have the card (so a game from before the card gets no back pay); a gift you already own is skipped. The casino's
+// casino expects at that rank. The free item that came with each upgrade went (Mike, 2026-12-13); a game that already got one keeps it.
+// Only for ranks reached after you have the card (so a game from before the card gets no back pay). The casino's
 // cash gift for a new rank (LIFE.gift) is still paid as well.
 const CARD_UP = [null,
-  { fp: 500,    gift: 'atiffcups' },   // Minnow: a set of two Tiffany coffee cups
-  { fp: 1250,   gift: 'brobe' },       // Barracuda: a Wynn signature robe
-  { fp: 2500,   gift: 'bglass' },      // Swordfish: four Château Baccarat wine glasses
-  { fp: 12500,  gift: 'cbill' },       // Shark: a 1928 $1,000 bill
-  { fp: 125000, gift: 'clock' },       // Whale: a Tiffany Lock bangle with diamonds
-  { fp: 500000, gift: 'cruth' },       // Super Whale: a baseball signed by Babe Ruth and Lou Gehrig
+  { fp: 500 },
+  { fp: 1250 },
+  { fp: 2500 },
+  { fp: 12500 },
+  { fp: 125000 },
+  { fp: 500000 },
 ];
 function cardUpgrade(){
   if (S.round || S.dead) return;
@@ -5962,25 +5956,20 @@ function cardUpgrade(){
   if (!S.clubCard){ if (S.club){ S.clubCard = { t: Date.now(), fp: 0, up: r }; touch(); saveLocal(); } return; }   // a game that paid for the old club: upgrades from its next rank
   if (S.clubCard.up == null){ S.clubCard.up = r; return; }
   if (r <= S.clubCard.up) return;
-  let amt = 0; const gifts = [];
+  let amt = 0;
   for (let k = S.clubCard.up + 1; k <= r; k++){
     const u = CARD_UP[k]; if (!u) continue;
-    amt += u.fp;
-    const g = OFFERS.find(x => x.id === u.gift);
-    if (g && !owns(g.id)){
-      const x = { id: Date.now() + '' + k + Math.floor(Math.random() * 1000), oid: g.id, item: g.name, art: g.art, paid: 0, gift: true, t: Date.now(), game: S.session, hand: handsThisGame() };
-      stashList().push(x); gifts.push(x);
-    }
+    amt += u.fp;   // free play only: no free item (Mike, 2026-12-13)
   }
   S.clubCard.up = r;
   if (amt){ moneyMove(amt, 'freeplay', { what: 'free play, ' + LEVELS[r].name + ' card' }); S.clubCard.fp = cents((S.clubCard.fp || 0) + amt); }
   touch(); saveLocal(); saveCloudState(); render();
   queueSheet(() => {
     guyOffer = false;
-    fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => { hideSheets(); gifts.forEach(cardFly); }, { primary:true })],
+    fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => hideSheets(), { primary:true })],
       { blurb: 'You’re a ' + LEVELS[r].name + ' now, so the players club tops up your card.',
         box: [['Free play added', amt], ['Free play now', freePlay()]], head: 'Your upgrade comes with',
-        get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back', ...gifts.map(x => esc(cap1(x.item)) + ', free and yours to keep')],
+        get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back'],
         notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
   });
 }
