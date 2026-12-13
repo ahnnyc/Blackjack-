@@ -4601,7 +4601,9 @@ function payOpts(){
   const k = $('sharkPayOpts'); k.replaceChildren();
   if (S.shark > 0){
     const cut = sharkCut(), all = cents(S.shark + earlyCut(S.shark));
-    opt(k, 'Pay his interest now', 'He leaves you alone for ' + SHARK_EVERY + ' more hands.', cut, S.bankroll >= cut, sharkPrepay);
+    // paying only his interest doesn't lower what you owe, so it says so (Mike, 2026-12-13: "show what I still owe after paying";
+    // he paid the interest and thought the payment hadn't counted)
+    opt(k, 'Pay his interest now', 'He leaves you alone for ' + SHARK_EVERY + ' more hands. You still owe him ' + money(S.shark) + '.', cut, S.bankroll >= cut, sharkPrepay);
     opt(k, 'Pay it all', 'With his interest for the hands you’ve had it.', all, S.bankroll >= all, () => payBack('shark', S.shark));
     own(k, 'Or another amount:');
   }
@@ -4614,7 +4616,8 @@ function sharkPrepay(){
   S.sharkNext = (S.sharkNext || handsThisGame()) + SHARK_EVERY;
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCredit'));
-  say('Paid the juice man his ' + money(cut) + ' interest early. He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
+  say('Paid the juice man his ' + money(cut) + ' interest early. You still owe him ' + money(S.shark) + '. He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
+  juicePaid('You paid his <b>' + money(cut) + '</b> interest. That doesn’t lower what you owe.', 'He won’t collect again for ' + Math.max(1, S.sharkNext - handsThisGame()) + ' hands.');
   tablesAfterHand();
 }
 function cashErr(t, who){ const e = $('cashErr'); e.textContent = t; e.hidden = false; if (who) $(who + 'Box').append(e); }
@@ -4651,9 +4654,17 @@ function payBack(who, fixed, extend){
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCredit'));
-  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
+  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : who === 'shark' ? '. You still owe him ' + money(S.shark) + '.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
+  if (who === 'shark') juicePaid('You paid back <b>' + money(amt) + '</b>' + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + '.');
   if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
+}
+// After paying the juice man, a card says what you paid and what you still owe (Mike, 2026-12-13: "show what I still owe after
+// paying"): the table's message line is only read out to screen readers, so nothing on screen said the payment had counted,
+// and paying only his interest left the amount owed where it was.
+function juicePaid(paid, more){
+  guyOffer = false;
+  fenceSheet('Juice man', JUICE_ART, paid + '<br><br>' + (S.shark > 0 ? 'You still owe him <b>' + money(S.shark) + '</b>.' + (more ? ' ' + more : '') : 'You owe him nothing. He’s paid off.'), [okBtn()]);
 }
 
 /* ---------- interest, the shark's cut, and the end ---------- */
