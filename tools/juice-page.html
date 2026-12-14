@@ -349,6 +349,16 @@ body.still #countBox .cbar-knob{transition:none}
 #reveal.out{opacity:0}
 #reveal .big{display:block;font-size:clamp(24px, 7.4vw, 32px);font-weight:800;line-height:1.15;color:var(--gold)}
 #reveal .rv-n{display:inline-block;text-align:right}
+/* While a purchase's share counts up the number blinks, for tension; when it stops it lands with a thud and a gold glow
+   (Mike, 2026-12-14: "have that number blink so there's tension of watching the percentage rise, and then when it settles on
+   whatever percent it is, give it a little animation of it settling"). The blink dims and brightens under three times a
+   second (no fast flashing); with Animations off or Reduce Motion the number shows at once and neither runs. */
+#reveal .rv-n.rolling{animation:rvBlink .36s steps(2, jump-none) infinite}
+@keyframes rvBlink{0%{opacity:1;text-shadow:0 0 10px rgba(246,206,110,.8)}100%{opacity:.35;text-shadow:none}}
+#reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
+  35%{transform:scale(.9)}60%{transform:scale(1.08);text-shadow:0 0 4px #fff4cc, 0 0 12px rgba(246,206,110,.7)}100%{transform:scale(1);text-shadow:none}}
+body.still #reveal .rv-n.rolling, body.still #reveal .rv-n.settle{animation:none}
 #reveal .sub{display:block;margin-top:4px;font-size:18px;font-weight:600;line-height:1.3;color:var(--text)}
 #reveal.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
@@ -792,10 +802,11 @@ body.still .btn.suggest{animation:none}
 .pro #fenceArt{order:-2;width:78px;height:78px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:40px;
   background:radial-gradient(circle at 50% 40%, rgba(255,236,190,.22), rgba(255,236,190,.04) 60%, transparent 70%);border:1px solid rgba(228,197,126,.45)}
 .pro #fenceArt svg{width:54px;height:auto}
-/* a collectible's photo fills the top of its card (2026-12-13) */
-.pro #fenceArt:has(.cpic){width:100%;height:clamp(150px, 27vh, 230px);overflow:hidden;border-radius:0;border:0;margin:0 auto 6px;
+/* a collectible's photo fills the top of its card (2026-12-13), sized so the buttons fit on a phone without scrolling
+   (Mike, 2026-12-14: "The collectible image is a little too big for my phone, and I have to scroll down to see the buttons") */
+.pro #fenceArt:has(.cpic){width:100%;height:clamp(96px, 17dvh, 190px);overflow:hidden;border-radius:0;border:0;margin:0 auto 6px;
   background:radial-gradient(ellipse at 50% 55%, rgba(255,236,190,.18), transparent 65%)}
-.pro #fenceArt .cpic{max-height:clamp(140px, 25vh, 218px);width:auto;height:auto}
+.pro #fenceArt .cpic{max-height:clamp(90px, 16dvh, 180px);width:auto;height:auto}
 .cpic{display:block;max-width:88%;max-height:100%;margin:0 auto;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
 #stuffCard .art .cpic{width:76px;height:76px} .scard .art .cpic{width:clamp(88px, 27vw, 124px);height:clamp(88px, 27vw, 124px)} .scard.fly .art .cpic{width:72px;height:72px}
 .pro #fenceCat{order:-1;text-align:center;margin:0 0 4px;letter-spacing:.16em;color:var(--gold)}
@@ -1199,13 +1210,13 @@ function pickDish(place, i){
 }
 // Each rank's life: where you stay and eat, its daily costs, who sponsors you, and the average bet the
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
-// its small regulars instead: free chips on first reaching Minnow, Barracuda and Swordfish (gift), the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
+// its small regulars instead: the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
 // and your eye candy and entourage, and the end-of-day message says why. Super Whale prices apply only on such a day.
 const LIFE = [
   { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[6, 8, 11],   level:5,    sponsor:null },
-  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null, gift:100 },
-  { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5, gift:500 },
-  { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true, gift:1000 },
+  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null },
+  { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5 },
+  { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true },
   { stay:'a tower suite', eat:'fine dining',        room:799,  meals:[100, 150, 250], level:250,  sponsor:'an energy drink', comp:0.75 },
   { stay:'a villa',       eat:'the chef’s table',   room:1500, meals:[200, 300, 500], level:2500, sponsor:'a watch brand', comp:0.75 },
   { stay:'the penthouse', eat:'anywhere you like',  room:5000, meals:[500, 750, 1250], level:10000, sponsor:null, comped:true },
@@ -2120,8 +2131,9 @@ function startReveal(pct, toward, sub, run){
   el.classList.remove('out', 'pop'); el.hidden = false; placeMiddle(); void el.offsetWidth; el.classList.add('pop');
   const count = pct > 0 && !reduced ? REVEAL_COUNT : 0;
   if (count){ const t0 = performance.now(), tick = t => { if (run !== revealRun) return; const k = Math.min(1, (t - t0) / count), e = 1 - Math.pow(1 - k, 2);
-      num.textContent = '+' + Math.round(pct * e) + '%'; if (k < 1) requestAnimationFrame(tick); };
-    num.textContent = '+0%'; requestAnimationFrame(tick); }
+      num.textContent = '+' + Math.round(pct * e) + '%';
+      if (k < 1) requestAnimationFrame(tick); else { num.classList.remove('rolling'); void num.offsetWidth; num.classList.add('settle'); } };
+    num.textContent = '+0%'; num.classList.add('rolling'); requestAnimationFrame(tick); }
   else num.textContent = words(pct);
   revealUntil = Date.now() + count + REVEAL_HOLD;
   clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + REVEAL_HOLD);
@@ -2138,8 +2150,8 @@ function rangeWords(rr, person, p = prestige(), spend = 0){
 }
 function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
-const RANK_GETS = ['', '$100 in free chips and $10,000 of casino credit', '$500 in free chips, your room at half price and $25,000 of casino credit',
-  '$1,000 in free chips, your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
+const RANK_GETS = ['', '$10,000 of casino credit', 'your room at half price and $25,000 of casino credit',
+  'your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
   'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped'];
 // what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -4891,9 +4903,9 @@ function debtsAfterHand(){
 const JUICE_ART = { svg: "<svg viewBox=\"0 0 160 120\" width=\"208\" height=\"156\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n<defs>\n<clipPath id=\"jm-c\"><rect width=\"160\" height=\"120\" rx=\"14\"/></clipPath>\n<radialGradient id=\"jm-bg\" cx=\".7\" cy=\".38\" r=\".7\"><stop offset=\"0\" stop-color=\"#b07a3e\"/><stop offset=\".3\" stop-color=\"#5a3a22\"/><stop offset=\".75\" stop-color=\"#1c1410\"/><stop offset=\"1\" stop-color=\"#0a0807\"/></radialGradient>\n<filter id=\"jm-blur\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.4\"/></filter>\n<filter id=\"jm-soft\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\".7\"/></filter>\n</defs>\n<g clip-path=\"url(#jm-c)\">\n<rect width=\"160\" height=\"120\" fill=\"url(#jm-bg)\"/>\n<path d=\"M118 49 C126 40 114 32 123 22 C130 14 121 8 128 -2\" fill=\"none\" stroke=\"#e6d6bf\" stroke-width=\"3.5\" opacity=\".22\" filter=\"url(#jm-blur)\"/>\n<path d=\"M118 49 C125 40 115 33 123 23 C129 15 121 8 127 -1\" fill=\"none\" stroke=\"#f3e8d6\" stroke-width=\"1\" opacity=\".4\" filter=\"url(#jm-soft)\"/>\n<path d=\"M18 122 C20 104 30 92 48 86 C56 83 62 80 64 76 L90 78 C96 84 108 88 120 94 C132 100 140 110 142 122 Z\" fill=\"#0c0a09\"/>\n<path d=\"M90 78 C96 84 108 88 120 94 C132 100 140 110 142 122\" fill=\"none\" stroke=\"#e7ae62\" stroke-width=\"1.5\" opacity=\".85\"/>\n<path d=\"M66 80 C64 72 62 68 62 64 C57 58 54 48 55 40 C56 27 66 18 80 17 C90 17 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70 L90 78 Z\" fill=\"#0c0a09\"/>\n<path d=\"M84 17.5 C92 18.5 96 23 97 31 C98 35 98 38 98 40 C101 43 104 46 105 49 C103 51 100 51 99 52 C100 53 101 54 100 55 C99 56 99 57 98 58 C98 61 97 63 95 65 C92 68 88 69 86 70\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.3\" opacity=\".95\"/>\n<path d=\"M86 70 L90 78\" fill=\"none\" stroke=\"#efb96a\" stroke-width=\"1.1\" opacity=\".7\"/>\n<path d=\"M94 24 C84 20 68 22 58 34\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".8\" opacity=\".35\"/>\n<path d=\"M95 28 C84 25 68 28 57 40\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".7\" opacity=\".22\"/>\n<path d=\"M62 64 C57 58 54 48 55 40\" fill=\"none\" stroke=\"#c99554\" stroke-width=\".8\" opacity=\".25\"/>\n<rect x=\"99\" y=\"53\" width=\"17\" height=\"2.4\" rx=\"1.1\" fill=\"#e9e1d3\" transform=\"rotate(-10 99 54)\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"1.9\" fill=\"#ff7a2e\"/>\n<circle cx=\"116.6\" cy=\"50.6\" r=\"5\" fill=\"#ff8a3a\" opacity=\".4\" filter=\"url(#jm-blur)\"/>\n</g>\n<rect x=\"1\" y=\"1\" width=\"158\" height=\"118\" rx=\"13\" fill=\"none\" stroke=\"#e9dcbc\" stroke-opacity=\".5\" stroke-width=\"2\"/></svg>" };
 const FATES = [
   { under: 1000,     word: 'Roughed up', say: 'He and his friends beat you up in the alley behind the casino.', log: 'Beaten up by the juice man' },
-  { under: 10000,    word: 'Broken hands', say: 'He breaks both your hands.', log: 'The juice man broke your hands' },
-  { under: 100000,   word: 'Kneecapped', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
-  { under: Infinity, word: 'Buried in the desert', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
+  { under: 10000,    word: 'Your hands were broken', say: 'He breaks both your hands.', log: 'The juice man broke your hands' },
+  { under: 100000,   word: 'Your kneecaps were shattered', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
+  { under: Infinity, word: 'You were buried in a hole in the desert', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
 ];
 const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const WON = { word: 'You own Vegas', say: 'You bought everything Vegas had to sell.', log: 'You bought everything Vegas had to sell' };
@@ -5946,7 +5958,7 @@ function cardAfterHand(){
 // card. The player shouldn't have to pay for advancement", then "Yes" to this table): more free play, about 50 hands at the bet the
 // casino expects at that rank. The free item that came with each upgrade went (Mike, 2026-12-13); a game that already got one keeps it.
 // Only for ranks reached after you have the card (so a game from before the card gets no back pay). The casino's
-// cash gift for a new rank (LIFE.gift) is still paid as well.
+// cash gift for a new rank went too (Mike, 2026-12-14: "don't give free chips with the card. Just give the casino play credit").
 const CARD_UP = [null,
   { fp: 500 },
   { fp: 1250 },
