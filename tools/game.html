@@ -844,6 +844,30 @@ body.still .btn.suggest{animation:none}
   .pro .o-price b{font-size:21px} .pro .o-get{margin-bottom:8px} .pro .o-get li{font-size:17px;padding:4px 0}
 }
 .fence-say{font-size:19px;line-height:1.4;margin:0}
+/* the opening card (Mike, 2026-12-14): the goal, the ladder from Guppy to Super Whale, the two ways to climb, two tips */
+#bankSheet.intro .panel{gap:12px}
+#bankSheet.intro .phead h2{text-align:center;font-size:30px}
+#bankNote .ic-line{display:block;margin:-8px 0 10px;text-align:center;font-size:17px;font-style:italic;color:var(--muted)}
+#bankNote .ic-say{display:block;font-size:17px;line-height:1.4}
+#bankNote .ic-ladder{list-style:none;margin:12px 0;padding:0}
+#bankNote .ic-ladder li{display:flex;align-items:center;gap:12px;min-height:31px;position:relative;font-size:17px}
+#bankNote .ic-ladder li::before{content:"";position:absolute;left:11px;top:-50%;height:100%;width:2px;background:var(--line)}
+#bankNote .ic-ladder li:first-child::before{display:none}
+#bankNote .ic-ladder .dot{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--panel);box-sizing:border-box;position:relative;z-index:1}
+#bankNote .ic-ladder .tag{margin-left:auto;font-size:16px;font-weight:700;letter-spacing:.3px}
+#bankNote .ic-ladder .you .dot{border-color:var(--gold);background:var(--gold)}
+#bankNote .ic-ladder .you .nm{font-weight:700}
+#bankNote .ic-ladder .goal .dot{border:3px double var(--gold)}
+#bankNote .ic-ladder .goal .nm{font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--gold)}
+#bankNote .ic-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bankNote .ic-way{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.35}
+#bankNote .ic-way b{display:block;font-size:17px;color:var(--gold);margin-bottom:2px}
+#bankNote .ic-ic{display:block;font-size:22px;line-height:1.2;margin-bottom:4px}
+#bankNote .ic-spade{color:var(--gold)}
+#bankNote .ic-tips{display:block;margin-top:12px;border-top:1.5px solid var(--line);padding-top:10px;font-size:16px;line-height:1.35;color:var(--muted)}
+#bankNote .ic-tips > span{display:block}
+#bankNote .ic-tips > span + span{margin-top:6px}
+#bankNote .ic-tips b{color:var(--text)}
 #deadStats{margin:4px 0 14px}
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
 #deadSheet .phead h2{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:500;font-size:clamp(26px, 8vw, 32px);line-height:1;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text);padding-top:4px}   /* GAME OVER above it, set prominent but smaller */
@@ -1089,7 +1113,7 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="bankSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bankH">
     <div class="phead"><h2 id="bankH">Choose your bankroll</h2><button class="topbtn" type="button" id="bankCancel">Cancel</button></div>
-    <p class="fence-say" id="bankNote"></p>
+    <div class="fence-say" id="bankNote"></div>
     <button class="btn primary" type="button" id="bankStart">Sit down with $1,000</button>
   </div>
 </div>
@@ -5258,13 +5282,27 @@ const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leavi
 // was stuck). Leaving town when you run out of chips still isn't offered while you owe him: those buttons stay hidden.
 function openBank(first, leave){
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
-  $('bankNote').innerHTML = first
-    ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. Bigger tables open as your rank climbs: tap the Limits sign.'
+  $('bankNote').innerHTML = first ? introCard()
     : leave ? 'Everything is wiped: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.'
     : 'You lose everything: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.';
   $('bankStart').textContent = first ? 'Sit down with $1,000' : leave ? 'Leave town' : 'Start over with $1,000';
   $('bankCancel').hidden = !!first;
+  $('bankSheet').classList.toggle('intro', !!first);
   hideSheets(); $('bankSheet').hidden = false;
+}
+// The opening card explains the goal (Mike, 2026-12-14: "explain to the user what the game goals are ... moving from a guppy
+// to a super whale by winning hands and buying collectibles", then "keep the tips"). The ladder marks where you start and
+// the goal in words as well as by its dot, never by colour alone.
+function introCard(){
+  const r = rankNo(), top = LEVELS.length - 1;
+  const rungs = LEVELS.map((l, i) => '<li class="' + (i === top ? 'goal' : i === r ? 'you' : '') + '"><span class="dot"></span><span class="nm">' + l.name + '</span>'
+    + (i === top ? '<span class="tag">YOUR GOAL ★</span>' : i === r ? '<span class="tag">◀ YOU START HERE</span>' : '') + '</li>').reverse().join('');
+  return '<span class="ic-line">Every high roller starts small.</span>'
+    + '<span class="ic-say">You’re here to play blackjack. You sit down with <b>$1,000</b>, and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
+    + '<ol class="ic-ladder" aria-label="The ranks, from ' + LEVELS[top].name + ' at the top down to ' + LEVELS[0].name + '">' + rungs + '</ol>'
+    + '<span class="ic-ways"><span class="ic-way"><span class="ic-ic ic-spade" aria-hidden="true">♠</span><b>Win hands</b>Each hand you win moves you up the ranks.</span>'
+    + '<span class="ic-way"><span class="ic-ic" aria-hidden="true">💎</span><b>Buy collectibles</b>Spend your winnings to climb faster.</span></span>'
+    + '<span class="ic-tips"><span><b>Tip:</b> Fewer decks mean better odds.</span><span><b>Tip:</b> Bigger tables open as your rank climbs: tap the Limits sign.</span></span>';
 }
 
 /* ---------- out of chips: what you can borrow ---------- */
