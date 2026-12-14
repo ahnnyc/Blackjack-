@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--felt:#0f4c3d;--felt-deep:#09362b;--panel:#122a22;--gold:#e4c57e;--text:#f5f2e9;--muted:#c6d6cd;--line:#3d6b5d;
+--f-display:"Bodoni Moda",Didot,"Bodoni 72","DejaVu Serif","Times New Roman",serif;--f-ui:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed","DejaVu Sans Condensed",system-ui,sans-serif}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 30%,var(--felt) 0%,var(--felt-deep) 78%);color:var(--text);font-family:var(--f-ui);font-size:17px;line-height:1.4}
+.sheet{position:fixed;inset:0;background:rgba(3,14,10,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.panel{box-sizing:border-box;width:100%;max-width:560px;background:var(--panel);border-radius:18px;border:2px solid var(--gold);padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-family:var(--f-display);font-size:30px;font-weight:700;color:var(--gold);text-align:center}
+.tag{margin:-8px 0 0;text-align:center;font-size:17px;color:var(--muted);font-style:italic}
+p{margin:0}
+.ladder{list-style:none;margin:0;padding:4px 0 4px 0;position:relative}
+.ladder li{display:flex;align-items:center;gap:12px;min-height:34px;position:relative}
+.ladder li::before{content:"";position:absolute;left:11px;top:-50%;height:100%;width:2px;background:var(--line)}
+.ladder li:first-child::before{display:none}
+.dot{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--panel);box-sizing:border-box;position:relative;z-index:1}
+.name{font-size:17px}
+.note{margin-left:auto;font-size:16px;font-weight:700;letter-spacing:.3px}
+.you .dot{border-color:var(--gold);background:var(--gold)}
+.you .name{font-weight:700}
+.goal .dot{border:3px double var(--gold)}
+.goal .name{font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--gold)}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.way{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+.way b{display:block;font-size:17px;color:var(--gold);margin-bottom:2px}
+.way .ic{font-size:22px;display:block;margin-bottom:4px}
+.btn{min-height:52px;border-radius:12px;border:1.5px solid var(--gold);background:var(--gold);color:#22180c;font-size:18px;font-weight:700;font-family:var(--f-ui)}
+</style></head><body>
+<div class="sheet"><div class="panel">
+  <h2>Vegas Whale</h2>
+  <p class="tag">Every high roller starts small.</p>
+  <p>You’re here to play blackjack. You sit down with <b>$1,000</b>, and to the casino you’re a <b>Guppy</b>. Your goal: climb all the way to <b>Super Whale</b>.</p>
+  <ol class="ladder" reversed aria-label="The ranks, from Super Whale at the top down to Guppy">
+    <li class="goal"><span class="dot"></span><span class="name">Super Whale</span><span class="note">YOUR GOAL ★</span></li>
+    <li><span class="dot"></span><span class="name">Whale</span></li>
+    <li><span class="dot"></span><span class="name">Shark</span></li>
+    <li><span class="dot"></span><span class="name">Swordfish</span></li>
+    <li><span class="dot"></span><span class="name">Barracuda</span></li>
+    <li><span class="dot"></span><span class="name">Minnow</span></li>
+    <li class="you"><span class="dot"></span><span class="name">Guppy</span><span class="note">◀ YOU START HERE</span></li>
+  </ol>
+  <div class="ways">
+    <div class="way"><span class="ic" style="color:var(--gold)">♠</span><b>Win hands</b>Each hand you win moves you up the ranks.</div>
+    <div class="way"><span class="ic">💎</span><b>Buy collectibles</b>Spend your winnings to climb faster.</div>
+  </div>
+  <button class="btn">Sit down with $1,000</button>
+</div></div></body></html>
