@@ -31,8 +31,9 @@ const handsTo = (r, bet) => { let p = LEVELS[r].at, n = 0; while (p < LEVELS[r +
   check('wrongMoveEarnsNothing', playEarn(w, 1, true, false) === 0 && playEarn(w, 1, false, false) === 0, 0); }
 const pace = LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level));
 console.log('Hands per rank, never buying, at the usual bet: ' + pace.join(', ') + ' (' + pace.map(n => (n / 150).toFixed(1) + 'h').join(', ') + ' at 150 an hour)');
-check('playHandsQuickThenSlower', JSON.stringify(PLAY_HANDS) === '[150,300,450,600,750,900]', PLAY_HANDS);
-check('oneHourMoreEachRank', pace.every((n, r) => Math.abs(n - 150 * (r + 1)) <= 1), pace);   // Mike, 2026-12-14: "Add one hour per rank"
+check('playHandsQuickThenSlower', JSON.stringify(PLAY_HANDS) === '[100,300,450,600,750,900]', PLAY_HANDS);
+check('minnowIn100Hands', Math.abs(pace[0] - 100) <= 1, pace[0]);   // 2026-12-14: Minnow inside the first hour, about 40 minutes
+check('oneHourMoreEachRankAfter', pace.slice(1).every((n, i) => Math.abs(n - 150 * (i + 2)) <= 1), pace);   // Mike, 2026-12-14: "Add one hour per rank"
 check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
 check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r].level * 10) === pace[r]), 0);
 check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));

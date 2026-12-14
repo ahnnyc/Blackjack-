@@ -1286,7 +1286,7 @@ const LIFE_ART = [
 // Before that, play barely raised your rank (Mike, 2026-12-12: "Make rank gain by play minimal. Player must almost always buy to advance."):
 // it was 0.25 (every $4 bet earned $1). A tenth (0.025) still let a plain player reach Barracuda on betting alone in about 4
 // games in 10 over 100 game days (tools/play-rank-test.js), so it is a 25th: every $100 bet earns $1. Prestige already earned
-// stays. The players club card still comes at $2,000 bet: it counts bets, not prestige.
+// stays. The players club card comes with bets (CARD.need), not prestige.
 // Play earns rank at a steady pace per rank (Mike, 2026-12-12: "I want the player to slowly but reasonably progress without
 // purchasing but see time savings with purchasing", then "Four hours" a rank for a player who never buys, then "Set gameplay to
 // this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
@@ -1301,7 +1301,10 @@ const LIFE_ART = [
 // Then a quick start that slows down (Mike, 2026-12-14: "for this first round from Guppy to Minnow, it should move twice as fast
 // ... And then it should get progressively slower", then "Add one hour per rank"): 1 hour to Minnow, then 2, 3, 4, 5 and 6
 // hours for each rank after, about 21 hours to Super Whale for a player who never buys. PLAY_HANDS is hands per rank, from Guppy.
-const PLAY_HANDS = [150, 300, 450, 600, 750, 900];   // was 300 for every rank (two hours) until 2026-12-14
+// Then Minnow sooner, so a new player sees the whole game within the first hour (Mike, 2026-12-14: "let's get them to advance to
+// minnow within an hour of conservative gameplay"): 100 hands to Minnow, about 40 minutes at 150 hands an hour, so a slower or
+// less exact player still makes it inside the hour. The ranks after are unchanged.
+const PLAY_HANDS = [100, 300, 450, 600, 750, 900];   // Minnow was 150 hands until 2026-12-14 (and 300 for every rank before that)
 const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
@@ -3317,7 +3320,7 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["club", "Bet $2,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["club", "Bet $200 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Every Minnow gets casino credit at the cage, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
   [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit comes with Barracuda, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with Swordfish, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
@@ -5811,7 +5814,10 @@ const SPEND_SHARE = 0.5;
 // the Ray-Bans as a welcome gift. Free play is part of your chips but only for betting: offers are paid from your own chips,
 // it is never paid back and costs no interest, a lost bet uses it first and what you win is yours.
 // Nothing is offered before the card (Mike: "Don't show any offer until the offer for the club card").
-const CARD = { need: 2000, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
+// The card comes much sooner (Mike, 2026-12-14: "We need to show a new player the gameplay loop earlier ... show them items to buy,
+// card"): $200 of bets, about 40 hands at the $5 minimum (some 15 minutes), 8 at $25. It was $2,000 (400 hands at $5). The free play
+// on it is unchanged.
+const CARD = { need: 200, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
 const CLUB = { credit: 2000, need: 2000 };   // the old paid club (2026-12-11, replaced the same day): a game that joined still gets its $2,000
 // The test pages (opened from a file) set up offers directly, so there a game counts as having the card, and none is handed out,
 // unless a test turns this on (as with FIRST_DAY_HOLD).
@@ -5859,8 +5865,12 @@ function fenceAfterHand(){
   const n = history.length;
   if (n === S.fenceSeen) return;
   S.fenceSeen = n;
-  if (n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
-  const list = availableOffers(); if (!list.length) return;
+  // The first offer comes 3 hands after the card, and it's a collectible when one fits your chips (2026-12-14: show a new player
+  // what there is to buy early), instead of waiting for the usual draw (about 14 hands).
+  const firstUp = S.clubCard && S.clubCard.offerAt != null;
+  if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
+  let list = availableOffers(); if (!list.length) return;
+  if (firstUp){ S.clubCard.offerAt = null; if (list.some(x => x.o.coll)) list = list.filter(x => x.o.coll); }
   const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
   for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
   S.fenceLast = n;
@@ -5997,7 +6007,7 @@ function guyDecline(){ guyOffer = false; hideSheets(); }
 // The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
 function cardAfterHand(){
   if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
-  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
+  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()), offerAt: history.length + 3 };   // upgrades come with the ranks after this
   const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('openMenu'), $('bankAmt'));
   queueSheet(() => {
