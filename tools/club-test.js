@@ -88,7 +88,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => __bj.hideSheets());
   // free play can be bet: all of it, at $250 a hand; a lost bet uses it first, a win leaves it
   let betOk = true, seen = [];
-  await p.evaluate(() => { const S = __bj.S; S.bankroll = 500; S.clubCard.fp = 500; __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.fence = false; S.bankroll = 500; S.clubCard.fp = 500; __bj.render(); });   // no offers mid-check: since 2026-12-14 collectibles come often enough to land over the Deal button
   for (let i = 0; i < 4; i++){
     const h = await hand(250); const net = h.after.b - h.before.b;
     const want = Math.max(0, Math.min(h.before.fp + Math.min(0, net), h.after.b));
@@ -97,6 +97,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); if (S.bankroll < 250){ S.bankroll = 500; S.clubCard.fp = 500; } __bj.render(); });
   }
   check('freePlayBets', betOk, seen);
+  await p.evaluate(() => { __bj.S.settings.rules.fence = true; });
   // the Credit screen
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1340; S.clubCard.fp = 320; __bj.render(); __bj.openCashier(); }); await p.waitForTimeout(400);
   const cred = (await p.innerText('#borrowH')).replace(/\n+/g, ' / '); await shot('club-4-credit');
