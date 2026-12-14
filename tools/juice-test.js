@@ -77,7 +77,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
     if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/fate-' + owed + '.png' });
     fates.push(f);
   }
-  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks both your hands/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates.map(f => f.word).join('|') === 'You were roughed up|Your hands were broken|Your kneecaps were shattered|You were buried in a hole in the desert', fates);
+  check('fates', fates.map(f => f.fate).join() === '0,1,2,3' && /beat you up/.test(fates[0].text) && /breaks both your hands/.test(fates[1].text) && /breaks both your knees/.test(fates[2].text) && /shallow grave/.test(fates[3].text) && fates.map(f => f.word).join('|') === 'You were roughed up|Your hands were broken|Your kneecaps were shattered|You were buried in the desert', fates);
   // the game-over page: the game's numbers, no tips on how to play (Mike, 2026-12-04)
   const rev = await p.evaluate(() => {
     const S = __bj.S; S.play = { right:1, all:4, miss:{ 'stand|hit|hard 16|6': 2 }, bets:10, big:4 };

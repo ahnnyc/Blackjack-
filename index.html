@@ -864,7 +864,6 @@ body.still .btn.suggest{animation:none}
 #deadStats{margin:4px 0 14px}
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
 #deadSheet .phead h2{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:500;font-size:clamp(26px, 8vw, 32px);line-height:1;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text);padding-top:4px}   /* GAME OVER above it, set prominent but smaller */
-.fate-word.long{font-size:clamp(34px, 10.5vw, 44px)}
 .fence-say b{color:var(--gold)}
 .stash{display:flex;flex-direction:column}
 .stash .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #24453a}
@@ -4924,7 +4923,7 @@ const FATES = [
   { under: 1000,     word: 'You were roughed up', say: 'He and his friends beat you up in the alley behind the casino.', log: 'Beaten up by the juice man' },
   { under: 10000,    word: 'Your hands were broken', say: 'He breaks both your hands.', log: 'The juice man broke your hands' },
   { under: 100000,   word: 'Your kneecaps were shattered', say: 'He breaks both your knees.', log: 'The juice man broke your knees' },
-  { under: Infinity, word: 'You were buried in a hole in the desert', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
+  { under: Infinity, word: 'You were buried in the desert', say: 'You end up in a shallow grave in the desert.', log: 'Killed by the juice man' },
 ];
 const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const WON = { word: 'You own Vegas', say: 'You bought everything Vegas had to sell.', log: 'You bought everything Vegas had to sell' };
@@ -4959,7 +4958,6 @@ function showDead(){
   const d = S.dead;
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
-  $('deadArt').classList.toggle('long', fateOf(d).word.length > 30);   // the desert title is set a size smaller so Start over still fits on a phone screen (Mike, 2026-12-14: "Up to you")
   $('deadH').textContent = d.won ? 'You win' : 'Game over';
   $('deadStart').textContent = d.won ? 'Start a new game with $1,000' : 'Start over with $1,000';
   if (d.won) $('deadText').innerHTML = 'You bought all ' + EXCL().length + ' Super Whale treasures, everything Vegas had to sell. Nothing is left to buy.';
