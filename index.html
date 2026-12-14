@@ -1263,11 +1263,14 @@ const LIFE_ART = [
 // what a push or loss earns, and a round with any wrong move (the same right-move check as the game-over review) earns
 // nothing. A round with no move to make, such as a blackjack, counts as right. PLAY_NORM keeps an average player at about
 // two hours a rank. ASSUMPTIONS, not measured: 85% of rounds played all right and 43% of rounds won, so 0.85 x 1.43.
-const PLAY_HANDS = 300;   // was 600 (four hours) until 2026-12-12's "Two hours"
+// Then a quick start that slows down (Mike, 2026-12-14: "for this first round from Guppy to Minnow, it should move twice as fast
+// ... And then it should get progressively slower", then "Add one hour per rank"): 1 hour to Minnow, then 2, 3, 4, 5 and 6
+// hours for each rank after, about 21 hours to Super Whale for a player who never buys. PLAY_HANDS is hands per rank, from Guppy.
+const PLAY_HANDS = [150, 300, 450, 600, 750, 900];   // was 300 for every rank (two hours) until 2026-12-14
 const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
-  : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
+  : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) takes $1 off the underlying figure (rawPres); the bar never shows the drop (2026-12-12)
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -5773,6 +5776,10 @@ const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your o
 const canOffer = price => price <= spendable() * SPEND_SHARE;
 // with no line yet: the first casino credit line above your rank, or null once one is open to you (2026-12-12, credit by rank)
 const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.kind === 'credit' && !o.retired && o.rank <= r) ? null : OFFERS.filter(o => o.kind === 'credit' && !o.retired && o.rank > r).sort((a, b) => a.rank - b.rank)[0] || null; };
+// Collectibles come up more often than everything else (Mike, 2026-12-14: "the current offerings, after I get my card, are for
+// Las Vegas events. We should add more collectibles for the player to see", then "show collectibles more often"): each counts
+// this many times in the draw. Only ones you can afford are offered, so with few chips the cheaper Vegas events still show.
+const COLL_WEIGHT = 2;   // about twice as often as the Vegas events, at the chips most players hold
 function availableOffers(){
   if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
@@ -5795,7 +5802,7 @@ function availableOffers(){
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price));
     if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
-  }).map(o => ({ o: offerAtRank(o, r), w: o.rank === r ? 3 : 1 }));
+  }).map(o => ({ o: offerAtRank(o, r), w: (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));
 }
 function fenceAfterHand(){
   if (!rules().fence || !fenceFree() || sheetQueue.length) return;
@@ -5885,8 +5892,24 @@ function saveShort(o){
   return [get, notes];
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
-function fenceOffer(o){
+// An offer comes to a clear table (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
+// Display the offer, and then when that window goes away, the deal can happen"): the hand's result keeps its usual moment and a
+// half, then the cards are swept away and the dealer's remarks dropped, and only then the offer shows. Nothing can be bet or
+// dealt in between; after the offer you press Deal as usual.
+const tableInUse = () => !!(R && R.phase === 'done') || !$('dealerSay').hidden || dealerQ.some(x => !x.always);
+function clearForOffer(then){
+  busy = true; render();
+  const now = Date.now(), ban = $('banner'), w = Math.max(0, cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
+  setTimeout(() => {
+    dealerHush();
+    const n = document.querySelectorAll('#table .card').length;
+    clearTableIfDone(); render();
+    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced || !n ? 150 : 780 + 80 * (n - 1) + 150);
+  }, w);
+}
+function fenceOffer(o, cleared){
   if (!rules().fence || S.round || S.dead || !hasCard()) return pumpSheets(0);
+  if (!cleared && tableInUse()) return clearForOffer(() => fenceOffer(o, true));
   if (o.kind === 'people') return hostOffer(o.id);
   if (lastOnCredit(o)) return pumpSheets(0);   // the winning treasure isn't sold on credit
   const times = o.excl ? exclTimes()[o.id] || 0 : 0;

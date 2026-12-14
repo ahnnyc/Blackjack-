@@ -20,7 +20,7 @@ const PEOPLE = eval('(' + grab('PEOPLE') + ')');
 const PLAY = Number((src.match(/const PRESTIGE_PLAY = ([\d.]+)/) || [0, 0.25])[1]);   // prestige per $1 bet, read from the game
 // Since 2026-12-12 (Mike: "Four hours", then "Two hours" a rank for a player who never buys) the game earns per hand by rank (playEarn): read
 // it when it's there, else fall back to the flat rate above.
-const PLAY_HANDS = Number((src.match(/const PLAY_HANDS = (\d+)/) || [0, 600])[1]);
+const PLAY_HANDS = (m => m ? JSON.parse(m[1]) : [600, 600, 600, 600, 600, 600])(src.match(/const PLAY_HANDS = (\[[^\]]*\])/));   // hands per rank, since 2026-12-14
 // Since Mike's "Both, wrong moves earn nothing." (2026-12-12) it also takes whether the round was won and played all right:
 // this player gets every move right in the game's assumed share of rounds (PLAY_RIGHT_SHARE).
 const PEI = src.indexOf('const PLAY_RIGHT_SHARE');
