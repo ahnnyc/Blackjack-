@@ -107,14 +107,14 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   // the scarf no longer says it unlocks credit: credit comes with rank (Mike, 2026-12-12: "Tie casino credit to rank.")
   await p.evaluate(() => { const S = __bj.S; S.line = null; S.presHigh = 0, S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForFunction(() => !document.getElementById('fenceSheet').hidden && /scarf/i.test(document.getElementById('fenceSheet').innerText), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);   // an offer waits for the table to clear (2026-12-14)
   check('scarfNoUnlock', !/Unlocks|casino credit/.test(await sheet() || ''), await sheet());
-  // each new rank upgrades the card: more free play and a gift (Mike, 2026-12-11: "Yes" to the table); the rank's cash gift still comes too
+  // each new rank upgrades the card: more free play only (Mike, 2026-12-11: "Yes" to the table); no free chips with it (Mike, 2026-12-14)
   const up0 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1000; S.clubCard.fp = 100; __bj.render(); return { up: S.clubCard.up, rank: __bj.rankNo() }; });
   check('cardStartsAtItsRank', up0.up === up0.rank && up0.rank === 0, up0);
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.render(); }); await p.waitForTimeout(400);   // Minnow
   for (let k = 0; k < 3 && await p.isVisible('#fenceSheet') && !/Your card is upgraded/.test(await sheet()); k++){ await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400); }
   const upSheet = await sheet(); await shot('club-5-upgrade');
   const m = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, chips: S.bankroll, cups: S.stash.filter(x => x.oid === 'atiffcups').map(x => x.paid), rankGift: S.cash.filter(x => x.k === 'gift').map(x => x.a) }; });
-  check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1600 && m.cups.length === 0 && m.rankGift.includes(100), m);
+  check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1500 && m.cups.length === 0 && !m.rankGift.length, m);
   check('upgradeSheet', /Your card is upgraded/.test(upSheet || '') && /You’re a Minnow now/.test(upSheet) && /\$500 more free play/.test(upSheet) && !/yours to keep/.test(upSheet), upSheet);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 25000; __bj.render(); __bj.hideSheets(); });   // three ranks at once: Barracuda, Swordfish, Shark
   const sh = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, gifts: ['brobe', 'bglass', 'cbill'].map(id => (S.stash.find(x => x.oid === id) || {}).paid) }; });
