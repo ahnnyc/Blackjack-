@@ -17,22 +17,22 @@ const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'F
 // earns 1/300 of the gap ("Two hours", 2026-12-12; it was 1/600, "Four hours") to the next rank at the rank's usual bet (less below it), read from the game's own playEarn.
 const grab = name => { const i = src.indexOf('const ' + name + ' = '); return src.slice(src.indexOf('=', i) + 1, src.indexOf('\n];', i) + 2); };
 const LEVELS = eval(grab('LEVELS')), LIFE = eval(grab('LIFE'));
-const PLAY_HANDS = Number(src.match(/const PLAY_HANDS = (\d+)/)[1]);
+const PLAY_HANDS = JSON.parse(src.match(/const PLAY_HANDS = (\[[^\]]*\])/)[1]);   // hands per rank (2026-12-14: 1 hour to Minnow, then one hour more each rank)
 // Since Mike's "Both, wrong moves earn nothing." (2026-12-12) a won round earns double and a round with a wrong move nothing,
 // divided by PLAY_NORM so the game's assumed average player (PLAY_RIGHT_SHARE right, PLAY_WIN_SHARE won) still takes 300 hands.
 const PE = src.slice(src.indexOf('const PLAY_RIGHT_SHARE'), src.indexOf(';\n', src.indexOf('const playEarn')) + 2);
 const { playEarn, PLAY_NORM, RS, WS } = eval(PE + '({ playEarn, PLAY_NORM, RS: PLAY_RIGHT_SHARE, WS: PLAY_WIN_SHARE })');
 const avgEarn = (bet, r) => RS * (WS * playEarn(bet, r, true, true) + (1 - WS) * playEarn(bet, r, false, true));
 const handsTo = (r, bet) => { let p = LEVELS[r].at, n = 0; while (p < LEVELS[r + 1].at && n < 1e6){ p += avgEarn(bet, r); n++; } return n; };
-{ const base = (LEVELS[2].at - LEVELS[1].at) / PLAY_HANDS, w = LIFE[1].level, near = (a, b) => Math.abs(a - b) < 1e-9 * b;
+{ const base = (LEVELS[2].at - LEVELS[1].at) / PLAY_HANDS[1], w = LIFE[1].level, near = (a, b) => Math.abs(a - b) < 1e-9 * b;
   check('normIs1.2155', Math.abs(PLAY_NORM - 1.2155) < 1e-9, PLAY_NORM);
   check('wonRightEarnsDouble', near(playEarn(w, 1, true, true), base * 2 / 1.2155), playEarn(w, 1, true, true));
   check('lostRightEarnsSingle', near(playEarn(w, 1, false, true), base / 1.2155), playEarn(w, 1, false, true));
   check('wrongMoveEarnsNothing', playEarn(w, 1, true, false) === 0 && playEarn(w, 1, false, false) === 0, 0); }
 const pace = LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level));
 console.log('Hands per rank, never buying, at the usual bet: ' + pace.join(', ') + ' (' + pace.map(n => (n / 150).toFixed(1) + 'h').join(', ') + ' at 150 an hour)');
-check('playHands300', PLAY_HANDS === 300, PLAY_HANDS);
-check('twoHoursEachRank', pace.every(n => n >= 299 && n <= 301), pace);
+check('playHandsQuickThenSlower', JSON.stringify(PLAY_HANDS) === '[150,300,450,600,750,900]', PLAY_HANDS);
+check('oneHourMoreEachRank', pace.every((n, r) => Math.abs(n - 150 * (r + 1)) <= 1), pace);   // Mike, 2026-12-14: "Add one hour per rank"
 check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
 check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r].level * 10) === pace[r]), 0);
 check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));

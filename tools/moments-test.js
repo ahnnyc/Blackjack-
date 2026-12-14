@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/mo-page.html'); await p.waitForTimeout(1000);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { motion:false, warn:false, fence:true, host:true, stay:true }); __bj.render(); });
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { motion:false, warn:false, fence:true, host:true, stay:true }); S.fenceLast = 1e9; __bj.render(); });   // no random offers between hands: one clears the table and the dealer's remark first (2026-12-14)
   // A finished hand: cards are numbers, c % 13 is the rank (0 ace, 9 ten, 12 king)
   const H = (cards, r, extra = {}) => ({ cards: cards.map(c => ({ c })), bet: 10, ret: 0, r, ...extra });
   const results = {};

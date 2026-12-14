@@ -105,7 +105,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const tips2 = await p.evaluate(() => { __bj.hideSheets(); return [...Array(30)].map(() => __bj.dealerUpsell()).join(' | '); });
   check('dealerNoCardTipAfter', !/players club card/.test(tips2), tips2);
   // the scarf no longer says it unlocks credit: credit comes with rank (Mike, 2026-12-12: "Tie casino credit to rank.")
-  await p.evaluate(() => { const S = __bj.S; S.line = null; S.presHigh = 0, S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const S = __bj.S; S.line = null; S.presHigh = 0, S.playPres = 0; S.bankroll = 3000; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForFunction(() => !document.getElementById('fenceSheet').hidden && /scarf/i.test(document.getElementById('fenceSheet').innerText), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);   // an offer waits for the table to clear (2026-12-14)
   check('scarfNoUnlock', !/Unlocks|casino credit/.test(await sheet() || ''), await sheet());
   // each new rank upgrades the card: more free play and a gift (Mike, 2026-12-11: "Yes" to the table); the rank's cash gift still comes too
   const up0 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1000; S.clubCard.fp = 100; __bj.render(); return { up: S.clubCard.up, rank: __bj.rankNo() }; });
