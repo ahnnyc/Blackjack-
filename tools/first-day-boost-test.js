@@ -14,7 +14,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.bankroll = 3000; __bj.render(); __bj.hideSheets(); });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.bankroll = 3000; S.fenceLast = 1e9; __bj.render(); __bj.hideSheets(); });   // no random offers between hands: one arriving after the table clears (2026-12-14) would cover Deal
   const clear = () => p.evaluate(() => { __bj.hideSheets(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); });
   const hand = async () => {
     await clear();
@@ -41,7 +41,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     const id = await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; __bj.render();
       const o = __bj.OFFERS.find(o => o.kind === 'rank' && !o.clubOnly && !o.excl && !o.retired && o.rank <= 1 && o.price >= 100 && o.price <= 2000 && !__bj.owns(o.id)); return o && o.id; });
     await p.evaluate(() => { __bj.RANK_LUCK.roll = () => 2 / 3; });   // the middle of the range
-    await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === id)), id); await p.waitForTimeout(300);
+    await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === id)), id);
+    await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);   // an offer waits for the table to clear (2026-12-14)
     const offer = await p.innerText('#fenceText');
     const m = offer.match(/(\d+)%(?: to (\d+)%)? closer to Barracuda, from day 2/);
     check('offerRangeTowardBarracuda', !!m && +(m[2] || m[1]) > 0, offer);

@@ -5,7 +5,7 @@
 // count nothing toward your rank.
 // Usage: node tools/first-day-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
-const url = require('./page')('fd-page.html', { hook: 'FIRST_DAY_HOLD.on = true; CARD_HOLD.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf };', rules: { warn: false } });
+const url = require('./page')('fd-page.html', { hook: 'FIRST_DAY_HOLD.on = true; CARD_HOLD.on = true; window.__bj = { get S(){ return S; }, get busy(){ return busy; }, get history(){ return history; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf };', rules: { warn: false } });
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
@@ -35,6 +35,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
         await p.click(`#actions button:not([disabled]):text-is("${pick}")`);
       }
       await p.waitForTimeout(400);
+      await p.waitForFunction(() => !__bj.busy, null, { timeout: 8000 }).catch(() => {});   // an offer clears the table before it shows (2026-12-14)
+      await p.waitForTimeout(250);
       const st = await p.evaluate(() => ({ n: __bj.handsThisGame(), r: __bj.rankNo(), line: __bj.lineOf(__bj.prestige()), to: document.getElementById('rbTo').textContent }));
       if (st.r >= 1) minnowAt = st.n;
       if (!held && st.line >= 1 && st.r === 0){ held = st; if (shots) await p.screenshot({ path: shots + '/first-day-held-' + bet + '.png' }); }
