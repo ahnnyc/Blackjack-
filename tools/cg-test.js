@@ -44,7 +44,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   s1.want = !s1.right ? 0 : s1.won ? 10.97 : 5.48;
   check('prestigeFromPlay', s1.pres === s1.want && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForTimeout(200);
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each cash withdrawal$/.test(await sheet() || ''), await sheet());
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
@@ -56,7 +56,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const s2 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card }));
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('shirtOffer', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ \d+%( to \d+%)? closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
@@ -66,7 +66,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('books', await books(), await books());   // start + hands + borrowing, paying back and buying (before the test sets any amounts by hand)
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === Math.floor(s1.pres + 43.57), await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ [23]% to [89]% closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11); 2% or 3% at the low end, by how far the first hands moved the bar (twice as far since "Two hours", 2026-12-12)
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, 4% of the way to Minnow' && rb.n === '4%' && /4%/.test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }

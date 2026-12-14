@@ -69,7 +69,11 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   await lend(10000, gold, 5000);
   const keep = await p.evaluate(() => __bj.sellKeep(Object.assign(__bj.stashList()[0], { offer: 5000 }))); check('saleKeepsPart', keep === 5000, keep);
   // still offered at its rank with nothing owned, and the card says what it lends against
-  const t = await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.stash = []; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
+  await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.stash = []; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); });
+  // an offer waits for the table to clear first (2026-12-14); anything that pops up meanwhile is closed
+  for (let k = 0; k < 40 && !/half of what your things/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
+    await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/half of what your things/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
+  const t = await p.evaluate(() => document.getElementById('fenceSheet').innerText);
   check('offerCardSaysBacked', /half of what your things are worth, up to \$50,000/.test(t) && /nothing to borrow until you buy/i.test(t), t);
   const t2 = await p.evaluate(() => { const S = __bj.S; S.stash = [{ id: 'x1', oid: 'ring', item: 'a ring', paid: 20000, t: 1 }]; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
   check('offerCardSaysNow', /\$10,000 you can borrow now/.test(t2), t2);
