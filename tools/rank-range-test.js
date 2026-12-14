@@ -60,7 +60,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // ranking more than 9 or ten percent max. It could be as low as one percent")
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
   for (const id of ids){
-    const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
+    await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; S.level = o.rank; S.gifted = o.rank; __bj.hideSheets(); __bj.render(); __bj.hideSheets();
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); }, id);
     if (await p.evaluate(() => document.getElementById('fenceSheet').hidden)) await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 3000 }).catch(() => {});   // the first waits for the last hand's table to clear (2026-12-14)
     const t = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText);
