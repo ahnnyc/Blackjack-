@@ -1,12 +1,13 @@
 // A new, careful player sees the whole game in the first hour (Mike, 2026-12-14: "We need to show a new player the gameplay loop
 // earlier. let's get them to advance to minnow within an hour of conservative gameplay, show them items to buy, card, etc.").
 // Fresh game on a phone-size screen, the $5 minimum every hand, every hand played the right way (the game's own advice), no to
-// every offer. Checks on which hand each part first shows: the players club card (about hand 40), the first offer 3 hands later
+// every offer. Checks on which hand each part first shows: the players club card (about hand 200 since 2026-12-15, Mike: "Make the
+// first players card offer at $1,000" of bets; it was hand 40), the first offer 3 hands later
 // and it is a collectible, and Minnow by hand 150 (one hour at the game's assumed 150 hands an hour), not before day 1 ends.
-// Stops at Minnow. Usage: node tools/new-player-test.js   (BET=25 for another bet; HANDS= for a longer cap; SHOTS=dir for pictures of the messages)
+// Stops once Minnow and the first offer have both come. Usage: node tools/new-player-test.js   (BET=25 for another bet; HANDS= for a longer cap; SHOTS=dir for pictures of the messages)
 const { chromium } = require('playwright');
 const url = require('./page')(process.env.PAGE || 'np-page.html', { hook: 'FIRST_DAY_HOLD.on = true; CARD_HOLD.on = true; COLL_INTRO.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, advise, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf, rankPct, hasCard };', rules: { warn: false } });
-const BET = Number(process.env.BET || 5), HANDS = Number(process.env.HANDS || 200);
+const BET = Number(process.env.BET || 5), HANDS = Number(process.env.HANDS || 300);
 const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
@@ -20,7 +21,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const note = (k, n) => { if (first[k] == null) first[k] = n; };
   for (let i = 0; i < HANDS * 3; i++){
     const n = await p.evaluate(() => __bj.handsThisGame());
-    if (n >= HANDS || first.minnow != null) break;
+    if (n >= HANDS || (first.minnow != null && first.offer != null)) break;
     for (let k = 0; k < 8 && await p.isVisible('#fenceSheet'); k++){
       const t = await p.evaluate(() => ({ h: document.getElementById('fenceH').textContent, cat: document.getElementById('fenceCat').textContent, btns: [...document.querySelectorAll('#fenceBtns button')].map(x => x.textContent) }));
       if (process.env.SHOTS && seen.length < 12) await p.screenshot({ path: process.env.SHOTS + '/np-' + n + '-' + seen.length + '.png' });
@@ -59,7 +60,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   console.log('BET $' + BET + ' first shown on hand: ' + JSON.stringify(first));
   console.log(seen.join('\n'));
   const after = seen.findIndex(x => / Collectibles /.test(x)), next = seen[after + 1] || '';
-  check('cardWithinFirst20Minutes', first.card != null && first.card <= 50, first.card);   // $200 of bets: hand 40 at $5, sooner with doubles and splits
+  check('cardByHand220', first.card != null && first.card <= 220, first.card);   // $1,000 of bets: hand 200 at $5, sooner with doubles and splits
   check('firstOfferIs3HandsAfterCard', first.collIntro != null && first.collIntro - first.card === 3, first);
   check('firstOfferIsACollectible', after >= 0 && /\{No thanks\|Buy/.test(next), next);
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);

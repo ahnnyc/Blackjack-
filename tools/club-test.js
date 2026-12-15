@@ -23,7 +23,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   check('freshGame', start.chips === 1000 && start.bet === 0 && !start.card, start);
   // the dealer, before the card, mentions only the card
   const tips = await p.evaluate(() => [...Array(30)].map(() => __bj.dealerUpsell()));
-  check('dealerTipsOnlyCard', tips.filter(Boolean).length === 1 && /Bet \$200 here and the players club card is yours — free\./.test(tips[0]), tips);   // once, then not again for 25 hands
+  check('dealerTipsOnlyCard', tips.filter(Boolean).length === 1 && /Bet \$1,000 here and the players club card is yours — free\./.test(tips[0]), tips);   // once, then not again for 25 hands
   // one hand: bet, play it out, close any message; returns what happened
   const hand = async bet => {
     const before = await p.evaluate(bet => { __bj.hideSheets(); const S = __bj.S; S.bet = bet; __bj.render(); return { b: S.bankroll, fp: __bj.freePlay() }; }, bet);
@@ -41,14 +41,14 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   };
   // fresh game: bet $25 a hand at the 6-deck table (chips topped up if they run low) until the card arrives
   let award = null, early = [], hands = 0, betAtAward = 0;
-  for (let i = 0; i < 40 && !award; i++){
+  for (let i = 0; i < 70 && !award; i++){
     await p.evaluate(() => { const S = __bj.S; S.fenceLast = -1e9; if (S.bankroll < 300) S.bankroll = 1000; });   // offers as often as the game allows
-    const h = await hand(25); hands++;   // $25 a hand: the $200 card (2026-12-14) comes on about the 8th
+    const h = await hand(25); hands++;   // $25 a hand: the $1,000 card (2026-12-15) comes on about the 40th
     if (h.sheet && /Your players club card/.test(h.sheet)){ award = h; betAtAward = h.after.bet; await shot('club-1-award'); break; }
     if (h.after.offers || (h.sheet && /Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
   }
   check('noOffersBeforeCard', early.length === 0 && hands > 1, early);
-  check('cardAt200', !!award && betAtAward >= 200 && betAtAward - 25 * 3 < 200, { betAtAward, hands });   // a split or double can add more than one bet
+  check('cardAt1000', !!award && betAtAward >= 1000 && betAtAward - 25 * 3 < 1000, { betAtAward, hands });   // a split or double can add more than one bet
   check('awardSheet', /Your players club card/.test(award && award.sheet) && /\$500 of free play: chips to bet at the tables, never paid back/.test(award && award.sheet)
     && !/yours to keep/.test(award && award.sheet) && /The casino’s offers, starting now/.test(award && award.sheet)
     && /Free play can’t buy things/.test(award && award.sheet), award && award.sheet);
