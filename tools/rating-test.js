@@ -33,7 +33,8 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   };
   // the last hand of a day, with the day so far already played
   const endOfDay = (day) => p.evaluate(day => { const S = __bj.S, H = __bj.history; const last = H[H.length - 1];
-    while (H.filter(r => r.s === S.session).length < 149) H.push({ ...last, t: Date.now() }); S.staySeen = 149; S.day = day; }, day);
+    const n = () => H.filter(r => r.s === S.session).length, end = Math.ceil((n() + 1) / 75) * 75 - 1;   // the hand before the next day ends
+    while (n() < end) H.push({ ...last, t: Date.now() }); S.staySeen = end; S.day = day; }, day);   // (it used to reuse hand 149, which worked only while a day's end could be billed twice: 2026-12-15)
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; });
   // tables open by rank; nothing says what a rank must bet
