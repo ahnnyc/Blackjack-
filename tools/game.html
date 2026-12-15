@@ -5946,7 +5946,7 @@ function saveShort(o){
   return [get, notes];
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
-// An offer comes to a clear table (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
+// An offer comes to a clear table (since 2026-12-15 every message between hands does, in pumpSheets) (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
 // Display the offer, and then when that window goes away, the deal can happen"): the hand's result keeps its usual moment and a
 // half, then the cards are swept away and the dealer's remarks dropped, and only then the offer shows. Nothing can be bet or
 // dealt in between; after the offer you press Deal as usual.
@@ -5955,10 +5955,12 @@ function clearForOffer(then){
   busy = true; render();
   const now = Date.now(), ban = $('banner'), w = Math.max(0, cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
   setTimeout(() => {
+    const talking = !$('dealerSay').hidden;
     dealerHush();
     const n = document.querySelectorAll('#table .card').length;
     clearTableIfDone(); render();
-    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced || !n ? 150 : 780 + 80 * (n - 1) + 150);
+    // wait for the cards to be swept and the dealer's bubble to finish fading (380ms), so nothing is still on the table (2026-12-15)
+    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced ? 150 : Math.max(n ? 780 + 80 * (n - 1) + 150 : 150, talking ? 450 : 0));
   }, w);
 }
 function fenceOffer(o, cleared){
@@ -6504,6 +6506,10 @@ function hideSheets(){ fwStop(); document.querySelectorAll('.sheet').forEach(s =
 // wait in line here. Each shows at the next pause; if you've already started the next hand, it waits for
 // the end of that one. Nothing is thrown away.
 const sheetQueue = [];
+// Every message waits for a clear table (2026-12-15, in pumpSheets). The test pages (opened from a file) drive hands faster than a
+// person and expect a message straight after the hand, so there it's off unless a test turns it on (as with FIRST_DAY_HOLD);
+// message-clear-test and new-player-test do. Offers clear the table everywhere, as before (fenceOffer).
+const MSG_CLEAR = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
 // Bills between hands (meals, the room, fees, the casino cashing a marker) can take your last chips after the after-hand
 // check has run, which left you at $0 with no message and no juice man (Mike, 2026-12-03: "I lost everything, but it
 // didn't give me the message that the juice man killed me"). So once the messages are done, the check runs again.
@@ -6512,9 +6518,15 @@ let pumpTimer = null;
 function queueSheet(fn){ sheetQueue.push(fn); pumpSheets(150); }
 function pumpSheets(delay){
   clearTimeout(pumpTimer);
+  if (MSG_CLEAR.on && sheetQueue.length && !busy && tableInUse()) delay = 0;   // a hand just ended with a message waiting: start clearing at once, so no chip can go down first (2026-12-15)
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
+    // Every message comes to a clear table (Mike, 2026-12-15: "Whenever you bring up a message such as getting a card etc. make
+    // sure you clear the table first so you're not interrupting a hand"), as offers already did: the hand's result shows for its
+    // usual moment, then the cards and the dealer's remarks go, then the message. Once cleared it shows even if the dealer
+    // still has an always-said line queued, so this can't wait forever.
+    if (MSG_CLEAR.on && tableInUse()) return clearForOffer(() => { if (busy || S.round || S.dead || firstVisit || sheetOpen() || !sheetQueue.length) return pumpSheets(0); sheetQueue.shift()(); });
     sheetQueue.shift()();
   }, delay);
 }
