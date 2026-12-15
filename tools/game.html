@@ -5791,6 +5791,11 @@ function offerAtRank(o, r){
 // and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
+// Collectibles cost at most a third of your chips (Mike, 2026-12-15: "Their collectible items you're offering seem to be too
+// expensive for the player to buy. It's usually half of their current cash. It should be more like a quarter of their current cash",
+// then "Make it up to 1/3 of cash with the potential for progression matching the costs": the dearer one still moves the rank
+// further, as rankValue already does). Everything else keeps SPEND_SHARE.
+const COLL_SHARE = 1 / 3;
 // The players club card is earned, never bought (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the
 // card to whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", and of that credit: "Chips to
 // gamble with"). Once you've bet CARD.need in all this game it is yours after that hand, with CARD.free of free play on it and
@@ -5813,7 +5818,7 @@ const hasCard = () => !CARD_HOLD.on || !!(S.clubCard || S.club);   // a game tha
 const cardBet = () => cents(betAtList().reduce((a, x) => a + (x || 0), 0));   // everything bet this game
 const freePlay = () => S.clubCard ? cents(Math.max(0, Math.min(S.clubCard.fp || 0, S.bankroll + inPlay()))) : 0;
 const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your own chips: what offers can be paid with
-const canOffer = price => price <= spendable() * SPEND_SHARE;
+const canOffer = (price, share) => price <= spendable() * (share || SPEND_SHARE);
 // with no line yet: the first casino credit line above your rank, or null once one is open to you (2026-12-12, credit by rank)
 const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.kind === 'credit' && !o.retired && o.rank <= r) ? null : OFFERS.filter(o => o.kind === 'credit' && !o.retired && o.rank > r).sort((a, b) => a.rank - b.rank)[0] || null; };
 // Collectibles come up more often than everything else (Mike, 2026-12-14: "the current offerings, after I get my card, are for
@@ -5839,7 +5844,7 @@ function availableOffers(){
       return canOffer(offerAtRank(o, r).price);
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price));
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
     if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));

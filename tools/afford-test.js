@@ -14,14 +14,19 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const at = (pres, chips) => p.evaluate(([pres, chips]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.gifted = 0; S.bankroll = chips; S.stash = []; S.line = null; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = chips;   // reaching a rank can hand out free chips; set them again
-    return __bj.availableOffers().map(x => ({ id: x.o.id, kind: x.o.kind, excl: !!x.o.excl, price: x.o.kind === 'people' ? __bj.PEOPLE[x.o.id].fee : x.o.price || 0 })); }, [pres, chips]);
+    return __bj.availableOffers().map(x => ({ id: x.o.id, kind: x.o.kind, excl: !!x.o.excl, coll: !!x.o.coll, price: x.o.kind === 'people' ? __bj.PEOPLE[x.o.id].fee : x.o.price || 0 })); }, [pres, chips]);
   const RANKS = [0, 1000, 5000, 10000, 25000, 250000, 5000000];
   for (const [ri, pres] of RANKS.entries()) for (const chips of [40, 300, 1000, 5000, 30000, 250000, 3000000, 30000000]){
     const list = await at(pres, chips), over = list.filter(x => x.kind !== 'credit' && !x.excl && x.price > chips / 2);
     check('rank' + ri + '@$' + chips + ' nothing over half (' + list.length + ' offers)', !over.length, over);
+    const collOver = list.filter(x => x.coll && x.price > chips / 3);   // collectibles: a third (Mike, 2026-12-15)
+    check('rank' + ri + '@$' + chips + ' no collectible over a third', !collOver.length, collOver);
   }
   // treasures are exempt: at Super Whale with $8,000,000 every treasure up to the chips shows, even above half
   const sw = await at(5000000, 8000000), tre = sw.filter(x => x.excl);
+  // a collectible between a third and half of the chips is no longer offered: with $2,000, the Rembrandt etching ($450) shows, the $700 Iznik dish does not
+  const q = (await at(1000, 2000)).map(x => x.id);
+  check('collQuarter', q.includes('k07') && !q.includes('k10'), q);
   check('treasuresShow', tre.length >= 6 && tre.some(x => x.price > 4000000), tre);
   // credit is unaffected: with $10 in chips a Minnow still gets casino credit (no item needed since 2026-12-12)
   const cr = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
