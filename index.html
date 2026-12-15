@@ -5869,12 +5869,24 @@ function fenceAfterHand(){
   // what there is to buy early), instead of waiting for the usual draw (about 14 hands).
   const firstUp = S.clubCard && S.clubCard.offerAt != null;
   if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
-  let list = availableOffers(); if (!list.length) return;
-  if (firstUp){ S.clubCard.offerAt = null; if (list.some(x => x.o.coll)) list = list.filter(x => x.o.coll); }
-  const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
-  for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
+  const list = availableOffers(); if (!list.length) return;
+  if (firstUp) S.clubCard.offerAt = null;
+  const o = drawOffer(list, firstUp);
   S.fenceLast = n;
   queueSheet(() => fenceOffer(o));
+}
+// No repeats (Mike, 2026-12-15: "fix the repeated Rembrandt etching offers"; a new player was offered the same etching 3 times in 4):
+// what you were offered in the last OFFER_FRESH offers sits out the draw. When that leaves nothing, the window shrinks, so the
+// most recent ones are still the last to come back and the same thing never comes twice in a row while anything else can come.
+const OFFER_FRESH = 6;
+function drawOffer(list, collOnly){
+  const recent = S.offerSeen || [];
+  for (let k = recent.length; k > 0; k--){ const f = list.filter(x => !recent.slice(0, k).includes(x.o.id)); if (f.length){ list = f; break; } }
+  if (collOnly && list.some(x => x.o.coll)) list = list.filter(x => x.o.coll);
+  const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
+  for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
+  S.offerSeen = [o.id].concat(recent.filter(id => id !== o.id)).slice(0, OFFER_FRESH);
+  return o;
 }
 // The casino reacts when you give up (or get back) what keeps your marker open
 // The casino reacts each time you gain or lose a luxury while you hold its marker
