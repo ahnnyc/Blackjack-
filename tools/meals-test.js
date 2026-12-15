@@ -41,7 +41,8 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
   check('superWhaleMeal', /^Breakfast \| [A-Z][^|]+ \/ [\d,]+ \/ COMPED \/ On the house, as always\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
-  check('youHad', [g, w, sw].every(t => / \/ You had the [^|/]+ \/ /.test(t)), [g, w, sw]);   // each card says you ate it (Mike, 2026-12-11: "make it clear the player had the meal")
+  check('youHad', [g, w, sw].every(t => / \/ You had the [^|/]+ \/ /.test(t)), [g, w, sw]);
+  check('youAteAt', [g, w, sw].every(t => / \/ You [a-z][^|/]* at [A-Z][^|/]*\. \/ You had the /.test(t)), [g, w, sw]);   // and says where (Mike, 2026-12-15: "say you ate at")   // each card says you ate it (Mike, 2026-12-11: "make it clear the player had the meal")
   // Meal comps by where you eat (Mike, 2026-12-08: "it would be unusual to get comped before that", "The house shouldn't comp
   // me on fast food meals", Shark about half). The luckiest roll (0) never comps fast food or the food court, even betting big
   // or in debt, which comped before.
