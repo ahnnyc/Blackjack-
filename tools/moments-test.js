@@ -36,7 +36,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('surrenderWin', `const S = __bj.S; S.shoe = [9, 9, 9]; S.pos = 0; ` + hand([H([9, 7], 'sur')], [9, 5], -5));   // you 18; the dealer's 16 would have drawn a 10 and busted
   await check('insWin', hand([H([9, 8], 'lose')], [0, 12], 0, { ins: 5, insRet: 15 }));
   await check('both21', hand([H([0, 11], 'push')], [0, 9], 0));
-  await check('dealerBustBig', hand([H([9, 7], 'win')], [9, 5, 9], 10));
+  await check('dealerBustBig', `__bj.S.recent = [10]; ` + hand([H([9, 7], 'win')], [9, 5, 9], 10));   // a usual $10 bet, so winning $10 isn't also a big win, whose line comes first (it got through 14 tries in 200, so about 1 run in 9 failed; now 96 in 200: 2026-12-15)
   await check('chase', `__bj.dealerMem().streak = -3; __bj.dealerMem().maxBet = 1000; __bj.dealerMem().restarted = true; __bj.setR({ hands: [], dealer: [], phase: 'deal' }); __bj.S.shoe = null; __bj.dealerAtDeal(20, 10, 900);`);
   await check('counting', `const S = __bj.S; S.shoe = Array(312).fill(2); S.pos = 120; __bj.dealerMem().streak = 0; __bj.dealerMem().maxBet = 1000; __bj.setR({ hands: [], dealer: [], phase: 'deal' }); __bj.dealerAtDeal(20, 10, 900);`);
   // your money and rank
