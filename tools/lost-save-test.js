@@ -32,14 +32,16 @@ const { chromium, devices } = require('playwright');
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
   }
-  await p.waitForTimeout(800);
+  // the chips count up after a win: wait until the number on screen stops moving (read mid-count it was $1,014.64 for $1,015, 2026-12-15)
+  const settle = async pg => { let last = null; for (let k = 0; k < 40; k++){ await pg.waitForTimeout(250); const t = await pg.textContent('#bankAmt'); if (t === last) return; last = t; } };
+  await p.waitForTimeout(800); await settle(p);
   const before = await p.evaluate(() => ({ bank: document.querySelector('#bankAmt').textContent, hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length }));
   before.idb = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('compulsive-gambler'); r.onsuccess = () => { const t = r.result.transaction(['kv','rounds']); const c = t.objectStore('rounds').count(); const k = t.objectStore('rounds').getAllKeys(); t.oncomplete = () => { res({ rounds: c.result, keys: k.result }); r.result.close(); }; }; }));
   // the fault: normal save rolls back to just after choosing the bankroll
   await p.close();
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message));
   await p2.addInitScript(s => { localStorage.setItem('cg.state.v2', s); localStorage.removeItem('cg.history.v2'); }, oldState);
-  await p2.goto(url); await p2.waitForTimeout(1500);
+  await p2.goto(url); await p2.waitForTimeout(1500); await settle(p2);
   const rolledBack = oldState;
   const after = await p2.evaluate(() => ({ bank: document.querySelector('#bankAmt').textContent, hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length, bankSheetOpen: !document.querySelector('#bankSheet').hidden }));
   for (let i = 0; i < 5 && await p2.isVisible('#fenceSheet'); i++) { await p2.click('#fenceBtns button:last-child'); await p2.waitForTimeout(300); }   // Welcome back
