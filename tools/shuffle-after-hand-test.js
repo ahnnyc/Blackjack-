@@ -82,7 +82,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
 
   // 3b) a pop-up after the cut-card hand: no shuffle behind it; it happens once the pop-up is closed
   await hand(() => { const S = __bj.S; S.pos = S.shoe.length - Math.max(20, Math.ceil(S.shoe.length * 0.25)) - 2; window.__shoe0 = S.shoe; }, () => { window.__popped = false; __bj.sheetQueue.push(() => { window.__popped = true; __bj.openStuff(); }); });
-  await p.waitForTimeout(3500);
+  // since 2026-12-15 the pop-up waits for the result and the sweep of the cards, a few seconds on a slow machine
+  await p.waitForFunction(() => window.__popped, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
   r = await p.evaluate(() => ({ popped: window.__popped, dealt: __bj.S.shoe.length - __bj.S.pos < 80, open: [...document.querySelectorAll('.sheet')].some(x => !x.hidden), shuffled: window.__log.some(x => /Shuffling/.test(x.msg)), same: __bj.S.shoe === window.__shoe0 }));
   check('popupHoldsShuffle', r.popped && r.dealt && r.open && !r.shuffled && r.same, r);
   await p.evaluate(() => __bj.hideSheets());
