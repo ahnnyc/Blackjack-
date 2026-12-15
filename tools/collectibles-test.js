@@ -19,6 +19,8 @@ const url = require('./page')('co-page.html', { hook: 'COLL_INTRO.on = true; win
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'k01'))); await p.waitForTimeout(700);
   const intro = await p.textContent('#fenceSheet');
   check('introFirst', /Collectibles/.test(intro) && /as your rank grows/i.test(intro) && /investments/.test(intro), intro.slice(0, 160));
+  check('introNoCash', !/Your cash/.test(intro), intro);   // Mike, 2026-12-15: "Remove the Your Cache and the number"
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(700);
   const offer = await p.evaluate(() => ({ h: document.getElementById('fenceH').textContent, img: !!document.querySelector('#fenceArt img.cpic'), text: document.getElementById('fenceSheet').textContent }));
   check('thenTheOffer', offer.h === 'Piece of the Berlin Wall' && offer.img, offer.h);
