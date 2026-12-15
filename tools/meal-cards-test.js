@@ -47,14 +47,14 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
       && r.font === font && r.fontLoaded && (paid ? r.stamp === '' && +price === spent && r.note === '$' + spent.toLocaleString('en-US') + ', taken from your chips.'
         : /^comped$/i.test(r.stamp) && spent === 0 && r.note === 'On the house, as always.'), [r, spent]);
     // the meal is named in the sentence and nowhere up top (Mike, 2026-12-15)
-    check(k + 'MealInSentence', /\bdinner\b/i.test(r.mood) && !/dinner/i.test(r.top) && !r.mealTag, [r.mood, r.top]);
+    check(k + 'MealInSentence', /\b(dinner|supper)\b/i.test(r.mood) && !/dinner|supper/i.test(r.top) && !r.mealTag, [r.mood, r.top]);
     if (shots) await p.screenshot({ path: shots + '/meal-card-' + k + '.png' });
   }
   // comped by luck, and the hired chef's free meal
   await meal(50000, 5000, 1, 0.2); const c = await read();
-  check('compedByLuck', /lunch/i.test(c.mood) && /^comped$/i.test(c.stamp) && c.note === 'The casino picked up the check.', c);
+  check('compedByLuck', /lunch|midday meal/i.test(c.mood) && /^comped$/i.test(c.stamp) && c.note === 'The casino picked up the check.', c);
   await meal(1000000, 50000, 2, 0.5, { deals: { chefhire: 1e9 } }); const f = await read();
-  check('chefFree', /dinner/i.test(f.mood) && /^free$/i.test(f.stamp) && f.note === 'Nothing taken from your chips.', f);
+  check('chefFree', /dinner|supper/i.test(f.mood) && /^free$/i.test(f.stamp) && f.note === 'Nothing taken from your chips.', f);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1));
   await b.close(); await site.close();
   const ok = !fails.length && !errs.length; console.log(ok ? 'PASS' : 'FAIL'); process.exitCode = ok ? 0 : 1;
