@@ -5913,7 +5913,8 @@ function offerCard(c){
   const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
-    + (c.cashLine ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15)
+    + (c.noCash ? ''   // no price and no cash at all (Mike, 2026-12-15, on the collectibles card: "Remove the Your Cache and the number")
+      : c.cashLine ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15)
       : '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>')
     + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
 }
@@ -5967,7 +5968,7 @@ function fenceOffer(o, cleared){
   if (o.coll && COLL_INTRO.on && !S.collIntro){   // said once, before the first collectible is offered (Mike, 2026-12-13)
     S.collIntro = true; touch(); saveLocal();
     return fenceSheet('Collectibles', '🏺', '', [btn('Show me', () => fenceOffer(o), { primary:true })],
-      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', cashLine: true, head: 'How they work',
+      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', noCash: true, head: 'How they work',
         get: ['Each one you buy raises your rank', 'Its resale worth can rise or drop', 'You can sell it back'], notes: [] });
   }
   const nm = esc(o.name);
