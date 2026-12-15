@@ -32,7 +32,9 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
       const no = t.btns.find(x => /^(No thanks|Not now|OK|Show me)$/.test(x)) || t.btns[0];
       await p.click(`#fenceBtns button:text-is("${no}")`); await p.waitForTimeout(200);
     }
-    await p.evaluate(b => { __bj.hideSheets(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); __bj.S.bet = b; __bj.render(); }, BET);
+    await p.evaluate(b => { __bj.hideSheets(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); const v = l => /K$/.test(l) ? parseFloat(l) * 1000 : Number(l);   // the table's smallest chip, once a new rank moves you to a bigger table (Minnow: the $25 table)
+      const low = [...document.querySelectorAll('#actions button:not([disabled])')].map(x => v(x.textContent)).filter(x => x > 0).sort((x, y) => x - y)[0];
+      __bj.S.bet = Math.max(b, low || b); __bj.render(); }, BET);
     if (!(await p.isVisible('#actions button:not([disabled]):has-text("Deal")'))){   // another message is up (the day's bill, a meal): answer it
       const open = await p.evaluate(() => [...document.querySelectorAll('.sheet')].filter(s => !s.hidden && s.offsetParent !== null).map(s => s.id));
       for (const id of open){ const bs = await p.$$('#' + id + ' button:not([disabled])'); if (bs.length) await bs[bs.length - 1].click().catch(() => {}); }
