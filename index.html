@@ -310,6 +310,11 @@ body.still #countBox .cbar-knob{transition:none}
 #countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
 #countBox .cbar-scale span{position:absolute;top:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
 #countBox .cbar-scale i{position:absolute;top:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
+/* one coaching line under the bar (the deck count is already under the shoe, so no label above the bar) (Mike, 2026-12-15: "count bar scale for the deck size of the
+   shoe, and make it clear that the player should bet less or more", then "Bet 8x your usual $200"): the line names the bet
+   in words and dollars, the amount in gold and bold, so the colour is never the only clue */
+#countBox .cbar-tip{flex-basis:100%;text-align:center;font-size:18px;line-height:1.3;color:var(--text);padding-bottom:2px}
+#countBox .cbar-tip b{font-size:20px;color:var(--gold)}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -930,7 +935,7 @@ body.still .card.flip{animation:none}
       <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
       <div id="actions"></div>
     </div>
-    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
+    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span><span class="cbar-tip" id="cbarTip" aria-live="polite"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
   </footer>
 </div>
@@ -3667,9 +3672,10 @@ function renderCount(){
     }
     $('cbarKnob').style.left = (50 + 50 * Math.max(-1, Math.min(1, t / end))) + '%';
     $('cbar').setAttribute('aria-label', 'Count ' + signedNum(t)); }
+  { const tip = countTip(c.tc); $('cbarTip').innerHTML = tip.text + ' <b>' + money(tip.bet) + '</b>'; }
   $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the plays use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
-  // No tip under the bar (Mike, 2026-12-03: "You don't need the text bar below it"): the bet suggestion and the count's
-  // play and insurance tips are no longer shown. A wrong play by the count still warns when tapped (bestMove).
+  // The bet tip under the bar is back (Mike, 2026-12-15), one short line; the count's play and insurance tips stay off
+  // (Mike, 2026-12-03). A wrong play by the count still warns when tapped (bestMove).
 }
 // your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
 function usualBet(){
@@ -3705,6 +3711,16 @@ const countEdge = tc => 0.005 * tc - houseEdge();
 // shoes per table at this game's 75% penetration. Further out, the marker sits at the end.
 const COUNT_END = { 6: 8, 4: 10, 2: 12, 1: 14 };
 const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
+// The coaching line under the count bar (Mike, 2026-12-15: "bet 8x your usual $200"): at a count of 0 or below the table
+// minimum (the player is at a disadvantage, and no bet goes lower); otherwise the bet guide's multiple of your usual bet.
+function countTip(tc){
+  const t = Math.floor(tc), lo = minBet();
+  if (t <= 0) return { text: 'Bet the table minimum', bet: lo };
+  const g = countBetGuide(tc);
+  if (g.capped) return { text: g.capped === 'table max' ? 'Bet the table maximum' : 'Bet all you have', bet: g.bet };   // 8× would pass the limit
+  if (g.mult <= 1) return { text: 'Bet your usual', bet: g.bet };
+  return { text: 'Bet ' + g.mult + '× your usual', bet: g.bet };
+}
 function countBetGuide(tc){
   const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
   const t = Math.floor(tc), mult = edge > 0 ? COUNT_STEPS[Math.max(0, Math.min(4, t - 1))] : 1;
