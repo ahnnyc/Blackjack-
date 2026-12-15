@@ -796,7 +796,7 @@ body.still .btn.suggest{animation:none}
 .mc.c-chef .mc-mood{font-style:italic;margin:4px 0 10px}
 .mc.c-chef .mc-price{font-size:24px;color:#e0c56a}
 .mc.c-chef .mc-stamp{color:#e0c56a}
-.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:22px 24px}
+.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:20px 24px;line-height:1.4}   /* a touch tighter so the sentence naming where you ate fits without scrolling (2026-12-15) */
 .mc.c-pent .mc-top{font-size:16px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
 .mc.c-pent .mc-place{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
 .mc.c-pent .mc-mood, .mc.c-pent .mc-dish, .mc.c-pent .mc-note{font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:20px;font-weight:500;color:#f1e3bd}
@@ -839,6 +839,7 @@ body.still .btn.suggest{animation:none}
 .pro .o-rule::before,.pro .o-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .pro .o-blurb{display:block;margin:0 0 14px;font-size:18px;font-style:italic;line-height:1.4}
 .pro .o-price{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:center;border:1px solid rgba(228,197,126,.45);border-radius:14px;background:rgba(0,0,0,.22);padding:8px 6px;margin:0 0 12px}
+.pro .o-cash{display:block;text-align:center;white-space:nowrap;font-size:20px;margin:0 0 12px} .pro .o-cash b{color:var(--gold);font-size:24px}
 .pro .o-price > i{display:block;align-self:stretch;background:rgba(228,197,126,.35)}
 .pro .o-price > span{display:block;min-width:0}
 .pro .o-price b.s1{font-size:20px} .pro .o-price b.s2{font-size:17px}
@@ -861,30 +862,15 @@ body.still .btn.suggest{animation:none}
   .pro .o-price b{font-size:21px} .pro .o-get{margin-bottom:8px} .pro .o-get li{font-size:17px;padding:4px 0}
 }
 .fence-say{font-size:19px;line-height:1.4;margin:0}
-/* the opening card (Mike, 2026-12-14): the goal, the ladder from Guppy to Super Whale, the two ways to climb, two tips */
+/* the opening card (Mike, 2026-12-14; list 2026-12-15): the goal, then How to climb as five points */
 #bankSheet.intro .panel{gap:12px}
 #bankSheet.intro .phead h2{text-align:center;font-size:30px}
 #bankNote .ic-line{display:block;margin:-8px 0 10px;text-align:center;font-size:17px;font-style:italic;color:var(--muted)}
 #bankNote .ic-say{display:block;font-size:17px;line-height:1.4}
-#bankNote .ic-ladder{list-style:none;margin:12px 0;padding:0}
-#bankNote .ic-ladder li{display:flex;align-items:center;gap:12px;min-height:31px;position:relative;font-size:17px}
-#bankNote .ic-ladder li::before{content:"";position:absolute;left:11px;top:-50%;height:100%;width:2px;background:var(--line)}
-#bankNote .ic-ladder li:first-child::before{display:none}
-#bankNote .ic-ladder .dot{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--panel);box-sizing:border-box;position:relative;z-index:1}
-#bankNote .ic-ladder .tag{margin-left:auto;font-size:16px;font-weight:700;letter-spacing:.3px}
-#bankNote .ic-ladder .you .dot{border-color:var(--gold);background:var(--gold)}
-#bankNote .ic-ladder .you .nm{font-weight:700}
-#bankNote .ic-ladder .goal .dot{border:3px double var(--gold)}
-#bankNote .ic-ladder .goal .nm{font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--gold)}
-#bankNote .ic-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#bankNote .ic-way{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.35}
-#bankNote .ic-way b{display:block;font-size:17px;color:var(--gold);margin-bottom:2px}
-#bankNote .ic-ic{display:block;font-size:22px;line-height:1.2;margin-bottom:4px}
-#bankNote .ic-spade{color:var(--gold)}
-#bankNote .ic-tips{display:block;margin-top:12px;border-top:1.5px solid var(--line);padding-top:10px;font-size:16px;line-height:1.35;color:var(--muted)}
-#bankNote .ic-tips > span{display:block}
-#bankNote .ic-tips > span + span{margin-top:6px}
-#bankNote .ic-tips b{color:var(--text)}
+#bankNote .ic-how{display:block;margin:16px 0 6px;font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--gold)}
+#bankNote .ic-steps{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+#bankNote .ic-steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid var(--line);font-size:17px;line-height:1.35}
+#bankNote .ic-steps .ic-ic{flex:none;width:26px;text-align:center;font-size:21px;line-height:1.1;color:var(--gold)}
 #deadStats{margin:4px 0 14px}
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
 #deadSheet .phead h2{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:500;font-size:clamp(26px, 8vw, 32px);line-height:1;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text);padding-top:4px}   /* GAME OVER above it, set prominent but smaller */
@@ -1218,13 +1204,13 @@ const MENUS = {
 // How each meal is set (Mike, 2026-12-05: "Flavor the message with things like a lovely meal at, or a leisurely dinner at,
 // or a quick bite at"): a few openers per place and meal, [breakfast, lunch, dinner], one picked at random.
 const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a quick bite at, or chowed down at, for fast food places, but enjoyed a long leisurely dinner at, for high-end places")
-  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Had a quick bite at', 'Chowed down at', 'Scarfed down lunch at'], ['Chowed down at', 'Grabbed a cheap dinner at', 'Wolfed down dinner at']],
-  'the casino food court': [['Grabbed a coffee and a bite at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had a bite between hands at', 'Chowed down at'], ['Grabbed dinner at', 'Had a quick dinner at', 'Filled up at']],
-  'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big breakfast at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling lunch at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food dinner at', 'Dug into a hearty dinner at', 'Filled up on dinner at']],
-  'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely meal at', 'Lingered over dinner at']],
-  'fine dining': [['Enjoyed an elegant brunch at', 'Sipped champagne over brunch at', 'Savored a lavish brunch at'], ['Enjoyed a long, lovely lunch at', 'Savored a white-tablecloth lunch at', 'Lingered over an elegant lunch at'], ['Enjoyed a long, leisurely dinner at', 'Savored an elegant dinner at', 'Dined in style at']],
+  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Chowed down on lunch at', 'Scarfed down lunch at'], ['Chowed down on dinner at', 'Grabbed a cheap supper at', 'Wolfed down dinner at']],
+  'the casino food court': [['Grabbed coffee and breakfast at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had lunch between hands at', 'Chowed down on lunch at'], ['Grabbed dinner at', 'Had a quick supper at', 'Filled up on dinner at']],
+  'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big morning meal at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling midday meal at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food supper at', 'Dug into a hearty dinner at', 'Filled up on supper at']],
+  'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely supper at', 'Lingered over dinner at']],
+  'fine dining': [['Enjoyed an elegant brunch at', 'Sipped champagne over brunch at', 'Savored a lavish brunch at'], ['Enjoyed a long, lovely lunch at', 'Savored a white-tablecloth lunch at', 'Lingered over an elegant luncheon at'], ['Enjoyed a long, leisurely dinner at', 'Savored an elegant dinner at', 'Had dinner in style at']],
   'the chef’s table': [['Savored a private brunch at', 'Lingered over a perfect breakfast at', 'Indulged in a slow brunch at'], ['Savored an exquisite lunch at', 'Indulged in a long, extraordinary lunch at', 'Lingered over lunch at'], ['Savored an unforgettable dinner at', 'Indulged in a dinner of many courses at', 'Enjoyed a long, leisurely dinner at']],
-  'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day in grand style at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted in legendary style at']],
+  'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day with a grand breakfast at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted on a legendary dinner at']],
 };
 // Meal comps follow where you eat (Mike, 2026-12-08: "it seems like I'm getting comped on my meals too quickly and too
 // soon… raise the limits so that it's special when I get comped", "The house shouldn't comp me on fast food meals",
@@ -3320,7 +3306,7 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["club", "Bet $200 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["club", "Bet $1,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Every Minnow gets casino credit at the cage, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
   [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit comes with Barracuda, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with Swordfish, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
@@ -5312,18 +5298,23 @@ function openBank(first, leave){
   hideSheets(); $('bankSheet').hidden = false;
 }
 // The opening card explains the goal (Mike, 2026-12-14: "explain to the user what the game goals are ... moving from a guppy
-// to a super whale by winning hands and buying collectibles", then "keep the tips"). The ladder marks where you start and
-// the goal in words as well as by its dot, never by colour alone.
+// to a super whale by winning hands and buying collectibles"). The ladder of ranks came out for a list of how to climb
+// (Mike, 2026-12-15: "take out the guppy to super whale chart. Instead, explain in bullet points how players should advance",
+// "combine the stuff on the bottom in that section"); the two tips are its last two points. The first two follow playEarn:
+// a win earns double, a wrong move nothing.
 function introCard(){
   const r = rankNo(), top = LEVELS.length - 1;
-  const rungs = LEVELS.map((l, i) => '<li class="' + (i === top ? 'goal' : i === r ? 'you' : '') + '"><span class="dot"></span><span class="nm">' + l.name + '</span>'
-    + (i === top ? '<span class="tag">YOUR GOAL ★</span>' : i === r ? '<span class="tag">◀ YOU START HERE</span>' : '') + '</li>').reverse().join('');
+  const step = (ic, b, t) => '<li><span class="ic-ic" aria-hidden="true">' + ic + '</span><span><b>' + b + '</b> ' + t + '</span></li>';
   return '<span class="ic-line">Every high roller starts small.</span>'
-    + '<span class="ic-say">You’re here to play blackjack. You sit down with <b>$1,000</b>, and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
-    + '<ol class="ic-ladder" aria-label="The ranks, from ' + LEVELS[top].name + ' at the top down to ' + LEVELS[0].name + '">' + rungs + '</ol>'
-    + '<span class="ic-ways"><span class="ic-way"><span class="ic-ic ic-spade" aria-hidden="true">♠</span><b>Win hands</b>Each hand you win moves you up the ranks.</span>'
-    + '<span class="ic-way"><span class="ic-ic" aria-hidden="true">💎</span><b>Buy collectibles</b>Spend your winnings to climb faster.</span></span>'
-    + '<span class="ic-tips"><span><b>Tip:</b> Fewer decks mean better odds.</span><span><b>Tip:</b> Bigger tables open as your rank climbs: tap the Limits sign.</span></span>';
+    + '<span class="ic-say">You sit down with <b>$1,000</b>, and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
+    + '<span class="ic-how" id="icHow">How to climb</span>'
+    + '<ul class="ic-steps" aria-labelledby="icHow">'
+    + step('♠', 'Win hands.', 'A win moves you up twice as far as any other hand.')
+    + step('✓', 'Play it right.', 'Every hand played right moves you up. A wrong move earns nothing.')
+    + step('💎', 'Buy collectibles.', 'Spend your winnings to climb faster.')
+    + step('🂠', 'Pick fewer decks.', 'Fewer decks mean better odds.')
+    + step('↑', 'Move up a table.', 'Bigger tables open as you climb: tap the Limits sign.')
+    + '</ul>';
 }
 
 /* ---------- out of chips: what you can borrow ---------- */
@@ -5447,6 +5438,10 @@ function stayAfterHand(){
   const n = handsThisGame();
   if (S.staySeen == null){ S.staySeen = n; return; }    // a game from before this started counts from now
   if (n <= S.staySeen) return;
+  // Play adds one hand at a time. A bigger jump means the hand count was put back together after a reload (a fuller saved
+  // list loaded late, or an older save): those hands' meals and bills already went out, so they are not served again
+  // (Mike, 2026-12-15: "Fix the two breakfasts bug"; he saw breakfast twice in a row in one game).
+  if (n - S.staySeen > 1) S.staySeen = n - 1;
   for (let m = S.staySeen + 1; m <= n; m++){
     const stop = STAY_STOPS.find(x => m % DAY === x.at);
     if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
@@ -5573,7 +5568,7 @@ function stayBill(i, day){
     fenceSheet(title, art, 'The penthouse: <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
-  if (!room) return mealBill(i, L, d, title, art);
+  if (!room) return mealBill(i, L, d, '', art);   // a meal has no heading: the card's sentence says which meal it was (Mike, 2026-12-15)
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
     parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
@@ -5607,7 +5602,7 @@ function mealBill(i, L, d, title, art){
   if (covered('meals')){
     // a Super Whale's chef cooks on the casino too (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
     if (L.comped){ d.comped = cents((d.comped || 0) + price); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 }); }
-    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made it, from the house recipe' : 'On ' + coverName('meals'),
+    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made your ' + MEAL_NAMES[i] + ', from the house recipe' : 'Your ' + MEAL_NAMES[i] + ', on ' + coverName('meals'),
       L.comped ? 'Comped' : 'Free', L.comped ? 'On the house, as always.' : 'Nothing taken from your chips.'));
   }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
@@ -5632,20 +5627,21 @@ function mealBill(i, L, d, title, art){
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   fenceSheet(title, art, mealCard(L, i, place, raw, mood, '', money(price) + ', taken from your chips.'), [okBtn()]);
 }
-// The meal's card: where you ate, the meal, how it went (the mood opener, its "at" left to the restaurant's name above it),
+// The meal's card: where you ate, the meal, how it went (the mood opener as a sentence naming the restaurant, "You grabbed a quick lunch at Shake Shack."),
 // the one dish and its price (no dollar sign from fine dining up, as on such menus), then a stamp in words and one line on
 // what it cost you. Only a comped or free meal gets the stamp; a paid one just says what came out of your chips (2026-12-12). Fine dining sets the dish's sides ("and a glass of Rioja") in italics under it.
 const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'court', 'the casino’s diner':'diner', 'a café':'cafe', 'fine dining':'fine', 'the chef’s table':'chef', 'anywhere you like':'pent' };
 function mealCard(L, i, place, raw, mood, stamp, note){
   const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
-  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
+  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]);
+  // says where you ate, in a sentence (Mike, 2026-12-15: "say you ate at, and or tell the player explicitly that's where they ate")
+  const how = / at$/.test(mood) ? 'You ' + mood.charAt(0).toLowerCase() + mood.slice(1) + ' ' + place + '.' : mood;
   let dish = 'You had the ' + raw.replace(/^(a|an|the) /i, ''), side = '';   // said as what you ate, so it never reads as a menu to order from (Mike, 2026-12-11: "make it clear the player had the meal")
   if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
-  const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
+  const top = { fast: [place], court: [place], chef: ['A table for one'], pent: ['Private menu'] }[k];   // the meal is named only in the sentence, never up top (Mike, 2026-12-15)
   const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
   return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
-    + (k === 'cafe' ? line('meal', '~ ' + meal + ' ~') : '')
-    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how.charAt(0).toLowerCase() + how.slice(1) : how))
+    + line('mood', esc(how))
     + '<span class="mc-item">' + line('dish', esc(dish) + (side ? '<i>' + esc(side) + '</i>' : '')) + line('price', price) + '</span>'
     + (stamp ? '<span class="mc-stamp">' + stamp + '</span>' : '') + line('note', esc(note)) + '</span>';
 }
@@ -5816,8 +5812,9 @@ const SPEND_SHARE = 0.5;
 // Nothing is offered before the card (Mike: "Don't show any offer until the offer for the club card").
 // The card comes much sooner (Mike, 2026-12-14: "We need to show a new player the gameplay loop earlier ... show them items to buy,
 // card"): $200 of bets, about 40 hands at the $5 minimum (some 15 minutes), 8 at $25. It was $2,000 (400 hands at $5). The free play
-// on it is unchanged.
-const CARD = { need: 200, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
+// on it is unchanged. Then $1,000 of bets (Mike, 2026-12-15: "Make the first players card offer at $1,000", the bets to earn it,
+// told first that Minnow then usually comes before the card): about 200 hands at $5, 40 at $25.
+const CARD = { need: 1000, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
 const CLUB = { credit: 2000, need: 2000 };   // the old paid club (2026-12-11, replaced the same day): a game that joined still gets its $2,000
 // The test pages (opened from a file) set up offers directly, so there a game counts as having the card, and none is handed out,
 // unless a test turns this on (as with FIRST_DAY_HOLD).
@@ -5919,7 +5916,7 @@ function fenceSheet(title, art, html, buttons, card){
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
   else dealerSheet(title, art);
   mustAnswer = false;
-  $('fenceH').textContent = title; $('fenceText').innerHTML = card ? offerCard(card) : html;
+  $('fenceH').textContent = title; $('fenceH').parentNode.style.display = title ? '' : 'none'; $('fenceText').innerHTML = card ? offerCard(card) : html;
   document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
   { const c = card && card.special ? '★ Special offer' : art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner; a special offer says so
   document.querySelector('#fenceSheet .panel').classList.toggle('special', !!(card && card.special));
@@ -5938,7 +5935,9 @@ function offerCard(c){
   const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
-    + '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>'
+    + (c.noCash ? ''   // no price and no cash at all (Mike, 2026-12-15, on the collectibles card: "Remove the Your Cache and the number")
+      : c.cashLine ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15)
+      : '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>')
     + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
 }
 // What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
@@ -5993,8 +5992,8 @@ function fenceOffer(o, cleared){
   if (o.coll && COLL_INTRO.on && !S.collIntro){   // said once, before the first collectible is offered (Mike, 2026-12-13)
     S.collIntro = true; touch(); saveLocal();
     return fenceSheet('Collectibles', '🏺', '', [btn('Show me', () => fenceOffer(o), { primary:true })],
-      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', box: [['Your cash', spendable()]], head: 'How they work',
-        get: ['Each one you buy raises your rank', 'What it’s worth can go up or down', 'You can sell it back'], notes: [] });
+      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', noCash: true, head: 'How they work',
+        get: ['Each one you buy raises your rank', 'Its resale worth can rise or drop', 'You can sell it back'], notes: [] });
   }
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',

@@ -5,7 +5,7 @@
 // queued the moment a hand ends (here a plain notice, as meals, bills, new ranks and new tables are).
 // Usage: node tools/message-clear-test.js
 const { chromium } = require('playwright');
-const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_CLEAR.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, queueSheet, fenceSheet, btn, betAtList, get busy(){ return busy; }, get q(){ return sheetQueue.length; } };', rules: { warn: false } });
+const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_CLEAR.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, queueSheet, fenceSheet, btn, betAtList, CARD, get busy(){ return busy; }, get q(){ return sheetQueue.length; } };', rules: { warn: false } });
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
@@ -13,7 +13,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(500);
-  await p.evaluate(() => { const S = __bj.S; S.bankroll = 1000; S.settings.rules.fence = true; __bj.betAtList()[0] = 190; __bj.hideSheets(); __bj.render(); });   // $10 short of the card
+  await p.evaluate(() => { const S = __bj.S; S.bankroll = 1000; S.settings.rules.fence = true; __bj.betAtList()[0] = __bj.CARD.need - 10; __bj.hideSheets(); __bj.render(); });   // $10 short of the card
   // watch the screen: was a message ever up while the table was in use?
   await p.evaluate(() => { window.__clash = []; window.__shown = null; setInterval(() => {
     const up = !document.getElementById('fenceSheet').hidden, cards = document.querySelectorAll('#table .card').length, talk = !document.getElementById('dealerSay').hidden;
