@@ -4,6 +4,7 @@ Reads the game page (the same file published as the Claude artifact) and writes
 index.html with a proper head, home-screen settings for iPhone, and the
 offline helper registered. Run:  python3 tools/build.py <path-to-game.html>
 """
+import hashlib
 import pathlib
 import sys
 
@@ -33,6 +34,7 @@ page = f"""<!doctype html>
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="vw-build" content="BUILD-MARK">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -76,5 +78,8 @@ if ('serviceWorker' in navigator) {{
 </body>
 </html>
 """
+# The build mark: a fingerprint of this page, so a running game can tell when the site has a different one (the update
+# check at the end of game.html, 2026-12-15). Made from the page itself, so it changes whenever the page does.
+page = page.replace("BUILD-MARK", hashlib.sha256(page.encode()).hexdigest()[:16], 1)
 (ROOT / "index.html").write_text(page)
 print("wrote index.html", len(page), "bytes")

@@ -6819,6 +6819,9 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
 addEventListener('pagehide', () => { if (S.updatedAt){ saveLocal(); saveHistLocal(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Set by the update check just before it reloads the game (below), so the reload doesn't greet you as if you'd come back.
+let justUpdated = false;
+try { justUpdated = sessionStorage.getItem('vw-updated') === '1'; sessionStorage.removeItem('vw-updated'); } catch (e) {}
 loadLocal();
 migrate();
 if (!S.round) render();
@@ -6829,8 +6832,36 @@ if (!S.round) render();
   render();
   if (firstVisit) openBank(true);
   else if (S.dead) showDead();
-  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; queueSheet(welcomeBack); }
+  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated) queueSheet(welcomeBack); }
   initCloud();
 })();
+// Picking up a new version while the app stays open (Mike, 2026-12-15: "yes, add the automatic update check"). A phone keeps
+// the app running in the background, so switching back to it opened no fresh copy and a player could stay on an old version
+// for days. Now, each time the game comes back on screen, it asks the site whether the game has changed (the build mark that
+// tools/build.py puts in index.html). If it has, the game reloads itself as soon as nothing is going on: no hand in play,
+// nothing popped up, no win or chip animation, the dealer quiet, for 2 seconds running. Chips, a bet already down and
+// everything else are saved on the phone, so they come back as they were; the reload doesn't say "Welcome back" a second time.
+// Only on the published app (http or https, with a build mark): the Claude artifact and the test pages never check.
+const BUILD = (document.querySelector('meta[name="vw-build"]') || {}).content || '';
+let updateWaiting = false, updateCalm = 0, updateTimer = null;
+function checkForUpdate(){
+  if (!BUILD || updateWaiting || !/^https?:$/.test(location.protocol) || navigator.onLine === false) return;
+  fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : '')
+    .then(t => {
+      const m = /<meta name="vw-build" content="([^"]+)">/.exec(t);
+      if (m && m[1] !== BUILD){ updateWaiting = true; updateCalm = 0; clearInterval(updateTimer); updateTimer = setInterval(reloadWhenCalm, 500); }
+    }).catch(() => {});
+}
+const calmTable = () => !busy && !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
+function reloadWhenCalm(){
+  if (document.visibilityState !== 'visible' || !calmTable()){ updateCalm = 0; return; }
+  if ((updateCalm += 500) < 2000) return;
+  clearInterval(updateTimer);
+  if (S.updatedAt){ saveLocal(); saveHistLocal(); }
+  try { sessionStorage.setItem('vw-updated', '1'); } catch (e) {}
+  location.reload();
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
 })();
 </script>
