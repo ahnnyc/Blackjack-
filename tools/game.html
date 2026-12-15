@@ -298,6 +298,9 @@ body.still #countBox .cbar-knob{transition:none}
    in words and dollars, the amount in gold and bold, so the colour is never the only clue */
 #countBox .cbar-tip{flex-basis:100%;text-align:center;font-size:18px;line-height:1.3;color:var(--text);padding-bottom:2px}
 #countBox .cbar-tip b{font-size:20px;color:var(--gold)}
+@media (max-height:600px){   /* the smallest phones: a tighter panel, so the line costs the table as little height as possible */
+  #countBox{padding:1px 10px} #countBox .cbar{padding:0 2px 17px} #countBox .cbar-tip{font-size:16px;line-height:1.15;padding:0} #countBox .cbar-tip b{font-size:17px}
+}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
