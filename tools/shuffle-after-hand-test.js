@@ -5,7 +5,7 @@
 // shoe is new, the count is back to 0, the line says "Fresh shoe. Place your next bet." and the next deal does not shuffle
 // again; a pop-up after that hand holds the shuffle until it is closed; Shuffle after every hand still shuffles at the deal. Usage: node tools/shuffle-after-hand-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, render, saveLocal, hideSheets, counts, openStuff, get sheetQueue(){ return sheetQueue; }, needShuffle, get firstVisit(){ return firstVisit; } }; window.TABLES = TABLES;\n";
+const HOOK = "window.__bj = { MSG_CLEAR, get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, render, saveLocal, hideSheets, counts, openStuff, get sheetQueue(){ return sheetQueue; }, needShuffle, get firstVisit(){ return firstVisit; } }; window.TABLES = TABLES;\n";
 fs.writeFileSync(dir + '/sah-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const shots = process.argv[2];
@@ -81,8 +81,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   check('nextDealNoShuffle', r.same && !r.shuffled && !/Fresh shoe/.test(r.msg), r);
 
   // 3b) a pop-up after the cut-card hand: no shuffle behind it; it happens once the pop-up is closed
+  // with the table cleared for it first, as the live game does (2026-12-15): the shuffle still comes before you bet
+  await p.evaluate(() => { __bj.MSG_CLEAR.on = true; });
   await hand(() => { const S = __bj.S; S.pos = S.shoe.length - Math.max(20, Math.ceil(S.shoe.length * 0.25)) - 2; window.__shoe0 = S.shoe; }, () => { window.__popped = false; __bj.sheetQueue.push(() => { window.__popped = true; __bj.openStuff(); }); });
-  await p.waitForTimeout(3500);
+  await p.waitForFunction(() => window.__popped, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);   // the result, then the sweep, then the pop-up
   r = await p.evaluate(() => ({ popped: window.__popped, dealt: __bj.S.shoe.length - __bj.S.pos < 80, open: [...document.querySelectorAll('.sheet')].some(x => !x.hidden), shuffled: window.__log.some(x => /Shuffling/.test(x.msg)), same: __bj.S.shoe === window.__shoe0 }));
   check('popupHoldsShuffle', r.popped && r.dealt && r.open && !r.shuffled && r.same, r);
   await p.evaluate(() => __bj.hideSheets());
