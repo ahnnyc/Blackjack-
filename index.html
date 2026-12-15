@@ -796,7 +796,7 @@ body.still .btn.suggest{animation:none}
 .mc.c-chef .mc-mood{font-style:italic;margin:4px 0 10px}
 .mc.c-chef .mc-price{font-size:24px;color:#e0c56a}
 .mc.c-chef .mc-stamp{color:#e0c56a}
-.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:22px 24px}
+.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:20px 24px;line-height:1.4}   /* a touch tighter so the sentence naming where you ate fits without scrolling (2026-12-15) */
 .mc.c-pent .mc-top{font-size:16px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
 .mc.c-pent .mc-place{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
 .mc.c-pent .mc-mood, .mc.c-pent .mc-dish, .mc.c-pent .mc-note{font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:20px;font-weight:500;color:#f1e3bd}
@@ -5623,20 +5623,22 @@ function mealBill(i, L, d, title, art){
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   fenceSheet(title, art, mealCard(L, i, place, raw, mood, '', money(price) + ', taken from your chips.'), [okBtn()]);
 }
-// The meal's card: where you ate, the meal, how it went (the mood opener, its "at" left to the restaurant's name above it),
+// The meal's card: where you ate, the meal, how it went (the mood opener as a sentence naming the restaurant, "You grabbed a quick lunch at Shake Shack."),
 // the one dish and its price (no dollar sign from fine dining up, as on such menus), then a stamp in words and one line on
 // what it cost you. Only a comped or free meal gets the stamp; a paid one just says what came out of your chips (2026-12-12). Fine dining sets the dish's sides ("and a glass of Rioja") in italics under it.
 const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'court', 'the casino’s diner':'diner', 'a café':'cafe', 'fine dining':'fine', 'the chef’s table':'chef', 'anywhere you like':'pent' };
 function mealCard(L, i, place, raw, mood, stamp, note){
   const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
-  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
+  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]);
+  // says where you ate, in a sentence (Mike, 2026-12-15: "say you ate at, and or tell the player explicitly that's where they ate")
+  const how = / at$/.test(mood) ? 'You ' + mood.charAt(0).toLowerCase() + mood.slice(1) + ' ' + place + '.' : mood;
   let dish = 'You had the ' + raw.replace(/^(a|an|the) /i, ''), side = '';   // said as what you ate, so it never reads as a menu to order from (Mike, 2026-12-11: "make it clear the player had the meal")
   if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
   const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
   const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
   return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
     + (k === 'cafe' ? line('meal', '~ ' + meal + ' ~') : '')
-    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how.charAt(0).toLowerCase() + how.slice(1) : how))
+    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how : how))
     + '<span class="mc-item">' + line('dish', esc(dish) + (side ? '<i>' + esc(side) + '</i>' : '')) + line('price', price) + '</span>'
     + (stamp ? '<span class="mc-stamp">' + stamp + '</span>' : '') + line('note', esc(note)) + '</span>';
 }
