@@ -5426,6 +5426,10 @@ function stayAfterHand(){
   const n = handsThisGame();
   if (S.staySeen == null){ S.staySeen = n; return; }    // a game from before this started counts from now
   if (n <= S.staySeen) return;
+  // Play adds one hand at a time. A bigger jump means the hand count was put back together after a reload (a fuller saved
+  // list loaded late, or an older save): those hands' meals and bills already went out, so they are not served again
+  // (Mike, 2026-12-15: "Fix the two breakfasts bug"; he saw breakfast twice in a row in one game).
+  if (n - S.staySeen > 1) S.staySeen = n - 1;
   for (let m = S.staySeen + 1; m <= n; m++){
     const stop = STAY_STOPS.find(x => m % DAY === x.at);
     if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
