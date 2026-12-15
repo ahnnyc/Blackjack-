@@ -23,8 +23,8 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   let b0 = await bank();
   const m = await rankTo(1000, 'rank-minnow');
   check('minnowNoChips', /^New rank \| You are now a Minnow\. \/ You pay \$22 a night for a discount room at the casino and eat at the casino food court: \$47 a day in all\./.test(m || '') && !/free chips|Welcome gift/.test(m || '') && (await bank()) === b0, [m, await bank() - b0]);
-  check('breakfastComped', /^Breakfast \| [A-Z][^|]+ \/ \$6 \/ \$6, taken from your chips\.$/.test(await bill(0) || ''), await bill(0));
-  check('lunchCharged', /^Lunch \| [A-Z][^|]+ \/ \$8 \/ \$8, taken from your chips\.$/.test(await bill(1) || ''), await bill(1));
+  check('breakfastComped', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal) at [^|]+ \/ \$6 \/ \$6, taken from your chips\.$/.test(await bill(0) || ''), await bill(0));
+  check('lunchCharged', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal) at [^|]+ \/ \$8 \/ \$8, taken from your chips\.$/.test(await bill(1) || ''), await bill(1));
   // a deal covers only its own place: the hostel rate pays for the hostel at Minnow, not the casino room at Barracuda
   await p.evaluate(() => { __bj.S.deals = { extstay: 1e9 }; });
   check('hostelDealAtHostel', /A night in a discount room at the casino: free \(your weekly discount-room rate\)/.test(await bill(3) || ''), await bill(3));
