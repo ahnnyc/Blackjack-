@@ -18,13 +18,17 @@ const shots = process.argv[2];
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await p.goto('file://' + dir + '/stack-page.html'); await p.waitForTimeout(1000);
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-    // play one hand to a result so the result box is up; talk Rarely so the game itself stays quiet
-    await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: true, talk: 1, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
+    // play one hand to a result so the result box is up. The dealer's own talk is OFF for the hand: even on Rarely it
+    // sometimes comments on the result ("Not to worry — losing is part of the fun."), and the remarks below then queue
+    // behind it, so the tap in step 1 dismissed the game's remark and part 2 read the long one (CI, 2026-12-15). It goes
+    // back on once the hand is over, before the test's own remarks.
+    await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, talk: 1, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
       S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 20; __bj.render(); });
     await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     await p.click('#actions button:text-is("Stand")');
     await p.waitForFunction(() => !document.getElementById('banner').hidden && !__bj.busy, null, { timeout: 8000 });
     await p.waitForTimeout(1700);
+    const quiet = await p.evaluate(() => { __bj.S.settings.rules.dealerTalk = true; return document.getElementById('dealerSay').hidden; });   // nothing of the game's own in the bubble
     // 1. all four together
     await p.evaluate(() => { __bj.dealerSay('A long remark from the dealer that runs onto a second line of the bubble.');
       __bj.showReveal(4, 'Minnow', 'Could have been 1% to 6%'); const f = document.getElementById('signal'); f.textContent = 'STAND'; f.hidden = false; f.classList.add('on'); __bj.placeMiddle(); });
@@ -57,8 +61,8 @@ const shots = process.argv[2];
     // 4. a tap shows the next in line at once (the chatter is up, two wait behind it: a tap brings the first of them)
     await p.evaluate(() => { __bj.dealerSay('Third remark.'); __bj.dealerSay('Fourth remark.'); });
     await p.waitForTimeout(200); await p.click('#dealerSay'); await p.waitForTimeout(600); const t1 = await say();
-    out[tag] = { clash: all.clash, inside: all.inside, shown: all.rs.filter(r => r.shown).map(r => r.id).join(' '), back, q: [q1, q2], advice: [a1, a2], tap: t1 };
-    out[tag].ok = !all.clash.length && all.inside && back && (tag !== 'tall' || all.rs.every(r => r.shown)) && all.rs.find(r => r.id === 'reveal').shown && q1 === 'First remark.' && q2 === 'Second remark.' &&
+    out[tag] = { quiet, clash: all.clash, inside: all.inside, shown: all.rs.filter(r => r.shown).map(r => r.id).join(' '), back, q: [q1, q2], advice: [a1, a2], tap: t1 };
+    out[tag].ok = quiet && !all.clash.length && all.inside && back && (tag !== 'tall' || all.rs.every(r => r.shown)) && all.rs.find(r => r.id === 'reveal').shown && q1 === 'First remark.' && q2 === 'Second remark.' &&
       a1.startsWith('You have 16') && a2 === 'Chatter about the hand.' && t1 === 'Third remark.';
     await p.context().close();
   }
