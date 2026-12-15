@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, fenceOffer, stayBill, sponsorDay, prestige, minBet, rankNo, availableOffers, hideSheets, openStuff, render, applyMotion, stayAfterHand, debtsAfterHand }; FEATURES.sponsors = true;   /* these checks cover the sponsor, which is on hold in the game */\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 fs.writeFileSync(dir + '/cg-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
-  fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+  fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + require('./page').QUICK + '/* ---------- boot ---------- */') + '</body></html>');
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => {
   const b = await chromium.launch();

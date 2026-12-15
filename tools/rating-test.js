@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, prestige, minBet, maxBet, rankNo, hideSheets, render, applyMotion, openTables, tableNo, moveTo }; FEATURES.sponsors = true;   /* these checks cover the sponsor, which is on hold in the game */\n";
 const testPage = require('./test-page'), PAGE = 'rating-test-page.html';
-const url = testPage(PAGE, HOOK, g => g.replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;"));
+const url = testPage(PAGE, require('./page').QUICK + HOOK, g => g.replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;"));
 const cleanup = () => fs.rmSync(dir + '/' + PAGE, { force: true });
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => {

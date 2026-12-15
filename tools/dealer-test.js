@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, rankNo, dealerSay, dealerPick, render, saveLocal, hideSheets, get hist(){ return history.length; }, get dead(){ return !!S.dead; } }; window.TABLES = TABLES;\n";
 fs.writeFileSync(dir + '/dealer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
-  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + require('./page').QUICK + '/* ---------- boot ---------- */') + '</body></html>');
 const shots = process.argv[2];
 (async () => {
   const b = await chromium.launch();

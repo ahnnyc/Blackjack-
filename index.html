@@ -2371,24 +2371,28 @@ function run(fn){
 // moves me"). A table you pick yourself, the decks setting and Shuffle after every hand still shuffle at the deal.
 async function shuffleAfterHand(){
   const moved = S.moveShuffle && S.shoeDecks !== S.settings.decks;
-  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !R || R.phase !== 'done' || rules().csm) return;
+  // a message after the hand has already swept the cards away (2026-12-15): the shuffle still comes once it's closed
+  const swept = !R && sweptForMsg;
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || ((!R || R.phase !== 'done') && !swept) || rules().csm) return;
   if (!moved && (!S.shoe || S.shoeDecks !== S.settings.decks || !needShuffle())) return;
   busy = true;
+  if (swept){ sweptForMsg = false; R = { phase: 'done', hands: [], dealer: [], talked: true, paid: true, blank: true }; }
   try {
     const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
+    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
-    R.shuffling = false; R.fresh = true;
+    R.shuffling = false; R.fresh = true; if (R.blank) R.msg = S.settings.decks === 1 ? 'Fresh deck. Place your next bet.' : 'Fresh shoe. Place your next bet.';
   } catch (e) { console.error(e); }
   finally { busy = false; saveLocal(); render(); pumpSheets(150); }
 }
 
 async function deal(){
   if (S.round) return;
+  sweptForMsg = false;
   const bet = S.bet;
   if (bet < minBet()){ say('The minimum bet here is ' + money(minBet()) + '.'); return; }
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
@@ -2648,6 +2652,7 @@ function settle(){
 function clearTableIfDone(){ if (R && R.phase === 'done'){ sweepCards(); R = null; seen = new Set(); } }
 function addChip(v, from){
   if (busy || S.round) return;
+  if (sheetQueue.length && !sheetOpen()) return pumpSheets(0);   // a message is waiting: it comes first, then you bet
   clearTableIfDone();
   if (S.bet + v > S.bankroll){ say("You don't have enough for that chip."); return; }
   if (S.bet + v > maxBet()){ say('The table maximum is ' + money(maxBet()) + '.'); return; }
@@ -2663,6 +2668,7 @@ function clearBet(){
 }
 function rebet(){
   if (busy || S.round) return;
+  if (sheetQueue.length && !sheetOpen()) return pumpSheets(0);   // a message is waiting: it comes first, then you bet
   clearTableIfDone();
   const b = Math.min(S.lastBet, maxBet());
   if (b < minBet() || b > S.bankroll){ say("You can't cover your last bet."); return; }
@@ -5962,6 +5968,7 @@ const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', 
 // Display the offer, and then when that window goes away, the deal can happen"): the hand's result keeps its usual moment and a
 // half, then the cards are swept away and the dealer's remarks dropped, and only then the offer shows. Nothing can be bet or
 // dealt in between; after the offer you press Deal as usual.
+let sweptForMsg = false;   // the finished hand was swept away for a message; any shuffle it was due still happens after
 const tableInUse = () => !!(R && R.phase === 'done') || !$('dealerSay').hidden || dealerQ.some(x => !x.always);
 function clearForOffer(then){
   busy = true; render();
@@ -5969,6 +5976,7 @@ function clearForOffer(then){
   setTimeout(() => {
     dealerHush();
     const n = document.querySelectorAll('#table .card').length;
+    if (R && R.phase === 'done') sweptForMsg = true;
     clearTableIfDone(); render();
     setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced || !n ? 150 : 780 + 80 * (n - 1) + 150);
   }, w);
@@ -6527,6 +6535,10 @@ function pumpSheets(delay){
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
+    // Every message after a hand comes to a clear table (Mike, 2026-12-15: "Let the hands play out and the chips be paid or
+    // taken and the cards go off the table, then display the message, and when the message is closed, then the player can
+    // bet or deal"). The chips are already paid by now; the result keeps its moment, then the cards and remarks go.
+    if ((R && R.phase === 'done' && !R.blank) || dealerQ.some(x => !x.always)) return clearForOffer(() => pumpSheets(0));   // never loops: after it the hand is gone and the chatter dropped
     sheetQueue.shift()();
   }, delay);
 }

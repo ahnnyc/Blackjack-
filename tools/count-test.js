@@ -20,10 +20,10 @@ const val = l => { const r = l.split(' of ')[0]; return ['2','3','4','5','6'].in
   let past = 0; const checks = []; let midShot = false;
   for (let round = 0; round < 14; round++) {
     await p.click('.chip.c25'); await p.waitForTimeout(300);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions button:has-text("Deal")'); let endSeen = 0;
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-      if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) break;
+      if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { endSeen = (await onScreen()).reduce((a, l) => a + val(l), 0); break; }
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       if (labels.includes('Stand')) {
         const mid = (await onScreen()).reduce((a, l) => a + val(l), 0);
@@ -34,7 +34,7 @@ const val = l => { const r = l.split(' of ')[0]; return ['2','3','4','5','6'].in
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
     }
     await p.waitForTimeout(1500);
-    past += (await onScreen()).reduce((a, l) => a + val(l), 0);
+    past += endSeen;   // read as the hand ends: since 2026-12-15 a message after the hand sweeps the cards away before it shows
     checks.push({ when: 'after hand ' + round, running: past, expected: await trueOf(past), shown: await shown() });
   }
   const bad = checks.filter(c => c.expected !== c.shown);

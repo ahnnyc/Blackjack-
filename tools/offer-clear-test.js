@@ -7,7 +7,7 @@
 // never repeat within OFFER_FRESH, and when only a few things are left nothing comes twice in a row.
 // Usage: node tools/offer-clear-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
-const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ return S; }, get R(){ return R; }, OFFERS, LEVELS, availableOffers, fenceOffer, hideSheets, render, COLL_WEIGHT, drawOffer, OFFER_FRESH };', rules: { warn: false } });
+const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ return S; }, get R(){ return R; }, OFFERS, LEVELS, availableOffers, fenceOffer, hideSheets, render, COLL_WEIGHT, drawOffer, OFFER_FRESH };', realClear: true, rules: { warn: false } });
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();

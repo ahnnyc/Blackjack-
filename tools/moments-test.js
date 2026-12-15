@@ -7,7 +7,7 @@ const HOOK = `window.__bj = { get S(){ return S; }, setR(x){ R = x; }, get R(){ 
   dealerAfterHand, dealerAtDeal, dealerMove, dealerMem, hostOffer, sendHome, takeLine, fenceSellOffer, payBack, newGame, tablesAfterHand,
   brokeAfterHand, OFFERS, TABLES, setVisit(n){ dealerVisitHands = n; }, resetEvt(){ dealerEvtAt = 0; dealerEvtPri = 0; dealerHush(); dealerQ = []; clearTimeout(dealerPend); }, lines: k => DEALER_LINES[k] };\n`;
 fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
-  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + require('./page').QUICK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 } })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));

@@ -2,7 +2,7 @@
 // paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03). Run: node tools/offer-rank-test.js
 const fs = require('fs'), dir = __dirname;
 { let g = fs.readFileSync(dir + '/game.html', 'utf8');
-  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
+  g = g.replace('/* ---------- boot ---------- */', require('./page').QUICK + "window.__bj = { render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
   fs.writeFileSync(dir + '/offer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + g + '</body></html>'); }
 const { chromium } = require('playwright');
 (async () => {
