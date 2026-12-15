@@ -39,9 +39,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(); await closeAll();
   const s1 = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.S.playPres, min: __bj.minBet(), level: document.getElementById('levelBtn').textContent,
     won: __bj.history[__bj.history.length - 1].n > 0, right: __bj.S.play.right === __bj.S.play.all }));
-  // a $5 bet at Guppy: 1/150 of the $1,000 gap to Minnow (Mike, 2026-12-14: one hour to Minnow, "twice as fast"; it was 1/300 for "Two hours"), then (Mike, 2026-12-12: "Both,
-  // wrong moves earn nothing.") twice that for a win, nothing after a wrong move, all over 1.2155: $10.97 won, $5.48 not, $0 wrong
-  s1.want = !s1.right ? 0 : s1.won ? 10.97 : 5.48;
+  // a $5 bet at Guppy: 1/100 of the $1,000 gap to Minnow (2026-12-14: Minnow inside the first hour; it was 1/150, and 1/300 for "Two hours"), then (Mike, 2026-12-12: "Both,
+  // wrong moves earn nothing.") twice that for a win, nothing after a wrong move, all over 1.2155: $16.45 won, $8.23 not, $0 wrong
+  s1.want = !s1.right ? 0 : s1.won ? 16.45 : 8.23;
   check('prestigeFromPlay', s1.pres === s1.want && s1.min === 5 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
