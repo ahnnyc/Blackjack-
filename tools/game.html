@@ -2112,7 +2112,7 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
-  const wait = range ? Math.max(0, cardFlyUntil - Date.now()) : 0, dur = range ? REVEAL_COUNT : 1600;
+  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? REVEAL_COUNT : 1600;
   if (wait && !reduced){ barHold.until = Date.now() + wait; barHold.pc = pc0; }
   if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + dur; riseUntil = Date.now() + land + 50; setTimeout(rankFlash, land); }   // flash as the bar lands
   if (!reduced){
@@ -2133,11 +2133,11 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
-let revealTimer = 0, revealUntil = 0, revealRun = 0;
+let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
 const REVEAL_COUNT = 2000, REVEAL_HOLD = 3500;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub){
-  clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now());
+  clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
   revealUntil = Date.now() + wait + (pct > 0 && !reduced ? REVEAL_COUNT : 0) + REVEAL_HOLD;
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run); }, wait);
@@ -6118,8 +6118,9 @@ function fenceBuy(o){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
+    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');   // first, so the rank roll-up waits for it
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
-    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat'); tablesAfterHand(); return;
+    tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
     S.deals[o.id] = handsThisGame() + o.days * DAY;
@@ -6155,8 +6156,17 @@ function winGame(){
     fireworks(6);
   }, D * 2 + 400);
 }
-// the dealer remarks on what you just bought, once the purchase has flown to your stuff (Mike, 2026-11-29)
-function dealerBought(key){ if (talkOn() && !S.dead) setTimeout(() => dealerSay(dealerPick(key)), Math.max(900, revealUntil - Date.now() + 300)); }   // after the rank reveal
+// the dealer remarks on what you just bought (Mike, 2026-11-29). It comes up at once, and the rank roll-up waits until it
+// has been read (Mike, 2026-12-16: "have the dealers comment appear after the purchases made and before the rank rollup
+// happens so we know that he's commenting about whatever's purchased"); before, it came after the roll-up.
+function dealerBought(key){
+  revealAfter = 0;
+  if (!talkOn() || S.dead) return;
+  const t = dealerPick(key); if (!t) return;
+  dealerHush();   // older chatter makes way, so this remark is the one up
+  dealerSay(t);
+  revealAfter = Date.now() + Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
+}
 // Things sell back for half what they're worth now (2026-12-12; before, half what you paid)
 // Selling never lowers your rank or the bar (Mike, 2026-12-12: "My rank dropped. It should never drop."), so the card says so
 function sellRankLine(){ return ' Your rank stays where it is.'; }
