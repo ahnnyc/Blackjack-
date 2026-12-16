@@ -5,7 +5,7 @@
 // was bought at a lower rank. Also: every rank below Super Whale has at least 9 things to keep, each with a category icon or a photo.
 // Usage: node tools/new-items-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
-const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, CAT_OF, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers };' });
+const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, CAT_OF, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers, houseBacks };' });
 // the collectibles replaced the shop goods (2026-12-13): the cheapest and dearest at each rank
 const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42', 'k43', 'k50'];
 (async () => {
@@ -49,8 +49,9 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
     const below = (S.gifted = 3, S.presHigh = 0, S.playPres = 12000, __bj.render(), __bj.availableOffers().some(x => x.o.id === 'marker'));
     S.gifted = 4; S.presHigh = 0, S.playPres = 30000; S.bankroll = 1000; __bj.render(); __bj.hideSheets();
     const o = __bj.OFFERS.find(x => x.id === 'marker'); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; __bj.render();
-    return { paid, limit: __bj.cardLimit(), belowShark: below }; });
-  check('lowerRankThingsBackSharkMarker', Math.abs(mk.limit - mk.paid / 2) < 0.01, mk);
+    return { paid, limit: __bj.cardLimit(), house: __bj.houseBacks(), belowShark: below }; });
+  // the things count first, at half what they cost; your parents' house backs the rest of the $100,000 (2026-12-16)
+  check('lowerRankThingsBackSharkMarker', mk.limit === 100000 && Math.abs(mk.house - (100000 - mk.paid / 2)) < 0.01, mk);
   check('noMarkerBelowShark', !mk.belowShark, mk);
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); await b.close(); process.exit(fails.length ? 1 : 0);
