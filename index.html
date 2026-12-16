@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="96ab50eaeda67d1a">
+<meta name="vw-build" content="5fda12208ab26424">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2416,7 +2416,11 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
+  { const tc = counts().tc, up = countBetGuide(tc).up, r = S.recent || (S.recent = []);
+    // the table minimum on a count of 0 or below is the coaching line's own advice, so it is left out too (Mike, 2026-12-15:
+    // "fix the trap so my usual ignores minimum bets"): following it used to sink your usual to the minimum, and with it every raise
+    const coachedMin = Math.floor(tc) <= 0 && bet <= minBet();
+    if ((!up && !coachedMin) || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
   if (FX_PREVIEW) fxRig();   // preview links only (?deal=win or ?deal=bj)
   dealerAtDeal(bet, prevBet, chipsBefore);

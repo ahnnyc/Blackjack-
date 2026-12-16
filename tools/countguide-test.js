@@ -30,10 +30,25 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   await p.evaluate(() => { __bj.S.bet = 200; __bj.S.bankroll = 9800; __bj.render(); document.querySelector('#actions .btn.primary').click(); });
   await p.waitForTimeout(2500);
   const usualKept = await p.evaluate(() => __bj.S.recent.join(','));
-  const out = { zero, high, low, pinned, four, usualKept, errors: errs };
+  // a table-minimum bet on a count of 0 or below (the line's own advice) is left out too, so following it can't sink your usual
+  // each on a fresh phone (a new browser), so the $200 hand above isn't restored from its save
+  const closeCards = async p => { for (let i = 0; i < 8; i++){ await p.waitForTimeout(600);   // close the "Welcome back" card (and anything queued behind it) the way a player would
+    const b = await p.$('.sheet:not([hidden]) button'); if (!b) break; await b.click(); } };
+  const dealAt = async (pre, amt) => { const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
+    p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); await p.goto('file://' + dir + '/cg2-page.html'); await p.waitForTimeout(1000);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart');
+    await closeCards(p);
+    await p.evaluate(([pre, amt]) => { const S = __bj.S; S.settings.rules.dealerTalk = false; S.round = null; S.table = 0; S.settings.decks = 6; S.shoeDecks = 6;
+      S.recent = [50, 50, 50]; S.shoe = pre.concat(Array(312 - pre.length).fill(7)); S.pos = 104; S.bankroll = 10000 - amt; S.bet = amt; __bj.render(); }, [pre, amt]);
+    await closeCards(p);
+    await p.click('#actions .btn.primary');
+    await p.waitForFunction(a => __bj.S.lastBet === a, amt, { timeout: 15000 });
+    return p.evaluate(() => __bj.S.recent.join(',')); };
+  const minLeftOut = await dealAt([], 5), ownKept = await dealAt([], 25);
+  const out = { zero, high, low, pinned, four, usualKept, minLeftOut, ownKept, errors: errs };
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
   const ok = zero.knob === '50%' && zero.label === 'Count 0' && high.knob === '68.75%' && high.label === 'Count +3' && low.knob === '25%' &&
-    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && !errs.length;
+    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && minLeftOut === '50,50,50' && ownKept === '50,50,50,25' && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();
