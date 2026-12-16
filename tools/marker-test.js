@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 1. the offer says no interest, no fee, and when it's due
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'openmarker'))); await p.waitForTimeout(900);
   const offer = await sheet(); await shot('0-offer');
-  check('offerTerms', /CREDIT LINE \/ \$1,000,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more \/ No cash fee either \/ Due by the end of the next day, taken from your chips \/ Your parents’ house backs \$1,000,000 of it\. If you can’t pay, the casino takes it, and the game is over/.test(offer || '') && !/%/.test(offer || ''), offer);
+  check('offerTerms', /CREDIT LINE \/ \$1,000,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more \/ No fee \/ Due tomorrow, from your chips \/ Your parents’ house backs \$1,000,000\. Can’t pay\? It’s gone, and so is the game/.test(offer || '') && !/%/.test(offer || ''), offer);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement
@@ -76,7 +76,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('newClock', (await st()).due === 4, await st());
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; S.stash = [{ id:'a1', oid:'x', item:'a painting', art:'🖼️', paid:30000 }, { id:'a2', oid:'y', item:'a gold watch', art:'⌚', paid:10000 }, { id:'a3', oid:'z', item:'a hat', art:'🎩', paid:100 }]; });
   const d16 = await playTo(300);
-  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it\. \/ • If that isn’t enough, it takes your parents’ house, and the game is over\.$/.test(s)), d16);
+  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it\. \/ • Still short\? It takes your parents’ house\. Game over\.$/.test(s)), d16);
   check('stopped', (await st()).stop && (await p.evaluate(() => __bj.cardLeft())) === 0, await st());
   const b2 = await borrow(1000);
   check('cantBorrowWhileStopped', b2.dis === true, b2);
@@ -125,7 +125,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 11. the reminder warns when your chips won't cover it
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'openmarker', name:'an open marker', limit:1e12, rate:0.006 }; S.card = 5000; S.bankroll = 300; S.mStop = false; S.mLate = null; S.mDue = 8; });
   const d20 = await playTo(525);
-  check('reminderShort', d20.some(s => /^Your marker is due tomorrow \| .* \/ You have \$300 in chips\. If that can’t cover it, the marker bounces and your credit is stopped\. \/ You owe \$5,000 more than your things cover\. That part is backed by your parents’ house\.$/.test(s)), d20);
+  check('reminderShort', d20.some(s => /^Your marker is due tomorrow \| .* \/ You have \$300 in chips\. If that can’t cover it, the marker bounces and your credit is stopped\. \/ \$5,000 of it is on your parents’ house\.$/.test(s)), d20);
   out.errors = errs; out.fails = fails; delete out._last; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/mk-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

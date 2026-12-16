@@ -71,12 +71,12 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   // still offered at its rank with nothing owned, and the card says what it lends against
   await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.stash = []; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); });
   // an offer waits for the table to clear first (2026-12-14); anything that pops up meanwhile is closed
-  for (let k = 0; k < 40 && !/half of what your things/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
-    await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/half of what your things/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
+  for (let k = 0; k < 40 && !/Your things back it first/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
+    await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/Your things back it first/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
   const t = await p.evaluate(() => document.getElementById('fenceSheet').innerText);
-  check('offerCardSaysBacked', /Lends up to \$50,000: half of what your things are worth, and your parents’ house backs the rest/.test(t) && /\$50,000 you can borrow now/.test(t) && /Your parents’ house backs \$50,000 of it/.test(t), t);
+  check('offerCardSaysBacked', /Borrow up to \$50,000 now/.test(t) && /Your things back it first, then your parents’ house/.test(t), t);
   const t2 = await p.evaluate(() => { const S = __bj.S; S.stash = [{ id: 'x1', oid: 'ring', item: 'a ring', paid: 20000, t: 1 }]; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
-  check('offerCardSaysNow', /\$50,000 you can borrow now/.test(t2) && /Your parents’ house backs \$40,000 of it/.test(t2), t2);
+  check('offerCardSaysNow', /Borrow up to \$50,000 now/.test(t2), t2);
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); await b.close(); process.exit(fails.length ? 1 : 0);
 })();

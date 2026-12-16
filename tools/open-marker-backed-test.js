@@ -27,22 +27,22 @@ fs.writeFileSync(dir + '/omb-page.html', '<!doctype html><html><head><meta chars
   check('whaleCapped', whale.limit === 1000000 && whaleSmall.limit === 1000000 && whaleSmall.left === 1000000, { whale, whaleSmall });
   await setUp(0, 'marker2');
   const whaleGiven = await p.evaluate(() => { const S = __bj.S; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0.03 }; return __bj.giveRankLine(5); });
-  check('whaleRankLine', /<b>\$1,000,000<\/b> to borrow, with no interest, due at the end of the next day\. It’s backed by your things\./.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
+  check('whaleRankLine', /<b>\$1,000,000<\/b> to borrow, no interest, due tomorrow\.$/.test(whaleGiven) && !/treasure/.test(whaleGiven), whaleGiven);
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('cardBor'); }); await p.waitForTimeout(400);
   const whaleNote = await p.evaluate(() => document.getElementById('cardNote').textContent);
-  check('whaleScreen', /You can borrow up to \$1,000,000: half of what your things are worth, and your parents’ house backs the rest\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
+  check('whaleScreen', /Up to \$1,000,000, backed by your things, then your parents’ house\./.test(whaleNote) && !/treasure/.test(whaleNote), whaleNote);
   if (shots) await p.screenshot({ path: shots + '/whale-marker.png' });
 
   // the borrow screen names the limit and where it comes from, and never says No limit
   await setUp(1000000);
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(400);
   const screen = await p.evaluate(() => document.getElementById('cardSheet') ? document.getElementById('cardSheet').innerText : document.body.innerText);
-  check('screenSays', /You can borrow half of what your things are worth, plus up to \$1,000,000 backed by your parents’ house\./.test(screen) && /\$5,000,000/.test(screen) && /All \$5,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
+  check('screenSays', /Half what your things are worth, plus up to \$1,000,000 on your parents’ house\./.test(screen) && /\$5,000,000/.test(screen) && /All \$5,000,000/.test(screen) && !/No limit/.test(screen), screen.slice(0, 600));
   if (shots) await p.screenshot({ path: shots + '/open-marker-backed.png' });
 
   // given at Super Whale: the limit in words
   const given = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.line = null; S.card = 0; S.mDue = null; return __bj.giveRankLine(6); });
-  check('rankLine', /<b>\$6,000,000<\/b> to borrow, with no interest, due at the end of the next day\. It’s backed by your things and your parents’ house, which covers \$1,000,000 of it\. If you can’t pay, the casino takes the house, and the game is over\./.test(given), given);
+  check('rankLine', /<b>\$6,000,000<\/b> to borrow, no interest, due tomorrow\. Your parents’ house backs \$1,000,000\. Can’t pay\? It’s gone, and so is the game\./.test(given), given);
 
   // selling says what the marker drops to
   await setUp(0);
