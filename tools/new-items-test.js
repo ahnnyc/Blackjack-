@@ -23,7 +23,7 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
   const START = [0, 1000, 5000, 10000, 25000, 250000];
   for (const id of NEW){
     const r = await p.evaluate(([id, START]) => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id);
-      S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.peoplePres = {}; S.line = null; S.card = 0; S.gifted = o.rank; S.presHigh = 0, S.playPres = START[o.rank] + 1; S.bankroll = o.price * 2 + 50; __bj.render(); __bj.hideSheets(); S.bankroll = o.price * 2 + 50; __bj.render();
+      S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.peoplePres = {}; S.line = null; S.card = 0; S.gifted = o.rank; S.presHigh = 0, S.playPres = START[o.rank] + 1; S.bankroll = o.price * 3 + 50; __bj.render(); __bj.hideSheets(); S.bankroll = o.price * 3 + 50; __bj.render();
       return { offered: __bj.availableOffers().some(x => x.o.id === id), rank: o.rank }; }, [id, START]);
     check(id + ' offered', r.offered, r);
     const before = await p.evaluate(() => ({ p: __bj.prestige(), chips: __bj.S.bankroll }));
