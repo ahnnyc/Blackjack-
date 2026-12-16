@@ -31,17 +31,17 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.shark = 0; const o = __bj.OFFERS.find(x => x.id === 'marker2'); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; S.card = 0; S.mStop = false; S.mLate = null; S.mDue = null; S.stash = []; });
   await open();
   const c1 = await p.innerText('#cardSum'), h1 = await p.innerText('#borrowH');
-  // owning nothing no longer stops it: your parents' house backs the whole line (Mike, 2026-12-16)
-  check('nothingToBorrowAgainst', /\$1,000,000/.test(c1) && !/Nothing to borrow against/.test(c1) && /Your parents’ house[\s\S]*Backs \$1,000,000/.test(c1), c1);
+  // owning nothing no longer stops it: your savings and house back it, $305,000 in all (Mike, 2026-12-16, no things to buy)
+  check('nothingToBorrowAgainst', /\$305,000/.test(c1) && !/\$1,000,000/.test(c1) && !/Nothing to borrow against/.test(c1) && /Your savings[\s\S]*\$5,000/.test(c1) && /Your house[\s\S]*\$300,000/.test(c1), c1);
   check('summarySaysWhy', !/won’t lend/.test(h1), h1);
   // bounced and nothing owned: both reasons
   await p.evaluate(() => { const S = __bj.S; S.card = 50000; S.mStop = true; S.mLate = 99; S.mDue = 98; }); await open();
   const c2 = await p.innerText('#cardSum');
-  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\./.test(c2) && /then your parents’ house/.test(c2) && /\$50,000 of what you owe is on it\./.test(c2), c2);
+  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\./.test(c2) && /then your savings and your house/.test(c2) && /\$45,000 of what you owe is on it\./.test(c2), c2);
   // own something: the limit comes back as a number
   await p.evaluate(() => { const S = __bj.S; S.card = 0; S.mStop = false; S.mLate = null; S.mDue = null; S.stash = [{ id: 'w', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 200000 }]; }); await open();
   const c3 = await p.innerText('#cardSum');
-  check('ownedThingsShowLimit', /\$1,000,000/.test(c3) && /Backs \$900,000/.test(c3) && !/Nothing to borrow against/.test(c3), c3);   // $100,000 from the watch, the house the rest
+  check('ownedThingsShowLimit', /\$405,000/.test(c3) && !/Nothing to borrow against/.test(c3), c3);   // $100,000 from the watch, savings and house the rest
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
   await b.close(); fs.unlinkSync(dir + '/al-page.html'); process.exit(fails.length ? 1 : 0);

@@ -24,7 +24,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await things([60000]);
   check('goldBacked', (await p.evaluate(() => __bj.cardLimit())) === 50000,   /* your things back $30,000, the house the rest (2026-12-16) */ await p.evaluate(() => __bj.cardLimit()));
   const kept = await p.evaluate(() => { const t = __bj.giveRankLine(4); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /Your parents’ house backs \$70,000\. Can’t pay\? It’s gone, and so is the game\./.test(kept.t), kept);
+  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /Your savings and your house back \$70,000\. Can’t pay\? The casino takes them\./.test(kept.t), kept);
   check('noMarkerOfferWhenSmaller', !(await offerIds()).includes('marker'), await offerIds());
   // 2. owning more: the marker is offered, and it says how it works
   await p.evaluate(() => { __bj.S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; });
@@ -32,7 +32,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
   const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| ◆ \/ .* \/ CREDIT LINE \/ \$100,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ No fee \/ Due tomorrow, from your chips \/ Your parents’ house backs \$25,000\. Can’t pay\? It’s gone, and so is the game/.test(mk || '') && !/luxur|condo|chef/i.test(mk || ''), mk);
+  check('markerSaysWhy', /^Casino marker \| ◆ \/ .* \/ CREDIT LINE \/ \$100,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ No fee \/ Due tomorrow, from your chips \/ Your savings and your house back \$25,000\. Can’t pay\? The casino takes them/.test(mk || '') && !/luxur|condo|chef/i.test(mk || ''), mk);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => __bj.hideSheets());
   check('sharkHalf', (await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()])).join() === 'marker,100000,0', await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()]));
@@ -52,11 +52,11 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 5. the credit screen says what sets it
   await p.evaluate(() => { __bj.openCashier('cardH'); }); await p.waitForTimeout(400);
   const note = await p.innerText('#cardNote');
-  check('screenSays', /^Up to \$100,000, backed by your things, then your parents’ house\. No interest or fee\. Due end of tomorrow, from your chips\./.test(note) && !/luxur/i.test(note), note);
+  check('screenSays', /^Up to \$100,000, backed by your things, your savings and your house\. No interest or fee\. Due end of tomorrow, from your chips\./.test(note) && !/luxur/i.test(note), note);
   await p.evaluate(() => __bj.hideSheets());
-  // 6. the Whale's marker at rank-up: same rule, bigger cap
+  // 6. the Whale's marker at rank-up: no cap of its own since 2026-12-16, only what you have: half of $3,150,000 of things plus $305,000
   const whale = await p.evaluate(() => { const t = __bj.giveRankLine(5); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('whaleRankUp', whale.line === 'marker2' && whale.limit === 1000000 && /<b>\$1,000,000<\/b> to borrow, no interest, due tomorrow\.$/.test(whale.t), whale);
+  check('whaleRankUp', whale.line === 'marker2' && whale.limit === 1880000 && /<b>\$1,880,000<\/b> to borrow, no interest, due tomorrow\. Your savings and your house back \$305,000\./.test(whale.t), whale);
   await p.evaluate(() => __bj.hideSheets());
   // the day's interest gets its own message
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S, H = __bj.history; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 10000; S.settings.rules.stay = false;

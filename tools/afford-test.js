@@ -26,8 +26,9 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   const sw = await at(5000000, 8000000), tre = sw.filter(x => x.excl);
   // a collectible between a third and half of the chips is no longer offered: with $2,000, the Rembrandt etching ($450) shows, the $700 Iznik dish does not
   const q = (await at(1000, 2000)).map(x => x.id);
-  check('collQuarter', q.includes('k07') && !q.includes('k10'), q);
-  check('treasuresShow', tre.length >= 6 && tre.some(x => x.price > 4000000), tre);
+  // no things to buy since 2026-12-16 (Mike: "turn off purchasing items"): no collectible and no treasure is ever offered
+  check('noCollectibles', !q.some(id => /^k\d/.test(id)), q);
+  check('noTreasures', tre.length === 0, tre);
   // credit is unaffected: with $10 in chips a Minnow still gets casino credit (no item needed since 2026-12-12)
   const cr = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
   check('creditUnaffected', cr.includes('card'), cr);

@@ -24,8 +24,10 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
   for (const id of NEW){
     const r = await p.evaluate(([id, START]) => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id);
       S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.peoplePres = {}; S.line = null; S.card = 0; S.gifted = o.rank; S.presHigh = 0, S.playPres = START[o.rank] + 1; S.bankroll = o.price * 3 + 50; __bj.render(); __bj.hideSheets(); S.bankroll = o.price * 3 + 50; __bj.render();
-      return { offered: __bj.availableOffers().some(x => x.o.id === id), rank: o.rank }; }, [id, START]);
-    check(id + ' offered', r.offered, r);
+      return { offered: __bj.availableOffers().some(x => x.o.id === id), rank: o.rank, keep: !!(o.coll || o.excl) }; }, [id, START]);
+    // no things to buy since 2026-12-16 (Mike: "turn off purchasing items"): a collectible is never offered; the rest of
+    // this check (what one does once bought) still holds for games that already own some
+    check(id + (r.keep ? ' not offered' : ' offered'), r.keep ? !r.offered : r.offered, r);
     const before = await p.evaluate(() => ({ p: __bj.prestige(), chips: __bj.S.bankroll }));
     await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(x => x.id === id)), id); await p.waitForTimeout(250);
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(250);
