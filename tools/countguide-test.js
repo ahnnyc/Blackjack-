@@ -4,8 +4,9 @@
 // made on a raised count is left out of your usual bet.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright');
-// the coaching line (Mike, 2026-12-15): usual bet $50; 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
-const tipsOk = (zero, high, low, pinned, four) => /^Bet the table minimum \$\d+$/.test(zero.tip) && high.tip === 'Bet 4× your usual $200' &&
+// the bet under the 0 (Mike, 2026-12-16: MIN, 4×, MAX, 8× on screen; the full sentence only for screen readers) (Mike, 2026-12-15): usual bet $50; 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
+const tipsOk = (zero, high, low, pinned, four) => [zero, high, low, pinned, four].every(x => x.betUnder0 && x.scaleAbove && !x.oldLine) &&
+  zero.bet === 'MIN' && high.bet === '4×' && low.bet === 'MIN' && pinned.bet === 'MAX' && four.bet === '8×' && /^Bet the table minimum \$\d+$/.test(zero.tip) && high.tip === 'Bet 4× your usual $200' &&
   /^Bet the table minimum/.test(low.tip) && pinned.tip === 'Bet the table maximum $250' && four.tip === 'Bet 8× your usual $400'; const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
 fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -21,7 +22,10 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
     const d = [6, 4][table]; S.table = table; S.settings.decks = d; S.bankroll = 10000; S.bet = 0; S.recent = [50, 50, 50];
     S.shoe = pre.concat(Array(d * 52 - pre.length).fill(7)); S.pos = 104; S.shoeDecks = d; __bj.render();
     return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'), scale: [...document.querySelectorAll('#cbarScale span')].map(x => x.textContent).join(' '),
-      tip: document.getElementById('cbarTip').textContent }; }, [pre, table]);
+      tip: document.getElementById('cbarTip').textContent, bet: document.getElementById('cbarBet').textContent,
+      betUnder0: (() => { const r = document.getElementById('cbarBet').getBoundingClientRect(), m = document.querySelector('#cbar .cbar-mid').getBoundingClientRect(), k = document.getElementById('cbarKnob').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - (m.left + m.right) / 2) < 1.5 && r.top > k.bottom; })(),
+      scaleAbove: [...document.querySelectorAll('#cbarScale span')].every(x => x.getBoundingClientRect().bottom <= document.getElementById('cbarKnob').getBoundingClientRect().top + 1),
+      oldLine: !!document.querySelector('.cbar-tip') }; }, [pre, table]);
   await p.waitForSelector('#countBox:not([hidden])');   // the count bar is on by default (no Count button since 2026-12-04)
   const zero = await at([]), high = await at(Array(12).fill(1)), low = await at(Array(16).fill(9)), pinned = await at(Array(60).fill(1)), four = await at(Array(12).fill(1), 1);
   await p.waitForTimeout(500);
