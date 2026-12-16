@@ -293,6 +293,14 @@ body.still #countBox .cbar-knob{transition:none}
 #countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
 #countBox .cbar-scale span{position:absolute;top:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
 #countBox .cbar-scale i{position:absolute;top:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
+/* one coaching line under the bar (the deck count is already under the shoe, so no label above the bar) (Mike, 2026-12-15: "count bar scale for the deck size of the
+   shoe, and make it clear that the player should bet less or more", then "Bet 8x your usual $200"): the line names the bet
+   in words and dollars, the amount in gold and bold, so the colour is never the only clue */
+#countBox .cbar-tip{flex-basis:100%;text-align:center;font-size:18px;line-height:1.3;color:var(--text);padding-bottom:2px}
+#countBox .cbar-tip b{font-size:20px;color:var(--gold)}
+@media (max-height:600px){   /* the smallest phones: a tighter panel, so the line costs the table as little height as possible */
+  #countBox{padding:1px 10px} #countBox .cbar{padding:0 2px 17px} #countBox .cbar-tip{font-size:16px;line-height:1.15;padding:0} #countBox .cbar-tip b{font-size:17px}
+}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -779,7 +787,7 @@ body.still .btn.suggest{animation:none}
 .mc.c-chef .mc-mood{font-style:italic;margin:4px 0 10px}
 .mc.c-chef .mc-price{font-size:24px;color:#e0c56a}
 .mc.c-chef .mc-stamp{color:#e0c56a}
-.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:22px 24px}
+.mc.c-pent{background:#0f1b2d;color:#e2c275;font-family:Cinzel, "Trajan Pro", Georgia, serif;text-align:center;border:2px solid #e2c275;outline:1px solid #e2c275;outline-offset:-7px;padding:20px 24px;line-height:1.4}   /* a touch tighter so the sentence naming where you ate fits without scrolling (2026-12-15) */
 .mc.c-pent .mc-top{font-size:16px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
 .mc.c-pent .mc-place{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
 .mc.c-pent .mc-mood, .mc.c-pent .mc-dish, .mc.c-pent .mc-note{font-family:"Cormorant Garamond", Garamond, Georgia, serif;font-size:20px;font-weight:500;color:#f1e3bd}
@@ -822,6 +830,7 @@ body.still .btn.suggest{animation:none}
 .pro .o-rule::before,.pro .o-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .pro .o-blurb{display:block;margin:0 0 14px;font-size:18px;font-style:italic;line-height:1.4}
 .pro .o-price{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:center;border:1px solid rgba(228,197,126,.45);border-radius:14px;background:rgba(0,0,0,.22);padding:8px 6px;margin:0 0 12px}
+.pro .o-cash{display:block;text-align:center;white-space:nowrap;font-size:20px;margin:0 0 12px} .pro .o-cash b{color:var(--gold);font-size:24px}
 .pro .o-price > i{display:block;align-self:stretch;background:rgba(228,197,126,.35)}
 .pro .o-price > span{display:block;min-width:0}
 .pro .o-price b.s1{font-size:20px} .pro .o-price b.s2{font-size:17px}
@@ -844,6 +853,15 @@ body.still .btn.suggest{animation:none}
   .pro .o-price b{font-size:21px} .pro .o-get{margin-bottom:8px} .pro .o-get li{font-size:17px;padding:4px 0}
 }
 .fence-say{font-size:19px;line-height:1.4;margin:0}
+/* the opening card (Mike, 2026-12-14; list 2026-12-15): the goal, then How to climb as five points */
+#bankSheet.intro .panel{gap:12px}
+#bankSheet.intro .phead h2{text-align:center;font-size:30px}
+#bankNote .ic-line{display:block;margin:-8px 0 10px;text-align:center;font-size:17px;font-style:italic;color:var(--muted)}
+#bankNote .ic-say{display:block;font-size:17px;line-height:1.4}
+#bankNote .ic-how{display:block;margin:16px 0 6px;font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--gold)}
+#bankNote .ic-steps{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+#bankNote .ic-steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid var(--line);font-size:17px;line-height:1.35}
+#bankNote .ic-steps .ic-ic{flex:none;width:26px;text-align:center;font-size:21px;line-height:1.1;color:var(--gold)}
 #deadStats{margin:4px 0 14px}
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
 #deadSheet .phead h2{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:500;font-size:clamp(26px, 8vw, 32px);line-height:1;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text);padding-top:4px}   /* GAME OVER above it, set prominent but smaller */
@@ -902,7 +920,7 @@ body.still .card.flip{animation:none}
       <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
       <div id="actions"></div>
     </div>
-    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
+    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span><span class="cbar-tip" id="cbarTip" aria-live="polite"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
   </footer>
 </div>
@@ -1089,7 +1107,7 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="bankSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bankH">
     <div class="phead"><h2 id="bankH">Choose your bankroll</h2><button class="topbtn" type="button" id="bankCancel">Cancel</button></div>
-    <p class="fence-say" id="bankNote"></p>
+    <div class="fence-say" id="bankNote"></div>
     <button class="btn primary" type="button" id="bankStart">Sit down with $1,000</button>
   </div>
 </div>
@@ -1176,13 +1194,13 @@ const MENUS = {
 // How each meal is set (Mike, 2026-12-05: "Flavor the message with things like a lovely meal at, or a leisurely dinner at,
 // or a quick bite at"): a few openers per place and meal, [breakfast, lunch, dinner], one picked at random.
 const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a quick bite at, or chowed down at, for fast food places, but enjoyed a long leisurely dinner at, for high-end places")
-  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Had a quick bite at', 'Chowed down at', 'Scarfed down lunch at'], ['Chowed down at', 'Grabbed a cheap dinner at', 'Wolfed down dinner at']],
-  'the casino food court': [['Grabbed a coffee and a bite at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had a bite between hands at', 'Chowed down at'], ['Grabbed dinner at', 'Had a quick dinner at', 'Filled up at']],
-  'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big breakfast at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling lunch at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food dinner at', 'Dug into a hearty dinner at', 'Filled up on dinner at']],
-  'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely meal at', 'Lingered over dinner at']],
-  'fine dining': [['Enjoyed an elegant brunch at', 'Sipped champagne over brunch at', 'Savored a lavish brunch at'], ['Enjoyed a long, lovely lunch at', 'Savored a white-tablecloth lunch at', 'Lingered over an elegant lunch at'], ['Enjoyed a long, leisurely dinner at', 'Savored an elegant dinner at', 'Dined in style at']],
+  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Chowed down on lunch at', 'Scarfed down lunch at'], ['Chowed down on dinner at', 'Grabbed a cheap supper at', 'Wolfed down dinner at']],
+  'the casino food court': [['Grabbed coffee and breakfast at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had lunch between hands at', 'Chowed down on lunch at'], ['Grabbed dinner at', 'Had a quick supper at', 'Filled up on dinner at']],
+  'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big morning meal at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling midday meal at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food supper at', 'Dug into a hearty dinner at', 'Filled up on supper at']],
+  'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely supper at', 'Lingered over dinner at']],
+  'fine dining': [['Enjoyed an elegant brunch at', 'Sipped champagne over brunch at', 'Savored a lavish brunch at'], ['Enjoyed a long, lovely lunch at', 'Savored a white-tablecloth lunch at', 'Lingered over an elegant luncheon at'], ['Enjoyed a long, leisurely dinner at', 'Savored an elegant dinner at', 'Had dinner in style at']],
   'the chef’s table': [['Savored a private brunch at', 'Lingered over a perfect breakfast at', 'Indulged in a slow brunch at'], ['Savored an exquisite lunch at', 'Indulged in a long, extraordinary lunch at', 'Lingered over lunch at'], ['Savored an unforgettable dinner at', 'Indulged in a dinner of many courses at', 'Enjoyed a long, leisurely dinner at']],
-  'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day in grand style at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted in legendary style at']],
+  'anywhere you like': [['Indulged in a lavish brunch at', 'Started the day with a grand breakfast at', 'Splurged on breakfast at'], ['Splurged on an extravagant lunch at', 'Spared no expense on lunch at', 'Indulged in a lavish lunch at'], ['Enjoyed a once-in-a-lifetime dinner at', 'Splurged on an opulent dinner at', 'Feasted on a legendary dinner at']],
 };
 // Meal comps follow where you eat (Mike, 2026-12-08: "it seems like I'm getting comped on my meals too quickly and too
 // soon… raise the limits so that it's special when I get comped", "The house shouldn't comp me on fast food meals",
@@ -1244,7 +1262,7 @@ const LIFE_ART = [
 // Before that, play barely raised your rank (Mike, 2026-12-12: "Make rank gain by play minimal. Player must almost always buy to advance."):
 // it was 0.25 (every $4 bet earned $1). A tenth (0.025) still let a plain player reach Barracuda on betting alone in about 4
 // games in 10 over 100 game days (tools/play-rank-test.js), so it is a 25th: every $100 bet earns $1. Prestige already earned
-// stays. The players club card still comes at $2,000 bet: it counts bets, not prestige.
+// stays. The players club card comes with bets (CARD.need), not prestige.
 // Play earns rank at a steady pace per rank (Mike, 2026-12-12: "I want the player to slowly but reasonably progress without
 // purchasing but see time savings with purchasing", then "Four hours" a rank for a player who never buys, then "Set gameplay to
 // this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
@@ -1259,7 +1277,10 @@ const LIFE_ART = [
 // Then a quick start that slows down (Mike, 2026-12-14: "for this first round from Guppy to Minnow, it should move twice as fast
 // ... And then it should get progressively slower", then "Add one hour per rank"): 1 hour to Minnow, then 2, 3, 4, 5 and 6
 // hours for each rank after, about 21 hours to Super Whale for a player who never buys. PLAY_HANDS is hands per rank, from Guppy.
-const PLAY_HANDS = [150, 300, 450, 600, 750, 900];   // was 300 for every rank (two hours) until 2026-12-14
+// Then Minnow sooner, so a new player sees the whole game within the first hour (Mike, 2026-12-14: "let's get them to advance to
+// minnow within an hour of conservative gameplay"): 100 hands to Minnow, about 40 minutes at 150 hands an hour, so a slower or
+// less exact player still makes it inside the hour. The ranks after are unchanged.
+const PLAY_HANDS = [100, 300, 450, 600, 750, 900];   // Minnow was 150 hands until 2026-12-14 (and 300 for every rank before that)
 const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
@@ -2340,24 +2361,29 @@ function run(fn){
 // moves me"). A table you pick yourself, the decks setting and Shuffle after every hand still shuffle at the deal.
 async function shuffleAfterHand(){
   const moved = S.moveShuffle && S.shoeDecks !== S.settings.decks;
-  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !R || R.phase !== 'done' || rules().csm) return;
+  // a message after the hand has already swept the cards away (since 2026-12-15): the shuffle still comes once it's closed,
+  // before you bet, rather than slipping to the deal (Mike, 2026-12-15: "yes, close yours and add the shuffle fix")
+  const swept = !R && sweptForMsg;
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || ((!R || R.phase !== 'done') && !swept) || rules().csm) return;
   if (!moved && (!S.shoe || S.shoeDecks !== S.settings.decks || !needShuffle())) return;
   busy = true;
+  if (swept){ sweptForMsg = false; R = { phase: 'done', hands: [], dealer: [], talked: true, paid: true, blank: true }; }   // an empty table to say "Shuffling" on
   try {
     const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
+    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
-    R.shuffling = false; R.fresh = true;
+    R.shuffling = false; R.fresh = true; if (R.blank) R.msg = S.settings.decks === 1 ? 'Fresh deck. Place your next bet.' : 'Fresh shoe. Place your next bet.';
   } catch (e) { console.error(e); }
   finally { busy = false; saveLocal(); render(); pumpSheets(150); }
 }
 
 async function deal(){
   if (S.round) return;
+  sweptForMsg = false;
   const bet = S.bet;
   if (bet < minBet()){ say('The minimum bet here is ' + money(minBet()) + '.'); return; }
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
@@ -3275,7 +3301,7 @@ const DEALER_LINES = {
 // The dealer suggests things the casino sells at your rank (Mike, 2026-11-29: "we have a great gift shop, or have
 // you tried our cigar lounge?"). Each line names the offer it's about, so nothing you already own is suggested.
 const DEALER_UPSELL = [
-  [["club", "Bet $2,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
+  [["club", "Bet $1,000 here and the players club card is yours — free."], ["comedy", "The Laugh Factory at the Horseshoe — good for a laugh."], ["comedy", "Try the Laugh Factory — cheap seats, real laughs."], ["mob", "The Mob Museum downtown — good stories in there."], ["eiffel", "The Eiffel Tower deck at night — best view on the Strip."], ["cigar", "Davidoff sells singles — nice for ten minutes."], ["cigar", "Have you tried a Davidoff from their bar on the Strip?"], ["cigar", "A cigar after a long night — Davidoff’s the place."], ["", "We have a gift shop — some good finds in there."], ["", "Gift shop’s got keychains — nice little souvenir."]],
   [["extstay", "Discount rooms come weekly too — cheaper than nightly."], ["buspass", "The cocktail servers remember a big tipper, I should mention."], ["suit", "A vintage Hermès scarf from Paris — very you."], ["suit", "An Hermès silk scarf from 1961 — a little piece of Paris."], ["card", "Every Minnow gets casino credit at the cage, just so you know."], ["magic", "Penn & Teller at the Rio — things vanish, then come back."], ["magic", "Try Penn & Teller — good tricks, good seats."], ["pianobar", "Dueling pianos at Harrah’s — good place to unwind."], ["pianobar", "Have you tried the Piano Bar at Harrah’s?"], ["kings", "Tournament of Kings — dinner and a joust, no forks."], ["highroller", "The High Roller’s Happy Half Hour — drinks in the sky."], ["", "Gift shop’s got snow globes — nice souvenir."], ["", "We have a great gift shop — treat yourself to a magnet."]],
   [["watch", "Louis Vuitton has a Keepall that’s very you."], ["watch", "A Louis Vuitton bag says you’ve arrived."], ["card2", "More casino credit comes with Barracuda, I should mention."], ["musical", "O at the Bellagio — still the best show in town."], ["massage", "Qua at Caesars does massages — long nights add up."], ["massage", "Try a massage at Qua — good way to relax."], ["sphereoz", "The Wizard of Oz at Sphere — you’ll feel the wind."], ["absinthe", "Absinthe at Caesars — rude, funny, worth it."], ["", "Our gift shop is lovely — pick up something for home."], ["", "Have you walked the shops, where something wants you?"]],
   [["carrental", "Dealers remember a big tip, purely for your information."], ["ring", "Tiffany at the Forum Shops — you should sparkle."], ["ring", "A Tiffany diamond would catch the pit boss’s eye."], ["gold", "VIP credit comes with Swordfish, just so you know."], ["cigarbox", "Davidoff sells Churchills by the box — fitting for your rank."], ["cigarbox", "Try Davidoff again, and buy the box this time."], ["spaday", "Canyon Ranch at the Venetian — you’ve earned a day, almost."], ["spaday", "Canyon Ranch does whole days — go recharge, then come back."], ["shadowcreek", "Shadow Creek — the golf course with no neighbours."], ["robuchon", "Robuchon’s tasting menu — course after course of happy."], ["", "Our shops have plenty for you."]],
@@ -3631,9 +3657,10 @@ function renderCount(){
     }
     $('cbarKnob').style.left = (50 + 50 * Math.max(-1, Math.min(1, t / end))) + '%';
     $('cbar').setAttribute('aria-label', 'Count ' + signedNum(t)); }
+  { const tip = countTip(c.tc); $('cbarTip').innerHTML = tip.text + ' <b>' + money(tip.bet) + '</b>'; }
   $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the plays use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
-  // No tip under the bar (Mike, 2026-12-03: "You don't need the text bar below it"): the bet suggestion and the count's
-  // play and insurance tips are no longer shown. A wrong play by the count still warns when tapped (bestMove).
+  // The bet tip under the bar is back (Mike, 2026-12-15), one short line; the count's play and insurance tips stay off
+  // (Mike, 2026-12-03). A wrong play by the count still warns when tapped (bestMove).
 }
 // your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
 function usualBet(){
@@ -3669,6 +3696,16 @@ const countEdge = tc => 0.005 * tc - houseEdge();
 // shoes per table at this game's 75% penetration. Further out, the marker sits at the end.
 const COUNT_END = { 6: 8, 4: 10, 2: 12, 1: 14 };
 const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
+// The coaching line under the count bar (Mike, 2026-12-15: "bet 8x your usual $200"): at a count of 0 or below the table
+// minimum (the player is at a disadvantage, and no bet goes lower); otherwise the bet guide's multiple of your usual bet.
+function countTip(tc){
+  const t = Math.floor(tc), lo = minBet();
+  if (t <= 0) return { text: 'Bet the table minimum', bet: lo };
+  const g = countBetGuide(tc);
+  if (g.capped) return { text: g.capped === 'table max' ? 'Bet the table maximum' : 'Bet all you have', bet: g.bet };   // 8× would pass the limit
+  if (g.mult <= 1) return { text: 'Bet your usual', bet: g.bet };
+  return { text: 'Bet ' + g.mult + '× your usual', bet: g.bet };
+}
 function countBetGuide(tc){
   const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
   const t = Math.floor(tc), mult = edge > 0 ? COUNT_STEPS[Math.max(0, Math.min(4, t - 1))] : 1;
@@ -5258,13 +5295,32 @@ const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leavi
 // was stuck). Leaving town when you run out of chips still isn't offered while you owe him: those buttons stay hidden.
 function openBank(first, leave){
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
-  $('bankNote').innerHTML = first
-    ? 'You start with $1,000.<br><br>' + nextGoal() + '<br><br>Fewer decks mean better odds. Bigger tables open as your rank climbs: tap the Limits sign.'
+  $('bankNote').innerHTML = first ? introCard()
     : leave ? 'Everything is wiped: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.'
     : 'You lose everything: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.';
   $('bankStart').textContent = first ? 'Sit down with $1,000' : leave ? 'Leave town' : 'Start over with $1,000';
   $('bankCancel').hidden = !!first;
+  $('bankSheet').classList.toggle('intro', !!first);
   hideSheets(); $('bankSheet').hidden = false;
+}
+// The opening card explains the goal (Mike, 2026-12-14: "explain to the user what the game goals are ... moving from a guppy
+// to a super whale by winning hands and buying collectibles"). The ladder of ranks came out for a list of how to climb
+// (Mike, 2026-12-15: "take out the guppy to super whale chart. Instead, explain in bullet points how players should advance",
+// "combine the stuff on the bottom in that section"); the two tips are its last two points. The first two follow playEarn:
+// a win earns double, a wrong move nothing.
+function introCard(){
+  const r = rankNo(), top = LEVELS.length - 1;
+  const step = (ic, b, t) => '<li><span class="ic-ic" aria-hidden="true">' + ic + '</span><span><b>' + b + '</b> ' + t + '</span></li>';
+  return '<span class="ic-line">Every high roller starts small.</span>'
+    + '<span class="ic-say">You sit down with <b>$1,000</b>, and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
+    + '<span class="ic-how" id="icHow">How to climb</span>'
+    + '<ul class="ic-steps" aria-labelledby="icHow">'
+    + step('♠', 'Win hands.', 'A win moves you up twice as far as any other hand.')
+    + step('✓', 'Play it right.', 'Every hand played right moves you up. A wrong move earns nothing.')
+    + step('💎', 'Buy collectibles.', 'Spend your winnings to climb faster.')
+    + step('🂠', 'Pick fewer decks.', 'Fewer decks mean better odds.')
+    + step('↑', 'Move up a table.', 'Bigger tables open as you climb: tap the Limits sign.')
+    + '</ul>';
 }
 
 /* ---------- out of chips: what you can borrow ---------- */
@@ -5388,6 +5444,10 @@ function stayAfterHand(){
   const n = handsThisGame();
   if (S.staySeen == null){ S.staySeen = n; return; }    // a game from before this started counts from now
   if (n <= S.staySeen) return;
+  // Play adds one hand at a time. A bigger jump means the hand count was put back together after a reload (a fuller saved
+  // list loaded late, or an older save): those hands' meals and bills already went out, so they are not served again
+  // (Mike, 2026-12-15: "Fix the two breakfasts bug"; he saw breakfast twice in a row in one game).
+  if (n - S.staySeen > 1) S.staySeen = n - 1;
   for (let m = S.staySeen + 1; m <= n; m++){
     const stop = STAY_STOPS.find(x => m % DAY === x.at);
     if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
@@ -5514,7 +5574,7 @@ function stayBill(i, day){
     fenceSheet(title, art, 'The penthouse: <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
-  if (!room) return mealBill(i, L, d, title, art);
+  if (!room) return mealBill(i, L, d, '', art);   // a meal has no heading: the card's sentence says which meal it was (Mike, 2026-12-15)
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
     parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
@@ -5548,7 +5608,7 @@ function mealBill(i, L, d, title, art){
   if (covered('meals')){
     // a Super Whale's chef cooks on the casino too (Mike, 2026-12-08: "Make the chef free at Super Whale too", "The first")
     if (L.comped){ d.comped = cents((d.comped || 0) + price); cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 }); }
-    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made it, from the house recipe' : 'On ' + coverName('meals'),
+    return done(mealCard(L, i, place, raw, yourOwn('meals') ? cap1(coverName('meals')) + ' made your ' + MEAL_NAMES[i] + ', from the house recipe' : 'Your ' + MEAL_NAMES[i] + ', on ' + coverName('meals'),
       L.comped ? 'Comped' : 'Free', L.comped ? 'On the house, as always.' : 'Nothing taken from your chips.'));
   }
   const moods = (MEAL_MOOD[L.eat] || MEAL_MOOD['the casino food court'])[i], mood = moods[Math.floor(Math.random() * moods.length) % moods.length];
@@ -5573,20 +5633,21 @@ function mealBill(i, L, d, title, art){
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   fenceSheet(title, art, mealCard(L, i, place, raw, mood, '', money(price) + ', taken from your chips.'), [okBtn()]);
 }
-// The meal's card: where you ate, the meal, how it went (the mood opener, its "at" left to the restaurant's name above it),
+// The meal's card: where you ate, the meal, how it went (the mood opener as a sentence naming the restaurant, "You grabbed a quick lunch at Shake Shack."),
 // the one dish and its price (no dollar sign from fine dining up, as on such menus), then a stamp in words and one line on
 // what it cost you. Only a comped or free meal gets the stamp; a paid one just says what came out of your chips (2026-12-12). Fine dining sets the dish's sides ("and a glass of Rioja") in italics under it.
 const MEAL_CARD = { 'the fast-food counter':'fast', 'the casino food court':'court', 'the casino’s diner':'diner', 'a café':'cafe', 'fine dining':'fine', 'the chef’s table':'chef', 'anywhere you like':'pent' };
 function mealCard(L, i, place, raw, mood, stamp, note){
   const k = MEAL_CARD[L.eat] || 'court', meal = MEAL_NAMES[i], fancy = ['fine', 'chef', 'pent'].includes(k);
-  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]), how = mood.replace(/ at$/, '');
+  const price = fancy ? money(L.meals[i]).replace('$', '') : money(L.meals[i]);
+  // says where you ate, in a sentence (Mike, 2026-12-15: "say you ate at, and or tell the player explicitly that's where they ate")
+  const how = / at$/.test(mood) ? 'You ' + mood.charAt(0).toLowerCase() + mood.slice(1) + ' ' + place + '.' : mood;
   let dish = 'You had the ' + raw.replace(/^(a|an|the) /i, ''), side = '';   // said as what you ate, so it never reads as a menu to order from (Mike, 2026-12-11: "make it clear the player had the meal")
   if (k === 'fine'){ const j = dish.lastIndexOf(', and '); if (j > 0){ side = dish.slice(j + 2); dish = dish.slice(0, j); } }
-  const top = { fast: [place, meal], court: [place, meal], fine: [meal], chef: ['A table for one', meal], pent: ['Private menu', meal] }[k];   // each on its own line when the phone is too narrow
+  const top = { fast: [place], court: [place], chef: ['A table for one'], pent: ['Private menu'] }[k];   // the meal is named only in the sentence, never up top (Mike, 2026-12-15)
   const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
   return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
-    + (k === 'cafe' ? line('meal', '~ ' + meal + ' ~') : '')
-    + line('mood', esc(k === 'diner' ? cap1(meal) + ' · ' + how.charAt(0).toLowerCase() + how.slice(1) : how))
+    + line('mood', esc(how))
     + '<span class="mc-item">' + line('dish', esc(dish) + (side ? '<i>' + esc(side) + '</i>' : '')) + line('price', price) + '</span>'
     + (stamp ? '<span class="mc-stamp">' + stamp + '</span>' : '') + line('note', esc(note)) + '</span>';
 }
@@ -5749,13 +5810,22 @@ function offerAtRank(o, r){
 // and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
+// Collectibles cost at most a third of your chips (Mike, 2026-12-15: "Their collectible items you're offering seem to be too
+// expensive for the player to buy. It's usually half of their current cash. It should be more like a quarter of their current cash",
+// then "Make it up to 1/3 of cash with the potential for progression matching the costs": the dearer one still moves the rank
+// further, as rankValue already does). Everything else keeps SPEND_SHARE.
+const COLL_SHARE = 1 / 3;
 // The players club card is earned, never bought (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the
 // card to whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", and of that credit: "Chips to
 // gamble with"). Once you've bet CARD.need in all this game it is yours after that hand, with CARD.free of free play on it and
 // the Ray-Bans as a welcome gift. Free play is part of your chips but only for betting: offers are paid from your own chips,
 // it is never paid back and costs no interest, a lost bet uses it first and what you win is yours.
 // Nothing is offered before the card (Mike: "Don't show any offer until the offer for the club card").
-const CARD = { need: 2000, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
+// The card comes much sooner (Mike, 2026-12-14: "We need to show a new player the gameplay loop earlier ... show them items to buy,
+// card"): $200 of bets, about 40 hands at the $5 minimum (some 15 minutes), 8 at $25. It was $2,000 (400 hands at $5). The free play
+// on it is unchanged. Then $1,000 of bets (Mike, 2026-12-15: "Make the first players card offer at $1,000", the bets to earn it,
+// told first that Minnow then usually comes before the card): about 200 hands at $5, 40 at $25.
+const CARD = { need: 1000, free: 500 };   // no free item with it any more (Mike, 2026-12-13: "Get rid of the free items that come with the player's card and player's card upgrades"); the Ray-Bans stay only for games that already have them
 const CLUB = { credit: 2000, need: 2000 };   // the old paid club (2026-12-11, replaced the same day): a game that joined still gets its $2,000
 // The test pages (opened from a file) set up offers directly, so there a game counts as having the card, and none is handed out,
 // unless a test turns this on (as with FIRST_DAY_HOLD).
@@ -5767,7 +5837,7 @@ const hasCard = () => !CARD_HOLD.on || !!(S.clubCard || S.club);   // a game tha
 const cardBet = () => cents(betAtList().reduce((a, x) => a + (x || 0), 0));   // everything bet this game
 const freePlay = () => S.clubCard ? cents(Math.max(0, Math.min(S.clubCard.fp || 0, S.bankroll + inPlay()))) : 0;
 const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your own chips: what offers can be paid with
-const canOffer = price => price <= spendable() * SPEND_SHARE;
+const canOffer = (price, share) => price <= spendable() * (share || SPEND_SHARE);
 // with no line yet: the first casino credit line above your rank, or null once one is open to you (2026-12-12, credit by rank)
 const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.kind === 'credit' && !o.retired && o.rank <= r) ? null : OFFERS.filter(o => o.kind === 'credit' && !o.retired && o.rank > r).sort((a, b) => a.rank - b.rank)[0] || null; };
 // Collectibles come up more often than everything else (Mike, 2026-12-14: "the current offerings, after I get my card, are for
@@ -5793,7 +5863,7 @@ function availableOffers(){
       return canOffer(offerAtRank(o, r).price);
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price));
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
     if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));
@@ -5803,12 +5873,28 @@ function fenceAfterHand(){
   const n = history.length;
   if (n === S.fenceSeen) return;
   S.fenceSeen = n;
-  if (n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
+  // The first offer comes 3 hands after the card, and it's a collectible when one fits your chips (2026-12-14: show a new player
+  // what there is to buy early), instead of waiting for the usual draw (about 14 hands).
+  const firstUp = S.clubCard && S.clubCard.offerAt != null;
+  if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
   const list = availableOffers(); if (!list.length) return;
-  const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
-  for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
+  if (firstUp) S.clubCard.offerAt = null;
+  const o = drawOffer(list, firstUp);
   S.fenceLast = n;
   queueSheet(() => fenceOffer(o));
+}
+// No repeats (Mike, 2026-12-15: "fix the repeated Rembrandt etching offers"; a new player was offered the same etching 3 times in 4):
+// what you were offered in the last OFFER_FRESH offers sits out the draw. When that leaves nothing, the window shrinks, so the
+// most recent ones are still the last to come back and the same thing never comes twice in a row while anything else can come.
+const OFFER_FRESH = 6;
+function drawOffer(list, collOnly){
+  const recent = S.offerSeen || [];
+  for (let k = recent.length; k > 0; k--){ const f = list.filter(x => !recent.slice(0, k).includes(x.o.id)); if (f.length){ list = f; break; } }
+  if (collOnly && list.some(x => x.o.coll)) list = list.filter(x => x.o.coll);
+  const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
+  for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
+  S.offerSeen = [o.id].concat(recent.filter(id => id !== o.id)).slice(0, OFFER_FRESH);
+  return o;
 }
 // The casino reacts when you give up (or get back) what keeps your marker open
 // The casino reacts each time you gain or lose a luxury while you hold its marker
@@ -5841,7 +5927,7 @@ function fenceSheet(title, art, html, buttons, card){
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
   else dealerSheet(title, art);
   mustAnswer = false;
-  $('fenceH').textContent = title; $('fenceText').innerHTML = card ? offerCard(card) : html;
+  $('fenceH').textContent = title; $('fenceH').parentNode.style.display = title ? '' : 'none'; $('fenceText').innerHTML = card ? offerCard(card) : html;
   document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
   { const c = card && card.special ? '★ Special offer' : art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner; a special offer says so
   document.querySelector('#fenceSheet .panel').classList.toggle('special', !!(card && card.special));
@@ -5860,7 +5946,9 @@ function offerCard(c){
   const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
-    + '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>'
+    + (c.noCash ? ''   // no price and no cash at all (Mike, 2026-12-15, on the collectibles card: "Remove the Your Cache and the number")
+      : c.cashLine ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15)
+      : '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>')
     + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
 }
 // What a purchase does for your rank, in one short line, without the next rank's perks (Mike, 2026-12-11: "Don't show the next rank perks")
@@ -5886,19 +5974,23 @@ function saveShort(o){
   return [get, notes];
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
-// An offer comes to a clear table (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
+// An offer comes to a clear table (since 2026-12-15 every message between hands does, in pumpSheets) (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
 // Display the offer, and then when that window goes away, the deal can happen"): the hand's result keeps its usual moment and a
 // half, then the cards are swept away and the dealer's remarks dropped, and only then the offer shows. Nothing can be bet or
 // dealt in between; after the offer you press Deal as usual.
+let sweptForMsg = false;   // the finished hand was swept away for a message; a shuffle it was due still comes after
 const tableInUse = () => !!(R && R.phase === 'done') || !$('dealerSay').hidden || dealerQ.some(x => !x.always);
 function clearForOffer(then){
   busy = true; render();
   const now = Date.now(), ban = $('banner'), w = Math.max(0, cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
   setTimeout(() => {
+    const talking = !$('dealerSay').hidden;
     dealerHush();
     const n = document.querySelectorAll('#table .card').length;
+    if (R && R.phase === 'done') sweptForMsg = true;
     clearTableIfDone(); render();
-    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced || !n ? 150 : 780 + 80 * (n - 1) + 150);
+    // wait for the cards to be swept and the dealer's bubble to finish fading (380ms), so nothing is still on the table (2026-12-15)
+    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced ? 150 : Math.max(n ? 780 + 80 * (n - 1) + 150 : 150, talking ? 450 : 0));
   }, w);
 }
 function fenceOffer(o, cleared){
@@ -5913,8 +6005,8 @@ function fenceOffer(o, cleared){
   if (o.coll && COLL_INTRO.on && !S.collIntro){   // said once, before the first collectible is offered (Mike, 2026-12-13)
     S.collIntro = true; touch(); saveLocal();
     return fenceSheet('Collectibles', '🏺', '', [btn('Show me', () => fenceOffer(o), { primary:true })],
-      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', box: [['Your cash', spendable()]], head: 'How they work',
-        get: ['Each one you buy raises your rank', 'What it’s worth can go up or down', 'You can sell it back'], notes: [] });
+      { blurb: 'As your rank grows, you’ll be offered collectibles: real pieces of art and history. Buy them as investments.', noCash: true, head: 'How they work',
+        get: ['Each one you buy raises your rank', 'Its resale worth can rise or drop', 'You can sell it back'], notes: [] });
   }
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
@@ -5941,7 +6033,7 @@ function guyDecline(){ guyOffer = false; hideSheets(); }
 // The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
 function cardAfterHand(){
   if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
-  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
+  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()), offerAt: history.length + 3 };   // upgrades come with the ranks after this
   const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('openMenu'), $('bankAmt'));
   queueSheet(() => {
@@ -6444,6 +6536,10 @@ function hideSheets(){ fwStop(); document.querySelectorAll('.sheet').forEach(s =
 // wait in line here. Each shows at the next pause; if you've already started the next hand, it waits for
 // the end of that one. Nothing is thrown away.
 const sheetQueue = [];
+// Every message waits for a clear table (2026-12-15, in pumpSheets). The test pages (opened from a file) drive hands faster than a
+// person and expect a message straight after the hand, so there it's off unless a test turns it on (as with FIRST_DAY_HOLD);
+// message-clear-test and new-player-test do. Offers clear the table everywhere, as before (fenceOffer).
+const MSG_CLEAR = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
 // Bills between hands (meals, the room, fees, the casino cashing a marker) can take your last chips after the after-hand
 // check has run, which left you at $0 with no message and no juice man (Mike, 2026-12-03: "I lost everything, but it
 // didn't give me the message that the juice man killed me"). So once the messages are done, the check runs again.
@@ -6452,9 +6548,15 @@ let pumpTimer = null;
 function queueSheet(fn){ sheetQueue.push(fn); pumpSheets(150); }
 function pumpSheets(delay){
   clearTimeout(pumpTimer);
+  if (MSG_CLEAR.on && sheetQueue.length && !busy && tableInUse()) delay = 0;   // a hand just ended with a message waiting: start clearing at once, so no chip can go down first (2026-12-15)
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
+    // Every message comes to a clear table (Mike, 2026-12-15: "Whenever you bring up a message such as getting a card etc. make
+    // sure you clear the table first so you're not interrupting a hand"), as offers already did: the hand's result shows for its
+    // usual moment, then the cards and the dealer's remarks go, then the message. Once cleared it shows even if the dealer
+    // still has an always-said line queued, so this can't wait forever.
+    if (MSG_CLEAR.on && tableInUse()) return clearForOffer(() => { if (busy || S.round || S.dead || firstVisit || sheetOpen() || !sheetQueue.length) return pumpSheets(0); sheetQueue.shift()(); });
     sheetQueue.shift()();
   }, delay);
 }
@@ -6718,6 +6820,9 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
 addEventListener('pagehide', () => { if (S.updatedAt){ saveLocal(); saveHistLocal(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Set by the update check just before it reloads the game (below), so the reload doesn't greet you as if you'd come back.
+let justUpdated = false;
+try { justUpdated = sessionStorage.getItem('vw-updated') === '1'; sessionStorage.removeItem('vw-updated'); } catch (e) {}
 loadLocal();
 migrate();
 if (!S.round) render();
@@ -6728,9 +6833,37 @@ if (!S.round) render();
   render();
   if (firstVisit) openBank(true);
   else if (S.dead) showDead();
-  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; queueSheet(welcomeBack); }
+  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated) queueSheet(welcomeBack); }
   initCloud();
 })();
+// Picking up a new version while the app stays open (Mike, 2026-12-15: "yes, add the automatic update check"). A phone keeps
+// the app running in the background, so switching back to it opened no fresh copy and a player could stay on an old version
+// for days. Now, each time the game comes back on screen, it asks the site whether the game has changed (the build mark that
+// tools/build.py puts in index.html). If it has, the game reloads itself as soon as nothing is going on: no hand in play,
+// nothing popped up, no win or chip animation, the dealer quiet, for 2 seconds running. Chips, a bet already down and
+// everything else are saved on the phone, so they come back as they were; the reload doesn't say "Welcome back" a second time.
+// Only on the published app (http or https, with a build mark): the Claude artifact and the test pages never check.
+const BUILD = (document.querySelector('meta[name="vw-build"]') || {}).content || '';
+let updateWaiting = false, updateCalm = 0, updateTimer = null;
+function checkForUpdate(){
+  if (!BUILD || updateWaiting || !/^https?:$/.test(location.protocol) || navigator.onLine === false) return;
+  fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : '')
+    .then(t => {
+      const m = /<meta name="vw-build" content="([^"]+)">/.exec(t);
+      if (m && m[1] !== BUILD){ updateWaiting = true; updateCalm = 0; clearInterval(updateTimer); updateTimer = setInterval(reloadWhenCalm, 500); }
+    }).catch(() => {});
+}
+const calmTable = () => !busy && !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
+function reloadWhenCalm(){
+  if (document.visibilityState !== 'visible' || !calmTable()){ updateCalm = 0; return; }
+  if ((updateCalm += 500) < 2000) return;
+  clearInterval(updateTimer);
+  if (S.updatedAt){ saveLocal(); saveHistLocal(); }
+  try { sessionStorage.setItem('vw-updated', '1'); } catch (e) {}
+  location.reload();
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
 })();
 </script>
 </body></html>
