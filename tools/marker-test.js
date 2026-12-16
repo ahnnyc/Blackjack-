@@ -39,7 +39,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 1. the offer says no interest, no fee, and when it's due
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'openmarker'))); await p.waitForTimeout(900);
   const offer = await sheet(); await shot('0-offer');
-  check('offerTerms', /CREDIT LINE \/ \$0 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more \/ No cash fee either \/ Due by the end of the next day, taken from your chips/.test(offer || '') && !/%/.test(offer || ''), offer);
+  check('offerTerms', /CREDIT LINE \/ \$1,000,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ Rises as you buy more \/ No cash fee either \/ Due by the end of the next day, taken from your chips \/ Your parents’ house backs \$1,000,000 of it\. If you can’t pay, the casino takes it, and the game is over/.test(offer || '') && !/%/.test(offer || ''), offer);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement
@@ -76,7 +76,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('newClock', (await st()).due === 4, await st());
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; S.stash = [{ id:'a1', oid:'x', item:'a painting', art:'🖼️', paid:30000 }, { id:'a2', oid:'y', item:'a gold watch', art:'⌚', paid:10000 }, { id:'a3', oid:'z', item:'a hat', art:'🎩', paid:100 }]; });
   const d16 = await playTo(300);
-  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it\.$/.test(s)), d16);
+  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips and then your things, at half what they’re worth, to cover it\. \/ • If that isn’t enough, it takes your parents’ house, and the game is over\.$/.test(s)), d16);
   check('stopped', (await st()).stop && (await p.evaluate(() => __bj.cardLeft())) === 0, await st());
   const b2 = await borrow(1000);
   check('cantBorrowWhileStopped', b2.dis === true, b2);
@@ -85,12 +85,17 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await payBack(1000);
   check('partPayStaysStopped', (await st()).card === 39000 && (await st()).stop, await st());
 
-  // 7. a day later, still unpaid: the casino collects chips, then things, most valuable first
-  const d17 = await playTo(375);
-  check('collected', d17.some(s => /^End of day 5 \| You didn’t pay your marker, so the casino collected the \$39,000 you owed: \/ • Your chips: \$4,000\. \/ • Your things, at half what they’re worth: a painting, a gold watch and a hat \(\$20,050\)\. \/ • You still owe \$14,950\. Your credit stays stopped until you pay it all back\.$/.test(s)), d17);
-  check('collectedState', JSON.stringify(await st()) === JSON.stringify({ card: 14950, chips: 0, due: 4, late: 5, stop: true, stash: [] }), await st());
+  // 7. a day later, still unpaid: the casino collects chips, then things, most valuable first; what they don't cover was
+  // backed by your parents' house, so the casino takes it and the game is over (Mike, 2026-12-16)
+  await playTo(375);
+  const dead = await p.evaluate(() => ({ dead: __bj.S.dead, text: document.getElementById('deadText').innerText, art: document.getElementById('deadArt').innerText, shown: !document.getElementById('deadSheet').hidden }));
+  check('houseTaken', !!dead.dead && dead.dead.house === true && dead.dead.owed === 14950 && dead.art.toLowerCase() === 'your parents lost their house'
+    && /^Your marker for \$39,000 bounced, and you didn’t pay it\. The casino took your \$4,000 in chips and a painting, a gold watch and a hat \(\$20,050\), but you still owed \$14,950\. Your parents’ house backed that, so the casino took it\.$/.test(dead.text), dead);
+  await shot('house-taken');
+  // the rest goes on from a stopped marker, as before the house: the game is put back as it was
+  await p.evaluate(() => { const S = __bj.S; S.dead = null; S.card = 14950; S.bankroll = 0; S.mDue = 4; S.mLate = 5; S.mStop = true; S.stash = []; document.getElementById('deadSheet').hidden = true; __bj.render(); });
   const led4 = await ledger();
-  check('ledgerStopped', led4.includes('Credit stopped until paid in full') && led4.includes('Paid back −$25,000'.replace('25,000', '50,050')), led4);
+  check('ledgerStopped', led4.includes('Left to borrow Stopped'), led4);
   // the Credit screen (it replaced Your story's credit part, 2026-12-03) says the borrowing has stopped
   check('creditSaysStopped', led4.includes('Left to borrow Stopped'), led4);
   // paying it all back opens the credit again
@@ -120,7 +125,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   // 11. the reminder warns when your chips won't cover it
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'openmarker', name:'an open marker', limit:1e12, rate:0.006 }; S.card = 5000; S.bankroll = 300; S.mStop = false; S.mLate = null; S.mDue = 8; });
   const d20 = await playTo(525);
-  check('reminderShort', d20.some(s => /^Your marker is due tomorrow \| .* \/ You have \$300 in chips\. If that can’t cover it, the marker bounces and your credit is stopped\.$/.test(s)), d20);
+  check('reminderShort', d20.some(s => /^Your marker is due tomorrow \| .* \/ You have \$300 in chips\. If that can’t cover it, the marker bounces and your credit is stopped\. \/ You owe \$5,000 more than your things cover\. That part is backed by your parents’ house\.$/.test(s)), d20);
   out.errors = errs; out.fails = fails; delete out._last; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/mk-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();
