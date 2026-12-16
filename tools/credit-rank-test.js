@@ -56,9 +56,9 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
     return { rank: __bj.rankNo(), line: S.line && S.line.id, limit: __bj.cardLimit(), left: __bj.cardLeft(), rate: __bj.cardRate(), fee: __bj.lineFee(1000), owe: S.card }; }, [paid, line, owe]);
   const l20 = await lend(20000, gold); check('own20kBorrow10k', l20.rank === 3 && l20.line === 'gold' && l20.limit === 50000 && l20.left === 50000, l20);
   check('interestAndFeeKept', l20.rate === 0.012 && l20.fee > 0, l20);
-  const l0 = await lend(0, gold); check('ownNothingBorrowNothing', l0.rank === 3 && l0.limit === 50000 && l0.left === 50000, l0);   // your parents' house backs the whole line (Mike, 2026-12-16)
+  const l0 = await lend(0, gold); check('ownNothingBorrowNothing', l0.rank === 3 && l0.limit === 50000 && l0.left === 50000, l0);   // your savings and house back the whole line (Mike, 2026-12-16)
   await p.evaluate(() => __bj.openCashier()); await p.waitForTimeout(300);
-  const c0 = await p.innerText('#cashSheet'); check('nothingToBorrowAgainst', !/Nothing to borrow against/.test(c0) && /Your parents’ house/.test(c0) && /Backs \$50,000/.test(c0), c0.slice(0, 900));
+  const c0 = await p.innerText('#cashSheet'); check('nothingToBorrowAgainst', !/Nothing to borrow against/.test(c0) && /Your savings/.test(c0) && /Your house/.test(c0) && !/parents/.test(c0), c0.slice(0, 900));   // savings and house back it (2026-12-16)
   await p.evaluate(() => __bj.hideSheets());
   const l200 = await lend(200000, gold); check('own200kCappedAt50k', l200.rank === 3 && l200.line === 'gold' && l200.limit === 50000 && l200.left === 50000, l200);
   const small = await lend(20000, { id: 'card', name: 'casino credit', limit: 10000, rate: 0.015 }); check('cardCappedAt10k', small.limit === 10000, small);
@@ -71,10 +71,10 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   // still offered at its rank with nothing owned, and the card says what it lends against
   await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; S.stash = []; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); });
   // an offer waits for the table to clear first (2026-12-14); anything that pops up meanwhile is closed
-  for (let k = 0; k < 40 && !/Your things back it first/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
-    await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/Your things back it first/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
+  for (let k = 0; k < 40 && !/your house back it/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
+    await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/your house back it/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
   const t = await p.evaluate(() => document.getElementById('fenceSheet').innerText);
-  check('offerCardSaysBacked', /Borrow up to \$50,000 now/.test(t) && /Your things back it first, then your parents’ house/.test(t), t);
+  check('offerCardSaysBacked', /Borrow up to \$50,000 now/.test(t) && /Your savings and your house back it/.test(t), t);
   const t2 = await p.evaluate(() => { const S = __bj.S; S.stash = [{ id: 'x1', oid: 'ring', item: 'a ring', paid: 20000, t: 1 }]; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
   check('offerCardSaysNow', /Borrow up to \$50,000 now/.test(t2), t2);
   check('noErrors', !errs.length, errs);

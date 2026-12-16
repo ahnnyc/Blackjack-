@@ -63,8 +63,9 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   console.log(seen.join('\n'));
   const after = seen.findIndex(x => / Collectibles /.test(x)), next = seen[after + 1] || '';
   check('cardByHand220', first.card != null && first.card <= 220, first.card);   // $1,000 of bets: hand 200 at $5, sooner with doubles and splits
-  check('firstOfferSoonAfterCard', first.collIntro != null && first.collIntro - first.card >= 3 && first.collIntro - first.card <= 5, first);   // 3 hands after, or the next hand free of another message (a meal, a bill)
-  check('firstOfferIsACollectible', after >= 0 && /\{No thanks\|Buy/.test(next), next);
+  // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first offer is a Vegas experience, still 3 hands after the card
+  check('firstOfferSoonAfterCard', first.offer != null && first.offer - first.card >= 3 && first.offer - first.card <= 5, first);   // 3 hands after, or the next hand free of another message (a meal, a bill)
+  check('noCollectiblesCard', after < 0 && seen.some(x => /\{No thanks\|Buy/.test(x)), seen.slice(0, 3));
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);
   check('minnowNotBeforeDay1Ends', first.minnow == null || first.minnow >= 75, first.minnow);
   check('noErrors', !errs.length, errs);
