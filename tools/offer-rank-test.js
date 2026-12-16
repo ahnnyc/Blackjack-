@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const txt = s => pg.evaluate(s=>{const e=document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText.replace(/\n+/g,' / ') : null;}, s);
   // 1. a treat: the offer says what it does for your rank; buying it moves the bar
-  await pg.evaluate(()=>{ __bj.hideSheets(); __bj.S.level = 0; __bj.S.gifted = 0; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{ __bj.hideSheets(); __bj.S.settings.rules.dealerTalk = false; /* his remark on a treat holds the next offer back (2026-12-16); these checks are about rank */ __bj.S.level = 0; __bj.S.gifted = 0; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
   const treatOffer = await txt('#fenceSheet .panel'); check('treatOfferSaysRank', /closer to Minnow/.test(treatOffer) && !/doesn’t raise your rank/.test(treatOffer), treatOffer);
   const p0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);

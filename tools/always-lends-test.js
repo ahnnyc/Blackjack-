@@ -31,16 +31,17 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.shark = 0; const o = __bj.OFFERS.find(x => x.id === 'marker2'); S.line = { id: o.id, name: o.name, limit: o.limit, rate: o.rate }; S.card = 0; S.mStop = false; S.mLate = null; S.mDue = null; S.stash = []; });
   await open();
   const c1 = await p.innerText('#cardSum'), h1 = await p.innerText('#borrowH');
-  check('nothingToBorrowAgainst', /Nothing to borrow against/.test(c1) && /you own nothing/.test(c1), c1);
-  check('summarySaysWhy', /The casino won’t lend: you own nothing to borrow against\./.test(h1), h1);
+  // owning nothing no longer stops it: your parents' house backs the whole line (Mike, 2026-12-16)
+  check('nothingToBorrowAgainst', /\$1,000,000/.test(c1) && !/Nothing to borrow against/.test(c1) && /Your parents’ house[\s\S]*Backs \$1,000,000/.test(c1), c1);
+  check('summarySaysWhy', !/won’t lend/.test(h1), h1);
   // bounced and nothing owned: both reasons
   await p.evaluate(() => { const S = __bj.S; S.card = 50000; S.mStop = true; S.mLate = 99; S.mDue = 98; }); await open();
   const c2 = await p.innerText('#cardSum');
-  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\. You also own nothing to borrow against\./.test(c2), c2);
+  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\./.test(c2) && /then your parents’ house/.test(c2) && /\$50,000 of what you owe is on it\./.test(c2), c2);
   // own something: the limit comes back as a number
   await p.evaluate(() => { const S = __bj.S; S.card = 0; S.mStop = false; S.mLate = null; S.mDue = null; S.stash = [{ id: 'w', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 200000 }]; }); await open();
   const c3 = await p.innerText('#cardSum');
-  check('ownedThingsShowLimit', /\$100,000/.test(c3) && !/Nothing to borrow against/.test(c3), c3);
+  check('ownedThingsShowLimit', /\$1,000,000/.test(c3) && /Backs \$900,000/.test(c3) && !/Nothing to borrow against/.test(c3), c3);   // $100,000 from the watch, the house the rest
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
   await b.close(); fs.unlinkSync(dir + '/al-page.html'); process.exit(fails.length ? 1 : 0);

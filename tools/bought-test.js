@@ -18,7 +18,11 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(id => { __bj.hideSheets(); document.getElementById('dealerSayT').textContent = ''; __bj.fenceOffer(__bj.offer(id)); }, id);
     await p.waitForTimeout(900);   // offers ignore taps for a moment after they appear
     await p.click('#fenceBtns button.primary');
-    // the dealer speaks after the rank reveal (2026-12-05: it waits for the card to your stuff, counts up, then holds), so wait for the remark
+    // a treat: the remark is up first and the rank reveal has not appeared yet (Mike, 2026-12-16: comment before the roll-up)
+    if (key){ await p.waitForTimeout(400); out.order = await p.evaluate(() => ({ remark: !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent, reveal: !document.getElementById('reveal').hidden }));
+      for (let i = 0; i < 20 && !(await p.evaluate(() => !document.getElementById('reveal').hidden)); i++) await p.waitForTimeout(250);
+      out.order.revealLater = await p.evaluate(() => !document.getElementById('reveal').hidden); }
+    // wait for the remark (a treat's comes at once, before the rank reveal, 2026-12-16)
     for (let i = 0; i < (key ? 40 : 16) && !(await p.evaluate(() => !!document.getElementById('dealerSayT').textContent && !document.getElementById('dealerSay').hidden)); i++){
       await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); }); await p.waitForTimeout(250); }
     const said = await p.textContent('#dealerSayT');
@@ -28,5 +32,5 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
   }
   out.errors = errs; console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/bt-page.html');
-  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && !errs.length ? 0 : 1);
+  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && out.order && out.order.remark && !out.order.reveal && out.order.revealLater && !errs.length ? 0 : 1);
 })();
