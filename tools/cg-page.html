@@ -280,7 +280,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
    COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
-#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:2px 2px 20px}   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:22px 2px 30px}   /* the count numbers above, the bet below (Mike, 2026-12-16) */   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
 #countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
 #countBox .cbar-track{position:relative;flex:1;height:7px;border-radius:4px;border:1.5px solid var(--gold);   /* as thin as the rank bar (Mike, 2026-12-03) */
   background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
@@ -290,9 +290,16 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 body.still #countBox .cbar-knob{transition:none}
 /* small count numbers under the bar (Mike, 2026-12-03: "add in small letters plus and minus counts so the player has an idea
    of the count"): the two ends, halfway each side, and 0, with a short tick on the bar at each */
-#countBox .cbar-scale{position:absolute;left:0;right:0;top:100%;height:0}
-#countBox .cbar-scale span{position:absolute;top:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
-#countBox .cbar-scale i{position:absolute;top:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
+#countBox .cbar-scale{position:absolute;left:0;right:0;bottom:100%;height:0}   /* above the bar since 2026-12-16, to make room for the bet below */
+#countBox .cbar-scale span{position:absolute;bottom:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
+#countBox .cbar-scale i{position:absolute;bottom:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
+/* the bet, written under the 0 and staying there while the marker moves (Mike, 2026-12-16: "get rid of the text telling the player how to bet ...
+   put it directly underneath the 0"): MIN at 0 or below, else the multiple of your usual bet (1x, 2x, 4x, 6x, 8x), MAX or ALL IN when that would
+   pass the table maximum or your chips. Words and numbers, never colour alone. Screen readers hear the full sentence from #cbarTip. */
+#countBox .cbar-bet{position:absolute;left:50%;top:17px;transform:translateX(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
+@media (max-height:600px){   /* the smallest phones: a tighter panel, so the bar costs the table as little height as possible */
+  #countBox{padding:1px 10px} #countBox .cbar{padding:17px 2px 20px} #countBox .cbar-scale span{bottom:7px} #countBox .cbar-bet{top:11px;font-size:17px}
+}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -912,7 +919,7 @@ body.still .card.flip{animation:none}
       <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
       <div id="actions"></div>
     </div>
-    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span></div>
+    <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span><span class="cbar-bet" id="cbarBet"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span><span class="sr" id="cbarTip" aria-live="polite"></span></div>
     <div id="msg" role="status" aria-live="polite"></div>
   </footer>
 </div>
@@ -2353,24 +2360,29 @@ function run(fn){
 // moves me"). A table you pick yourself, the decks setting and Shuffle after every hand still shuffle at the deal.
 async function shuffleAfterHand(){
   const moved = S.moveShuffle && S.shoeDecks !== S.settings.decks;
-  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || !R || R.phase !== 'done' || rules().csm) return;
+  // a message after the hand has already swept the cards away (since 2026-12-15): the shuffle still comes once it's closed,
+  // before you bet, rather than slipping to the deal (Mike, 2026-12-15: "yes, close yours and add the shuffle fix")
+  const swept = !R && sweptForMsg;
+  if (busy || S.round || S.dead || sheetOpen() || sheetQueue.length || ((!R || R.phase !== 'done') && !swept) || rules().csm) return;
   if (!moved && (!S.shoe || S.shoeDecks !== S.settings.decks || !needShuffle())) return;
   busy = true;
+  if (swept){ sweptForMsg = false; R = { phase: 'done', hands: [], dealer: [], talked: true, paid: true, blank: true }; }   // an empty table to say "Shuffling" on
   try {
     const ban = $('banner'), w = Math.max(cardsLandAt - Date.now(), ban.hidden ? 0 : bannerAt + 1500 - Date.now());
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
+    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
-    R.shuffling = false; R.fresh = true;
+    R.shuffling = false; R.fresh = true; if (R.blank) R.msg = S.settings.decks === 1 ? 'Fresh deck. Place your next bet.' : 'Fresh shoe. Place your next bet.';
   } catch (e) { console.error(e); }
   finally { busy = false; saveLocal(); render(); pumpSheets(150); }
 }
 
 async function deal(){
   if (S.round) return;
+  sweptForMsg = false;
   const bet = S.bet;
   if (bet < minBet()){ say('The minimum bet here is ' + money(minBet()) + '.'); return; }
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
@@ -2384,7 +2396,11 @@ async function deal(){
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
   S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
-  { const up = countBetGuide(counts().tc).up, r = S.recent || (S.recent = []); if (!up || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
+  { const tc = counts().tc, up = countBetGuide(tc).up, r = S.recent || (S.recent = []);
+    // the table minimum on a count of 0 or below is the coaching line's own advice, so it is left out too (Mike, 2026-12-15:
+    // "fix the trap so my usual ignores minimum bets"): following it used to sink your usual to the minimum, and with it every raise
+    const coachedMin = Math.floor(tc) <= 0 && bet <= minBet();
+    if ((!up && !coachedMin) || !r.length){ r.push(bet); if (r.length > 10) r.shift(); } }   // your usual bet (bets on a raised count left out), for the count's suggestion
   S.round = R;
   if (FX_PREVIEW) fxRig();   // preview links only (?deal=win or ?deal=bj)
   dealerAtDeal(bet, prevBet, chipsBefore);
@@ -3644,9 +3660,10 @@ function renderCount(){
     }
     $('cbarKnob').style.left = (50 + 50 * Math.max(-1, Math.min(1, t / end))) + '%';
     $('cbar').setAttribute('aria-label', 'Count ' + signedNum(t)); }
+  { const tip = countTip(c.tc); $('cbarBet').textContent = tip.short; $('cbarTip').textContent = tip.text + ' ' + money(tip.bet); }
   $('tcV').textContent = signedNum(Math.floor(c.tc));   // whole numbers, rounded down as the plays use it; the true count only (Mike, 2026-12-03: "I don't know what the two counts mean"): the running count and decks left are gone
-  // No tip under the bar (Mike, 2026-12-03: "You don't need the text bar below it"): the bet suggestion and the count's
-  // play and insurance tips are no longer shown. A wrong play by the count still warns when tapped (bestMove).
+  // The bet tip under the bar is back (Mike, 2026-12-15), one short line; the count's play and insurance tips stay off
+  // (Mike, 2026-12-03). A wrong play by the count still warns when tapped (bestMove).
 }
 // your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
 function usualBet(){
@@ -3682,6 +3699,16 @@ const countEdge = tc => 0.005 * tc - houseEdge();
 // shoes per table at this game's 75% penetration. Further out, the marker sits at the end.
 const COUNT_END = { 6: 8, 4: 10, 2: 12, 1: 14 };
 const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
+// The bet under the count bar's 0 (Mike, 2026-12-15, then 2026-12-16: written as MIN, 1×...8×, MAX, ALL IN; the sentence is for screen readers): at a count of 0 or below the table
+// minimum (the player is at a disadvantage, and no bet goes lower); otherwise the bet guide's multiple of your usual bet.
+function countTip(tc){
+  const t = Math.floor(tc), lo = minBet();
+  if (t <= 0) return { text: 'Bet the table minimum', short: 'MIN', bet: lo };
+  const g = countBetGuide(tc);
+  if (g.capped) return g.capped === 'table max' ? { text: 'Bet the table maximum', short: 'MAX', bet: g.bet } : { text: 'Bet all you have', short: 'ALL IN', bet: g.bet };   // 8× would pass the limit
+  if (g.mult <= 1) return { text: 'Bet your usual', short: '1×', bet: g.bet };
+  return { text: 'Bet ' + g.mult + '× your usual', short: g.mult + '×', bet: g.bet };
+}
 function countBetGuide(tc){
   const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
   const t = Math.floor(tc), mult = edge > 0 ? COUNT_STEPS[Math.max(0, Math.min(4, t - 1))] : 1;
@@ -5786,6 +5813,11 @@ function offerAtRank(o, r){
 // and the entourage (their fee for a day). The Super Whale treasures are exempt (Mike, same day: "make the treasures exempt"):
 // they are how you win, and still need only your chips to cover them. Credit offers cost nothing, so they are not affected.
 const SPEND_SHARE = 0.5;
+// Collectibles cost at most a third of your chips (Mike, 2026-12-15: "Their collectible items you're offering seem to be too
+// expensive for the player to buy. It's usually half of their current cash. It should be more like a quarter of their current cash",
+// then "Make it up to 1/3 of cash with the potential for progression matching the costs": the dearer one still moves the rank
+// further, as rankValue already does). Everything else keeps SPEND_SHARE.
+const COLL_SHARE = 1 / 3;
 // The players club card is earned, never bought (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the
 // card to whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", and of that credit: "Chips to
 // gamble with"). Once you've bet CARD.need in all this game it is yours after that hand, with CARD.free of free play on it and
@@ -5808,7 +5840,7 @@ const hasCard = () => !CARD_HOLD.on || !!(S.clubCard || S.club);   // a game tha
 const cardBet = () => cents(betAtList().reduce((a, x) => a + (x || 0), 0));   // everything bet this game
 const freePlay = () => S.clubCard ? cents(Math.max(0, Math.min(S.clubCard.fp || 0, S.bankroll + inPlay()))) : 0;
 const spendable = () => cents(Math.max(0, S.bankroll - freePlay()));   // your own chips: what offers can be paid with
-const canOffer = price => price <= spendable() * SPEND_SHARE;
+const canOffer = (price, share) => price <= spendable() * (share || SPEND_SHARE);
 // with no line yet: the first casino credit line above your rank, or null once one is open to you (2026-12-12, credit by rank)
 const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.kind === 'credit' && !o.retired && o.rank <= r) ? null : OFFERS.filter(o => o.kind === 'credit' && !o.retired && o.rank > r).sort((a, b) => a.rank - b.rank)[0] || null; };
 // Collectibles come up more often than everything else (Mike, 2026-12-14: "the current offerings, after I get my card, are for
@@ -5834,7 +5866,7 @@ function availableOffers(){
       return canOffer(offerAtRank(o, r).price);
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
-    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price));
+    if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
     if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));
@@ -5945,19 +5977,23 @@ function saveShort(o){
   return [get, notes];
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
-// An offer comes to a clear table (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
+// An offer comes to a clear table (since 2026-12-15 every message between hands does, in pumpSheets) (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
 // Display the offer, and then when that window goes away, the deal can happen"): the hand's result keeps its usual moment and a
 // half, then the cards are swept away and the dealer's remarks dropped, and only then the offer shows. Nothing can be bet or
 // dealt in between; after the offer you press Deal as usual.
+let sweptForMsg = false;   // the finished hand was swept away for a message; a shuffle it was due still comes after
 const tableInUse = () => !!(R && R.phase === 'done') || !$('dealerSay').hidden || dealerQ.some(x => !x.always);
 function clearForOffer(then){
   busy = true; render();
   const now = Date.now(), ban = $('banner'), w = Math.max(0, cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now);
   setTimeout(() => {
+    const talking = !$('dealerSay').hidden;
     dealerHush();
     const n = document.querySelectorAll('#table .card').length;
+    if (R && R.phase === 'done') sweptForMsg = true;
     clearTableIfDone(); render();
-    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced || !n ? 150 : 780 + 80 * (n - 1) + 150);
+    // wait for the cards to be swept and the dealer's bubble to finish fading (380ms), so nothing is still on the table (2026-12-15)
+    setTimeout(() => { busy = false; render(); if (S.round || S.dead) return pumpSheets(0); then(); }, reduced ? 150 : Math.max(n ? 780 + 80 * (n - 1) + 150 : 150, talking ? 450 : 0));
   }, w);
 }
 function fenceOffer(o, cleared){
@@ -6503,6 +6539,10 @@ function hideSheets(){ fwStop(); document.querySelectorAll('.sheet').forEach(s =
 // wait in line here. Each shows at the next pause; if you've already started the next hand, it waits for
 // the end of that one. Nothing is thrown away.
 const sheetQueue = [];
+// Every message waits for a clear table (2026-12-15, in pumpSheets). The test pages (opened from a file) drive hands faster than a
+// person and expect a message straight after the hand, so there it's off unless a test turns it on (as with FIRST_DAY_HOLD);
+// message-clear-test and new-player-test do. Offers clear the table everywhere, as before (fenceOffer).
+const MSG_CLEAR = { on: typeof location === 'undefined' || location.protocol !== 'file:' };
 // Bills between hands (meals, the room, fees, the casino cashing a marker) can take your last chips after the after-hand
 // check has run, which left you at $0 with no message and no juice man (Mike, 2026-12-03: "I lost everything, but it
 // didn't give me the message that the juice man killed me"). So once the messages are done, the check runs again.
@@ -6511,9 +6551,15 @@ let pumpTimer = null;
 function queueSheet(fn){ sheetQueue.push(fn); pumpSheets(150); }
 function pumpSheets(delay){
   clearTimeout(pumpTimer);
+  if (MSG_CLEAR.on && sheetQueue.length && !busy && tableInUse()) delay = 0;   // a hand just ended with a message waiting: start clearing at once, so no chip can go down first (2026-12-15)
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
+    // Every message comes to a clear table (Mike, 2026-12-15: "Whenever you bring up a message such as getting a card etc. make
+    // sure you clear the table first so you're not interrupting a hand"), as offers already did: the hand's result shows for its
+    // usual moment, then the cards and the dealer's remarks go, then the message. Once cleared it shows even if the dealer
+    // still has an always-said line queued, so this can't wait forever.
+    if (MSG_CLEAR.on && tableInUse()) return clearForOffer(() => { if (busy || S.round || S.dead || firstVisit || sheetOpen() || !sheetQueue.length) return pumpSheets(0); sheetQueue.shift()(); });
     sheetQueue.shift()();
   }, delay);
 }
