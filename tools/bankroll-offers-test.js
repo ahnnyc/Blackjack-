@@ -1,0 +1,44 @@
+// Offers and rank gain follow your bankroll (Mike, 2026-12-18: "He should get offered more with having more money and less to
+// none when he's close to broke", "Have the cost and rank growth potential scale to players bankroll"). Checks: no offers under
+// 10 minimum bets; offers come faster with more chips; a rich Barracuda is offered dearer experiences from higher ranks; an
+// experience counts 20 cents per dollar toward rank with no cap, and a cheap one keeps the old range. Usage: node tools/bankroll-offers-test.js
+const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, OFFERS, LEVELS, offerPace, availableOffers, rankRange, rankValue, prestige };\n";
+fs.writeFileSync(dir + '/bo-page.html', '<!doctype html><html><head><meta charset=utf8></head><body>' +
+  fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
+const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
+  p.on('pageerror', e => errors.push(String(e)));
+  await p.goto('file://' + dir + '/bo-page.html'); await p.waitForTimeout(1500);
+  await p.click('#bankStart'); await p.waitForTimeout(400);
+  const r = await p.evaluate(() => {
+    const S = __bj.S, L = __bj.LEVELS; __bj.hideSheets();
+    S.clubCard = S.clubCard || {}; S.clubCard.offerAt = null; S.clubCard.have = true;
+    S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {};
+    S.playPres = L[2].at; S.presHigh = 0; S.gifted = 0; S.table = 1;   // a Barracuda at the 4-deck table ($25 to $5,000)
+    const at = chips => { S.bankroll = chips; return __bj.offerPace(); };
+    const pace = { broke: at(240), floor: at(250), mid: at(5000), rich: at(50000), richer: at(500000) };
+    S.bankroll = 50000; const rich = __bj.availableOffers().filter(x => x.o.kind === 'treat');
+    S.bankroll = 1000; const poor = __bj.availableOffers().filter(x => x.o.kind === 'treat');
+    const villa = __bj.OFFERS.find(o => o.id === 'palacevilla'), comedy = __bj.OFFERS.find(o => o.id === 'comedy');
+    return { pace, rank: __bj.S && L[2].name, hasCard: typeof hasCard,
+      richMax: Math.max(...rich.map(x => x.o.price)), richHigher: rich.some(x => x.o.rank > 2), richTop: rich.sort((a, b) => b.w - a.w)[0].o.price,
+      poorMax: Math.max(...poor.map(x => x.o.price)),
+      villa: __bj.rankRange(villa.price, __bj.prestige(), villa), comedy: __bj.rankRange(comedy.price, __bj.prestige(), comedy),
+      gap: L[3].at - L[2].at };
+  });
+  check('brokeNoOffers', r.pace.broke === null, r.pace.broke);
+  check('floorSlow', r.pace.floor && r.pace.floor.gap === 10 && Math.abs(r.pace.floor.chance - 0.25) < 1e-9, r.pace.floor);
+  check('richFast', r.pace.rich && r.pace.rich.gap === 4 && r.pace.rich.chance === 0.5, r.pace.rich);
+  check('midBetween', r.pace.mid.gap < 10 && r.pace.mid.gap > 4, r.pace.mid);
+  check('richerCapped', r.pace.richer.gap === 4, r.pace.richer);
+  check('richSeesHigherRanks', r.richHigher && r.richMax <= 25000 && r.richMax >= 20000, { max: r.richMax });
+  check('richWeightsDear', r.richTop >= 20000, r.richTop);
+  check('poorCappedAtHalf', r.poorMax <= 500, r.poorMax);
+  check('villaScales', Math.abs(r.villa.base - 5000) < 0.01 && r.villa.hi === 10000 && r.villa.base / r.gap === 1, r.villa);
+  check('cheapKeepsOldFloor', r.comedy.base > 73 * 0.2, r.comedy);
+  check('noErrors', !errors.length, errors);
+  await b.close(); fs.unlinkSync(dir + '/bo-page.html');
+  console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
+})();

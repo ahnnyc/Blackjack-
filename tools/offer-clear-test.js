@@ -43,7 +43,7 @@ const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ 
   check('thenYouDeal', await p.evaluate(() => !!__bj.S.round || (__bj.R && __bj.R.phase !== 'done')), 0);
   // the draw: a collectible counts twice
   const w = await p.evaluate(() => { const S = __bj.S; S.round = null; S.stash = []; S.bankroll = 1e7; S.clubCard = 1; S.level = 2; S.gifted = 2; S.playPres = __bj.LEVELS[2].at;
-    const l = __bj.availableOffers(); return { weight: __bj.COLL_WEIGHT, ok: l.every(x => x.w === (x.o.rank === 2 ? 3 : 1) * (x.o.coll ? 2 : 1)), share: l.filter(x => x.o.coll).reduce((a, x) => a + x.w, 0) / l.reduce((a, x) => a + x.w, 0) }; });
+    const l = __bj.availableOffers(); return { weight: __bj.COLL_WEIGHT, ok: l.every(x => x.o.kind === 'treat' || x.w === (x.o.rank === 2 ? 3 : 1) * (x.o.coll ? 2 : 1)), share: l.filter(x => x.o.coll).reduce((a, x) => a + x.w, 0) / l.reduce((a, x) => a + x.w, 0) }; });
   check('noCollectiblesInDraw', w.ok && w.share === 0, w);   // no things to buy since 2026-12-16
   // no repeats: a new Guppy with $1,000 and the card, as in the first hour
   const r = await p.evaluate(() => { const S = __bj.S; S.stash = []; S.bankroll = 1000; S.level = 0; S.gifted = 0; S.playPres = 0; S.presHigh = 0; S.offerSeen = [];

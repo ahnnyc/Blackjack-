@@ -66,8 +66,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const t = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
-    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id);   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
-    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= (used ? 5 : 10) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 0.4 * (o.price || 0) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
+    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 5 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
   }
   check('everyOfferIn1To10_usedUpTo5', bad.length === 0, bad);
   // the boost follows the price (Mike, 2026-12-10: "Cheaper offers should have less boost"): at every rank, of all the offers
@@ -102,7 +102,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
         r.push({ u, got: buy(o), keepGot: buy(keep), roll: __bj.rollRank(rrU), keepRoll: __bj.rollRank(rrK), rr: rrU, rrK }); }
       res[k] = { id: o.id, price: o.price, r }; }
     return res; });
-  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
+  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => !x.rr.full ? Math.abs(x.rr.base - half[k].price * 0.2) < 0.01 : x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
   for (const k of ['home', 'thing']) check('full_' + k, half[k].r.every(x => x.got === x.keepGot && x.roll === x.keepRoll && x.rr.hi === x.rrK.hi && !x.rr.full), half[k]);
   // on the offer card: a treat and a thing to keep at the same price, side by side; the treat shows half
   await reset(0, 2 / 3);
@@ -118,7 +118,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people')){
         const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1;
         __bj.RANK_LUCK.roll = () => 1; const most = __bj.rollRank(rr);
-        if (rr.hi > gap * top + 1 || most > gap * top + 1) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
+        const cap = Math.max(gap * top, 0.4 * o.price) + 1;   // no cap since 2026-12-18: double 20 cents per dollar at most
+        if (rr.hi > cap || most > cap) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
     return bad; });
   check('usedUpNeverOver5_keepNeverOver10', caps.length === 0, caps);
   out.errors = errors; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rr-page.html');
