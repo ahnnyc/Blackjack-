@@ -1,4 +1,4 @@
-// The rank share blinks while it counts up after a purchase, then settles (Mike, 2026-12-14: "have that number blink so
+// The rank share flashes once per percent as it steps up after a purchase (Mike, 2026-12-18), then settles (Mike, 2026-12-14: "have that number blink so
 // there's tension of watching the percentage rise, and then when it settles on whatever percent it is, give it a little
 // animation of it settling"). On a phone-size screen: buy a collectible, watch the number blink while it climbs, then stop
 // blinking and play the settle once it lands; with Animations off, neither runs. Also: the collectible's offer fits the
@@ -30,17 +30,24 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
     await p.goto(url); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
     await p.evaluate(m => { const S = __bj.S; S.settings.rules.motion = m; __bj.applyMotion(); S.bankroll = 50000; __bj.hideSheets(); __bj.render();
       __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'k01')); }, motion); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__blips = []; window.__settle = null; window.__anims = [];
+      new MutationObserver(() => { const n = document.querySelector('#reveal:not([hidden]) .rv-n'); if (!n) return;
+        if (n.classList.contains('blip') && !__blips.some(x => x.t === n.textContent)) __blips.push({ t: n.textContent, at: performance.now() });
+        if (n.classList.contains('settle') && !__settle) __settle = { t: n.textContent, at: performance.now() };
+        __anims.push(getComputedStyle(n).animationName);
+      }).observe(document.getElementById('reveal'), { subtree: true, attributes: true, childList: true, characterData: true }); });
     await p.click('#fenceBtns button:last-child');
-    const seen = [];
-    for (let i = 0; i < 60; i++){ seen.push(await p.evaluate(() => { const n = document.querySelector('#reveal:not([hidden]) .rv-n'); return n ? { c: n.className, t: n.textContent, a: getComputedStyle(n).animationName } : null; })); await p.waitForTimeout(100); }
-    const on = seen.filter(Boolean);
+    await p.waitForTimeout(7500);
+    const r = await p.evaluate(() => ({ blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent }));
     if (motion){
-      const rolling = on.filter(x => /rolling/.test(x.c) && x.a === 'rvBlink'), settle = on.filter(x => /settle/.test(x.c) && x.a === 'rvSettle');
-      const vals = rolling.map(x => parseInt(x.t.replace(/\D/g, ''), 10));
-      check('blinksWhileCounting', rolling.length >= 5 && vals.some((v, i) => i && v > vals[0]), { n: rolling.length, vals });
-      check('settlesAtTheEnd', settle.length > 0 && !/rolling/.test(on[on.length - 1].c) && on.indexOf(settle[0]) > on.indexOf(rolling[rolling.length - 1]), on.slice(-3));
-      check('landsOnItsShare', settle.length && settle.every(x => x.t === settle[0].t) && settle[0].t !== rolling[0].t, [rolling[0], settle[0]]);
-    } else check('stillWithAnimationsOff', on.length > 0 && on.every(x => x.a === 'none'), on.slice(0, 3));
+      const n = r.settle ? parseInt(r.settle.t.replace(/\D/g, ''), 10) : 0, vals = r.blips.map(x => x.t);
+      check('oneFlashPerPercent', n > 0 && vals.length === n && vals.every((v, i) => v === '+' + (i + 1) + '%'), { n, vals });
+      const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));
+      check('flashEvery400ms', gaps.every(g => g >= 360 && g <= 480), gaps);
+      check('settlesAfterLastFlash', r.settle && (!r.blips.length || r.settle.at - r.blips[r.blips.length - 1].at >= 360), r.settle);
+      check('blipAndSettleRan', r.anims.includes('rvBlip') && r.anims.includes('rvSettle'), r.anims);
+      console.log('  purchase gave ' + (r.settle && r.settle.t) + ', flashes ' + vals.join(' ') + ', gaps ' + gaps.join(','));
+    } else check('stillWithAnimationsOff', !r.blips.length && r.anims.every(x => x === 'none'), r);
     await p.close();
   }
   check('noErrors', !errs.length, errs);
