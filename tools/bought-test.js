@@ -19,18 +19,22 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
     await p.waitForTimeout(900);   // offers ignore taps for a moment after they appear
     await p.click('#fenceBtns button.primary');
     // a treat: the remark is up first and the rank reveal has not appeared yet (Mike, 2026-12-16: comment before the roll-up)
+    let early = '';
     if (key){ await p.waitForTimeout(400); out.order = await p.evaluate(() => ({ remark: !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent, reveal: !document.getElementById('reveal').hidden }));
+      early = await p.textContent('#dealerSayT');
       for (let i = 0; i < 20 && !(await p.evaluate(() => !document.getElementById('reveal').hidden)); i++) await p.waitForTimeout(250);
-      out.order.revealLater = await p.evaluate(() => !document.getElementById('reveal').hidden); }
+      out.order.revealLater = await p.evaluate(() => !document.getElementById('reveal').hidden);
+      // and the remark has gone by then, so the two are never up together (Mike, 2026-12-18)
+      out.order.remarkGone = await p.evaluate(() => { const d = document.getElementById('dealerSay'); return d.hidden || d.classList.contains('out'); }); }
     // wait for the remark (a treat's comes at once, before the rank reveal, 2026-12-16)
-    for (let i = 0; i < (key ? 40 : 16) && !(await p.evaluate(() => !!document.getElementById('dealerSayT').textContent && !document.getElementById('dealerSay').hidden)); i++){
+    for (let i = 0; i < (key ? 0 : 16) && !(await p.evaluate(() => !!document.getElementById('dealerSayT').textContent && !document.getElementById('dealerSay').hidden)); i++){
       await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); }); await p.waitForTimeout(250); }
-    const said = await p.textContent('#dealerSayT');
-    const shown = await p.evaluate(() => !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent);
+    const said = key ? early : await p.textContent('#dealerSayT');
+    const shown = key ? out.order.remark : await p.evaluate(() => !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent);
     out[id] = key ? { said, right: await p.evaluate(([t, k]) => __bj.lines(k).flat().includes(t), [said, key]), shown } : { said, right: !shown, shown: !shown };
     if (id === 'shirt' && process.argv[2]) await p.screenshot({ path: process.argv[2] });
   }
   out.errors = errs; console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/bt-page.html');
-  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && out.order && out.order.remark && !out.order.reveal && out.order.revealLater && !errs.length ? 0 : 1);
+  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && out.order && out.order.remark && !out.order.reveal && out.order.revealLater && out.order.remarkGone && !errs.length ? 0 : 1);
 })();
