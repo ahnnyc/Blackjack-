@@ -1897,14 +1897,14 @@ const Sound = (() => {
     // a lost hand (Mike, 2026-12-18: "When I lose a hand, make a thump noise", then "less electronic ... like something
     // heavy falling on the floor ... like a thump"): shaped noise only, no tone, so it lands like a weight, not a beep
     lose(c, d, t){
-      burst(c, d, t, 0.22, 160, 0.9, 1.0, 'lowpass', 70);           // the body: a dull, low thud that falls away
-      burst(c, d, t, 0.1, 420, 0.7, 1.6, 'lowpass', 200);          // the floor's knock, which a phone speaker can carry
-      burst(c, d, t, 0.018, 1400, 0.6, 0.18, 'lowpass'); },         // the soft moment of contact, no click
+      burst(c, d, t, 0.2, 110, 0.5, 1.0, 'lowpass', 45);            // the body: a deep, dead thud that falls away
+      burst(c, d, t, 0.07, 240, 0.5, 1.6, 'lowpass', 120);         // the ground's knock, the part a phone speaker can carry
+      burst(c, d, t, 0.012, 700, 0.5, 0.15, 'lowpass'); },          // the moment of contact, soft, no click
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 9 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 12 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
