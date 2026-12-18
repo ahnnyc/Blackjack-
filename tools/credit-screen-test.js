@@ -2,7 +2,7 @@
 // to pay back and what I can borrow"): a summary at the top, one box per lender with its own summary, Pay back and Borrow
 // each behind a button, daily costs on their own screen. Usage: node tools/credit-screen-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, sharkCut, handsThisGame };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, sharkCut, handsThisGame };\ngiveRankLine = () => '';   // this test keeps the gold card at Shark; the rank's own line is given automatically since 2026-12-17\n";
 fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
