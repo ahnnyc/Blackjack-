@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="22c18a3c8153ba33">
+<meta name="vw-build" content="ae4b8112929184da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1915,16 +1915,22 @@ const Sound = (() => {
       }
     },
     // a lost hand (Mike, 2026-12-18: "When I lose a hand, make a thump noise", then "less electronic ... like something
-    // heavy falling on the floor ... like a thump"): shaped noise only, no tone, so it lands like a weight, not a beep
+    // heavy falling on the floor ... like a thump"): shaped noise only, no tone, so it lands like a weight, not a beep.
+    // Heavier and longer (Mike, 2026-12-18: it "happens to sound just like another card sound effect" ... "Heavier sound"):
+    // its boom and rumble last well past the short card sounds it lands with, so it stands apart
     lose(c, d, t){
-      burst(c, d, t, 0.2, 110, 0.5, 1.0, 'lowpass', 45);            // the body: a deep, dead thud that falls away
-      burst(c, d, t, 0.07, 240, 0.5, 1.6, 'lowpass', 120);         // the ground's knock, the part a phone speaker can carry
-      burst(c, d, t, 0.012, 700, 0.5, 0.15, 'lowpass'); },          // the moment of contact, soft, no click
+      burst(c, d, t, 0.5, 95, 0.5, 1.2, 'lowpass', 32);             // the body: a deep, heavy boom that sinks away slowly
+      { const src = c.createBufferSource(); src.buffer = noiseBuf(c);   // the ground's rumble under it, fading slowly, longer than any card sound
+        const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 75; f.Q.value = 0.5;
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.16);
+        src.connect(f); f.connect(g); g.connect(d); src.start(t, Math.random() * 0.5); src.stop(t + 1.0); }
+      burst(c, d, t, 0.13, 210, 0.5, 2.6, 'lowpass', 90);           // the knock, the part a phone speaker can carry
+      burst(c, d, t, 0.014, 600, 0.5, 0.15, 'lowpass'); },          // the moment of contact, soft, no click
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 12 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 3.2 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
