@@ -361,9 +361,10 @@ body.still #countBox .cbar-knob{transition:none}
    whatever percent it is, give it a little animation of it settling"). The blink dims and brightens under three times a
    second (no fast flashing); with Animations off or Reduce Motion the number shows at once and neither runs. */
 /* One flash per percent (Mike, 2026-12-18: "do one flash for 1%, 2 for 2%, and 3 for 3%"): the number steps +1%, +2%... up to
-   the share, flashing once on each step, one step every 0.4 seconds (REVEAL_STEP), so never three flashes a second. */
+   the share, flashing once on each step. One second a step (Mike, 2026-12-18: "time the pulse ... to the number going up. It
+   should take 1 second per number"): each flash starts as the number steps and fades over its whole second (REVEAL_STEP). */
 #reveal .rv-n.rolling{opacity:.55}
-#reveal .rv-n.rolling.blip{animation:rvBlip .36s ease-out}
+#reveal .rv-n.rolling.blip{animation:rvBlip 1s ease-out}
 @keyframes rvBlip{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:.55;text-shadow:none}}
 #reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
@@ -2179,7 +2180,7 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
 let bankHold = null;   // the total shown while a purchase's chips wait for the dealer's remark
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
-const REVEAL_STEP = 400, REVEAL_HOLD = 3500;
+const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s)
 const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
@@ -2502,7 +2503,30 @@ async function peek(){
 }
 
 async function reveal(){
-  if (R.hole){ R.hole = false; flipped = true; render(); await wait(D); }
+  if (R.hole){ R.hole = false; flipped = true; render(); if (!dealerDraws()) lossThump(reduced ? 0 : 400); await wait(D); }   // as the card turns flat
+}
+// The thump on a lost hand plays the moment the loss shows (Mike, 2026-12-18: "make sure it plays right when the loss is
+// revealed. Do not delay it"): as your busting card lands, or as the dealer's deciding card lands or turns over, not when the
+// hand is settled a beat later. A hand that wins anything gets the bell instead, so no thump then.
+function dealerDraws(){
+  const live = R.hands.some(h => !h.surr && !h.r && !h.charlie && val(h.cards).t <= 21), v = val(R.dealer);
+  return live && !dealerBJ() && (v.t < 17 || (v.t === 17 && v.soft && rules().h17));
+}
+function outcomeOf(h){   // what settle() will call this hand, worked out without settling it
+  if (h.r) return h.r;
+  const pv = val(h.cards).t, dv = val(R.dealer), dbj = dealerBJ();
+  if (h.surr) return (h.surr === 'late' && !rules().peek && dbj) ? 'lose' : 'sur';
+  if (pv > 21) return 'bust'; if (h.charlie) return 'charlie';
+  if (dbj) return isBJ(h) ? 'push' : 'lose';
+  if (dv.t > 21) return (rules().push22 && dv.t === 22) ? 'push' : 'win';
+  return pv > dv.t ? 'win' : pv < dv.t ? 'lose' : 'push';
+}
+function lossThump(delay){
+  const out = R.hands.map(outcomeOf);
+  if (out.some(r => ['win', 'bj', 'charlie', 'em'].includes(r))) return;
+  if (!R.hands.some((h, i) => !h.thump && (out[i] === 'lose' || out[i] === 'bust'))) return;
+  R.hands.forEach((h, i) => { if (out[i] === 'lose' || out[i] === 'bust') h.thump = true; });
+  Sound.play('lose', delay);
 }
 
 async function advance(){
@@ -2629,7 +2653,7 @@ async function dealerTurn(){
       const v = val(R.dealer);
       if (!(v.t < 17 || (v.t === 17 && v.soft && rules().h17))) break;
       R.msg = 'Dealer draws…'; render(); await wait(D * 0.9);
-      R.dealer.push(draw()); render(); await wait(D * 0.6);
+      R.dealer.push(draw()); render(); if (!dealerDraws()) lossThump(reduced ? 0 : 645); await wait(D * 0.6);   // as the card lands
     }
   }
   settle();
@@ -3842,6 +3866,7 @@ function shuffleAnim(){
 // The dealer takes a bet the moment it loses (a bust).
 async function takeHand(i){
   const h = R.hands[i], st = handStack(i);
+  if (!h.thump){ h.thump = true; Sound.play('lose'); }   // the busting card has just landed
   if (st) st.classList.add('ghost');
   await flyChips(st, $('dealerCards'), h.bet, { fade: true });
   h.taken = true; render();
@@ -3918,7 +3943,7 @@ function startWinFx(){
   winFx = null; clearTimeout(winFxTimer);
   if (!R) return;
   const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
-  if (!won.length){ if (R.hands.some(h => h.r === 'lose' || h.r === 'bust')) Sound.play('lose'); return; }   // a thump when nothing won and a hand lost (Mike, 2026-12-18)
+  if (!won.length){ if (R.hands.some(h => !h.thump && (h.r === 'lose' || h.r === 'bust'))) Sound.play('lose'); return; }   // any loss the cards didn't already thump   // a thump when nothing won and a hand lost (Mike, 2026-12-18)
   winFx = { R, at: performance.now(), won };   // every winning hand at once
   Sound.play(R.hands.some(h => h.r === 'bj') ? 'bj' : 'win');   // a bell as it starts (Mike: "Add a win sfx")
   winFxTimer = setTimeout(endWinFx, WINFX_MS);
@@ -6231,8 +6256,9 @@ function fenceBuy(o){
     touch(); saveLocal(); saveCloudState(); hideSheets();
     dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');   // first, so the rank roll-up waits for it
     // the money waits for him too (Mike, 2026-12-18: "Make the money countdown wait for the dealer too"): the chips fly and
-    // the total counts down when his remark has faded, with the rank roll-up; until then the total shows what you had
-    const pay = () => { bankHold = null; flyChips($('bankAmt'), $('top'), o.price, { fade: true }); if (!(R && R.countFrom != null)) countUp(before, S.bankroll); else render(); };
+    // the total counts down when his remark has faded, with the rank roll-up; until then the total shows what you had.
+    // No chips fly up for an experience (Mike, 2026-12-18: "When purchasing an experience, do not animate the chips going up")
+    const pay = () => { bankHold = null; if (!(R && R.countFrom != null)) countUp(before, S.bankroll); else render(); };
     const wait = revealAfter - Date.now();
     if (wait > 0){ bankHold = before; setTimeout(pay, wait); render(); } else { render(); pay(); }
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));

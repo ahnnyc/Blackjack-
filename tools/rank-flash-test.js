@@ -34,7 +34,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.waitForTimeout(60); const b0 = await state();
     const land = motion;   // the bar climbs only with Animations on
     if (land){ check(tag + ' buyNotBeforeLanding', !b0.on, b0);
-      for (let i = 0; i < 60 && !(await state()).on; i++) await p.waitForTimeout(100); }   // the climb takes 0.4 s per percent (2026-12-18)
+      for (let i = 0; i < 140 && !(await state()).on; i++) await p.waitForTimeout(100); }   // the climb takes 1 s per percent (2026-12-18)
     const b1 = await state();
     check(tag + ' buyFlashesWithPop', b1.on && /rbFlashN/.test(b1.nAnim) && /rbFlashF/.test(b1.fAnim) && /rbPop/.test(b1.nAnim), b1);
     await ctx.close();

@@ -37,14 +37,14 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
         __anims.push(getComputedStyle(n).animationName);
       }).observe(document.getElementById('reveal'), { subtree: true, attributes: true, childList: true, characterData: true }); });
     await p.click('#fenceBtns button:last-child');
-    await p.waitForTimeout(7500);
+    await p.waitForTimeout(15500);   // up to 10% at 1 s a step (2026-12-18)
     const r = await p.evaluate(() => ({ blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent }));
     if (motion){
       const n = r.settle ? parseInt(r.settle.t.replace(/\D/g, ''), 10) : 0, vals = r.blips.map(x => x.t);
       check('oneFlashPerPercent', n > 0 && vals.length === n && vals.every((v, i) => v === '+' + (i + 1) + '%'), { n, vals });
       const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));
-      check('flashEvery400ms', gaps.every(g => g >= 360 && g <= 480), gaps);
-      check('settlesAfterLastFlash', r.settle && (!r.blips.length || r.settle.at - r.blips[r.blips.length - 1].at >= 360), r.settle);
+      check('flashEverySecond', gaps.every(g => g >= 950 && g <= 1100), gaps);
+      check('settlesAfterLastFlash', r.settle && (!r.blips.length || r.settle.at - r.blips[r.blips.length - 1].at >= 950), r.settle);
       check('blipAndSettleRan', r.anims.includes('rvBlip') && r.anims.includes('rvSettle'), r.anims);
       console.log('  purchase gave ' + (r.settle && r.settle.t) + ', flashes ' + vals.join(' ') + ', gaps ' + gaps.join(','));
     } else check('stillWithAnimationsOff', !r.blips.length && r.anims.every(x => x === 'none'), r);
