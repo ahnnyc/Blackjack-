@@ -31,7 +31,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const early = await p.evaluate(() => document.getElementById('reveal').hidden);   // waits for the card flying to your stuff
     await p.waitForTimeout(1000);
     const counting = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.querySelector('#reveal .rv-n').textContent);
-    await p.waitForTimeout(Math.max(2000, (pct + 1) * 400 + 500));   // the count steps 0.4 s per percent (2026-12-18)
+    await p.waitForTimeout(Math.max(2000, (pct + 1) * 1000 + 500));   // the count steps 1 s per percent (2026-12-18)
     const r = await p.evaluate(() => ({ p: __bj.prestige(), msg: document.getElementById('msg') ? document.getElementById('msg').innerText : '', x: __bj.stashList()[0] }));
     check('reveal_' + luck, r.p === (luck ? 87 : 21), r);
     const say = await p.evaluate(() => [...document.querySelectorAll('#msg, .msg, #status, #message')].map(e => e.innerText).join(' | ') || document.body.innerText.match(/You bought[^\n]*/)?.[0]);
