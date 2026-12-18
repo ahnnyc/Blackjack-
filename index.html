@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="ab6aadcf7f6250e6">
+<meta name="vw-build" content="1c2f6c539d192b3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -4237,7 +4237,7 @@ function renderControls(){
       text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to]) + '.';
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
-      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
+      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? (stashList().length ? 'Borrow or sell things.' : 'Borrow.') + ' You owe the juice man, so you can’t leave town.' : (stashList().length ? 'Borrow, sell things, or leave town.' : 'Borrow or leave town.'));
       a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
@@ -4995,7 +4995,7 @@ function debtsAfterHand(){
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
       fenceSheet('The juice man', JUICE_ART, 'After your next hand he takes his <b>' + money(sharkCut()) + '</b> interest. You have ' + money(S.bankroll) + '.',
-        [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
+        [...(stashList().length ? [btn('Sell stuff', () => openStuff(null, true))] : []), btn('OK', () => hideSheets(), { primary:true })]);   // no Sell button with nothing to sell (Mike, 2026-12-18)
     });
     return true;
   }
