@@ -1896,22 +1896,25 @@ const Sound = (() => {
       }
     },
     // a lost hand (Mike, 2026-12-18: "When I lose a hand, make a thump noise", then "less electronic ... like something
-    // heavy falling on the floor ... like a thump"): shaped noise only, no tone, so it lands like a weight, not a beep.
-    // Heavier and longer (Mike, 2026-12-18: it "happens to sound just like another card sound effect" ... "Heavier sound"):
-    // its boom and rumble last well past the short card sounds it lands with, so it stands apart
+    // heavy falling on the floor ... like a thump").
+    // A heavy door slam with a short room echo (Mike, 2026-12-18, of seven samples A to G: "use f"): the card sounds
+    // are noise too, so the thump blended with them; a falling low note in each hit, and two fading echoes after it,
+    // set it apart. Each hit also carries a knock that a phone speaker can play.
     lose(c, d, t){
-      burst(c, d, t, 0.5, 95, 0.5, 1.2, 'lowpass', 32);             // the body: a deep, heavy boom that sinks away slowly
-      { const src = c.createBufferSource(); src.buffer = noiseBuf(c);   // the ground's rumble under it, fading slowly, longer than any card sound
-        const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 75; f.Q.value = 0.5;
-        const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.16);
-        src.connect(f); f.connect(g); g.connect(d); src.start(t, Math.random() * 0.5); src.stop(t + 1.0); }
-      burst(c, d, t, 0.13, 210, 0.5, 2.6, 'lowpass', 90);           // the knock, the part a phone speaker can carry
-      burst(c, d, t, 0.014, 600, 0.5, 0.15, 'lowpass'); },          // the moment of contact, soft, no click
+      const hit = (tt, k) => {
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(85, tt); o.frequency.exponentialRampToValueAtTime(45, tt + 0.35);
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.12 * k, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.35);
+        o.connect(g); g.connect(d); o.start(tt); o.stop(tt + 0.37);                     // the slam's low note, falling
+        burst(c, d, tt, 0.12, 300, 0.5, 0.2 * k, 'lowpass', 100);                         // the door's body
+        burst(c, d, tt, 0.13, 210, 0.5, 3.4 * k, 'lowpass', 90);                          // the knock, the part a phone speaker can carry
+        burst(c, d, tt, 0.015, 1500, 0.7, 0.3 * k);                                       // the moment of contact
+      };
+      hit(t, 1); hit(t + 0.11, 0.3); hit(t + 0.22, 0.12); },                               // the slam, then the room's two echoes
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 3.2 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 2.6 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
