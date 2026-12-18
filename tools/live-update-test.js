@@ -37,6 +37,7 @@ const fs = require('fs');
     await closeSheets();
     for (let i = 0; i < 40 && !(await labels()).some(x => /^(5|25|100|500|1K)$/.test(x)); i++) await p.waitForTimeout(150);
     await p.click('#actions .chip:not([disabled])'); await p.click('#actions button:has-text("Deal")');
+    for (let i = 0; i < 20 && await betting(); i++) await p.waitForTimeout(150);   // the deal has begun (2026-12-18: the chips can still show just after Deal, which read as "between hands")
     await p.waitForTimeout(500);
     for (let i = 0; i < 100 && !(await inHand()) && !(await betting()); i++) await p.waitForTimeout(150);   // the first deal shuffles first
   }
@@ -46,7 +47,7 @@ const fs = require('fs');
   l0 = loads; await backOnScreen(); await p.waitForTimeout(4000);
   result.handNotCutOff = loads === l0 || !result.handInPlay;
   // finish the hand: Stand, then let the result show
-  for (let i = 0; i < 100 && await inHand(); i++) {
+  for (let i = 0; i < 100 && (await inHand() || !(await betting())); i++) {   // until the chips are back: a hand still being dealt has no buttons yet (2026-12-18)
     const ls = await labels();
     const pick = ['Stand', 'No insurance', 'No thanks'].find(x => ls.includes(x));
     if (pick) { await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk'); }
