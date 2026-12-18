@@ -30,8 +30,8 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   check('noCollectibles', !q.some(id => /^k\d/.test(id)), q);
   check('noTreasures', tre.length === 0, tre);
   // credit is unaffected: with $10 in chips a Minnow still gets casino credit (no item needed since 2026-12-12)
-  const cr = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return __bj.availableOffers().map(x => x.o.id); });
-  check('creditUnaffected', cr.includes('card'), cr);
+  const cr = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 1000; S.gifted = 1; S.bankroll = 10; S.stash = []; S.line = null; S.lineChecked = 0; __bj.render(); __bj.hideSheets(); S.bankroll = 10; return S.line && S.line.id; });
+  check('creditUnaffected', cr === 'card', cr);   // given with the rank, not offered (2026-12-17)
   // few chips, fewer offers; the timer runs with nothing to offer and shows no empty card
   const few = (await at(0, 50)).length, many = (await at(0, 1000)).length;
   check('fewerWithLess', few < many, { few, many });
