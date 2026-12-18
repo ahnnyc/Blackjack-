@@ -1704,7 +1704,7 @@ const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && cents(ba
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const backedWords = id => BACKED_CAP[id] ? 'Up to ' + money(BACKED_CAP[id]) + ', backed by ' + backerWords()
   : 'Up to what ' + andList(assetWords().concat(folksIn() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
-const houseRisk = amt => cap1(backerWords()) + ' back ' + money(amt) + '. Can’t pay? The casino takes them' + (folksIn() && folksLeft() > 0 ? ', and losing ' + HOUSE + ' ends the game' : '');
+const houseRisk = amt => cap1(andList(assetWords().filter(w => w !== 'your things').concat(folksIn() && folksLeft() > 0 ? [HOUSE] : [])) || 'nothing') + ' back ' + money(amt) + '. Can’t pay? The casino takes them' + (folksIn() && folksLeft() > 0 ? ', and losing ' + HOUSE + ' ends the game' : '');
 const BACKED = 'You can borrow half of what your things are worth';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && backedLimit() < 1;   // never, since your parents' house backs every line (2026-12-16); kept for safety
@@ -3991,7 +3991,10 @@ function levelNote(i){
 }
 // From Shark up the casino opens its credit as you reach each rank (see LUX_TIERS above): the Shark's marker, the
 // Whale's bigger one, the Super Whale's open marker. A game already past Shark gets it once, the next time it loads.
-const RANK_LINE = { 4:'marker', 5:'marker2', 6:'openmarker' };
+// The cage's lines are given the same way (Mike, 2026-12-17: "When player gets credits or upgrades he should[n't] have [to]
+// accept or not. It should just be given to him."): casino credit at Minnow, more at Barracuda, VIP credit at Swordfish. They
+// are no longer offered between hands with Take it / No thanks. A game already at the rank with no line gets it once on load.
+const RANK_LINE = { 1:'card', 2:'card2', 3:'gold', 4:'marker', 5:'marker2', 6:'openmarker' };
 function giveRankLine(i){   // words for the sheet, or '' if nothing new
   const id = RANK_LINE[Math.min(i, 6)], o = id && OFFERS.find(x => x.id === id);
   if (!o || (S.line && S.line.limit >= o.limit)) return '';
@@ -4003,20 +4006,23 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
+    : isCageLine(o.id) ? 'The casino gives you ' + o.name + ': <b>' + money(cardLimit()) + '</b> to borrow, ' + pct(o.rate) + ' interest a day and a ' + pct(CASH_FEE) + ' fee on each withdrawal. Borrow it from Credit at the top of the screen.' + (houseBacks(o.id) > 0 ? ' ' + houseRisk(houseBacks(o.id)) + '.' : '')
     : 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, no interest, due tomorrow.' + (houseBacks(o.id) > 0 ? ' ' + houseRisk(houseBacks(o.id)) + '.' : '');
 }
 function checkLevel(){
   const i = levelOf(prestige());
   if (S.level == null){ S.level = i; return; }
   if (i === S.level){
-    if (!S.lineChecked){ S.lineChecked = 1; const t = giveRankLine(Math.max(i, S.gifted || 0)); if (t){ touch(); saveLocal(); queueSheet(() => { guyOffer = false; fenceSheet('New credit', '📜', t, [okBtn()]); }); } }
+    // a game with no line is checked once; a game with one is checked every time, so a bigger line your rank earned but
+    // couldn't give yet (it would have lent less than what you have) is given the moment it can, with no offer (2026-12-17)
+    if ((S.lineChecked || 0) < 2 || S.line){ S.lineChecked = 2; const t = giveRankLine(Math.max(i, S.gifted || 0)); if (t){ touch(); saveLocal(); queueSheet(() => { guyOffer = false; fenceSheet('New credit', '📜', t, [okBtn()]); }); } }
     return;
   }
   const up = i > S.level; S.level = i;
   let gift = 0; if (up) for (let r = (S.gifted || 0) + 1; r <= i; r++) gift += LIFE[r].gift || 0;
   if (up && i > (S.gifted || 0)) S.gifted = i;
   if (gift){ const before = moneyMove(gift, 'gift', { what: LEVELS[i].name }); showMove(before, $('levelBtn'), $('bankAmt')); }
-  const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 1;
+  const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 2;
   touch(); saveLocal();
   queueSheet(() => { guyOffer = false; fenceSheet(up ? 'New rank' : 'Rank down', { rank: i },
     ['You are now a <b>' + LEVELS[i].name + '</b>.',
@@ -4723,7 +4729,7 @@ function cashierLabels(){
   $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
   // Casino credit reads like a statement, one line per item (Mike, 2026-11-28)
   const nextLine = creditLineAhead();
-  $('cardNote').textContent = !S.line ? (nextLine ? 'No credit yet. The casino offers it at ' + LEVELS[nextLine.rank].name + '.' : 'No credit yet. The casino will offer it between hands.')
+  $('cardNote').textContent = !S.line ? (nextLine ? 'No credit yet. The casino gives it to you at ' + LEVELS[nextLine.rank].name + '.' : 'No credit yet. The casino gives it to you with your rank.')
     : [backed() ? backedWords(S.line.id) + '.' : '',
        isMarker(S.line.id) ? 'Set by your luxuries' + (luxCount() ? ' (' + andList(luxuryHeld()) + ')' : ' (none now)') + '.' + (luxCount() < 2 ? ' With a condo and a chef: ' + tierTerms(S.line.limit, 2) + '.' : '') : '',
        onMarker() ? (S.mStop ? 'Marker bounced. No credit until you pay it all back.' : 'No interest or fee. Due end of tomorrow, from your chips.') : '',
@@ -5948,6 +5954,7 @@ function availableOffers(){
     // that are for advancement to the next level"): no eye candy, entourage or tips at Super Whale.
     if (top && (o.kind === 'people' || isTip(o))) return false;
     if (o.kind === 'people') return rules().host && !people()[o.id] && canOffer(PEOPLE[o.id].fee);
+    if (o.kind === 'credit') return false;   // credit is given with the rank, never offered (2026-12-17)
     if (o.kind === 'credit') return (!S.line || o.limit > S.line.limit) && markerOK(o.id) && !(BACKED_IDS.includes(o.id) && !isCageLine(o.id) && (backedLimit(o.id) <= 0 || backedLimit(o.id) < cardLimit()));   // a marker backed by your things is offered only when it lends something and at least what you have   // the purchase loop (Mike, 2026-11-28)
     if (o.kind === 'save' && !o.keep){
       if (covered(o.covers) || dealOn(o.id)) return false;
@@ -6582,7 +6589,7 @@ function renderStoryCredit(){
       [backed() ? (noBacking() ? NO_BACKING : backedWords(S.line.id) + '.') : isMarker(S.line.id) && !open ? 'Its size follows your luxuries.' : '', onMarker() ? (S.mStop ? 'It bounced: no more borrowing until you pay it all back.' : 'No interest. The casino cashes it from your chips when it’s due.') : ''].filter(Boolean).join(' '));
   } else {
     const nextLine = creditLineAhead();
-    part('Casino credit', null, nextLine ? 'None yet. The casino offers it at ' + LEVELS[nextLine.rank].name + '.' : 'None yet. The casino will offer it between hands.');
+    part('Casino credit', null, nextLine ? 'None yet. The casino gives it to you at ' + LEVELS[nextLine.rank].name + '.' : 'None yet. The casino gives it to you with your rank.');
   }
   part('The juice man', [['You owe', money(S.shark)], ['He’ll still lend', money(sharkLeft())], ['His rate', pct(sharkHandRate()) + ' a hand']], sharkCutOff() ? 'No more rescues: if you can’t pay his interest, he hurts you.' : '');
   if ($('storyBorrow')) $('storyBorrow').hidden = !!S.dead;
