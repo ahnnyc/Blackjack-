@@ -31,7 +31,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
       let s = ''; const u = new Uint8Array(ab); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
       return { b64: btoa(s), peak: +peak.toFixed(3) }; };
     const out = {};
-    const plan = { chips: [['chip', 0], ['chip', 0.12], ['chip', 0.24], ['chip', 0.36]], deal: [['deal', 0.05], ['deal', 0.5], ['deal', 0.95], ['deal', 1.4]], flip: [['flip', 0.05], ['flip', 0.75]], shuffle: [['shuffle', 0.05]], collect: [['collect', 0.05], ['collect', 1.05]] };
+    const plan = { chips: [['chip', 0], ['chip', 0.12], ['chip', 0.24], ['chip', 0.36]], deal: [['deal', 0.05], ['deal', 0.5], ['deal', 0.95], ['deal', 1.4]], flip: [['flip', 0.05], ['flip', 0.75]], shuffle: [['shuffle', 0.05]], collect: [['collect', 0.05], ['collect', 1.05]], lose: [['lose', 0.05]] };
     for (const [name, list] of Object.entries(plan)) {
       const len = name === 'shuffle' ? 2.6 : name === 'deal' ? 2.0 : name === 'collect' ? 2.1 : name === 'flip' ? 1.5 : 0.8;
       const c = new OfflineAudioContext(1, Math.round(44100 * len), 44100), g = c.createGain(); g.gain.value = 0.8; g.connect(c.destination);

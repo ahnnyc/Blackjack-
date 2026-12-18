@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="2eee1d4cc0b56e02">
+<meta name="vw-build" content="8c4d5c25c9381d87">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1913,11 +1913,18 @@ const Sound = (() => {
         burst(c, d, start + 0.64, 0.16, 4200, 0.7, 0.09, 'highpass', 2600);
       }
     },
+    // a lost hand (Mike, 2026-12-18: "When I lose a hand, make a thump noise"): a low, dull knock, like a fist on the
+    // padded rail, with a short soft rumble under it, no ring
+    lose(c, d, t){ const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.16);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.3);
+      knock(c, d, t, 300, 0.08, 1.3); knock(c, d, t, 520, 0.04, 0.45);                            // the knock a phone speaker can carry (it can't play the low part)
+      burst(c, d, t, 0.06, 900, 0.8, 0.4, 'lowpass'); },
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 0.25 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
@@ -3931,7 +3938,7 @@ function startWinFx(){
   winFx = null; clearTimeout(winFxTimer);
   if (!R) return;
   const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
-  if (!won.length) return;
+  if (!won.length){ if (R.hands.some(h => h.r === 'lose' || h.r === 'bust')) Sound.play('lose'); return; }   // a thump when nothing won and a hand lost (Mike, 2026-12-18)
   winFx = { R, at: performance.now(), won };   // every winning hand at once
   Sound.play(R.hands.some(h => h.r === 'bj') ? 'bj' : 'win');   // a bell as it starts (Mike: "Add a win sfx")
   winFxTimer = setTimeout(endWinFx, WINFX_MS);
