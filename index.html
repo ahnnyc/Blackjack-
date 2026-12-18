@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="548d1f8c7a96b0e8">
+<meta name="vw-build" content="2eee1d4cc0b56e02">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2190,6 +2190,7 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
+let bankHold = null;   // the total shown while a purchase's chips wait for the dealer's remark
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
 const REVEAL_STEP = 400, REVEAL_HOLD = 3500;
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s)
@@ -3881,7 +3882,7 @@ function countUp(from, to){
   return new Promise(res => {
     const t0 = performance.now(), dur = 1300;
     const step = t => {
-      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 2);
+      const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 2);   // a frame stamped just before the start would overshoot
       el.textContent = money(cents(from + (to - from) * e));
       if (k < 1) requestAnimationFrame(step); else res();
     };
@@ -4064,7 +4065,7 @@ function render(){
   checkLevel();
   const root = document.documentElement; for (let i = 0; i < TABLES.length; i++) root.classList.toggle('t' + i, i === tableNo()); root.classList.toggle('t3', tableNo() >= 3);   // the Super Whale table dresses like the Whale table, in its own colours
   if (S.round && !R) R = S.round;
-  $('bankAmt').textContent = money(R && R.countFrom != null ? R.countFrom : S.bankroll);
+  $('bankAmt').textContent = money(bankHold != null ? bankHold : R && R.countFrom != null ? R.countFrom : S.bankroll);
   renderPrint();
   // Up / Down was taken off the panel (Mike, 2026-11-28): chips and debt say where you stand; Record keeps the net result.
   const n = R ? R.hands.length : 1;
@@ -6240,10 +6241,13 @@ function fenceBuy(o){
   if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)){ S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus); earned(r0, p0); }   // used up, but it still counts toward your rank
   if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
   if (o.kind === 'treat' || isTip(o)){
-    touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    flyChips($('bankAmt'), $('top'), o.price, { fade: true });
-    if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
+    touch(); saveLocal(); saveCloudState(); hideSheets();
     dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');   // first, so the rank roll-up waits for it
+    // the money waits for him too (Mike, 2026-12-18: "Make the money countdown wait for the dealer too"): the chips fly and
+    // the total counts down when his remark has faded, with the rank roll-up; until then the total shows what you had
+    const pay = () => { bankHold = null; flyChips($('bankAmt'), $('top'), o.price, { fade: true }); if (!(R && R.countFrom != null)) countUp(before, S.bankroll); else render(); };
+    const wait = revealAfter - Date.now();
+    if (wait > 0){ bankHold = before; setTimeout(pay, wait); render(); } else { render(); pay(); }
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
     tablesAfterHand(); return;
   }

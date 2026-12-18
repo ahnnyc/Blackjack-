@@ -20,11 +20,13 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
     await p.click('#fenceBtns button.primary');
     // a treat: the remark is up first and the rank reveal has not appeared yet (Mike, 2026-12-16: comment before the roll-up)
     let early = '';
-    if (key){ await p.waitForTimeout(400); out.order = await p.evaluate(() => ({ remark: !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent, reveal: !document.getElementById('reveal').hidden }));
+    const bank0 = key ? await p.textContent('#bankAmt') : '';
+    if (key){ await p.waitForTimeout(400); out.money = { held: (await p.textContent('#bankAmt')) === bank0 }; out.order = await p.evaluate(() => ({ remark: !document.getElementById('dealerSay').hidden && !!document.getElementById('dealerSayT').textContent, reveal: !document.getElementById('reveal').hidden }));
       early = await p.textContent('#dealerSayT');
       for (let i = 0; i < 20 && !(await p.evaluate(() => !document.getElementById('reveal').hidden)); i++) await p.waitForTimeout(250);
       out.order.revealLater = await p.evaluate(() => !document.getElementById('reveal').hidden);
       // and the remark has gone by then, so the two are never up together (Mike, 2026-12-18)
+      await p.waitForTimeout(1800); out.money.paid = (await p.textContent('#bankAmt')) !== bank0;   // and counts down with the roll-up (Mike, 2026-12-18)
       out.order.remarkGone = await p.evaluate(() => { const d = document.getElementById('dealerSay'); return d.hidden || d.classList.contains('out'); }); }
     // wait for the remark (a treat's comes at once, before the rank reveal, 2026-12-16)
     for (let i = 0; i < (key ? 0 : 16) && !(await p.evaluate(() => !!document.getElementById('dealerSayT').textContent && !document.getElementById('dealerSay').hidden)); i++){
@@ -36,5 +38,5 @@ fs.writeFileSync(dir + '/bt-page.html', '<!doctype html><html><head><meta charse
   }
   out.errors = errs; console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/bt-page.html');
-  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && out.order && out.order.remark && !out.order.reveal && out.order.revealLater && out.order.remarkGone && !errs.length ? 0 : 1);
+  process.exit(['shirt', 'mealdeal', 'cigar'].every(k => out[k].right && out[k].shown) && out.order && out.order.remark && !out.order.reveal && out.order.revealLater && out.order.remarkGone && out.money && out.money.held && out.money.paid && !errs.length ? 0 : 1);
 })();
