@@ -6256,7 +6256,11 @@ function dealerBought(key){
   const t = dealerPick(key); if (!t) return;
   dealerHush();   // older chatter makes way, so this remark is the one up
   dealerSay(t);
-  revealAfter = Date.now() + Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
+  // He finishes before the roll-up starts (Mike, 2026-12-18: "first show the dealer's comment ... then show the roll-up.
+  // Right now, it shows both at the same time"): after its reading time the remark closes, and the roll-up waits for it to fade.
+  const read = Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
+  revealAfter = Date.now() + read + (reduced ? 0 : 400);
+  setTimeout(() => { if (dealerCur && dealerCur.text === t && dealerShowing() && !sheetOpen()) dealerHush('timer'); }, read);
 }
 // Things sell back for half what they're worth now (2026-12-12; before, half what you paid)
 // Selling never lowers your rank or the bar (Mike, 2026-12-12: "My rank dropped. It should never drop."), so the card says so
