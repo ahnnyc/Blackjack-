@@ -33,7 +33,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.evaluate(() => { const S = __bj.S, p0 = __bj.prestige(); S.rankBonus = (S.rankBonus || 0) + 400; __bj.render(); window.__said = __bj.rankRise(p0, '1% to 9%'); });
     await p.waitForTimeout(60); const b0 = await state();
     const land = motion;   // the bar climbs only with Animations on
-    if (land){ check(tag + ' buyNotBeforeLanding', !b0.on, b0); await p.waitForTimeout(2150); }
+    if (land){ check(tag + ' buyNotBeforeLanding', !b0.on, b0);
+      for (let i = 0; i < 60 && !(await state()).on; i++) await p.waitForTimeout(100); }   // the climb takes 0.4 s per percent (2026-12-18)
     const b1 = await state();
     check(tag + ' buyFlashesWithPop', b1.on && /rbFlashN/.test(b1.nAnim) && /rbFlashF/.test(b1.fAnim) && /rbPop/.test(b1.nAnim), b1);
     await ctx.close();
