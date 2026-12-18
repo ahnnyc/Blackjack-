@@ -2221,10 +2221,14 @@ function hideReveal(){
   const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0;
   el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); }, reduced ? 0 : 360);
 }
-// an offer's range in the words the player saw on it: "3% to 12%"
+// an offer's range in the words the player saw on it: "3% to 12%". An end that would reach the next rank is named as that
+// rank (Mike, 2026-12-18: the Laugh Factory said "out of a possible 1% to 0%", the top end read on the next rank's bar),
+// matching the card's "and could make you one": "1% up to Minnow".
 function rangeWords(rr, person, p = prestige(), spend = 0){
-  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p);
-  const a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p), r0 = rankOn(p), nx = LEVELS[r0 + 1];
+  const up = v => nx && rankOn(at(v)) > r0, a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
+  if (up(rr.lo)) return nx.name;
+  if (up(rr.hi)) return a + '% up to ' + nx.name;
   return a === b ? a + '%' : a + '% to ' + b + '%';
 }
 function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
