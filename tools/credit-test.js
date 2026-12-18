@@ -29,11 +29,10 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   // 2. owning more: the marker is offered, and it says how it works
   await p.evaluate(() => { __bj.S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; });
   await things([150000]);
-  check('markerOffered', (await offerIds()).includes('marker'), await offerIds());
-  await p.evaluate(() => { __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'marker')); }); await p.waitForTimeout(900);
-  const mk = await sheet(); await shot('2-marker');
-  check('markerSaysWhy', /^Casino marker \| ◆ \/ .* \/ CREDIT LINE \/ \$100,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ No fee \/ Due tomorrow, from your chips \/ Your savings and your house back \$25,000\. Can’t pay\? The casino takes them/.test(mk || '') && !/luxur|condo|chef/i.test(mk || ''), mk);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
+  // given, not offered (Mike, 2026-12-17: "It should just be given to him"): once your things make the marker lend more, it arrives
+  // (this page switches checkLevel off, so it calls what checkLevel calls)
+  const given = await p.evaluate(() => { const t = __bj.giveRankLine(4); return { t, line: __bj.S.line.id }; });
+  check('markerGiven', !(await offerIds()).includes('marker') && given.line === 'marker' && /The casino opens a casino marker/.test(given.t), [await offerIds(), given]);
   await p.evaluate(() => __bj.hideSheets());
   check('sharkHalf', (await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()])).join() === 'marker,100000,0', await p.evaluate(() => [__bj.S.line.id, __bj.cardLimit(), __bj.cardRate()]));
   // 3. capped at $100,000 however much you own
