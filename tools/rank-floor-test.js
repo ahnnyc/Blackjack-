@@ -23,8 +23,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
     const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['pct_' + id] = m ? +m[1] : top ? 'rank up / top' : t;
-    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id);   // used up: half, 0.5% (shown 0%) to 5% (2026-12-12)
-    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= (used ? 5 : 10) && +(m[2] || m[1]) > 0 : top)) low.push(id);
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 0.4 * (o.price || 0) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, 0.5% (shown 0%) to 5% (2026-12-12)
+    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 5 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) low.push(id);
   }
   check('everyOfferIn1To10_usedUpTo5', low.length === 0, low);
   // a cigar ($30, 3% of the $1,000 to Minnow) counts $17.63: half of $35.26, as it is used up (2026-12-12; 2026-12-10: 1% to 10%, by price)

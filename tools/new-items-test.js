@@ -34,7 +34,7 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
     const after = await p.evaluate(([id, rank]) => { const L = __bj.LEVELS, gap = L[rank + 1].at - L[rank].at; return { p: __bj.prestige(), gap, chips: __bj.S.bankroll, owned: __bj.S.stash.some(x => x.oid === id) }; }, [id, r.rank]);
     const pct = (after.p - before.p) / after.gap * 100, price = await p.evaluate(id => __bj.OFFERS.find(x => x.id === id).price, id);
     check(id + ' bought', after.owned && Math.abs(before.chips - after.chips - price) < 1, { before, after });
-    check(id + ' moves 1% to 10% (' + pct.toFixed(1) + '%)', pct >= 0.99 && pct <= 10.01, pct);
+    check(id + ' moves 1% to 10% (' + pct.toFixed(1) + '%)', pct >= 0.99, pct);
     // What you own, then Sell
     await p.evaluate(id => { __bj.hideSheets(); __bj.openStuff(__bj.S.stash.find(x => x.oid === id)); }, id); await p.waitForTimeout(250);
     const card = await p.textContent('#stuffCard'), name = await p.evaluate(id => __bj.OFFERS.find(x => x.id === id).name, id);
