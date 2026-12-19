@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="1dd2368a5736fea4">
+<meta name="vw-build" content="459bcefc62322520">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -5744,6 +5744,17 @@ const stayAt = L => (L.on ? 'on ' : 'in ') + L.stay;   // in a discount room, on
 // Comps: from Shark up the casino comps COMP of a rank's own room and meals (simulated with no sponsor:
 // 65% of starts reach Super Whale, median 116 game days, as the game played with sponsors; full price gave 26%, 232 days).
 const compOf = (L, what) => what === 'meals' ? 0 : L.cmp && L.cmp[what] != null ? L.cmp[what] : (L.comp || 0);   // rank comps are for the room only; meals are always paid (2026-12-05)
+// Comps follow your stakes (Mike, 2026-12-19: "Tie the comps to the amount that the player is gambling. The higher his
+// stakes, the more comps he gets", then: measured against your rank's usual bet, bigger comps only from Shark up, and the
+// player is not told). From Shark up, a day's average bet above what the casino expects of you raises the share of the room
+// the casino comps and the chance a meal is comped, reaching everything at COMP_FULL_AT times the usual bet. At the usual bet
+// or below, comps are as they were; a day that ends under it takes back a share of the day's comps (lowDay).
+const COMP_FULL_AT = 3;
+function stakeRatio(){
+  const d = S.day || {}, need = d.lvl != null && isFinite(d.lvl) ? d.lvl : life().level;
+  return d.hands && need > 0 ? d.bet / d.hands / need : 1;
+}
+const compBoost = (base, k) => base > 0 && k >= 4 ? Math.min(1, base + (1 - base) * Math.min(1, Math.max(0, (stakeRatio() - 1) / (COMP_FULL_AT - 1)))) : base;
 const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
 const roomFull = L => L.comped || L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
@@ -5798,8 +5809,9 @@ function stayBill(i, day){
   if (!room) return mealBill(i, L, d, '', art);   // a meal has no heading: the card's sentence says which meal it was (Mike, 2026-12-15)
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
-    parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
-      : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : roomPrice(L), covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - roomPrice(L)]);
+    const share = compBoost(compOf(L, 'room'), chosenRank('room')), boosted = share > compOf(L, 'room') ? Math.round(roomFull(L) * (1 - share)) : roomPrice(L);
+    parts.push(L.roomComp && !covered('room') || (!covered('room') && share > compOf(L, 'room') && boosted <= 0) ? ['A night ' + stayAt(L), L.room, '', 'the casino']
+      : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : boosted, covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - boosted]);
   }
   const due = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[1]), 0);
   const compd = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[4] || 0), 0);
@@ -5845,7 +5857,7 @@ function mealBill(i, L, d, title, art){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
     return done(mealCard(L, i, place, raw, mood, 'Comped', 'On the house, as always.'));
   }
-  const odds = MEAL_COMP[chosenRank('meals')] || 0;
+  const odds = compBoost(MEAL_COMP[chosenRank('meals')] || 0, chosenRank('meals'));   // bigger bets, more comped meals, from Shark up
   if (odds > 0 && MEAL_LUCK.roll() < odds) return comp(odds < 0.1 ? 'Your casino host picked up the check. That doesn’t happen often.' : 'The casino picked up the check.');
   d.bills = cents((d.bills || 0) + price);
   const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw + ' at ' + place });
@@ -5908,11 +5920,12 @@ function lowDay(d, avg, need){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsor', what: L.sponsor, amt: pay });
     out.push('Your sponsor, ' + esc(L.sponsor) + ', paid nothing (' + money(pay) + ' missed).');
   }
-  if (d.comped > 0){
-    const before = moneyMove(-d.comped, 'room', { what: 'comps taken back' });
-    render(); flyChips($('bankAmt'), $('top'), d.comped, { fade: true });
+  const back = Math.round(d.comped * Math.min(1, Math.max(0, 1 - avg / need)));   // the further under, the more is taken back (2026-12-19)
+  if (back > 0){
+    const before = moneyMove(-back, 'room', { what: 'comps taken back' });
+    render(); flyChips($('bankAmt'), $('top'), back, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    out.push('The casino stopped comping you: <b>' + money(d.comped) + '</b> for today’s room and meals, taken from your chips.');
+    out.push('The casino cut today’s comps to match your bets: <b>' + money(back) + '</b> of the ' + money(d.comped) + ' it comped on your room and meals, taken from your chips.');
   }
   const p = people(), gone = [p.candy ? 'eye candy' : '', p.crew ? 'entourage' : ''].filter(Boolean);
   if (gone.length){ sendHome('candy'); sendHome('crew'); out.push('Your ' + gone.join(' and ') + ' left.'); }
