@@ -30,6 +30,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
       await snap('betting');
       const bank = Number((await p.textContent('#bankAmt')).replace(/[^0-9.]/g, ''));
       if (bank < 5) { await snap('out of chips'); await p.screenshot({ path: require('os').tmpdir() + `/steady-out-${w}.png` }); break; }
+      await require('./page').waitBuy(p); 
       // every so often bet everything, so we run out of chips at the end
       if (round >= 24) { for (const c of ['100', '25', '5']) { for (let k = 0; k < 8; k++) { const el = await p.$(`.chip:not([disabled]):text-is("${c}")`); if (!el) break; await el.click(); await p.waitForTimeout(60); } } }
       else { await p.waitForSelector('.chip.c100:not([disabled])', { timeout: 15000 }).catch(() => {}); await p.click('.chip.c100', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(200); }   // chips lock while the dealer shuffles

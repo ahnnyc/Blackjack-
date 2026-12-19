@@ -61,6 +61,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   await check('sendHome', `const S = __bj.S; S.people = { candy: true }; __bj.sendHome('candy');`, 3);
   await check('welcomeBack', `__bj.fenceSheet('Welcome back', { rank: 0 }, 'Hi', [__bj.btn('OK', () => __bj.hideSheets())]);`, 3);
   await check('longSession', `__bj.setVisit(299); ` + hand([H([9, 7], 'win')], [9, 7], 10));
+    await require('./page').waitBuy(p);
     await check('firstHand', `document.getElementById('dealerSay').hidden = true; const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.table = 0; S.settings.decks = 6; S.bankroll = 1000; S.bet = 5; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
   await p.waitForTimeout(4000);
   for (let i = 0; i < 40; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

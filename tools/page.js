@@ -16,3 +16,9 @@ module.exports = (name, { hook = '', rules = null, cover = false, autoClose = fa
   fs.writeFileSync(dir + '/' + name, '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1' + (cover ? ',viewport-fit=cover' : '') + '"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + game + '</body></html>');
   return 'file://' + dir + '/' + name;
 };
+
+// Waits until a purchase has finished playing out (2026-12-19: no betting from the dealer's remark until the "+N% toward"
+// box has gone; the Deal or Rebet row is hidden meanwhile). For tests that drive hands where an offer may get bought.
+// It first waits out any offer on screen (autoClose may be about to buy it), then the purchase itself.
+module.exports.waitBuy = async p => { await p.waitForTimeout(350);
+  await p.waitForFunction(() => { const f = document.getElementById('fenceSheet'); return (!f || f.hidden) && document.getElementById('reveal').hidden && !document.querySelector('#actions .betrow[style*="hidden"]'); }, null, { timeout: 30000 }).catch(() => {}); };
