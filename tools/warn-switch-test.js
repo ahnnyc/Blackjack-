@@ -1,4 +1,4 @@
-// One "Are you sure?" switch for each kind of warning (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into
+// One "Are you sure?" switch for every kind of warning since 2026-12-19 (it was one for each kind (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into
 // individual types so I can turn them on and off in settings"). Checks: eight switches under Help, all On, each showing
 // the word On or Off; turning off Stand stops only the Stand warning; "Don't ask me again" turns off only that kind and
 // the advice is the dealer's bubble plus a ringed button (2026-12-11, no pop-up, so no "Don't show" box any more);
@@ -21,19 +21,22 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   const p = await mk();
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.waitForTimeout(400);
-  // the Settings screen: eight switches under Help, labelled, each saying On
-  const readSw = () => p.evaluate(keys => keys.map(k => { const sw = document.getElementById('sw-' + k), l = document.getElementById('rl-' + k);
-    return sw && [l.textContent, sw.textContent.trim(), sw.getAttribute('aria-checked')]; }), KEYS);
+  // the Settings screen: one switch for every kind (Mike, 2026-12-19: one warning switch in place of eight)
+  const readSw = () => p.evaluate(keys => { const sw = document.getElementById('sw-warnAll'), l = document.getElementById('rl-warnAll');
+    return [l && l.textContent, sw && sw.textContent.trim(), sw && sw.getAttribute('aria-checked'), keys.filter(k => document.getElementById('sw-' + k)).length, keys.map(k => __bj.S.settings.rules[k])]; }, KEYS);
   await p.evaluate(() => { __bj.hideSheets(); }); await p.evaluate(() => document.getElementById('openSettings').click()); await p.waitForTimeout(300);
   const s0 = await readSw();
-  check('eightSwitchesOn', s0.every(x => x && x[1] === 'On' && x[2] === 'true') && !(await p.$('#sw-warn')), s0);
-  check('labels', s0.map(x => x && x[0]).join('|') === 'Warn me before hitting|Warn me before standing|Warn me before doubling|Warn me before splitting|Warn me before surrendering|Warn me before taking insurance|Warn me before taking even money|Warn me before turning down insurance or even money', s0.map(x => x && x[0]));
-  if (shots){ await p.locator('#rl-warnHit').scrollIntoViewIfNeeded(); await p.evaluate(() => { const g = document.getElementById('rl-warnHit').closest('.rule'); g.parentElement.parentElement.scrollTop = g.offsetTop - 120; });
-    await p.waitForTimeout(200); await p.screenshot({ path: shots + '/warn-switches.png' }); }
-  // tap Stand's switch: it says Off, and only it
-  await p.click('#sw-warnStand'); await p.waitForTimeout(200);
+  check('oneSwitchOn', s0[0] === 'Warn me before a wrong move' && s0[1] === 'On' && s0[2] === 'true' && s0[3] === 0 && !(await p.$('#sw-warn')), s0);
+  if (shots){ await p.screenshot({ path: shots + '/warn-switches.png' }); }
+  await p.click('#sw-warnAll'); await p.waitForTimeout(200);
   const s1 = await readSw();
-  check('standOff', s1[1][1] === 'Off' && s1[1][2] === 'false' && s1.filter((x, i) => i !== 1).every(x => x[1] === 'On'), s1);
+  check('allOff', s1[1] === 'Off' && s1[2] === 'false' && s1[4].every(v => v === false), s1);
+  await p.click('#sw-warnAll'); await p.waitForTimeout(200);
+  const s2 = await readSw();
+  check('allOnAgain', s2[1] === 'On' && s2[4].every(v => v === true), s2);
+  // one kind off (as "Don't ask me again" did): the switch reads Off until it turns them all back on
+  await p.evaluate(() => { __bj.S.settings.rules.warnStand = false; }); await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openSettings').click(); }); await p.waitForTimeout(200);
+  const s3 = await readSw(); check('standOff', s3[1] === 'Off' && s3[4][1] === false && s3[4].filter((v, i) => i !== 1).every(v => v), s3);
   await p.evaluate(() => __bj.hideSheets());
   // deal a hard 16 against a 10 (you, dealer, you, dealer; c % 13 is the rank)
   const deal = async order => {

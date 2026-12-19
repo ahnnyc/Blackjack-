@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="459bcefc62322520">
+<meta name="vw-build" content="332e1bcf131ae433">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -584,6 +584,15 @@ body.still .btn.suggest{animation:none}
 .sw[aria-checked="true"] .trk::after{left:23px;background:#22180c}
 .sw:disabled{opacity:.5}
 .slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
+.parthead{font-size:20px;font-weight:600;margin:22px 0 4px}
+.rule.info{display:block}
+.comps{padding:6px 0 14px;border-bottom:1px solid #24453a}
+.comps h3{font-size:17px;font-weight:600;margin:12px 0 4px}
+.comps p{font-size:16px;color:var(--muted);margin:6px 0 0}
+.comps table{width:100%;border-collapse:collapse;font-size:16px}
+.comps th{text-align:left;font-weight:600;color:var(--gold);padding:6px 8px 6px 0;border-bottom:1px solid #3a5e51;vertical-align:bottom}
+.comps td{padding:6px 8px 6px 0;border-bottom:1px solid #24453a;vertical-align:top}
+.comps tr > :first-child{font-weight:600}
 .rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
 .slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
 .slider:disabled{opacity:.5}
@@ -959,7 +968,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="rulesSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="rulesH">
-    <div class="phead"><h2 id="rulesH">Table rules</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="rulesH">Rules</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="group" id="howList"></div>
+    <h3 class="parthead">Table rules</h3>
     <p class="note" id="rulesNote">Changes take effect on the next hand.</p>
     <div class="group">
       <div class="gtitle">Table</div>
@@ -1788,6 +1799,11 @@ const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMone
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
+  // Daily costs, eye candy and offers are always part of the game (Mike, 2026-12-19), so they are explained, not switched:
+  // first on the Rules screen, with the comps table under Daily costs.
+  { g:'How the game works', k:'stay', type:'info', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'How the game works', k:'host', type:'info', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
+  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
   { g:'Dealer', k:'push22', label:'Dealer 22 is a push', desc:'When the dealer busts with exactly 22, standing hands tie.' },
@@ -1807,22 +1823,14 @@ const RULES = [
   // One switch per kind of "Are you sure?" (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into individual
   // types so I can turn them on and off in settings"). The old single switch, warn, is kept hidden and always on; a game saved
   // with it off starts with all of these off (fixRules).
-  { g:'Help', k:'warnHit', label:'Warn me before hitting', desc:'Each of these shows your hand and the best move when you tap one that goes against basic strategy for these rules (or the count, while it shows).' },
-  { g:'Help', k:'warnStand', label:'Warn me before standing' },
-  { g:'Help', k:'warnDouble', label:'Warn me before doubling' },
-  { g:'Help', k:'warnSplit', label:'Warn me before splitting' },
-  { g:'Help', k:'warnSurrender', label:'Warn me before surrendering' },
-  { g:'Help', k:'warnTake', label:'Warn me before taking insurance' },
-  { g:'Help', k:'warnEm', label:'Warn me before taking even money' },
-  { g:'Help', k:'warnNo', label:'Warn me before turning down insurance or even money', desc:'Only while the card count shows and says to take it.' },
+  // One switch for every "Are you sure?" (Mike, 2026-12-19: "I don't want to list everything as an option to turn on and off",
+  // then yes to one warning switch in place of eight). It turns all eight kinds (WARN_KEYS) on or off together.
+  { g:'Help', k:'warnAll', type:'multi', keys:() => WARN_KEYS, label:'Warn me before a wrong move', desc:'Tap a move that goes against basic strategy for these rules (or the count, while it shows) and the dealer names the best move first. Turning down insurance or even money is warned only while the card count shows and says to take it.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
-  { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -2451,6 +2459,7 @@ function fixRules(saved){
   const r = { ...DEFAULT_RULES, ...(saved || {}) };
   if (saved && !WARN_KEYS.some(k => k in saved)){ for (const k of WARN_KEYS) r[k] = saved.warn !== false; }
   r.warn = true;
+  r.stay = r.host = r.fence = true;   // always part of the game now, no switch (Mike, 2026-12-19)
   return r;
 }
 // The advice comes from the dealer, not a pop-up (Mike, 2026-12-11: "Change the suggestions to text from dealer and
@@ -4375,7 +4384,26 @@ function renderControls(){
 }
 
 /* ---------- rules sheet ---------- */
-const SETTINGS_GROUPS = ['Help', 'Display', 'Extras'];
+const SETTINGS_GROUPS = ['Help', 'Display'];
+// The comps table under Daily costs (Mike, 2026-12-19: "add the comps table, including bigger bets"): what each rank's
+// room and meals get comped at the rank's usual bet, then what bigger bets add from Shark up. Built from LIFE, MEAL_COMP and
+// COMP_FULL_AT so it can't drift from what the bills do. Said in words, never by colour.
+function compsTable(){
+  const pc = v => Math.round(v * 1000) / 10 + '%';
+  const meal = v => v >= 1 ? 'Every one' : v >= 0.8 ? 'Most (' + pc(v) + ')' : v >= 0.5 ? (v === 0.5 ? 'About half' : pc(v)) : v > 0 ? 'Rarely (1 in ' + Math.round(1 / v) + ')' : 'Never';
+  const room = L => L.comped || L.roomComp ? 'All of it' : L.comp ? pc(L.comp) : L.roomRate ? 'Half price' : L.room <= 0 ? 'Free couch' : 'Full price';
+  const rows = (head, list) => '<table><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr>' + list.map(c => '<tr>' + c.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</table>';
+  const boost = (b, m) => b + (1 - b) * Math.min(1, Math.max(0, (m - 1) / (COMP_FULL_AT - 1)));
+  const el = document.createElement('div'); el.className = 'comps'; el.id = 'compsTable';
+  el.innerHTML = '<h3>What the casino comps</h3>' + rows(['Rank', 'Room', 'Meals'], LIFE.map((L, k) => [LEVELS[k].name, room(L), meal(MEAL_COMP[k])]))
+    + '<h3>Bigger bets, bigger comps</h3><p>From Shark up, the higher your average bet for the day is above your rank’s usual bet, the more the casino comps.</p>'
+    + rows(['Average bet', 'Room', 'Meals'], [
+        ['Usual bet', '75%', 'Shark about half, Whale most'],
+        ['Twice the usual', pc(boost(0.75, 2)), 'Shark ' + pc(boost(MEAL_COMP[4], 2)) + ', Whale ' + pc(boost(MEAL_COMP[5], 2))],
+        [COMP_FULL_AT + ' times or more', 'All of it', 'Every one']])
+    + '<p>A Shark’s usual bet is ' + money(LIFE[4].level) + ', a Whale’s ' + money(LIFE[5].level) + ' and a Super Whale’s ' + money(LIFE[6].level) + '. If your average bet for the day ends under your rank’s usual bet, the casino takes back the same share of the day’s comps: half the usual bet, half the comps.</p>';
+  return el;
+}
 function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
@@ -4384,10 +4412,10 @@ function renderRules(){
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
   $('settingsNote').textContent = $('rulesNote').textContent;
-  $('ruleList').replaceChildren(); $('settingsList').replaceChildren();
+  $('ruleList').replaceChildren(); $('settingsList').replaceChildren(); $('howList').replaceChildren();
   let g = '';
   RULES.forEach(r => {
-    const list = SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
+    const list = r.type === 'info' ? $('howList') : SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
     if (r.g !== g){ g = r.g; const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g; list.append(t); }
     const rowEl = document.createElement('div'); rowEl.className = 'rule';
     const t = document.createElement('div'); t.className = 't';
@@ -4403,14 +4431,15 @@ function renderRules(){
       const ends = document.createElement('div'); ends.className = 'slends'; ends.innerHTML = '<span>Off</span><span>Every hand</span>';
       rowEl.classList.add('slrow'); t.append(sl, ends); rowEl.append(t); list.append(rowEl); return;
     }
-    const on = !!rules()[r.k];
+    if (r.type === 'info'){ rowEl.classList.add('info'); rowEl.append(t); list.append(rowEl); if (r.k === 'stay') list.append(compsTable()); return; }
+    const on = r.type === 'multi' ? r.keys().every(k => rules()[k]) : !!rules()[r.k];
     const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.id = 'sw-' + r.k;
     sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(on)); sw.setAttribute('aria-labelledby', 'rl-' + r.k);
     sw.disabled = locked;
     const word = document.createElement('span'); word.textContent = on ? 'On' : 'Off';
     const trk = document.createElement('span'); trk.className = 'trk';
     sw.append(word, trk);
-    sw.addEventListener('click', () => { rules()[r.k] = !rules()[r.k]; settingsChanged(); });
+    sw.addEventListener('click', () => { if (r.type === 'multi'){ for (const k of r.keys()) rules()[k] = !on; } else rules()[r.k] = !rules()[r.k]; settingsChanged(); });
     rowEl.append(t, sw); list.append(rowEl);
   });
   $('resetRules').disabled = locked;
