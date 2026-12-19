@@ -27,9 +27,9 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   check('condoRent', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$3,100 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:(\d+% (to \d+% )?|At least \d+% |A little )closer to [A-Za-z ]+(, and could make you one)?|Counts toward your rank|Makes you a [A-Za-z ]+) \/ Saves \$2,900 on your room over 30 days( \/ Waiting costs \$[\d,]+ a day for your room)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
   check('rentButton', (await p.textContent('#fenceBtns button:last-child')) === 'Rent for $3,100', await p.textContent('#fenceBtns button:last-child'));
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+\d+% toward Whale, out of a possible \d+%( to \d+%)?\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+  check('rentSaid', /^You rented a Veer Towers condo for 30 days\. (\+\d+%|A little closer) toward Whale, out of a possible \d+%( to \d+%)?\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3574,   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 1302,   /* $3,100 at Shark counts $1,302: 42 cents per dollar (2026-12-19) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$10,833 \/ for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());
