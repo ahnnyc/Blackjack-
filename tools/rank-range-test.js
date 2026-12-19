@@ -102,7 +102,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
         r.push({ u, got: buy(o), keepGot: buy(keep), roll: __bj.rollRank(rrU), keepRoll: __bj.rollRank(rrK), rr: rrU, rrK }); }
       res[k] = { id: o.id, price: o.price, r }; }
     return res; });
-  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => !x.rr.full ? Math.abs(x.rr.base - half[k].price * 0.2) < 0.01 : x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
+  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => !x.rr.full ? Math.abs(x.rr.base - Math.max(half[k].price * 0.22, 5)) < 0.01   /* even per dollar at Guppy, 0.5% minimum (2026-12-19) */ : x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
   for (const k of ['home', 'thing']) check('full_' + k, half[k].r.every(x => x.got === x.keepGot && x.roll === x.keepRoll && x.rr.hi === x.rrK.hi && !x.rr.full), half[k]);
   // on the offer card: a treat and a thing to keep at the same price, side by side; the treat shows half
   await reset(0, 2 / 3);
@@ -118,7 +118,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people')){
         const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1;
         __bj.RANK_LUCK.roll = () => 1; const most = __bj.rollRank(rr);
-        const cap = Math.max(gap * top, 0.4 * o.price) + 1;   // no cap since 2026-12-18: double 20 cents per dollar at most
+        const cap = Math.max(gap * top, 1.5 * o.price) + 1;   // since 2026-12-19 used-up offers count up to 75 cents per dollar at Whale, doubled   // no cap since 2026-12-18: double 20 cents per dollar at most
         if (rr.hi > cap || most > cap) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
     return bad; });
   check('usedUpNeverOver5_keepNeverOver10', caps.length === 0, caps);

@@ -360,12 +360,19 @@ body.still #countBox .cbar-knob{transition:none}
    (Mike, 2026-12-14: "have that number blink so there's tension of watching the percentage rise, and then when it settles on
    whatever percent it is, give it a little animation of it settling"). The blink dims and brightens under three times a
    second (no fast flashing); with Animations off or Reduce Motion the number shows at once and neither runs. */
-#reveal .rv-n.rolling{animation:rvBlink .36s steps(2, jump-none) infinite}
-@keyframes rvBlink{0%{opacity:1;text-shadow:0 0 10px rgba(246,206,110,.8)}100%{opacity:.35;text-shadow:none}}
+/* One flash per percent (Mike, 2026-12-18: "do one flash for 1%, 2 for 2%, and 3 for 3%"): the number steps +1%, +2%... up to
+   the share, flashing once on each step. One second a step (Mike, 2026-12-18: "time the pulse ... to the number going up. It
+   should take 1 second per number"): each flash starts as the number steps and fades over its whole second (REVEAL_STEP). */
+#reveal .rv-n.rolling{opacity:.55}
+#reveal .rv-n.rolling.blip{animation:rvBlip 1s ease-out}
+@keyframes rvBlip{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:.55;text-shadow:none}}
+/* the last percent's flash fades to full strength, so the number lands with no further flash (2026-12-18) */
+#reveal .rv-n.rolling.blip.last{animation:rvBlipLast 1s ease-out;opacity:1}
+@keyframes rvBlipLast{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:1;text-shadow:none}}
 #reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
   35%{transform:scale(.9)}60%{transform:scale(1.08);text-shadow:0 0 4px #fff4cc, 0 0 12px rgba(246,206,110,.7)}100%{transform:scale(1);text-shadow:none}}
-body.still #reveal .rv-n.rolling, body.still #reveal .rv-n.settle{animation:none}
+body.still #reveal .rv-n.rolling, body.still #reveal .rv-n.settle{animation:none;opacity:1}
 #reveal .sub{display:block;margin-top:4px;font-size:18px;font-weight:600;line-height:1.3;color:var(--text)}
 #reveal.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
@@ -393,6 +400,11 @@ body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
 body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
+/* what the hand did for your rank, on its own line under the result (Mike, 2026-12-19: "Add the note after each hand"),
+   in the plain text color whatever the result, so it never reads as part of the win or loss */
+#banner .rk{display:block;margin-top:2px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
+#banner .rk[hidden]{display:none}
+#banner.tight .rk{display:none}
 #banner.good{border-color:var(--good)} #banner.good .big,#banner.good .amt{color:var(--good)}
 #banner.bad{border-style:dashed;border-color:var(--bad)} #banner.bad .big,#banner.bad .amt{color:var(--bad)}
 #banner.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
@@ -554,6 +566,15 @@ body.still .btn.suggest{animation:none}
 .sw[aria-checked="true"] .trk::after{left:23px;background:#22180c}
 .sw:disabled{opacity:.5}
 .slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
+.parthead{font-size:20px;font-weight:600;margin:22px 0 4px}
+.rule.info{display:block}
+.comps{padding:6px 0 14px;border-bottom:1px solid #24453a}
+.comps h3{font-size:17px;font-weight:600;margin:12px 0 4px}
+.comps p{font-size:16px;color:var(--muted);margin:6px 0 0}
+.comps table{width:100%;border-collapse:collapse;font-size:16px}
+.comps th{text-align:left;font-weight:600;color:var(--gold);padding:6px 8px 6px 0;border-bottom:1px solid #3a5e51;vertical-align:bottom}
+.comps td{padding:6px 8px 6px 0;border-bottom:1px solid #24453a;vertical-align:top}
+.comps tr > :first-child{font-weight:600}
 .rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
 .slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
 .slider:disabled{opacity:.5}
@@ -887,7 +908,7 @@ body.still .card.flip{animation:none}
     <div id="dealerSay" hidden role="status" aria-live="polite" aria-label="The dealer says"><span id="dealerSayT"></span></div>
     <div id="reveal" hidden aria-hidden="true"><span class="big" id="revealBig"></span><span class="sub" id="revealSub"></span></div>
     <div id="signal" hidden aria-hidden="true"></div>
-    <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span></div>
+    <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span><span class="rk" id="bannerRank" hidden></span></div>
     <div id="topRow">
       <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
       <div class="zlabel" id="dealerLabel">Dealer</div>
@@ -928,7 +949,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="rulesSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="rulesH">
-    <div class="phead"><h2 id="rulesH">Table rules</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="rulesH">Rules</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="group" id="howList"></div>
+    <h3 class="parthead">Table rules</h3>
     <p class="note" id="rulesNote">Changes take effect on the next hand.</p>
     <div class="group">
       <div class="gtitle">Table</div>
@@ -1290,6 +1313,17 @@ const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
   : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
+// The note after each hand on what it did for your rank (Mike, 2026-12-19: "Add the note after each hand"): the share of the
+// way to the next rank, to one decimal, since a hand is often under 1% and the bar shows whole percents; or that a wrong
+// move earned nothing. Nothing at Super Whale, and nothing when the hand made you a new rank (its own screen says so).
+function handRankNote(p0, p1, wrong){
+  const r0 = rankOn(p0), r1 = rankOn(p1), nx = LEVELS[r1 + 1];
+  if (!nx || r1 !== r0) return '';
+  if (wrong) return 'No rank this hand: wrong move.';
+  const pct = (p1 - p0) / (nx.at - LEVELS[r1].at) * 100, day2 = heldOn(p1) ? ', from day 2' : '';
+  if (pct <= 0) return '';
+  return (pct < 0.05 ? 'A little closer to ' + nx.name : '+' + pct.toFixed(1) + '% toward ' + nx.name) + day2 + '.';
+}
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) takes $1 off the underlying figure (rawPres); the bar never shows the drop (2026-12-12)
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -1746,6 +1780,11 @@ const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMone
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2 };
 const RULES = [
+  // Daily costs, eye candy and offers are always part of the game (Mike, 2026-12-19), so they are explained, not switched:
+  // first on the Rules screen, with the comps table under Daily costs.
+  { g:'How the game works', k:'stay', type:'info', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'How the game works', k:'host', type:'info', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
+  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
   { g:'Dealer', k:'push22', label:'Dealer 22 is a push', desc:'When the dealer busts with exactly 22, standing hands tie.' },
@@ -1765,22 +1804,14 @@ const RULES = [
   // One switch per kind of "Are you sure?" (Mike, 2026-12-08: "Break the 'Are you sure?' notifications into individual
   // types so I can turn them on and off in settings"). The old single switch, warn, is kept hidden and always on; a game saved
   // with it off starts with all of these off (fixRules).
-  { g:'Help', k:'warnHit', label:'Warn me before hitting', desc:'Each of these shows your hand and the best move when you tap one that goes against basic strategy for these rules (or the count, while it shows).' },
-  { g:'Help', k:'warnStand', label:'Warn me before standing' },
-  { g:'Help', k:'warnDouble', label:'Warn me before doubling' },
-  { g:'Help', k:'warnSplit', label:'Warn me before splitting' },
-  { g:'Help', k:'warnSurrender', label:'Warn me before surrendering' },
-  { g:'Help', k:'warnTake', label:'Warn me before taking insurance' },
-  { g:'Help', k:'warnEm', label:'Warn me before taking even money' },
-  { g:'Help', k:'warnNo', label:'Warn me before turning down insurance or even money', desc:'Only while the card count shows and says to take it.' },
+  // One switch for every "Are you sure?" (Mike, 2026-12-19: "I don't want to list everything as an option to turn on and off",
+  // then yes to one warning switch in place of eight). It turns all eight kinds (WARN_KEYS) on or off together.
+  { g:'Help', k:'warnAll', type:'multi', keys:() => WARN_KEYS, label:'Warn me before a wrong move', desc:'Tap a move that goes against basic strategy for these rules (or the count, while it shows) and the dealer names the best move first. Turning down insurance or even money is warned only while the card count shows and says to take it.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
-  { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
 ];
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1891,21 +1922,46 @@ const Sound = (() => {
         burst(c, d, start + 0.64, 0.16, 4200, 0.7, 0.09, 'highpass', 2600);
       }
     },
+    // a lost hand (Mike, 2026-12-18: "When I lose a hand, make a thump noise", then "less electronic ... like something
+    // heavy falling on the floor ... like a thump").
+    // A heavy door slam with a short room echo (Mike, 2026-12-18, of seven samples A to G: "use f"): the card sounds
+    // are noise too, so the thump blended with them; a falling low note in each hit, and two fading echoes after it,
+    // set it apart. Each hit also carries a knock that a phone speaker can play.
+    lose(c, d, t){
+      const hit = (tt, k) => {
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(85, tt); o.frequency.exponentialRampToValueAtTime(45, tt + 0.35);
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.12 * k, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.35);
+        o.connect(g); g.connect(d); o.start(tt); o.stop(tt + 0.37);                     // the slam's low note, falling
+        burst(c, d, tt, 0.12, 300, 0.5, 0.2 * k, 'lowpass', 100);                         // the door's body
+        burst(c, d, tt, 0.13, 210, 0.5, 3.4 * k, 'lowpass', 90);                          // the knock, the part a phone speaker can carry
+        burst(c, d, tt, 0.015, 1500, 0.7, 0.3 * k);                                       // the moment of contact
+        burst(c, d, tt, 0.09, 420, 0.9, 2 * k);                                         // a mid knock, so a phone speaker carries it louder (2026-12-18)
+      };
+      hit(t, 1); hit(t + 0.11, 0.3); hit(t + 0.22, 0.12); },                               // the slam, then the room's two echoes
+    // the rank count's uptick, one per percent (Mike, 2026-12-19: "Play an uptick [sound] for each percentage point"):
+    // a short bright blip that slides up, each step a semitone above the last (held after an octave), so the count climbs
+    tick(c, d, t){ const f = 880 * Math.pow(2, Math.min(tickN - 1, 12) / 12);
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.06);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.14); },
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
-  // each sound goes through a limiter, so random parts piling up can never distort it
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 9, tick: 1 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  // each sound goes through a limiter, so random parts piling up can never distort it; the thump's sits higher, so it can
+  // be louder (Mike, 2026-12-18: "Turn up the volume on the thump"; raising its level alone gained little against -9)
+  const LIMIT = { lose: -8 };
+  let tickN = 1;   // which percent the uptick is for (tickStep)
   function sound(c, dest, name, t){
-    const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = LIMIT[name] || -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
     lim.connect(dest);
     if (sample(c, lim, name, t)) return;   // a real recording when there is one
     const g = c.createGain(); g.gain.value = LEVEL[name]; g.connect(lim); make[name](c, g, t);
     if (window.__soundLog && c === ctx) window.__soundLog.push({ name, at: performance.now() + (t - c.currentTime) * 1000 });
   }
   return {
-    count, make, sound, buffers, SLEVEL, get state(){ return ctx ? ctx.state : 'not started'; },
+    count, make, sound, buffers, SLEVEL, set tickStep(v){ tickN = v; }, get state(){ return ctx ? ctx.state : 'not started'; },
     play(name, delayMs = 0, n = 1, gapMs = 0){
       count[name] = (count[name] || 0) + 1;
       if (!rules().sound) return;
@@ -2086,11 +2142,33 @@ function rankValue(price, p = prestige()){
 // RANK_LUCK.roll is the dice (tests fix it at 2/3, which gives exactly rankValue).
 const RANGE_LO = 0.5, RANGE_HI = 2, RANK_LUCK = { roll: () => Math.random() }, USED_UP_SHARE = 0.5;
 const usedUp = o => !!o && (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep));   // what fenceBuy adds to S.rankBonus
+// Spending follows your bankroll, with no cap (Mike, 2026-12-18: "Have the cost and rank growth potential scale to players
+// bankroll. So if he's winning a lot he can spend to up rank and bet more", yes to lifting the 10% cap of 2026-12-10, and of
+// $10,000 for Barracuda to Swordfish: "can be higher"): an offer you pay for counts SPEND_RANK of its price toward your rank
+// (rolled half to double, as before) whenever that beats the old capped range, so the old range is still the floor for cheap
+// offers. One dollar counts 20 cents: about $25,000 of experiences takes a Barracuda to Swordfish, $75,000 a Swordfish to Shark.
+// Eye candy and the entourage (no offer passed) keep their old range.
+const SPEND_RANK = 0.2;
+// Experiences, tips and rentals follow their price, evenly (Mike, 2026-12-19: "one event can cost a few $100s and it gets you
+// between 1% and 4%, and another event costs $25,000 and it gets you between the same range. Can you adjust that and still
+// have the ranking progress at the rate that it's at?", then "Give a 0.5% minimum, and apply it to tips and rentals too"):
+// at each rank every dollar counts the same, SPEND_RATE[rank] of it toward your rank, rolled half to double, never under
+// USED_MIN of the way to the next rank (so a cheap one gives 0.5% to 1%). Each rank's rate was set so that the offers a player
+// with that rank's usual chips is shown (1,000 / 2,500 / 6,000 / 15,000 / 60,000 / 600,000), drawn as the game draws them,
+// give the same boost on average as before: 1% costs about $46 at Guppy, $141 at Minnow, $233 at Barracuda, $654 at
+// Swordfish, $5,400 at Shark and $63,000 at Whale. Eye candy and the entourage keep their own range.
+const SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75], USED_MIN = 0.005;
 function rankRange(price, p = prestige(), o = null){
+  const ru = rankOn(p);
+  if (usedUp(o) && LEVELS[ru + 1]){
+    const gap = LEVELS[ru + 1].at - LEVELS[ru].at, min = cents(gap * USED_MIN), base = Math.max(cents(price * SPEND_RATE[ru]), min);
+    return { base, lo: Math.max(cents(base * RANGE_LO), min), hi: cents(base * RANGE_HI) };
+  }
   const base = rankValue(price, p), full = { base, lo: cents(base * RANGE_LO), hi: cents(base * RANGE_HI) };
-  if (!usedUp(o)) return full;
-  const k = USED_UP_SHARE;   // exactly half of the thing-to-keep range, and of its roll (2026-12-12)
-  return { base: base * k, lo: full.lo * k, hi: full.hi * k, full, share: k };
+  let out = full;
+  if (usedUp(o)){ const k = USED_UP_SHARE; out = { base: base * k, lo: full.lo * k, hi: full.hi * k, full, share: k }; }   // exactly half of the thing-to-keep range, and of its roll (2026-12-12)
+  if (o && LEVELS[rankOn(p) + 1]){ const b = cents(price * SPEND_RANK); if (b > out.base) return { base: b, lo: cents(b * RANGE_LO), hi: cents(b * RANGE_HI) }; }
+  return out;
 }
 function rollRank(rr){
   if (rr.full) return rollRank(rr.full) * rr.share;
@@ -2146,36 +2224,48 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
-  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? REVEAL_COUNT : 1600;
-  if (wait && !reduced){ barHold.until = Date.now() + wait; barHold.pc = pc0; }
-  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + dur; riseUntil = Date.now() + land + 50; setTimeout(rankFlash, land); }   // flash as the bar lands
+  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? Math.max(1, (pc1 - pc0) * REVEAL_STEP) : 1600, lead = range && !reduced ? REVEAL_STEP : 0;   // the bar waits the reveal's beat at +0%
+  if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; }
+  // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
+  // "For the rank percentage animation show flash only with percentage. No additional flashes")
+  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + lead + dur; riseUntil = Date.now() + land + 50; }
   if (!reduced){
     els.forEach(e => { e.style.transition = 'none'; });
     $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = pc0 + '%';
     void $('rbFill').offsetWidth;
     setTimeout(() => {
-      els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ease-out, left ' + dur + 'ms ease-out'; });
+      const ez = range ? 'linear' : 'ease-out'; els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ' + ez + ', left ' + dur + 'ms ' + ez; });
       $('rbFill').style.width = at(pc1); $('rbK').style.left = at(pc1); $('rbN').style.left = at(pc1);
-      const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur); $('rbN').textContent = Math.round(pc0 + (pc1 - pc0) * k) + '%'; if (k < 1) requestAnimationFrame(tick); };
+      const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur);
+        $('rbN').textContent = (range ? Math.min(pc1, pc0 + Math.floor((t - t0) / REVEAL_STEP) + 1) : Math.round(pc0 + (pc1 - pc0) * k)) + '%'; if (k < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
-      const lp = $('levelPct'); lp.classList.remove('rise'); void lp.offsetWidth; lp.classList.add('rise'); setTimeout(() => lp.classList.remove('rise'), 2600);
-    }, wait);
-  } else { const lp = $('levelPct'); lp.classList.remove('rise'); void lp.offsetWidth; lp.classList.add('rise'); setTimeout(() => lp.classList.remove('rise'), 2600); }
+    }, wait + lead);
+  }
   if (range) showReveal(pc1 - pc0, nx.name, 'Could have been ' + range);
   return ' ' + (pc1 > pc0 ? '+' + (pc1 - pc0) + '%' : 'A little closer') + ' toward ' + nx.name + (range ? ', out of a possible ' + range : '') + '.';
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
+let bankHold = null;   // the total shown while a purchase's chips wait for the dealer's remark
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
-const REVEAL_COUNT = 2000, REVEAL_HOLD = 3500;
+const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
+// No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
+// animation, don't allow player to place bet. Take the deal button off"): from the dealer's remark until the "+N% toward"
+// box has gone, the chips and the clear square are off and the Deal or Rebet button is hidden (its space kept, so nothing jumps).
+let buyLockTimer = 0, buyTalkUntil = 0;   // buyTalkUntil: the dealer's remark on a purchase, after the roll-up
+const buyShowing = () => Date.now() < Math.max(revealUntil, revealAfter, buyTalkUntil) || !$('reveal').hidden;   // through its fade-out too
+function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(revealUntil, revealAfter, buyTalkUntil) - Date.now(); if (left > 0) buyLockTimer = setTimeout(render, left + 30); }
+// one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s)
+const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
-  revealUntil = Date.now() + wait + (pct > 0 && !reduced ? REVEAL_COUNT : 0) + REVEAL_HOLD;
+  revealUntil = Date.now() + wait + revealCount(pct) + REVEAL_HOLD;
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run); }, wait);
   else startReveal(pct, toward, sub, run);
+  render();
 }
 function startReveal(pct, toward, sub, run){
   const el = $('reveal'), big = $('revealBig');
@@ -2183,23 +2273,29 @@ function startReveal(pct, toward, sub, run){
   big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.style.minWidth = (String(pct).length + 2) + 'ch';
   big.append(num, ' toward ' + toward); $('revealSub').textContent = sub;
   el.classList.remove('out', 'pop'); el.hidden = false; placeMiddle(); void el.offsetWidth; el.classList.add('pop');
-  const count = pct > 0 && !reduced ? REVEAL_COUNT : 0;
-  if (count){ const t0 = performance.now(), tick = t => { if (run !== revealRun) return; const k = Math.min(1, (t - t0) / count), e = 1 - Math.pow(1 - k, 2);
-      num.textContent = '+' + Math.round(pct * e) + '%';
-      if (k < 1) requestAnimationFrame(tick); else { num.classList.remove('rolling'); void num.offsetWidth; num.classList.add('settle'); } };
-    num.textContent = '+0%'; num.classList.add('rolling'); requestAnimationFrame(tick); }
+  const count = revealCount(pct);
+  if (count){ num.classList.add('rolling');
+    const step = i => { if (run !== revealRun) return;
+      if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
+      num.textContent = '+' + i + '%'; num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
+      setTimeout(() => step(i + 1), REVEAL_STEP); };
+    step(0); }
   else num.textContent = words(pct);
   revealUntil = Date.now() + count + REVEAL_HOLD;
   clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + REVEAL_HOLD);
 }
 function hideReveal(){
   const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0;
-  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); }, reduced ? 0 : 360);
+  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); render(); }, reduced ? 0 : 360);
 }
-// an offer's range in the words the player saw on it: "3% to 12%"
+// an offer's range in the words the player saw on it: "3% to 12%". An end that would reach the next rank is named as that
+// rank (Mike, 2026-12-18: the Laugh Factory said "out of a possible 1% to 0%", the top end read on the next rank's bar),
+// matching the card's "and could make you one": "1% up to Minnow".
 function rangeWords(rr, person, p = prestige(), spend = 0){
-  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p);
-  const a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p), r0 = rankOn(p), nx = LEVELS[r0 + 1];
+  const up = v => nx && rankOn(at(v)) > r0, a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
+  if (up(rr.lo)) return nx.name;
+  if (up(rr.hi)) return a + '% up to ' + nx.name;
   return a === b ? a + '%' : a + '% to ' + b + '%';
 }
 function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
@@ -2358,6 +2454,7 @@ function fixRules(saved){
   const r = { ...DEFAULT_RULES, ...(saved || {}) };
   if (saved && !WARN_KEYS.some(k => k in saved)){ for (const k of WARN_KEYS) r[k] = saved.warn !== false; }
   r.warn = true;
+  r.stay = r.host = r.fence = true;   // always part of the game now, no switch (Mike, 2026-12-19)
   return r;
 }
 // The advice comes from the dealer, not a pop-up (Mike, 2026-12-11: "Change the suggestions to text from dealer and
@@ -2487,7 +2584,30 @@ async function peek(){
 }
 
 async function reveal(){
-  if (R.hole){ R.hole = false; flipped = true; render(); await wait(D); }
+  if (R.hole){ R.hole = false; flipped = true; render(); if (!dealerDraws()) lossThump(reduced ? 0 : 400); await wait(D); }   // as the card turns flat
+}
+// The thump on a lost hand plays the moment the loss shows (Mike, 2026-12-18: "make sure it plays right when the loss is
+// revealed. Do not delay it"): as your busting card lands, or as the dealer's deciding card lands or turns over, not when the
+// hand is settled a beat later. A hand that wins anything gets the bell instead, so no thump then.
+function dealerDraws(){
+  const live = R.hands.some(h => !h.surr && !h.r && !h.charlie && val(h.cards).t <= 21), v = val(R.dealer);
+  return live && !dealerBJ() && (v.t < 17 || (v.t === 17 && v.soft && rules().h17));
+}
+function outcomeOf(h){   // what settle() will call this hand, worked out without settling it
+  if (h.r) return h.r;
+  const pv = val(h.cards).t, dv = val(R.dealer), dbj = dealerBJ();
+  if (h.surr) return (h.surr === 'late' && !rules().peek && dbj) ? 'lose' : 'sur';
+  if (pv > 21) return 'bust'; if (h.charlie) return 'charlie';
+  if (dbj) return isBJ(h) ? 'push' : 'lose';
+  if (dv.t > 21) return (rules().push22 && dv.t === 22) ? 'push' : 'win';
+  return pv > dv.t ? 'win' : pv < dv.t ? 'lose' : 'push';
+}
+function lossThump(delay){
+  const out = R.hands.map(outcomeOf);
+  if (out.some(r => ['win', 'bj', 'charlie', 'em'].includes(r))) return;
+  if (!R.hands.some((h, i) => !h.thump && (out[i] === 'lose' || out[i] === 'bust'))) return;
+  R.hands.forEach((h, i) => { if (out[i] === 'lose' || out[i] === 'bust') h.thump = true; });
+  Sound.play('lose', delay);
 }
 
 async function advance(){
@@ -2614,7 +2734,7 @@ async function dealerTurn(){
       const v = val(R.dealer);
       if (!(v.t < 17 || (v.t === 17 && v.soft && rules().h17))) break;
       R.msg = 'Dealer draws…'; render(); await wait(D * 0.9);
-      R.dealer.push(draw()); render(); await wait(D * 0.6);
+      R.dealer.push(draw()); render(); if (!dealerDraws()) lossThump(reduced ? 0 : 645); await wait(D * 0.6);   // as the card lands
     }
   }
   settle();
@@ -2660,7 +2780,8 @@ function settle(){
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
   { const r0 = rawPres(), s0 = prestige();
-    S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo(), rec.n > 0, !R.wrong)); earned(r0, s0); }   // a win earns double, a wrong move nothing (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
+    S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo(), rec.n > 0, !R.wrong)); earned(r0, s0);
+    R.rankNote = handRankNote(s0, prestige(), R.wrong); }   // a win earns double, a wrong move nothing (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
   if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
   if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
     if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));
@@ -2679,7 +2800,7 @@ function settle(){
 /* ---------- betting ---------- */
 function clearTableIfDone(){ if (R && R.phase === 'done'){ sweepCards(); R = null; seen = new Set(); } }
 function addChip(v, from){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   if (S.bet + v > S.bankroll){ say("You don't have enough for that chip."); return; }
   if (S.bet + v > maxBet()){ say('The table maximum is ' + money(maxBet()) + '.'); return; }
@@ -2688,13 +2809,13 @@ function addChip(v, from){
   flyChips(fromBox, $('spotStack'), v);
 }
 function clearBet(){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   const amt = S.bet, fromBox = $('spot').getBoundingClientRect();
   S.bet = 0; msgOverride = ''; saveLocal(); render();
   if (amt) flyChips(fromBox, $('bankAmt'), amt, { fade: true });
 }
 function rebet(){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   const b = Math.min(S.lastBet, maxBet());
   if (b < minBet() || b > S.bankroll){ say("You can't cover your last bet."); return; }
@@ -3434,9 +3555,11 @@ function dealerShow(text, always = false, shuf = false){
 function placeMiddle(){
   const pr = $('print'), t = $('table'); if (!pr || !t) return;
   let els = ['reveal', 'dealerSay', 'banner', 'signal'].map(id => $(id)).filter(e => e && !e.hidden);
-  ['banner', 'dealerSay'].forEach(id => $(id).classList.remove('wait'));
+  ['banner', 'dealerSay'].forEach(id => $(id).classList.remove('wait')); $('banner').classList.remove('tight');
   if (!els.length) return;
   const gap = 8, size = l => l.reduce((a, e) => a + e.offsetHeight, 0) + gap * (l.length - 1);
+  // short of room, the result box first drops its rank note (2026-12-19) rather than stepping aside altogether
+  if (els.length > 1 && els.includes($('banner')) && size(els) > t.clientHeight - 8) $('banner').classList.add('tight');
   for (const id of ['banner', 'dealerSay']){
     if (els.length < 2 || size(els) <= t.clientHeight - 8) break;
     const e = $(id); if (els.includes(e)){ e.classList.add('wait'); els = els.filter(x => x !== e); }
@@ -3827,6 +3950,7 @@ function shuffleAnim(){
 // The dealer takes a bet the moment it loses (a bust).
 async function takeHand(i){
   const h = R.hands[i], st = handStack(i);
+  if (!h.thump){ h.thump = true; Sound.play('lose'); }   // the busting card has just landed
   if (st) st.classList.add('ghost');
   await flyChips(st, $('dealerCards'), h.bet, { fade: true });
   h.taken = true; render();
@@ -3854,7 +3978,7 @@ function countUp(from, to){
   return new Promise(res => {
     const t0 = performance.now(), dur = 1300;
     const step = t => {
-      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 2);
+      const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 2);   // a frame stamped just before the start would overshoot
       el.textContent = money(cents(from + (to - from) * e));
       if (k < 1) requestAnimationFrame(step); else res();
     };
@@ -3903,7 +4027,7 @@ function startWinFx(){
   winFx = null; clearTimeout(winFxTimer);
   if (!R) return;
   const won = R.hands.map((h, i) => ['win', 'bj', 'charlie'].includes(h.r) ? i : -1).filter(i => i >= 0);
-  if (!won.length) return;
+  if (!won.length){ if (R.hands.some(h => !h.thump && (h.r === 'lose' || h.r === 'bust'))) Sound.play('lose'); return; }   // any loss the cards didn't already thump   // a thump when nothing won and a hand lost (Mike, 2026-12-18)
   winFx = { R, at: performance.now(), won };   // every winning hand at once
   Sound.play(R.hands.some(h => h.r === 'bj') ? 'bj' : 'win');   // a bell as it starts (Mike: "Add a win sfx")
   winFxTimer = setTimeout(endWinFx, WINFX_MS);
@@ -4037,7 +4161,7 @@ function render(){
   checkLevel();
   const root = document.documentElement; for (let i = 0; i < TABLES.length; i++) root.classList.toggle('t' + i, i === tableNo()); root.classList.toggle('t3', tableNo() >= 3);   // the Super Whale table dresses like the Whale table, in its own colours
   if (S.round && !R) R = S.round;
-  $('bankAmt').textContent = money(R && R.countFrom != null ? R.countFrom : S.bankroll);
+  $('bankAmt').textContent = money(bankHold != null ? bankHold : R && R.countFrom != null ? R.countFrom : S.bankroll);
   renderPrint();
   // Up / Down was taken off the panel (Mike, 2026-11-28): chips and debt say where you stand; Record keeps the net result.
   const n = R ? R.hands.length : 1;
@@ -4111,6 +4235,7 @@ function render(){
     ban.className = n > 0 ? 'good' : n < 0 ? 'bad' : '';
     $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '= ') + big;
     $('bannerAmt').textContent = n === 0 ? '$0' : signed(n);
+    { const rk = $('bannerRank'), note = (R.rankNote || '').replace(/\.$/, '').replace('No rank this hand: wrong move', 'Wrong move: no rank'); rk.hidden = !note; rk.textContent = note; }
     if (wasHidden){ bannerAt = Date.now(); void ban.offsetWidth; ban.classList.add('pop'); }
   } else ban.hidden = true;
 
@@ -4205,6 +4330,7 @@ function renderControls(){
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
       text = n > 0 ? 'You won ' + money(n) + ' this hand.' : n < 0 ? 'You lost ' + money(-n) + ' this hand.' : 'Even this hand. Your money is back.';
+      if (R.rankNote) text += ' ' + R.rankNote;
       text += R.shuffling ? (S.settings.decks === 1 ? ' Shuffling the deck…' : ' Shuffling a fresh shoe of ' + S.settings.decks + ' decks…') : R.fresh ? (S.settings.decks === 1 ? ' Fresh deck. Place your next bet.' : ' Fresh shoe. Place your next bet.') : ' Place your next bet.';
     } else if (R && R.msg) text = R.msg;
     else text = '';
@@ -4218,7 +4344,7 @@ function renderControls(){
       text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to]) + '.';
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
-      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? 'Borrow or sell things. You owe the juice man, so you can’t leave town.' : 'Borrow, sell things, or leave town.');
+      text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? (stashList().length ? 'Borrow or sell things.' : 'Borrow.') + ' You owe the juice man, so you can’t leave town.' : (stashList().length ? 'Borrow, sell things, or leave town.' : 'Borrow or leave town.'));
       a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
@@ -4227,13 +4353,13 @@ function renderControls(){
       // the chips. make the rebet and deal buttons centered at bottom")
       { const cl = document.createElement('button'); cl.type = 'button'; cl.id = 'clearChip'; cl.textContent = '✕';   // an X, not the word (Mike, 2026-12-03: "instead of clear can you use another word or symbol ... an ex?")
        
-        cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet; cl.addEventListener('click', clearBet); chips.append(cl); }
+        cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet || buyShowing(); cl.addEventListener('click', clearBet); chips.append(cl); }
       if (tbl().chips.length >= 5) chips.classList.add('crowd');
       tbl().chips.forEach(v => {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'chip num c' + v;
         c.textContent = chipLabel(v); if (chipLabel(v).length > 3) c.classList.add('long');
         c.setAttribute('aria-label', 'Add a ' + money(v) + ' chip');
-        c.disabled = busy || S.bet + v > S.bankroll || S.bet + v > maxBet();
+        c.disabled = busy || buyShowing() || S.bet + v > S.bankroll || S.bet + v > maxBet();
         c.addEventListener('click', () => addChip(v, c));
         chips.append(c);
       });
@@ -4242,9 +4368,10 @@ function renderControls(){
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
-        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
       ); r2.classList.add('betrow'); a.append(r2);
+      if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }
   msg.textContent = msgOverride || text;
@@ -4252,7 +4379,26 @@ function renderControls(){
 }
 
 /* ---------- rules sheet ---------- */
-const SETTINGS_GROUPS = ['Help', 'Display', 'Extras'];
+const SETTINGS_GROUPS = ['Help', 'Display'];
+// The comps table under Daily costs (Mike, 2026-12-19: "add the comps table, including bigger bets"): what each rank's
+// room and meals get comped at the rank's usual bet, then what bigger bets add from Shark up. Built from LIFE, MEAL_COMP and
+// COMP_FULL_AT so it can't drift from what the bills do. Said in words, never by colour.
+function compsTable(){
+  const pc = v => Math.round(v * 1000) / 10 + '%';
+  const meal = v => v >= 1 ? 'Every one' : v >= 0.8 ? 'Most (' + pc(v) + ')' : v >= 0.5 ? (v === 0.5 ? 'About half' : pc(v)) : v > 0 ? 'Rarely (1 in ' + Math.round(1 / v) + ')' : 'Never';
+  const room = L => L.comped || L.roomComp ? 'All of it' : L.comp ? pc(L.comp) : L.roomRate ? 'Half price' : L.room <= 0 ? 'Free couch' : 'Full price';
+  const rows = (head, list) => '<table><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr>' + list.map(c => '<tr>' + c.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</table>';
+  const boost = (b, m) => b + (1 - b) * Math.min(1, Math.max(0, (m - 1) / (COMP_FULL_AT - 1)));
+  const el = document.createElement('div'); el.className = 'comps'; el.id = 'compsTable';
+  el.innerHTML = '<h3>What the casino comps</h3>' + rows(['Rank', 'Room', 'Meals'], LIFE.map((L, k) => [LEVELS[k].name, room(L), meal(MEAL_COMP[k])]))
+    + '<h3>Bigger bets, bigger comps</h3><p>From Shark up, the higher your average bet for the day is above your rank’s usual bet, the more the casino comps.</p>'
+    + rows(['Average bet', 'Room', 'Meals'], [
+        ['Usual bet', '75%', 'Shark about half, Whale most'],
+        ['Twice the usual', pc(boost(0.75, 2)), 'Shark ' + pc(boost(MEAL_COMP[4], 2)) + ', Whale ' + pc(boost(MEAL_COMP[5], 2))],
+        [COMP_FULL_AT + ' times or more', 'All of it', 'Every one']])
+    + '<p>A Shark’s usual bet is ' + money(LIFE[4].level) + ', a Whale’s ' + money(LIFE[5].level) + ' and a Super Whale’s ' + money(LIFE[6].level) + '. If your average bet for the day ends under your rank’s usual bet, the casino takes back the same share of the day’s comps: half the usual bet, half the comps.</p>';
+  return el;
+}
 function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
@@ -4261,10 +4407,10 @@ function renderRules(){
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
   $('settingsNote').textContent = $('rulesNote').textContent;
-  $('ruleList').replaceChildren(); $('settingsList').replaceChildren();
+  $('ruleList').replaceChildren(); $('settingsList').replaceChildren(); $('howList').replaceChildren();
   let g = '';
   RULES.forEach(r => {
-    const list = SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
+    const list = r.type === 'info' ? $('howList') : SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
     if (r.g !== g){ g = r.g; const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g; list.append(t); }
     const rowEl = document.createElement('div'); rowEl.className = 'rule';
     const t = document.createElement('div'); t.className = 't';
@@ -4280,14 +4426,15 @@ function renderRules(){
       const ends = document.createElement('div'); ends.className = 'slends'; ends.innerHTML = '<span>Off</span><span>Every hand</span>';
       rowEl.classList.add('slrow'); t.append(sl, ends); rowEl.append(t); list.append(rowEl); return;
     }
-    const on = !!rules()[r.k];
+    if (r.type === 'info'){ rowEl.classList.add('info'); rowEl.append(t); list.append(rowEl); if (r.k === 'stay') list.append(compsTable()); return; }
+    const on = r.type === 'multi' ? r.keys().every(k => rules()[k]) : !!rules()[r.k];
     const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.id = 'sw-' + r.k;
     sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(on)); sw.setAttribute('aria-labelledby', 'rl-' + r.k);
     sw.disabled = locked;
     const word = document.createElement('span'); word.textContent = on ? 'On' : 'Off';
     const trk = document.createElement('span'); trk.className = 'trk';
     sw.append(word, trk);
-    sw.addEventListener('click', () => { rules()[r.k] = !rules()[r.k]; settingsChanged(); });
+    sw.addEventListener('click', () => { if (r.type === 'multi'){ for (const k of r.keys()) rules()[k] = !on; } else rules()[r.k] = !rules()[r.k]; settingsChanged(); });
     rowEl.append(t, sw); list.append(rowEl);
   });
   $('resetRules').disabled = locked;
@@ -4976,7 +5123,7 @@ function debtsAfterHand(){
       if (!(S.shark > 0 && S.sharkNext - handsThisGame() === 1 && S.bankroll < sharkCut())) return pumpSheets(0);   // no longer true
       guyOffer = false;
       fenceSheet('The juice man', JUICE_ART, 'After your next hand he takes his <b>' + money(sharkCut()) + '</b> interest. You have ' + money(S.bankroll) + '.',
-        [btn('Sell stuff', () => openStuff(null, true)), btn('OK', () => hideSheets(), { primary:true })]);
+        [...(stashList().length ? [btn('Sell stuff', () => openStuff(null, true))] : []), btn('OK', () => hideSheets(), { primary:true })]);   // no Sell button with nothing to sell (Mike, 2026-12-18)
     });
     return true;
   }
@@ -5621,6 +5768,17 @@ const stayAt = L => (L.on ? 'on ' : 'in ') + L.stay;   // in a discount room, on
 // Comps: from Shark up the casino comps COMP of a rank's own room and meals (simulated with no sponsor:
 // 65% of starts reach Super Whale, median 116 game days, as the game played with sponsors; full price gave 26%, 232 days).
 const compOf = (L, what) => what === 'meals' ? 0 : L.cmp && L.cmp[what] != null ? L.cmp[what] : (L.comp || 0);   // rank comps are for the room only; meals are always paid (2026-12-05)
+// Comps follow your stakes (Mike, 2026-12-19: "Tie the comps to the amount that the player is gambling. The higher his
+// stakes, the more comps he gets", then: measured against your rank's usual bet, bigger comps only from Shark up, and the
+// player is not told). From Shark up, a day's average bet above what the casino expects of you raises the share of the room
+// the casino comps and the chance a meal is comped, reaching everything at COMP_FULL_AT times the usual bet. At the usual bet
+// or below, comps are as they were; a day that ends under it takes back a share of the day's comps (lowDay).
+const COMP_FULL_AT = 3;
+function stakeRatio(){
+  const d = S.day || {}, need = d.lvl != null && isFinite(d.lvl) ? d.lvl : life().level;
+  return d.hands && need > 0 ? d.bet / d.hands / need : 1;
+}
+const compBoost = (base, k) => base > 0 && k >= 4 ? Math.min(1, base + (1 - base) * Math.min(1, Math.max(0, (stakeRatio() - 1) / (COMP_FULL_AT - 1)))) : base;
 const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
 const roomFull = L => L.comped || L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
@@ -5675,8 +5833,9 @@ function stayBill(i, day){
   if (!room) return mealBill(i, L, d, '', art);   // a meal has no heading: the card's sentence says which meal it was (Mike, 2026-12-15)
   const parts = [];   // [label, price, covered by, comped in full by, part comped by the casino]
   if (room){
-    parts.push(L.roomComp && !covered('room') ? ['A night ' + stayAt(L), L.room, '', 'the casino']
-      : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : roomPrice(L), covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - roomPrice(L)]);
+    const share = compBoost(compOf(L, 'room'), chosenRank('room')), boosted = share > compOf(L, 'room') ? Math.round(roomFull(L) * (1 - share)) : roomPrice(L);
+    parts.push(L.roomComp && !covered('room') || (!covered('room') && share > compOf(L, 'room') && boosted <= 0) ? ['A night ' + stayAt(L), L.room, '', 'the casino']
+      : ['A night ' + stayAt(L) + (L.roomRate && !covered('room') ? ' (half price)' : ''), covered('room') ? L.room : boosted, covered('room') ? coverName('room') : '', '', covered('room') ? 0 : roomFull(L) - boosted]);
   }
   const due = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[1]), 0);
   const compd = parts.reduce((a, x) => a + (x[2] || x[3] ? 0 : x[4] || 0), 0);
@@ -5722,7 +5881,7 @@ function mealBill(i, L, d, title, art){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: MEAL_NAMES[i], amt: price, whale: 1 });
     return done(mealCard(L, i, place, raw, mood, 'Comped', 'On the house, as always.'));
   }
-  const odds = MEAL_COMP[chosenRank('meals')] || 0;
+  const odds = compBoost(MEAL_COMP[chosenRank('meals')] || 0, chosenRank('meals'));   // bigger bets, more comped meals, from Shark up
   if (odds > 0 && MEAL_LUCK.roll() < odds) return comp(odds < 0.1 ? 'Your casino host picked up the check. That doesn’t happen often.' : 'The casino picked up the check.');
   d.bills = cents((d.bills || 0) + price);
   const before = moneyMove(-price, 'meal', { what: MEAL_NAMES[i] + ': ' + raw + ' at ' + place });
@@ -5785,11 +5944,12 @@ function lowDay(d, avg, need){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsor', what: L.sponsor, amt: pay });
     out.push('Your sponsor, ' + esc(L.sponsor) + ', paid nothing (' + money(pay) + ' missed).');
   }
-  if (d.comped > 0){
-    const before = moneyMove(-d.comped, 'room', { what: 'comps taken back' });
-    render(); flyChips($('bankAmt'), $('top'), d.comped, { fade: true });
+  const back = Math.round(d.comped * Math.min(1, Math.max(0, 1 - avg / need)));   // the further under, the more is taken back (2026-12-19)
+  if (back > 0){
+    const before = moneyMove(-back, 'room', { what: 'comps taken back' });
+    render(); flyChips($('bankAmt'), $('top'), back, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    out.push('The casino stopped comping you: <b>' + money(d.comped) + '</b> for today’s room and meals, taken from your chips.');
+    out.push('The casino cut today’s comps to match your bets: <b>' + money(back) + '</b> of the ' + money(d.comped) + ' it comped on your room and meals, taken from your chips.');
   }
   const p = people(), gone = [p.candy ? 'eye candy' : '', p.crew ? 'entourage' : ''].filter(Boolean);
   if (gone.length){ sendHome('candy'); sendHome('crew'); out.push('Your ' + gone.join(' and ') + ' left.'); }
@@ -5947,7 +6107,7 @@ function availableOffers(){
   if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
   return OFFERS.filter(o => {
-    if (o.rank > r || o.retired || o.clubOnly) return false;   // the Ray-Bans come only with the players club card (2026-12-11)
+    if ((o.rank > r && o.kind !== 'treat') || o.retired || o.clubOnly) return false;   // experiences from any rank, if your chips cover them (2026-12-18)   // the Ray-Bans come only with the players club card (2026-12-11)
     if (o.coll || o.excl) return false;   // nothing to buy and keep (Mike, 2026-12-16: "turn off purchasing items"): no collectibles, no Super Whale treasures
     // At the top rank there is nothing to climb to, so nothing whose only use is climbing (Mike, 2026-12-07: eye candy and
     // the entourage "doesn't help you advance to the next level. Because there is no next level. Don't offer any services
@@ -5965,9 +6125,20 @@ function availableOffers(){
     }
     if (lastOnCredit(o)) return false;   // the winning treasure isn't sold on credit
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
-    if (o.kind === 'treat') return o.rank >= r - 1 && canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
+    if (o.kind === 'treat') return canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
-  }).map(o => ({ o: offerAtRank(o, r), w: (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));
+  }).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? 3 * Math.sqrt(o.price / Math.max(1, spendable() * SPEND_SHARE)) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
+}
+// Offers follow your bankroll (Mike, 2026-12-18: "He should get offered more with having more money and less to none when he's
+// close to broke"): with your own chips under OFFER_BROKE minimum bets at your table, nothing is offered; from there to
+// OFFER_RICH maximum bets the wait between offers shrinks from GUY_GAP hands at a GUY_CHANCE draw (about one in 14 hands)
+// to 4 hands at an even draw (about one in 5), on a log scale. null = no offers.
+const OFFER_BROKE = 10, OFFER_RICH = 10;
+function offerPace(){
+  const t = tbl(), c = spendable(), lo = OFFER_BROKE * t.min, hi = OFFER_RICH * t.max;
+  if (c < lo) return null;
+  const x = hi > lo ? Math.min(1, Math.log(c / lo) / Math.log(hi / lo)) : 1;
+  return { gap: Math.round(GUY_GAP - 6 * x), chance: GUY_CHANCE + (0.5 - GUY_CHANCE) * x };
 }
 function fenceAfterHand(){
   if (!rules().fence || !fenceFree() || sheetQueue.length) return;
@@ -5977,7 +6148,9 @@ function fenceAfterHand(){
   // The first offer comes 3 hands after the card, and it's a collectible when one fits your chips (2026-12-14: show a new player
   // what there is to buy early), instead of waiting for the usual draw (about 14 hands).
   const firstUp = S.clubCard && S.clubCard.offerAt != null;
-  if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < GUY_GAP || Math.random() >= GUY_CHANCE) return;
+  const pace = offerPace();
+  if (!pace) return;   // nearly broke: nothing is offered
+  if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < pace.gap || Math.random() >= pace.chance) return;
   const list = availableOffers(); if (!list.length) return;
   if (firstUp) S.clubCard.offerAt = null;
   const o = drawOffer(list, firstUp);
@@ -6213,11 +6386,14 @@ function fenceBuy(o){
   if (o.kind === 'treat' || isTip(o) || (o.kind === 'save' && !o.keep)){ S.usedPaid = cents((S.usedPaid || 0) + o.price); S.rankBonus = cents((S.rankBonus || 0) + bonus); earned(r0, p0); }   // used up, but it still counts toward your rank
   if (isTip(o)) (S.tipped || (S.tipped = {}))[o.id] = true;
   if (o.kind === 'treat' || isTip(o)){
-    touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    flyChips($('bankAmt'), $('top'), o.price, { fade: true });
+    touch(); saveLocal(); saveCloudState(); hideSheets();
+    // the roll-up first, the dealer after it (Mike, 2026-12-19: "When showing the percentage ranking animation show the
+    // dealers comments after the Animation is complete"; it was the other way round from 2026-12-16). The money counts
+    // down with the roll-up. No chips fly up for an experience (Mike, 2026-12-18).
+    revealAfter = 0; render();
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');   // first, so the rank roll-up waits for it
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
+    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');
     tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
@@ -6258,12 +6434,19 @@ function winGame(){
 // has been read (Mike, 2026-12-16: "have the dealers comment appear after the purchases made and before the rank rollup
 // happens so we know that he's commenting about whatever's purchased"); before, it came after the roll-up.
 function dealerBought(key){
-  revealAfter = 0;
+  buyTalkUntil = 0;
   if (!talkOn() || S.dead) return;
   const t = dealerPick(key); if (!t) return;
-  dealerHush();   // older chatter makes way, so this remark is the one up
-  dealerSay(t);
-  revealAfter = Date.now() + Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
+  // he speaks once the roll-up's box has gone (its hold, then a 0.36 s fade), so the two are never up together
+  const after = !$('reveal').hidden || revealUntil > Date.now() ? Math.max(0, revealUntil - Date.now()) + (reduced ? 50 : 450) : 0;
+  const read = Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
+  buyTalkUntil = Date.now() + after + read + (reduced ? 0 : 400);   // betting stays off until he has finished (buyShowing)
+  setTimeout(() => {
+    if (S.dead) return;
+    dealerHush(); dealerSay(t);   // older chatter makes way, so this remark is the one up
+    setTimeout(() => { if (dealerCur && dealerCur.text === t && dealerShowing() && !sheetOpen()) dealerHush('timer'); }, read);
+  }, after);
+  render();
 }
 // Things sell back for half what they're worth now (2026-12-12; before, half what you paid)
 // Selling never lowers your rank or the bar (Mike, 2026-12-12: "My rank dropped. It should never drop."), so the card says so

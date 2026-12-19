@@ -31,7 +31,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.presHigh = 0, S.playPres = 0; __bj.hideSheets();
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('cigarCounts17', (await p.evaluate(() => __bj.prestige())) === cig + 17, [cig, await p.evaluate(() => __bj.prestige())]);
+  check('cigarCounts17', (await p.evaluate(() => __bj.prestige())) === cig + 6,   /* $30 at Guppy counts $6.60: 22 cents per dollar (2026-12-19) */ [cig, await p.evaluate(() => __bj.prestige())]);
   // a scarf at Shark costs $506 (0.2% of the $225,000 gap): counts $5,318.36, and selling takes it all away underneath, but the bar keeps it (2026-12-12: "It should never drop.")
   const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.presHigh = 0, S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
