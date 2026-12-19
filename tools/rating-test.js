@@ -51,7 +51,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(250);
   const low = await sheets('low-whale');
   const lowMsg = low.find(s => /^Low bets/.test(s)) || '';
-  check('lowDay', /Your average bet today was \$250, under what the casino expects from a Whale \(\$2,500\)\. \/ Your sponsor, a watch brand, paid nothing \(\$[\d,.]+ missed\)\. \/ The casino stopped comping you: \$[\d,]+ for today’s room and meals, taken from your chips\. \/ Your eye candy and entourage left\.$/.test(lowMsg), low);
+  check('lowDay', /Your average bet today was \$250, under what the casino expects from a Whale \(\$2,500\)\. \/ Your sponsor, a watch brand, paid nothing \(\$[\d,.]+ missed\)\. \/ The casino cut today’s comps to match your bets: \$[\d,]+ of the \$[\d,]+ it comped on your room and meals, taken from your chips\. \/ Your eye candy and entourage left\.$/.test(lowMsg), low);
   check('peopleGone', JSON.stringify(await p.evaluate(() => __bj.S.people)) === '{}', await p.evaluate(() => __bj.S.people));
   check('noWarningBefore', !low.some(s => /expects|average bet/.test(s) && !/^Low bets/.test(s)), low);
   // a good day at the Whale's level: the sponsor pays
@@ -65,14 +65,14 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(2500);
   const up = await sheets();
   check('rankUpMidDay', !up.some(s => /^Low bets/.test(s)), up);
-  // a Super Whale betting $100 loses the comps: today's comped room, meals and car are charged
+  // a Super Whale betting $100 (1% of the $10,000 expected) loses 99% of the day's comps (2026-12-19)
   await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 6000000; S.bankroll = 2000000; __bj.moveTo(1); __bj.render(); });
   await endOfDay({ ok:149, all:149, bills:0, bet:149 * 100, hands:149, lvl:10000, comped:2500 });
   const before = await p.evaluate(() => __bj.S.bankroll);
   await playHand(100);
   const sw = await sheets('low-super');
   const swMsg = sw.find(s => /^Low bets/.test(s)) || '';
-  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino stopped comping you: \$7,500 for today’s room and meals, taken from your chips\.$/.test(swMsg), sw);
+  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino cut today’s comps to match your bets: \$7,425 of the \$7,500 it comped on your room and meals, taken from your chips\.$/.test(swMsg), sw);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); cleanup();
   for (const n of Object.keys(out).filter(n => n !== 'errors' && n !== 'fails')) console.log((fails.includes(n) ? 'FAIL ' : 'PASS ') + n);
   console.log((errs.length ? 'FAIL' : 'PASS') + ' no page errors' + (errs.length ? ' (' + errs.length + ')' : ''));
