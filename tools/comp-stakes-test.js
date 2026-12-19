@@ -37,8 +37,8 @@ const cleanup = () => fs.rmSync(dir + '/' + PAGE, { force: true });
   s = await at(12000, 500, 50); check('swordfishNoBoost', s.r === 3 && s.room === 0, s);
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.5; });
   await p.evaluate(() => __bj.stayBill(1, 1)); t = await sheet(); check('swordfishMealNotBoosted', !/Comped/i.test(t), t);
-  // the comps table under Daily costs in Settings (2026-12-19)
-  await p.evaluate(() => { document.querySelectorAll('.sheet').forEach(x => x.hidden = true); document.getElementById('openSettings').click(); }); await p.waitForTimeout(400);
+  // the comps table under Daily costs on the Rules screen (2026-12-19)
+  await p.evaluate(() => { document.querySelectorAll('.sheet').forEach(x => x.hidden = true); document.getElementById('openRules').click(); }); await p.waitForTimeout(400);
   t = (await p.innerText('#compsTable')).replace(/\s+/g, ' ');
   check('table', /Guppy Free couch Never Minnow Full price Never Barracuda Half price Rarely \(1 in 50\) Swordfish All of it Rarely \(1 in 25\) Shark 75% About half Whale 75% Most \(80%\) Super Whale All of it Every one/.test(t)
     && /Usual bet 75% Shark about half, Whale most Twice the usual 87.5% Shark 75%, Whale 90% 3 times or more All of it Every one/.test(t), t);
