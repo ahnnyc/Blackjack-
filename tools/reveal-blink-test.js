@@ -34,19 +34,26 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
       new MutationObserver(() => { const n = document.querySelector('#reveal:not([hidden]) .rv-n'); if (!n) return;
         if (n.classList.contains('blip') && !__blips.some(x => x.t === n.textContent)) __blips.push({ t: n.textContent, at: performance.now() });
         if (n.classList.contains('settle') && !__settle) __settle = { t: n.textContent, at: performance.now() };
+        const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra = (window.__extra || 0) + 1;
         __anims.push(getComputedStyle(n).animationName);
-      }).observe(document.getElementById('reveal'), { subtree: true, attributes: true, childList: true, characterData: true }); });
+      }).observe(document.getElementById('reveal'), { subtree: true, attributes: true, childList: true, characterData: true });
+      new MutationObserver(() => { const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra = (window.__extra || 0) + 1; })
+        .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
     await p.click('#fenceBtns button:last-child');
     await p.waitForTimeout(15500);   // up to 10% at 1 s a step (2026-12-18)
-    const r = await p.evaluate(() => ({ blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent }));
+    const r = await p.evaluate(() => ({ blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
+      last: document.querySelector('#reveal .rv-n') && document.querySelector('#reveal .rv-n').textContent }));
     if (motion){
-      const n = r.settle ? parseInt(r.settle.t.replace(/\D/g, ''), 10) : 0, vals = r.blips.map(x => x.t);
+      const n = r.last ? parseInt(r.last.replace(/\D/g, ''), 10) : 0, vals = r.blips.map(x => x.t);
       check('oneFlashPerPercent', n > 0 && vals.length === n && vals.every((v, i) => v === '+' + (i + 1) + '%'), { n, vals });
       const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));
       check('flashEverySecond', gaps.every(g => g >= 950 && g <= 1100), gaps);
-      check('settlesAfterLastFlash', r.settle && (!r.blips.length || r.settle.at - r.blips[r.blips.length - 1].at >= 950), r.settle);
-      check('blipAndSettleRan', r.anims.includes('rvBlip') && r.anims.includes('rvSettle'), r.anims);
-      console.log('  purchase gave ' + (r.settle && r.settle.t) + ', flashes ' + vals.join(' ') + ', gaps ' + gaps.join(','));
+      // only the percent's own flashes (Mike, 2026-12-18: "show flash only with percentage. No additional flashes"):
+      // no landing glow or bounce on the number, no flash or pop on the rank bar at the top
+      check('noSettleGlow', !r.settle && !r.anims.includes('rvSettle'), r);
+      check('blipRan', r.anims.includes('rvBlip') && r.anims.includes('rvBlipLast'), r.anims);
+      check('noRankBarFlash', r.extra === 0, r.extra);
+      console.log('  purchase gave ' + r.last + ', flashes ' + vals.join(' ') + ', gaps ' + gaps.join(','));
     } else check('stillWithAnimationsOff', !r.blips.length && r.anims.every(x => x === 'none'), r);
     await p.close();
   }

@@ -29,13 +29,14 @@ const shots = process.argv[2];
     if (setup) await p.evaluate(setup);
     for (let n = 0; n < hands; n++){
       await p.waitForFunction(() => !__bj.S.round, null, { timeout: 8000 }).catch(() => {});
+      await require('./page').waitBuy(p); 
       await p.evaluate(() => {
         const S = __bj.S; __bj.hideSheets(); if (S.bankroll < 2000) S.bankroll = 50000;
         const t = TABLES[S.table || 0], last = S.lastBet || t.min, r = Math.random();
         let b = r < 0.15 ? last * 2 : r < 0.3 ? last / 2 : r < 0.35 ? S.bankroll * 0.5 : last;
         S.bet = Math.max(t.min, Math.min(t.max, Math.round(b / 5) * 5)); window.__hand++; __bj.render();
       });
-      await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
+      await require('./page').waitBuy(p); await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
       await p.waitForTimeout(700);   // let the deal start before looking for moves
       for (let i = 0; i < 400; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });

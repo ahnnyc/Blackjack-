@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="37bed744f70fb29c">
+<meta name="vw-build" content="35a15d2808b0a82a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -384,6 +384,9 @@ body.still #countBox .cbar-knob{transition:none}
 #reveal .rv-n.rolling{opacity:.55}
 #reveal .rv-n.rolling.blip{animation:rvBlip 1s ease-out}
 @keyframes rvBlip{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:.55;text-shadow:none}}
+/* the last percent's flash fades to full strength, so the number lands with no further flash (2026-12-18) */
+#reveal .rv-n.rolling.blip.last{animation:rvBlipLast 1s ease-out;opacity:1}
+@keyframes rvBlipLast{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:1;text-shadow:none}}
 #reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
   35%{transform:scale(.9)}60%{transform:scale(1.08);text-shadow:0 0 4px #fff4cc, 0 0 12px rgba(246,206,110,.7)}100%{transform:scale(1);text-shadow:none}}
@@ -1927,16 +1930,19 @@ const Sound = (() => {
         burst(c, d, tt, 0.12, 300, 0.5, 0.2 * k, 'lowpass', 100);                         // the door's body
         burst(c, d, tt, 0.13, 210, 0.5, 3.4 * k, 'lowpass', 90);                          // the knock, the part a phone speaker can carry
         burst(c, d, tt, 0.015, 1500, 0.7, 0.3 * k);                                       // the moment of contact
+        burst(c, d, tt, 0.09, 420, 0.9, 2 * k);                                         // a mid knock, so a phone speaker carries it louder (2026-12-18)
       };
       hit(t, 1); hit(t + 0.11, 0.3); hit(t + 0.22, 0.12); },                               // the slam, then the room's two echoes
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 2.6 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
-  // each sound goes through a limiter, so random parts piling up can never distort it
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 9 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  // each sound goes through a limiter, so random parts piling up can never distort it; the thump's sits higher, so it can
+  // be louder (Mike, 2026-12-18: "Turn up the volume on the thump"; raising its level alone gained little against -9)
+  const LIMIT = { lose: -8 };
   function sound(c, dest, name, t){
-    const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = LIMIT[name] || -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
     lim.connect(dest);
     if (sample(c, lim, name, t)) return;   // a real recording when there is one
     const g = c.createGain(); g.gain.value = LEVEL[name]; g.connect(lim); make[name](c, g, t);
@@ -2194,7 +2200,9 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
   const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? Math.max(1, (pc1 - pc0) * REVEAL_STEP) : 1600, lead = range && !reduced ? REVEAL_STEP : 0;   // the bar waits the reveal's beat at +0%
   if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; }
-  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + lead + dur; riseUntil = Date.now() + land + 50; setTimeout(rankFlash, land); }   // flash as the bar lands
+  // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
+  // "For the rank percentage animation show flash only with percentage. No additional flashes")
+  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + lead + dur; riseUntil = Date.now() + land + 50; }
   if (!reduced){
     els.forEach(e => { e.style.transition = 'none'; });
     $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = pc0 + '%';
@@ -2206,9 +2214,8 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
         $('rbN').textContent = (range ? Math.min(pc1, pc0 + Math.floor((t - t0) / REVEAL_STEP) + 1) : Math.round(pc0 + (pc1 - pc0) * k)) + '%'; if (k < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
-      const lp = $('levelPct'); lp.classList.remove('rise'); void lp.offsetWidth; lp.classList.add('rise'); setTimeout(() => lp.classList.remove('rise'), Math.max(2600, dur + 900));   // held through a long climb, so the landing flash comes with it
     }, wait + lead);
-  } else { const lp = $('levelPct'); lp.classList.remove('rise'); void lp.offsetWidth; lp.classList.add('rise'); setTimeout(() => lp.classList.remove('rise'), 2600); }
+  }
   if (range) showReveal(pc1 - pc0, nx.name, 'Could have been ' + range);
   return ' ' + (pc1 > pc0 ? '+' + (pc1 - pc0) + '%' : 'A little closer') + ' toward ' + nx.name + (range ? ', out of a possible ' + range : '') + '.';
 }
@@ -2217,6 +2224,12 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
 let bankHold = null;   // the total shown while a purchase's chips wait for the dealer's remark
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
 const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
+// No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
+// animation, don't allow player to place bet. Take the deal button off"): from the dealer's remark until the "+N% toward"
+// box has gone, the chips and the clear square are off and the Deal or Rebet button is hidden (its space kept, so nothing jumps).
+let buyLockTimer = 0;
+const buyShowing = () => Date.now() < Math.max(revealUntil, revealAfter) || !$('reveal').hidden;   // through its fade-out too
+function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(revealUntil, revealAfter) - Date.now(); if (left > 0) buyLockTimer = setTimeout(render, left + 30); }
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s)
 const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
@@ -2226,6 +2239,7 @@ function showReveal(pct, toward, sub){
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run); }, wait);
   else startReveal(pct, toward, sub, run);
+  render();
 }
 function startReveal(pct, toward, sub, run){
   const el = $('reveal'), big = $('revealBig');
@@ -2236,8 +2250,8 @@ function startReveal(pct, toward, sub, run){
   const count = revealCount(pct);
   if (count){ num.classList.add('rolling');
     const step = i => { if (run !== revealRun) return;
-      if (i > pct){ num.classList.remove('rolling', 'blip'); void num.offsetWidth; num.classList.add('settle'); return; }
-      num.textContent = '+' + i + '%'; num.classList.remove('blip'); if (i){ void num.offsetWidth; num.classList.add('blip'); }
+      if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
+      num.textContent = '+' + i + '%'; num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); }
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
   else num.textContent = words(pct);
@@ -2246,7 +2260,7 @@ function startReveal(pct, toward, sub, run){
 }
 function hideReveal(){
   const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0;
-  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); }, reduced ? 0 : 360);
+  el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); render(); }, reduced ? 0 : 360);
 }
 // an offer's range in the words the player saw on it: "3% to 12%". An end that would reach the next rank is named as that
 // rank (Mike, 2026-12-18: the Laugh Factory said "out of a possible 1% to 0%", the top end read on the next rank's bar),
@@ -2758,7 +2772,7 @@ function settle(){
 /* ---------- betting ---------- */
 function clearTableIfDone(){ if (R && R.phase === 'done'){ sweepCards(); R = null; seen = new Set(); } }
 function addChip(v, from){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   if (S.bet + v > S.bankroll){ say("You don't have enough for that chip."); return; }
   if (S.bet + v > maxBet()){ say('The table maximum is ' + money(maxBet()) + '.'); return; }
@@ -2767,13 +2781,13 @@ function addChip(v, from){
   flyChips(fromBox, $('spotStack'), v);
 }
 function clearBet(){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   const amt = S.bet, fromBox = $('spot').getBoundingClientRect();
   S.bet = 0; msgOverride = ''; saveLocal(); render();
   if (amt) flyChips(fromBox, $('bankAmt'), amt, { fade: true });
 }
 function rebet(){
-  if (busy || S.round) return;
+  if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   const b = Math.min(S.lastBet, maxBet());
   if (b < minBet() || b > S.bankroll){ say("You can't cover your last bet."); return; }
@@ -4307,13 +4321,13 @@ function renderControls(){
       // the chips. make the rebet and deal buttons centered at bottom")
       { const cl = document.createElement('button'); cl.type = 'button'; cl.id = 'clearChip'; cl.textContent = '✕';   // an X, not the word (Mike, 2026-12-03: "instead of clear can you use another word or symbol ... an ex?")
        
-        cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet; cl.addEventListener('click', clearBet); chips.append(cl); }
+        cl.setAttribute('aria-label', 'Clear your bet'); cl.disabled = busy || !S.bet || buyShowing(); cl.addEventListener('click', clearBet); chips.append(cl); }
       if (tbl().chips.length >= 5) chips.classList.add('crowd');
       tbl().chips.forEach(v => {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'chip num c' + v;
         c.textContent = chipLabel(v); if (chipLabel(v).length > 3) c.classList.add('long');
         c.setAttribute('aria-label', 'Add a ' + money(v) + ' chip');
-        c.disabled = busy || S.bet + v > S.bankroll || S.bet + v > maxBet();
+        c.disabled = busy || buyShowing() || S.bet + v > S.bankroll || S.bet + v > maxBet();
         c.addEventListener('click', () => addChip(v, c));
         chips.append(c);
       });
@@ -4322,9 +4336,10 @@ function renderControls(){
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
-        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
       ); r2.classList.add('betrow'); a.append(r2);
+      if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }
   msg.textContent = msgOverride || text;
@@ -6363,7 +6378,7 @@ function dealerBought(key){
   // He finishes before the roll-up starts (Mike, 2026-12-18: "first show the dealer's comment ... then show the roll-up.
   // Right now, it shows both at the same time"): after its reading time the remark closes, and the roll-up waits for it to fade.
   const read = Math.min(3000, 1500 + t.length * 35);   // about as long as dealerReadWait gives a line
-  revealAfter = Date.now() + read + (reduced ? 0 : 400);
+  revealAfter = Date.now() + read + (reduced ? 0 : 400); render();
   setTimeout(() => { if (dealerCur && dealerCur.text === t && dealerShowing() && !sheetOpen()) dealerHush('timer'); }, read);
 }
 // Things sell back for half what they're worth now (2026-12-12; before, half what you paid)

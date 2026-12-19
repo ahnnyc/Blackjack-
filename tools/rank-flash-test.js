@@ -28,15 +28,16 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     check(tag + ' goneUnderASecond', !(await state()).on, '');
     await set(7100); await p.waitForTimeout(60);
     check(tag + ' downNoFlash', !(await state()).on, '');
-    // a purchase: the bar climbs and the flash comes as it lands, alongside the purchase pop; both read
+    // a purchase: the bar climbs to the new share with no flash or pop of its own; the only flashes are the purchase
+    // count's, one per percent (Mike, 2026-12-19: "For the rank percentage animation show flash only with percentage. No additional flashes")
     await set(7000); await p.waitForTimeout(1000);
-    await p.evaluate(() => { const S = __bj.S, p0 = __bj.prestige(); S.rankBonus = (S.rankBonus || 0) + 400; __bj.render(); window.__said = __bj.rankRise(p0, '1% to 9%'); });
-    await p.waitForTimeout(60); const b0 = await state();
-    const land = motion;   // the bar climbs only with Animations on
-    if (land){ check(tag + ' buyNotBeforeLanding', !b0.on, b0);
-      for (let i = 0; i < 140 && !(await state()).on; i++) await p.waitForTimeout(100); }   // the climb takes 1 s per percent (2026-12-18)
-    const b1 = await state();
-    check(tag + ' buyFlashesWithPop', b1.on && /rbFlashN/.test(b1.nAnim) && /rbFlashF/.test(b1.fAnim) && /rbPop/.test(b1.nAnim), b1);
+    await p.evaluate(() => { window.__extra = 0; new MutationObserver(() => { const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra++; })
+      .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
+    const want = await p.evaluate(() => { const S = __bj.S, p0 = __bj.prestige(); S.rankBonus = (S.rankBonus || 0) + 400; __bj.render(); window.__said = __bj.rankRise(p0, '1% to 9%'); return __bj.rankPct() + '%'; });
+    for (let i = 0; i < 140 && (await state()).n !== want; i++) await p.waitForTimeout(100);
+    await p.waitForTimeout(1200);
+    const b1 = await state(), extra = await p.evaluate(() => window.__extra);
+    check(tag + ' buyLandsWithoutFlash', b1.n === want && !b1.on && extra === 0, { b1, extra, want });
     await ctx.close();
   }
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/rft-page.html');

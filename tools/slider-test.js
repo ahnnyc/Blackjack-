@@ -31,6 +31,7 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
   const play = async n => {
     const before = await p.evaluate(() => window.__said);
     for (let k = 0; k < n; k++){
+      await require('./page').waitBuy(p); 
       await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; if (S.bankroll < 100) S.bankroll = 1000; S.playPres = 0; S.presHigh = 0; S.bet = 5; __bj.render(); });   // stays a Guppy, so $5 stays a legal bet (Minnow comes sooner since 2026-12-14)
       await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
       await p.waitForTimeout(500);
