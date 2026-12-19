@@ -73,7 +73,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.choice = {}; });
   // the words agree everywhere: rules text, Expenses notes, rank descriptions
   const words = await p.evaluate(() => [__bj.RULES.find(r => r.k === 'stay').desc, __bj.MEAL_TEXT.join(' | '), __bj.RANK_GETS.join(' | ')]);
-  check('wordsAgree', /never comps fast food or the food court, and only rarely a meal at its diner or café\. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one/.test(words[0])
+  check('wordsAgree', /What the casino comps is in the tables below/.test(words[0])   /* the table itself: comp-stakes-test (2026-12-19) */
     && !/bet big|in debt|owe more/.test(words.join(' ')) && /about half your meals comped/.test(words[2]) && /most of your meals comped/.test(words[2]) && /every meal, comped/.test(words[2]), words);
   // never the same dish twice in a row
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });

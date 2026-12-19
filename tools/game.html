@@ -566,6 +566,13 @@ body.still .btn.suggest{animation:none}
 .sw[aria-checked="true"] .trk::after{left:23px;background:#22180c}
 .sw:disabled{opacity:.5}
 .slv{display:inline;margin-left:6px;font-weight:700;color:var(--gold)}   /* the slider's setting, in words */
+.comps{padding:6px 0 14px;border-bottom:1px solid #24453a}
+.comps h3{font-size:17px;font-weight:600;margin:12px 0 4px}
+.comps p{font-size:16px;color:var(--muted);margin:6px 0 0}
+.comps table{width:100%;border-collapse:collapse;font-size:16px}
+.comps th{text-align:left;font-weight:600;color:var(--gold);padding:6px 8px 6px 0;border-bottom:1px solid #3a5e51;vertical-align:bottom}
+.comps td{padding:6px 8px 6px 0;border-bottom:1px solid #24453a;vertical-align:top}
+.comps tr > :first-child{font-weight:600}
 .rule .t .slv{display:inline;font-size:17px;color:var(--gold)}
 .slider{width:100%;margin:12px 0 2px;min-height:44px;accent-color:var(--gold);cursor:pointer}
 .slider:disabled{opacity:.5}
@@ -1801,7 +1808,7 @@ const RULES = [
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'How the dealer treats you depends on your rank: rude to a Guppy, all compliments to a Super Whale.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
-  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. The casino never comps fast food or the food court, and only rarely a meal at its diner or café. From Shark up it comps about half your meals, a Whale’s most of them, and a Super Whale’s every one. From Shark up the casino also comps 75% of your own room (anything cheaper you choose is full price), and a Super Whale’s penthouse is free.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'Extras', k:'stay', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'Extras', k:'host', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
   { g:'Extras', k:'fence', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
 ];
@@ -4357,6 +4364,25 @@ function renderControls(){
 
 /* ---------- rules sheet ---------- */
 const SETTINGS_GROUPS = ['Help', 'Display', 'Extras'];
+// The comps table under Daily costs (Mike, 2026-12-19: "add the comps table, including bigger bets"): what each rank's
+// room and meals get comped at the rank's usual bet, then what bigger bets add from Shark up. Built from LIFE, MEAL_COMP and
+// COMP_FULL_AT so it can't drift from what the bills do. Said in words, never by colour.
+function compsTable(){
+  const pc = v => Math.round(v * 1000) / 10 + '%';
+  const meal = v => v >= 1 ? 'Every one' : v >= 0.8 ? 'Most (' + pc(v) + ')' : v >= 0.5 ? (v === 0.5 ? 'About half' : pc(v)) : v > 0 ? 'Rarely (1 in ' + Math.round(1 / v) + ')' : 'Never';
+  const room = L => L.comped || L.roomComp ? 'All of it' : L.comp ? pc(L.comp) : L.roomRate ? 'Half price' : L.room <= 0 ? 'Free couch' : 'Full price';
+  const rows = (head, list) => '<table><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr>' + list.map(c => '<tr>' + c.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</table>';
+  const boost = (b, m) => b + (1 - b) * Math.min(1, Math.max(0, (m - 1) / (COMP_FULL_AT - 1)));
+  const el = document.createElement('div'); el.className = 'comps'; el.id = 'compsTable';
+  el.innerHTML = '<h3>What the casino comps</h3>' + rows(['Rank', 'Room', 'Meals'], LIFE.map((L, k) => [LEVELS[k].name, room(L), meal(MEAL_COMP[k])]))
+    + '<h3>Bigger bets, bigger comps</h3><p>From Shark up, the higher your average bet for the day is above your rank’s usual bet, the more the casino comps.</p>'
+    + rows(['Average bet', 'Room', 'Meals'], [
+        ['Usual bet', '75%', 'Shark about half, Whale most'],
+        ['Twice the usual', pc(boost(0.75, 2)), 'Shark ' + pc(boost(MEAL_COMP[4], 2)) + ', Whale ' + pc(boost(MEAL_COMP[5], 2))],
+        [COMP_FULL_AT + ' times or more', 'All of it', 'Every one']])
+    + '<p>A Shark’s usual bet is ' + money(LIFE[4].level) + ', a Whale’s ' + money(LIFE[5].level) + ' and a Super Whale’s ' + money(LIFE[6].level) + '. If your average bet for the day ends under your rank’s usual bet, the casino takes back the same share of the day’s comps: half the usual bet, half the comps.</p>';
+  return el;
+}
 function renderRules(){
   const locked = !!S.round;
   $('rulesNote').textContent = locked ? 'Finish this hand to change the rules.' : 'Changes take effect on the next hand.';
@@ -4393,6 +4419,7 @@ function renderRules(){
     sw.append(word, trk);
     sw.addEventListener('click', () => { rules()[r.k] = !rules()[r.k]; settingsChanged(); });
     rowEl.append(t, sw); list.append(rowEl);
+    if (r.k === 'stay') list.append(compsTable());
   });
   $('resetRules').disabled = locked;
 }
