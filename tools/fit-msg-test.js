@@ -13,8 +13,10 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     const seen = new Set(), bad = []; let shot = 0, splitSeen = 0;
     for (let round = 0; round < 12; round++) {
       if (await p.evaluate(() => Number(document.getElementById('bankAmt').textContent.replace(/[^0-9.]/g, '')) < 200)) break;   // keep a stake for a split
-      await require('./page').waitBuy(p); 
-      for (const c of ['.chip.c100','.chip.c25']) { await p.click(c, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(80); }   // the 6-deck table's chips ($5 to $250) since 2026-12-03
+      for (let tr = 0; tr < 3; tr++){   // an offer bought between hands locks the chips for a while (2026-12-19); try again after it
+        await require('./page').waitBuy(p);
+        for (const c of ['.chip.c100','.chip.c25']) { await p.click(c, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(80); }
+        if (await p.evaluate(() => !!document.querySelector('#actions button') && [...document.querySelectorAll('#actions button')].some(x => /^Deal \$/.test(x.textContent)))) break; }   // the 6-deck table's chips ($5 to $250) since 2026-12-03
       await p.click('#actions button:has-text("Deal")');
       for (let i = 0; i < 300; i++) {
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

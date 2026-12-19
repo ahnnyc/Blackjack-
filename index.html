@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="c835f94b113345e5">
+<meta name="vw-build" content="1dd2368a5736fea4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -418,6 +418,11 @@ body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
 body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
+/* what the hand did for your rank, on its own line under the result (Mike, 2026-12-19: "Add the note after each hand"),
+   in the plain text color whatever the result, so it never reads as part of the win or loss */
+#banner .rk{display:block;margin-top:2px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
+#banner .rk[hidden]{display:none}
+#banner.tight .rk{display:none}
 #banner.good{border-color:var(--good)} #banner.good .big,#banner.good .amt{color:var(--good)}
 #banner.bad{border-style:dashed;border-color:var(--bad)} #banner.bad .big,#banner.bad .amt{color:var(--bad)}
 #banner.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
@@ -913,7 +918,7 @@ body.still .card.flip{animation:none}
     <div id="dealerSay" hidden role="status" aria-live="polite" aria-label="The dealer says"><span id="dealerSayT"></span></div>
     <div id="reveal" hidden aria-hidden="true"><span class="big" id="revealBig"></span><span class="sub" id="revealSub"></span></div>
     <div id="signal" hidden aria-hidden="true"></div>
-    <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span></div>
+    <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span><span class="rk" id="bannerRank" hidden></span></div>
     <div id="topRow">
       <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
       <div class="zlabel" id="dealerLabel">Dealer</div>
@@ -1316,6 +1321,17 @@ const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
   : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
+// The note after each hand on what it did for your rank (Mike, 2026-12-19: "Add the note after each hand"): the share of the
+// way to the next rank, to one decimal, since a hand is often under 1% and the bar shows whole percents; or that a wrong
+// move earned nothing. Nothing at Super Whale, and nothing when the hand made you a new rank (its own screen says so).
+function handRankNote(p0, p1, wrong){
+  const r0 = rankOn(p0), r1 = rankOn(p1), nx = LEVELS[r1 + 1];
+  if (!nx || r1 !== r0) return '';
+  if (wrong) return 'No rank this hand: wrong move.';
+  const pct = (p1 - p0) / (nx.at - LEVELS[r1].at) * 100, day2 = heldOn(p1) ? ', from day 2' : '';
+  if (pct <= 0) return '';
+  return (pct < 0.05 ? 'A little closer to ' + nx.name : '+' + pct.toFixed(1) + '% toward ' + nx.name) + day2 + '.';
+}
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) takes $1 off the underlying figure (rawPres); the bar never shows the drop (2026-12-12)
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
 const SPONSOR_SHARE = 0.75, SPONSOR_GOOD = 0.95;
@@ -2760,7 +2776,8 @@ function settle(){
   rec.tb = tableNo();
   betAtList()[tableNo()] = cents(betAtList()[tableNo()] + rec.w);
   { const r0 = rawPres(), s0 = prestige();
-    S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo(), rec.n > 0, !R.wrong)); earned(r0, s0); }   // a win earns double, a wrong move nothing (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
+    S.playPres = cents((S.playPres || 0) + playEarn(rec.w, rankNo(), rec.n > 0, !R.wrong)); earned(r0, s0);
+    R.rankNote = handRankNote(s0, prestige(), R.wrong); }   // a win earns double, a wrong move nothing (Mike, 2026-12-12: "Both, wrong moves earn nothing.")
   if (S.club && !S.club.paid) S.club.bet = cents((S.club.bet || 0) + rec.w);   // the old paid players club counts what you bet (games that joined it before 2026-12-11)
   if (S.clubCard && S.clubCard.fp > 0){   // free play: a lost bet uses it up first; what you win is ordinary chips (2026-12-11)
     if (rec.n < 0) S.clubCard.fp = cents(Math.max(0, S.clubCard.fp + rec.n));
@@ -3534,9 +3551,11 @@ function dealerShow(text, always = false, shuf = false){
 function placeMiddle(){
   const pr = $('print'), t = $('table'); if (!pr || !t) return;
   let els = ['reveal', 'dealerSay', 'banner', 'signal'].map(id => $(id)).filter(e => e && !e.hidden);
-  ['banner', 'dealerSay'].forEach(id => $(id).classList.remove('wait'));
+  ['banner', 'dealerSay'].forEach(id => $(id).classList.remove('wait')); $('banner').classList.remove('tight');
   if (!els.length) return;
   const gap = 8, size = l => l.reduce((a, e) => a + e.offsetHeight, 0) + gap * (l.length - 1);
+  // short of room, the result box first drops its rank note (2026-12-19) rather than stepping aside altogether
+  if (els.length > 1 && els.includes($('banner')) && size(els) > t.clientHeight - 8) $('banner').classList.add('tight');
   for (const id of ['banner', 'dealerSay']){
     if (els.length < 2 || size(els) <= t.clientHeight - 8) break;
     const e = $(id); if (els.includes(e)){ e.classList.add('wait'); els = els.filter(x => x !== e); }
@@ -4212,6 +4231,7 @@ function render(){
     ban.className = n > 0 ? 'good' : n < 0 ? 'bad' : '';
     $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '= ') + big;
     $('bannerAmt').textContent = n === 0 ? '$0' : signed(n);
+    { const rk = $('bannerRank'), note = (R.rankNote || '').replace(/\.$/, '').replace('No rank this hand: wrong move', 'Wrong move: no rank'); rk.hidden = !note; rk.textContent = note; }
     if (wasHidden){ bannerAt = Date.now(); void ban.offsetWidth; ban.classList.add('pop'); }
   } else ban.hidden = true;
 
@@ -4306,6 +4326,7 @@ function renderControls(){
     if (R && R.phase === 'done' && R.net !== undefined){
       const n = R.net;
       text = n > 0 ? 'You won ' + money(n) + ' this hand.' : n < 0 ? 'You lost ' + money(-n) + ' this hand.' : 'Even this hand. Your money is back.';
+      if (R.rankNote) text += ' ' + R.rankNote;
       text += R.shuffling ? (S.settings.decks === 1 ? ' Shuffling the deck…' : ' Shuffling a fresh shoe of ' + S.settings.decks + ' decks…') : R.fresh ? (S.settings.decks === 1 ? ' Fresh deck. Place your next bet.' : ' Fresh shoe. Place your next bet.') : ' Place your next bet.';
     } else if (R && R.msg) text = R.msg;
     else text = '';
