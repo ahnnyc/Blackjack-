@@ -24,7 +24,8 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   await p.evaluate(() => { __bj.fenceOffer(__bj.offer('cigar')); }); await p.waitForTimeout(900);
   await p.click('#fenceBtns button.primary'); await p.waitForTimeout(300);
   const during = [], tries = [];
-  for (let i = 0; i < 40; i++){ const s = await state(); if (!s.remark && !s.reveal && i > 3) break; during.push(s);
+  let sawRemark = false;   // the remark comes after the roll-up since 2026-12-19, so wait until it too has gone
+  for (let i = 0; i < 60; i++){ const s = await state(); if (s.remark) sawRemark = true; if (sawRemark && !s.remark && !s.reveal) break; during.push(s);
     if (i === 2 || i === 10){ await p.click('.chip.c5', { force: true }).catch(() => {}); tries.push(await p.evaluate(() => __bj.S.bet)); }
     await p.waitForTimeout(500); }
   check('sawRemarkAndCount', during.some(s => s.remark) && during.some(s => s.reveal), during.length);
@@ -32,7 +33,7 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   check('chipsOffWhileShowing', during.every(s => s.chipsOn === 0 && !s.clearOn), during.filter(s => s.chipsOn || s.clearOn));
   check('chipTapAddsNothing', tries.every(t => t === 5), tries);
   check('nothingJumps', during.every(s => s.dealTop === before.dealTop), during.map(s => s.dealTop));
-  await p.waitForTimeout(600); const after = await state();
+  await p.waitForTimeout(1200); const after = await state();
   check('backAfter', after.dealSeen && after.dealOn && after.chipsOn > 0 && after.clearOn, after);
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); await b.close(); require('fs').unlinkSync(__dirname + '/bl-page.html'); process.exit(fails.length ? 1 : 0);
