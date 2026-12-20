@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The public listing for Vegas Whale (Mike, 2026-12-20: "update the web page so it has the same features as an app page in the
+     app store. A visitor should learn about the game, see screenshots, etc."). It does not load lock.js: anyone may read it;
+     Play opens the game, which asks for the password as before. Every fact here was read from the game's code or its history. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Vegas Whale: casino blackjack on your phone (in development)</title>
+<meta name="description" content="Casino blackjack on your phone, still in development. Walk in with $1,000 and climb from Guppy to Super Whale. Free, no real money.">
+<meta name="theme-color" content="#07021a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vegas Whale">
+<meta property="og:title" content="Vegas Whale: casino blackjack on your phone">
+<meta property="og:description" content="Still in development. Walk in with $1,000 and climb from Guppy to Super Whale. Free, no real money.">
+<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/welcome/share.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Vegas Whale icon and name beside three screens from the game: a blackjack win, the dealer's best-move tip and a new rank.">
+<meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/welcome/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vegas Whale: casino blackjack on your phone">
+<meta name="twitter:description" content="Still in development. Walk in with $1,000 and climb from Guppy to Super Whale. Free, no real money.">
+<meta name="twitter:image" content="https://ahnnyc.github.io/Blackjack-/welcome/share.jpg?v=1">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Bodoni+Moda:opsz,wght@6..96,700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Text is never under 16px; every text colour is at least 4.5:1 against the solid colour it sits on (tools/welcome-page-test.js checks). */
+:root{
+  --bg:#07021a; --panel:#170a35; --panel2:#0f0627; --line:#4a2d80;
+  --ink:#f6f1ff; --muted:#d6cbef;              /* 17.9:1 and 12.0:1 on --bg */
+  --gold:#f4d070; --gold-ink:#1a0b2e;           /* gold button: 11.9:1 */
+  --pink:#ff7ad9; --cyan:#5ce1ff;               /* neon accents from the icon: 7.4:1 and 12.6:1 on --bg */
+  --r:20px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);
+  font:400 18px/1.5 "IBM Plex Sans Condensed",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:0 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+a{color:var(--gold)}
+b,strong{color:#fff;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+/* ---- the night sky behind the header, drawn like the icon: horizon glow and a neon line ---- */
+.sky{position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 28px) 0 30px;
+  background:radial-gradient(90% 70% at 50% 0%,#2a0c4d 0%,rgba(7,2,26,0) 70%),var(--bg)}
+.sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan),0 0 22px #5ce1ff99;opacity:.85}
+
+.hero{display:grid;grid-template-columns:96px 1fr;grid-template-areas:"icon info" "cta cta" "note note";gap:16px;align-items:center}
+.hero .icon{grid-area:icon}.hero .info{grid-area:info}
+.icon{width:96px;height:96px;border-radius:22px;display:block;
+  box-shadow:0 0 0 2px #f4d07055,0 0 26px #ff7ad955,0 0 60px #7a3cff44}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}
+h1{font:400 40px/1.02 Lobster,"Brush Script MT",cursive;margin:0;color:#fff;letter-spacing:.3px;
+  text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 26px var(--pink)}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;border:2px solid var(--pink);
+  color:var(--pink);background:var(--bg);font-weight:700;font-size:16px;line-height:1.3;letter-spacing:.4px;white-space:nowrap}
+.badge svg{width:16px;height:16px;flex:none}
+.sub{margin:0;font-size:19px;color:var(--ink)}
+.cta{grid-area:cta;display:grid;grid-template-columns:1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 18px;border-radius:999px;
+  font-family:inherit;font-weight:700;font-size:20px;line-height:1.2;text-decoration:none;cursor:pointer;border:2px solid var(--gold);-webkit-tap-highlight-color:transparent}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.play{background:var(--gold);color:var(--gold-ink);box-shadow:0 0 22px #f4d07055}
+.btn.play:active{transform:translateY(1px)}
+.btn.second{background:var(--bg);color:var(--gold)}
+.btn:focus-visible,.navbtn:focus-visible,.shots:focus-visible,.shot button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.devnote{grid-area:note;display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px 16px;border-radius:16px;
+  background:var(--panel2);border:2px dashed #8a4bb8;color:var(--ink);font-size:17px}
+.devnote svg{flex:0 0 24px;width:24px;height:24px;margin-top:1px;color:var(--pink)}
+
+/* ---- store facts strip ---- */
+.facts{list-style:none;margin:22px 0 0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts::-webkit-scrollbar{display:none}
+.facts li{flex:0 0 auto;min-width:128px;padding:14px 16px;text-align:center;scroll-snap-align:start;position:relative}
+.facts li + li::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--line)}
+.facts .k{display:block;font-size:16px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.facts .v{display:flex;align-items:center;justify-content:center;height:38px;margin:4px 0 2px;font-size:26px;font-weight:700;color:#fff}
+.facts .v svg{width:30px;height:30px;color:var(--gold)}
+.facts .c{display:block;font-size:16px;color:var(--muted);white-space:nowrap}
+
+/* ---- sections ---- */
+section{padding:30px 0 6px}
+h2{font:700 27px/1.15 "Bodoni Moda",Georgia,serif;margin:0 0 14px;color:var(--gold);letter-spacing:.2px}
+h3{font-size:20px;line-height:1.25;margin:0 0 4px;color:#fff}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+
+/* ---- screenshots ---- */
+.shothead{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.navs{display:none;gap:8px}
+.navbtn{width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);background:var(--bg);color:var(--gold);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center}
+.navbtn svg{width:22px;height:22px}
+.navbtn[disabled]{opacity:.35;cursor:default}
+.shots{list-style:none;margin:0 -18px;padding:4px 18px 16px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.shots::-webkit-scrollbar{display:none}
+.shot{flex:0 0 auto;width:min(64vw,250px);scroll-snap-align:start;margin:0}
+.shot button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:22px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:390/844;border-radius:22px;background:var(--panel);
+  border:1px solid #4a2d80;box-shadow:0 10px 30px #00000080}
+.shot figcaption{margin-top:10px;font-size:17px;line-height:1.35;color:var(--ink);font-weight:600}
+.hint{font-size:16px;color:var(--muted);margin:0}
+
+/* ---- about ---- */
+.lead{font-size:20px;line-height:1.5;color:#fff}
+.ranks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 4px}
+.ranks li{padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--ink)}
+.ranks li:last-child{border-color:var(--gold);color:var(--gold)}
+
+/* ---- what's new ---- */
+.ver{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-bottom:10px;color:var(--muted);font-size:17px}
+.ver b{color:#fff}
+ul.dots{margin:0;padding:0 0 0 22px}
+ul.dots li{margin:0 0 8px}
+ul.dots li::marker{color:var(--pink)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:18px;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary svg{width:20px;height:20px;transition:transform .2s}
+details[open] summary svg{transform:rotate(90deg)}
+.older h3{font-size:18px;margin:14px 0 6px;color:var(--muted)}
+
+/* ---- features ---- */
+.feats{display:grid;grid-template-columns:1fr;gap:12px;list-style:none;margin:0;padding:0}
+.feat{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ficon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--bg);
+  border:1px solid #6b44ad;color:var(--gold)}
+.ficon svg{width:28px;height:28px}
+.feat p{margin:0;color:var(--muted);font-size:17px}
+
+/* ---- how to play ---- */
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+ol.num{list-style:none;counter-reset:n;margin:0;padding:0}
+ol.num li{counter-increment:n;display:grid;grid-template-columns:36px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+ol.num li:first-child{border-top:0;padding-top:0}
+ol.num li::before{content:counter(n);width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.tips{list-style:none;margin:0;padding:0}
+.tips li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tips li:first-child{border-top:0;padding-top:0}
+.tips svg{width:22px;height:22px;color:var(--pink);margin-top:3px}
+
+/* ---- privacy ---- */
+.priv{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.priv .ficon{width:56px;height:56px;color:var(--cyan)}
+
+/* ---- information ---- */
+dl.info{margin:0;display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
+dl.info div{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+dl.info dt{color:var(--muted)}
+dl.info dd{margin:0;color:#fff;text-align:right}
+
+/* ---- footer ---- */
+footer{padding:34px 0 10px;text-align:center}
+footer .btn{min-width:240px}
+footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
+
+/* ---- pop-ups: add to home screen, and a screenshot at full size ---- */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#07021ae6;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.panel{width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 18px 18px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.phead h2{margin:0;font-size:24px}
+.close{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--gold);background:var(--panel);color:var(--gold);font-family:inherit;font-weight:700;font-size:18px;cursor:pointer}
+.close:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.os h3{margin:16px 0 8px;color:var(--gold);font-size:20px}
+.sym{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:34px;height:34px;margin:0 2px;
+  border-radius:9px;background:#fff;color:#0a58c2}
+.sym svg{width:22px;height:22px}
+.sym.dots{font-weight:700;font-size:20px;color:#111;width:40px}
+.zoom{align-items:center}
+.zoom .inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
+.zoom img{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);max-width:calc(100vw - 24px);width:auto;height:auto;aspect-ratio:390/844;border-radius:24px;border:1px solid var(--line)}
+.zoom p{margin:0;color:#fff;font-weight:600;font-size:18px;text-align:center}
+.zoom .row{display:flex;gap:10px;align-items:center}
+
+/* ---- bigger screens ---- */
+@media (min-width:720px){
+  .hero{grid-template-columns:184px 1fr;grid-template-areas:"icon info" "icon cta" ". note";gap:18px 30px;align-items:end}
+  .hero .icon{align-self:start}
+  .icon{width:184px;height:184px;border-radius:42px}
+  h1{font-size:62px}
+  .cta{display:flex;flex-wrap:wrap;align-self:start}
+  .cta .btn{min-width:220px}
+  .navs{display:flex}
+  .shot{width:236px}
+  .feats{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr 1fr}
+  .facts{justify-content:space-between;overflow:visible}
+  .facts li{flex:1 1 0;min-width:0;padding:14px 8px}
+  .facts .c{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary svg{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="sky">
+  <div class="wrap">
+    <header class="hero">
+      <img class="icon" src="../icon-512.png" alt="Vegas Whale icon: a whale spouting gold coins under a neon night sky" width="168" height="168">
+      <div class="info">
+        <div class="name">
+          <h1>Vegas Whale</h1>
+          <span class="badge" id="devBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>In development</span>
+        </div>
+        <p class="sub">Casino blackjack on your phone. Walk in with $1,000 and climb from Guppy to Super Whale.</p>
+              </div>
+      <div class="cta">
+        <a class="btn play" href="../" id="playTop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play</a>
+        <button class="btn second" type="button" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Add to Home Screen</button>
+      </div>
+      <p class="devnote" id="devNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>
+        <span><b>Still in development.</b> The game is being built right now and changes almost every day, so rules, prices and screens may change. It's invite-only for now: Play asks for the password you were given.</span></p>
+    </header>
+
+    <ul class="facts" aria-label="At a glance">
+      <li><span class="k">Price</span><span class="v">Free</span><span class="c">No ads, no sign-up</span></li>
+      <li><span class="k">Category</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="10" height="15" rx="2" transform="rotate(-12 8 13.5)"/><rect x="10" y="3" width="10" height="15" rx="2" transform="rotate(10 15 10.5)" fill="#07021a"/><path d="M15 7.5c-.6 1.1-2.4 2.3-2.4 3.7a1.3 1.3 0 0 0 2.4.7 1.3 1.3 0 0 0 2.4-.7c0-1.4-1.8-2.6-2.4-3.7z" fill="currentColor" stroke="none"/></svg></span><span class="c">Card game</span></li>
+      <li><span class="k">Money</span><span class="v">$0</span><span class="c">No real money</span></li>
+      <li><span class="k">Offline</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 4-2.3M15.3 10.6a10 10 0 0 1 3.7 2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg></span><span class="c">No internet needed</span></li>
+      <li><span class="k">Device</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="c">Made for phones</span></li>
+      <li><span class="k">Language</span><span class="v">EN</span><span class="c">English</span></li>
+      <li><span class="k">Status</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="c">In development</span></li>
+    </ul>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section aria-labelledby="shotsH">
+    <div class="shothead">
+      <div><h2 id="shotsH">Screenshots</h2></div>
+      <div class="navs"><button class="navbtn" type="button" data-step="-1" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="navbtn" type="button" data-step="1" aria-label="Next screenshots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    </div>
+    <ul class="shots" id="shots" tabindex="0" aria-label="Screenshots from the game. Scroll sideways for more; tap one to see it bigger.">
+      <li><figure class="shot"><button type="button"><img src="shots/1-blackjack.webp" width="390" height="844" alt="A blackjack at the 1-deck table: an ace and a king, the result box reading Blackjack plus $75,000, with a sparkle on the cards."></button><figcaption>Blackjack pays 3 to 2</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/2-table.webp" width="390" height="844" alt="Mid-hand at the blue 4-deck table: a 6 and a 5 against the dealer's 6, with Double, Surrender, Hit and Stand. The rank bar at the top reads Swordfish, 17,850 of 25,000 points toward Shark."></button><figcaption>Every hand moves you up the ranks</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/3-best-move.webp" width="390" height="844" alt="The dealer's tip as the player is about to hit a 16: You have 16 against my 6. Best move: stand. The Stand button is marked with a star." loading="lazy"></button><figcaption>The dealer tells you the best move</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/4-vegas-offer.webp" width="390" height="844" alt="An offer between hands: a cabana at Encore Beach Club for $2,000, worth 1,125 to 2,250 points toward Whale, with No thanks and Buy buttons." loading="lazy"></button><figcaption>Real Vegas treats push your rank</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/5-new-rank.webp" width="390" height="844" alt="The New rank screen with fireworks: You are now a Whale, with a bigger casino marker and a villa." loading="lazy"></button><figcaption>Seven ranks, Guppy to Super Whale</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/6-tables.webp" width="390" height="844" alt="The Tables screen: 6 decks $25 to $250, 4 decks $100 to $5,000, 2 decks $1,000 to $25,000, 1 deck $5,000 to $100,000 which opens at Whale, and the Super Whale table." loading="lazy"></button><figcaption>Five tables, $25 to no maximum</figcaption></figure></li>
+      <li><figure class="shot"><button type="button"><img src="shots/7-parents-marker.webp" width="390" height="844" alt="An offer when your credit runs out: Your marker is used up. The casino will lend another $10,000 against your parents' house. No fee, due tomorrow." loading="lazy"></button><figcaption>Out of credit? There's always your parents' house</figcaption></figure></li>
+    </ul>
+    <p class="hint">Real screens from the game, captured on a phone-sized screen. Scroll sideways for more.</p>
+  </section>
+
+  <section aria-labelledby="aboutH">
+    <h2 id="aboutH">About this game</h2>
+    <p class="lead">You walk into Vegas with $1,000. Back home there's a $300,000 house and $5,000 in savings, and the casino will gladly lend against both. To the casino you're a Guppy. Your goal: become a Super Whale.</p>
+    <p>Every hand you play right moves you up, and a win moves you up twice as far. Shows, spa days and big tips at real Las Vegas spots move you up faster. As you climb, the way you live climbs with you: from a friend's couch and the fast-food counter to a villa and the chef's table.</p>
+    <p>Sit at any of five tables, from a worn 6-deck table at $25 to the single-deck Super Whale table with no maximum. The dealer talks, tells you the best move when you're about to slip, and a count bar teaches you to count cards. Borrow too much, though, and the juice man comes to collect.</p>
+    <ul class="ranks" aria-label="The seven ranks, lowest to highest">
+      <li>Guppy</li><li>Minnow</li><li>Barracuda</li><li>Swordfish</li><li>Shark</li><li>Whale</li><li>Super Whale</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="newH">
+    <h2 id="newH">What's New</h2>
+    <div class="card">
+      <div class="ver"><span><b>December 20, 2026</b></span><span>10 updates that day</span></div>
+      <ul class="dots">
+        <li>Your rank is now counted in <b>points</b>, so you can see what every hand and every treat is worth.</li>
+        <li>When your casino marker is used up, the casino will lend against <b>your parents' house</b>. Lose it and the game is over, with a "What you lost" screen.</li>
+        <li>Higher table minimums.</li>
+        <li>The end of a hand plays one thing at a time: the result, the sparkle, then the chips. Flying chips now show their value.</li>
+        <li>You become a Minnow the moment you earn it, on any day.</li>
+        <li>A new link preview and a neater home-screen icon.</li>
+      </ul>
+      <details class="older">
+        <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>Earlier updates</summary>
+        <h3>December 19, 2026</h3>
+        <ul class="dots">
+          <li>Comps follow your stakes: from Shark up, bigger bets earn bigger comps.</li>
+          <li>A comps table in the Rules, and tidier Settings.</li>
+          <li>What an experience does for your rank now follows its price.</li>
+          <li>A note after each hand on what it did for your rank, and no betting while a purchase plays out.</li>
+        </ul>
+        <h3>December 18, 2026</h3>
+        <ul class="dots">
+          <li>A heavy thump when you lose a hand.</li>
+          <li>Offers and rank gains follow the size of your bankroll.</li>
+          <li>Casino credit now comes with your rank.</li>
+        </ul>
+        <p class="muted" style="margin-top:12px">50 updates from December 14 to December 20, 2026. Expect more: the game is still in development.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="featH">
+    <h2 id="featH">Features</h2>
+    <ul class="feats">
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></span>
+        <div><h3>Seven ranks to climb</h3><p>Guppy to Super Whale. Your rank sets how you live, what you must bet and which offers you get. Once you reach a rank, you keep it.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke-linecap="round"/></svg></span>
+        <div><h3>Five tables, five felts</h3><p>6, 4, 2 and 1 deck, then the Super Whale table: $50,000 and up, no maximum, with a $1 million chip. Fewer decks, better odds.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5l2 2 4-4"/></svg></span>
+        <div><h3>A dealer who coaches you</h3><p>About to make the wrong move? He says so and names the best one. Play each hand right to move up; a wrong move earns nothing.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/><path d="M6 9v6M12 8v8M18 9v6"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/></svg></span>
+        <div><h3>Learn to count cards</h3><p>A count bar follows the cards and shows what to bet, from MIN up to 8 times your usual bet.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M5 14v6M19 14v6M7 10V7a5 5 0 0 1 10 0v3"/></svg></span>
+        <div><h3>Live like a high roller</h3><p>Between hands: shows, spa days, golf and bottle service at real Las Vegas spots, each worth rank points. Rooms and meals get comped as you climb.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+        <div><h3>Credit, with consequences</h3><p>Casino markers backed by your house and savings, then your parents' house. Or the juice man, who takes 20% of what you owe every 5 hands.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg></span>
+        <div><h3>Every hand on the record</h3><p>Every bet, win, loss and money move is saved, with charts of how far up or down you are this game and over all games.</p></div></li>
+      <li class="feat"><span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg></span>
+        <div><h3>Play with one thumb</h3><p>Tap the felt to hit, swipe sideways to stand, like hand signals at a real table. Real card sounds, too.</p></div></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="howH">
+    <h2 id="howH">How to play</h2>
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-bottom:12px">The basics</h3>
+        <ol class="num">
+          <li><div>Tap chips to bet, then <b>Deal</b>.</div></li>
+          <li><div>Get closer to 21 than the dealer without going over. Picture cards count 10; an ace counts 1 or 11.</div></li>
+          <li><div><b>Hit</b> for another card, <b>Stand</b> to stop. <b>Double</b> your bet for one more card, <b>Split</b> a pair into two hands, or <b>Surrender</b> half your bet.</div></li>
+          <li><div>An ace and a 10-value card is a <b>blackjack</b>: it pays 3 to 2. The dealer hits soft 17.</div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Tips for the climb</h3>
+        <ul class="tips">
+          <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><div><b>Play every hand right.</b> A wrong move earns no rank. If the dealer warns you, listen.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><div><b>Wins count double</b> toward your next rank.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><div><b>Treat yourself.</b> Shows, spa days and big tips move you up faster.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><div><b>Pick fewer decks.</b> Tap the Limits sign to change tables.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><div><b>Watch your debt.</b> Owing more than your chips slows your climb.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="privH">
+    <h2 id="privH">Privacy</h2>
+    <div class="card priv">
+      <span class="ficon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+      <div>
+        <h3>No account. No tracking.</h3>
+        <p>There's no sign-up, no ads and no analytics. Your chips, rank and record are saved on your phone, in its browser, and nowhere else; the game doesn't send them anywhere. Clear the browser's website data and the game starts fresh.</p>
+        <p class="muted" style="margin:0">The site is hosted on GitHub Pages and its fonts come from Google Fonts. Like any website, they see your phone's internet address when it loads them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="infoH">
+    <h2 id="infoH">Information</h2>
+    <dl class="info">
+      <div><dt>Price</dt><dd>Free</dd></div>
+      <div><dt>Category</dt><dd>Card game (blackjack)</dd></div>
+      <div><dt>Size</dt><dd>About 2 MB</dd></div>
+      <div><dt>Compatibility</dt><dd>Phones with an up-to-date browser: Safari on iPhone, Chrome on Android. Portrait.</dd></div>
+      <div><dt>Home screen</dt><dd>iPhone: Safari only. Android: Chrome.</dd></div>
+      <div><dt>Languages</dt><dd>English</dd></div>
+      <div><dt>Age</dt><dd>For adults: simulated casino gambling, no real money</dd></div>
+      <div><dt>Status</dt><dd>In development</dd></div>
+      <div><dt>Latest version</dt><dd id="build">December 20, 2026</dd></div>
+    </dl>
+  </section>
+
+  <footer>
+    <a class="btn play" href="../" id="playBottom"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play Vegas Whale</a>
+    <p>Vegas Whale is a game. No real money can be bet, won or lost, and nothing here can be bought with real money.</p>
+  </footer>
+</main>
+
+<!-- Add to Home Screen: the steps start from the game itself, so it is the game that lands on the home screen, not this page -->
+<div class="sheet" id="addSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="addH">
+    <div class="phead"><h2 id="addH">Add to Home Screen</h2><button class="close" type="button" data-close>Done</button></div>
+    <p>Put Vegas Whale on your home screen and it opens full-screen, like an app, even with no internet.</p>
+    <div class="os" data-os="ios">
+      <h3>iPhone</h3>
+      <ol class="num">
+        <li><div>Open this page in <b>Safari</b>. On an iPhone, only Safari can add it.</div></li>
+        <li><div>Tap <b>Play</b>, and type the password if you're asked.</div></li>
+        <li><div>Tap <b>Share</b> <span class="sym" aria-label="Share symbol: a square with an arrow pointing up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 14V2.5"/><path d="M8.5 6 12 2.5 15.5 6"/></svg></span>. Don't see it? Tap <span class="sym dots" aria-label="three dots">&middot;&middot;&middot;</span> first.</div></li>
+        <li><div>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div></li>
+      </ol>
+    </div>
+    <div class="os" data-os="android">
+      <h3>Android</h3>
+      <ol class="num">
+        <li><div>Open this page in <b>Chrome</b> and tap <b>Play</b>. Type the password if you're asked.</div></li>
+        <li><div>Tap the menu button <span class="sym dots" aria-label="three dots">&#8942;</span> at the top right.</div></li>
+        <li><div>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</div></li>
+      </ol>
+    </div>
+    <p style="margin-top:16px">More help, picked for your phone: <a href="../install/">the install page</a> (it asks for the password too).</p>
+    <a class="btn play" href="../" style="width:100%;margin-top:4px">Play</a>
+  </div>
+</div>
+
+<!-- A screenshot at full size -->
+<div class="sheet zoom" id="zoomSheet" hidden>
+  <div class="inner" role="dialog" aria-modal="true" aria-label="Screenshot">
+    <img id="zoomImg" alt="">
+    <p id="zoomCap"></p>
+    <div class="row">
+      <button class="navbtn" type="button" data-zoom="-1" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="close" type="button" data-close>Close</button>
+      <button class="navbtn" type="button" data-zoom="1" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var lastFocus = null;
+  function open(sheet, focus) { lastFocus = document.activeElement; sheet.hidden = false; document.body.style.overflow = 'hidden'; (focus || $('[data-close]', sheet)).focus(); }
+  function close(sheet) { sheet.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  $$('.sheet').forEach(function (s) {
+    s.addEventListener('click', function (e) { if (e.target === s || e.target.closest('[data-close]')) close(s); });
+  });
+  document.addEventListener('keydown', function (e) {
+    var s = $$('.sheet').filter(function (x) { return !x.hidden; })[0];
+    if (!s) return;
+    if (e.key === 'Escape') close(s);
+    if (s.id === 'zoomSheet' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) zoomStep(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  // Add to Home Screen: this phone's steps first
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua), q = new URLSearchParams(location.search).get('show');
+  if (q === 'ios') { ios = true; android = false; } else if (q === 'android') { ios = false; android = true; }
+  var add = $('#addSheet'), os = $$('.os', add);
+  if (android) os[1].parentNode.insertBefore(os[1], os[0]);
+  $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () { open(add); }); });
+  if (q === 'add') open(add);
+
+  // Screenshots: arrows on bigger screens, tap one to see it bigger
+  var strip = $('#shots'), items = $$('.shot', strip);
+  var prev = $('[data-step="-1"]'), next = $('[data-step="1"]');
+  function arrows() { prev.disabled = strip.scrollLeft < 8; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; }
+  $$('[data-step]').forEach(function (b) { b.addEventListener('click', function () {
+    var w = items[0].getBoundingClientRect().width + 14;
+    strip.scrollBy({ left: +b.dataset.step * Math.max(w, Math.floor(strip.clientWidth / w) * w), behavior: 'smooth' });
+  }); });
+  strip.addEventListener('scroll', arrows, { passive: true }); window.addEventListener('resize', arrows); arrows();
+
+  var zoom = $('#zoomSheet'), zi = $('#zoomImg'), zc = $('#zoomCap'), at = 0;
+  function show(i) { at = (i + items.length) % items.length; var img = $('img', items[at]);
+    zi.src = img.currentSrc || img.src; zi.alt = img.alt; zc.textContent = $('figcaption', items[at]).textContent + '  (' + (at + 1) + ' of ' + items.length + ')'; }
+  function zoomStep(d) { show(at + d); }
+  items.forEach(function (f, i) { $('button', f).addEventListener('click', function () { show(i); open(zoom); }); });
+  $$('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoomStep(+b.dataset.zoom); }); });
+  var x0 = null;
+  zi.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  zi.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) zoomStep(dx < 0 ? 1 : -1); });
+
+  // The game's latest version, read from the site itself (sw.js names it, e.g. bj-2026-12-20.11), so this stays true as the game changes.
+  // ?fresh= makes the offline helper step aside and ask the site.
+  fetch('../sw.js?fresh=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /VERSION\s*=\s*'bj-(\d{4})-(\d{2})-(\d{2})/.exec(t); if (!m) return;
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    $('#build').textContent = months[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1];
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

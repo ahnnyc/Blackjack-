@@ -1,0 +1,124 @@
+// The public listing page, welcome/ (Mike, 2026-12-20: "update the web page so it has the same features as an app page in the
+// app store", then "show that this game is still in development"). Checks, on a copy of the site served on this computer:
+//  - it never loads the password screen (lock.js) and both Play buttons open the game at the site's root;
+//  - "In development" shows by the name, with the line saying it's still being built;
+//  - all 7 screenshots and the 1200x630 share picture load, and the share tags point at the picture;
+//  - no ratings, reviews, stars or download counts anywhere;
+//  - every visible piece of text is 16px or more at 4.5:1 or better, on a phone, a small phone and a computer, with the
+//    Add to Home Screen steps and a full-size screenshot open too; nothing spills sideways on a phone;
+//  - Add to Home Screen shows the iPhone steps first on an iPhone (Safari only) and the Android steps first on Android;
+//  - "Latest version" is read from the live sw.js;
+//  - with the game already on the phone (its offline helper running), a visit to the page stores nothing in the game's
+//    offline store (this fails without the welcome/ line in sw.js: the page and all 7 pictures were kept there), the offline
+//    game is untouched, and a changed screenshot shows on the next visit.
+// Usage: node tools/welcome-page-test.js [shotsdir]
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const out = process.argv[2];
+let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const site = await require('./serve')();
+  const W = site.url + 'welcome/';
+  const b = await chromium.launch();
+  const open = async (vp, q = '', mobile = true) => {
+    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    p.reqs = []; p.on('request', r => p.reqs.push(r.url()));
+    await p.goto(W + q); await p.waitForLoadState('load'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+    return { ctx, p };
+  };
+  async function readable(p, name) {
+    const bad = await p.evaluate(() => {
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(7, 2, 26)'; };
+      const outl = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walk.nextNode());) {
+        const el = n.parentElement; if (!n.textContent.trim() || el.closest('script,style') || !el.getClientRects().length || el.closest('[hidden]')) continue;
+        if (getComputedStyle(el).visibility === 'hidden') continue;
+        const cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
+        const a = lum(cs.color), c = lum(bgOf(el)), ratio = (Math.max(a, c) + .05) / (Math.min(a, c) + .05);
+        if (size < 16 || ratio < 4.5) outl.push(`"${n.textContent.trim().slice(0, 30)}" ${size}px ${ratio.toFixed(2)}:1`);
+      }
+      return outl;
+    });
+    check(!bad.length, name + ': all text 16px+ at 4.5:1+' + (bad.length ? ' — too small or faint: ' + bad.join('; ') : ''));
+  }
+  const shot = async (p, f, full = true) => { if (out) await p.screenshot({ path: path.join(out, f), fullPage: full }); };
+
+  // ---- phone ----
+  let { ctx, p } = await open({ width: 390, height: 844 });
+  check(!p.reqs.some(u => /lock\.js/.test(u)) && !(await p.$('#vw-lock')), 'the password screen is not loaded');
+  const plays = await p.$$eval('a.btn.play', as => as.map(a => a.href));
+  check(plays.length >= 2 && plays.every(h => h === site.url), 'every Play button opens the game at the site root: ' + plays.join(', '));
+  check(await p.isVisible('#devBadge') && (await p.innerText('#devBadge')).trim() === 'In development', '"In development" badge by the name');
+  check(/Still in development\./.test(await p.innerText('#devNote')) && /changes almost every day/.test(await p.innerText('#devNote')), 'the line saying the game is still being built');
+  const imgs = await p.$$eval('#shots img', is => is.map(i => i.getAttribute('src')));
+  for (const i of await p.$$('#shots img')) await i.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(600);
+  const sizes = await p.$$eval('#shots img', is => is.map(i => i.naturalWidth + 'x' + i.naturalHeight));
+  check(imgs.length === 7 && sizes.every(s => s === '780x1688'), '7 screenshots load at 780x1688: ' + sizes.join(' '));
+  const kb = imgs.reduce((a, f) => a + fs.statSync(path.join(__dirname, '..', 'welcome', f)).size, 0) / 1024;
+  check(kb < 700, 'screenshots weigh ' + Math.round(kb) + ' KB in all (under 700)');
+  const og = await p.$eval('meta[property="og:image"]', m => m.content), tw = await p.$eval('meta[name="twitter:card"]', m => m.content);
+  check(/^https:\/\/ahnnyc\.github\.io\/Blackjack-\/welcome\/share\.jpg(\?|$)/.test(og) && tw === 'summary_large_image', 'share tags point at welcome/share.jpg, large card');
+  check(/in development/i.test(await p.$eval('meta[property="og:description"]', m => m.content)), 'the share text says it is in development');
+  const share = await p.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('missing'); i.src = u; }), W + 'share.jpg');
+  check(share === '1200x630', 'share picture is 1200x630: ' + share);
+  const text = await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('meta')].map(m => m.content).join(' '));
+  check(!/\brating|\breview|\bstars?\b|★|downloads?\b|testimonial|\b\d(\.\d)? out of 5/i.test(text), 'no ratings, reviews, stars or download counts');
+  check(/December \d+, 20\d\d/.test(await p.innerText('#build')), 'latest version read from sw.js: ' + await p.innerText('#build'));
+  check(!(await p.evaluate(() => document.scrollingElement.scrollWidth > innerWidth)), 'nothing spills sideways on a phone');
+  await readable(p, 'phone');
+  await shot(p, 'welcome-phone.png');
+  await p.click('[data-add]'); await p.waitForTimeout(300);
+  await readable(p, 'phone, Add to Home Screen');
+  await shot(p, 'welcome-add.png', false);
+  await p.click('#addSheet [data-close]');
+  await p.click('#shots .shot button'); await p.waitForTimeout(400);
+  check(await p.isVisible('#zoomSheet') && /Blackjack pays 3 to 2/.test(await p.innerText('#zoomCap')), 'tapping a screenshot shows it bigger');
+  await p.click('[data-zoom="1"]'); await p.waitForTimeout(200);
+  check(/2 of 7/.test(await p.innerText('#zoomCap')), 'and steps to the next one');
+  await readable(p, 'phone, screenshot full size');
+  await shot(p, 'welcome-zoom.png', false);
+  check(!p.errs.length, 'no script errors: ' + p.errs.join('; '));
+  await ctx.close();
+
+  // ---- the right steps first for each phone ----
+  for (const [q, first] of [['?show=ios', 'iPhone'], ['?show=android', 'Android']]) {
+    ({ ctx, p } = await open({ width: 390, height: 844 }, q));
+    await p.click('[data-add]'); await p.waitForTimeout(200);
+    const order = await p.$$eval('#addSheet .os h3', hs => hs.map(h => h.textContent));
+    check(order[0] === first, q + ': ' + first + ' steps first (' + order.join(', ') + ')');
+    if (first === 'iPhone') check(/only Safari can add it/.test(await p.innerText('#addSheet')), 'iPhone: says only Safari can add it');
+    await ctx.close();
+  }
+
+  // ---- a small phone and a computer ----
+  ({ ctx, p } = await open({ width: 320, height: 568 }));
+  check(!(await p.evaluate(() => document.scrollingElement.scrollWidth > innerWidth)), 'nothing spills sideways at 320px');
+  await readable(p, 'small phone'); await ctx.close();
+  ({ ctx, p } = await open({ width: 1280, height: 900 }, '', false));
+  await readable(p, 'computer');
+  check(await p.isVisible('[data-step="1"]'), 'arrows beside the screenshots on a computer');
+  await shot(p, 'welcome-desktop.png'); await ctx.close();
+
+  // ---- with the game installed: the offline helper leaves the page alone ----
+  ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  p = await ctx.newPage();
+  await p.goto(site.url); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(800);
+  check(await p.evaluate(() => !!navigator.serviceWorker.controller), 'the game\'s offline helper is running');
+  await p.goto(W); await p.waitForTimeout(800);
+  const keys = await p.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(new URL(r.url).pathname); return out; });
+  check(!keys.some(k => k.includes('welcome')), 'nothing from welcome/ is kept in the game\'s offline store (' + keys.join(', ') + ')');
+  const game = await p.evaluate(async () => { const k = (await caches.keys())[0]; const r = await (await caches.open(k)).match(location.origin + '/index.html'); return r ? (await r.text()).includes('vw-build') : false; });
+  check(game, 'the offline game is still the game');
+  // a new picture on the site shows at once
+  const f = path.join(site.dir, 'welcome/shots/1-blackjack.webp');
+  fs.copyFileSync(path.join(site.dir, 'welcome/shots/2-table.webp'), f);
+  await p.reload(); await p.waitForTimeout(800);
+  const same = await p.evaluate(async () => { const a = await (await fetch('shots/1-blackjack.webp')).arrayBuffer(), b = await (await fetch('shots/2-table.webp')).arrayBuffer(); return a.byteLength === b.byteLength; });
+  check(same, 'a changed screenshot shows on the next visit, not an old saved copy');
+  await ctx.close();
+
+  await b.close(); await site.close();
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

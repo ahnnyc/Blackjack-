@@ -33,6 +33,9 @@ self.addEventListener('fetch', e => {
   // Any other page on the site (the install page, test pages): network first, its own saved copy if offline.
   // Only the game itself may be saved as index.html, or opening the install page would replace the offline game (2026-12-12).
   const home = new URL(self.registration.scope).pathname;
+  // The public listing page (welcome/) and its pictures are left to the browser: always the site's newest, never kept in the
+  // game's offline store, and a visit there can't touch the offline game (2026-12-20).
+  if (url.origin === location.origin && url.pathname.startsWith(home + 'welcome/')) return;
   if (req.mode === 'navigate' && url.pathname !== home && url.pathname !== home + 'index.html') {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
