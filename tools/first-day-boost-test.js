@@ -44,27 +44,27 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === id)), id);
     await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);   // an offer waits for the table to clear (2026-12-14)
     const offer = await p.innerText('#fenceText');
-    const m = offer.match(/(\d+)%(?: to (\d+)%)? closer to Barracuda, from day 2/);
-    check('offerRangeTowardBarracuda', !!m && +(m[2] || m[1]) > 0, offer);
+    const m = offer.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward Barracuda, from day 2/);   // in points since 2026-12-19
+    check('offerRangeTowardBarracuda', !!m && +(m[2] || m[1]).replace(/,/g, '') > 0, offer);
     const p0 = await p.evaluate(() => __bj.prestige());
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(900);
     const rv = await p.evaluate(() => { const r = document.getElementById('reveal'); return r.hidden ? null : { big: document.getElementById('revealBig').innerText, sub: document.getElementById('revealSub').innerText,
       bigPx: parseFloat(getComputedStyle(document.getElementById('revealBig')).fontSize), subPx: parseFloat(getComputedStyle(document.getElementById('revealSub')).fontSize) }; });
     const msg = await p.evaluate(() => (document.body.innerText.match(/You bought[^\n]*/) || [''])[0]);
     if (shots && rv) await p.screenshot({ path: shots + '/first-day-boost.png' });
-    const got = rv && +(rv.big.match(/\+(\d+)%/) || [0, 0])[1];
+    const got = rv && +(rv.big.match(/\+([\d,]+) pts/) || [0, '0'])[1].replace(/,/g, '');
     check('revealNotZero', got > 0 && /toward Barracuda/.test(rv.big), rv);
     check('revealSaysDay2', rv && /Counts from day 2/.test(rv.sub), rv);
     check('revealReadable', rv && rv.bigPx >= 16 && rv.subPx >= 16, rv);
-    check('messageSaysDay2', /\+[1-9]\d*% toward Barracuda, counts from day 2/.test(msg), msg);
+    check('messageSaysDay2', /\+[1-9][\d,]* pts toward Barracuda, counts from day 2/.test(msg), msg);
     check('barStillMinnowOnDay2', (await st()).to === 'Minnow on day 2', await st());
     console.log('bought ' + id + ' on hand ' + s.n + ': ' + (rv && rv.big) + ' / ' + (rv && rv.sub) + ' | offer said: ' + (m && m[0]));
     // into day 2: Minnow, with that progress already on the bar
     for (let i = 0; i < 110 && (await st()).n < 75; i++) await hand();
     await clear(); await p.evaluate(() => __bj.render());
-    const d2 = await p.evaluate(() => ({ r: __bj.rankNo(), to: document.getElementById('rbTo').textContent, bar: +document.getElementById('levelPct').dataset.pc, pc: __bj.rankPct(), shown: document.getElementById('rbN').textContent }));
+    const d2 = await p.evaluate(() => ({ r: __bj.rankNo(), to: document.getElementById('rbTo').textContent, bar: +document.getElementById('levelPct').dataset.pc, pc: __bj.rankPct(), pts: Math.round(__bj.prestige()).toLocaleString('en-US'), shown: document.getElementById('rbN').textContent }));
     check('day2Minnow', d2.r >= 1 && /^Barracuda|^Swordfish|^Shark/.test(d2.to), d2);
-    check('day2BarHasProgress', d2.bar > 0 && d2.shown === d2.bar + '%', d2);
+    check('day2BarHasProgress', d2.bar > 0 && d2.shown === d2.pts + ' / 5,000 pts', d2);
     console.log('day 2: ' + JSON.stringify(d2) + ' (prestige before buying ' + p0 + ')');
   }
   check('noErrors', !errs.length, errs);

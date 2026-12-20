@@ -20,7 +20,7 @@ fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charse
   const out = {};
   for (const [name, order, want, wantBtn, second] of cases){
     await p.evaluate(order => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { warn: true, dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false, lateSurrender: false, earlySurrender: false });
-      S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 10; S.round = null; __bj.render(); }, order);
+      S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; S.round = null; __bj.render(); }, order);
     await p.click('#actions button:has-text("Deal")');
     await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     await p.click('#actions button:text-is("Stand")'); await p.waitForTimeout(500);

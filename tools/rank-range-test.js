@@ -23,8 +23,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await reset(0, 0);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
   const offer = await p.innerText('#fenceText');
-  check('offerShowsRange', /^2% to 8% closer to Minnow$/m.test(offer) && !/where you can get/.test(offer), offer);   // short, with no next-rank perks (2026-12-11)
-  for (const [luck, pct] of [[0, 2], [1, 8]]){
+  check('offerShowsRange', /^Worth 21 to 87 pts toward Minnow$/m.test(offer) && !/where you can get/.test(offer), offer);   // short, with no next-rank perks (2026-12-11)
+  for (const [luck, pct, pts] of [[0, 2, 21], [1, 8, 87]]){   // in points since 2026-12-19; the count still steps once per old percent
     await reset(0, luck);
     await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
@@ -37,9 +37,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const say = await p.evaluate(() => [...document.querySelectorAll('#msg, .msg, #status, #message')].map(e => e.innerText).join(' | ') || document.body.innerText.match(/You bought[^\n]*/)?.[0]);
     const card = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.getElementById('reveal').innerText.replace(/\n+/g, ' / '));
     check('waitsForCard_' + luck, early, early);
-    check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pct, counting);   // still on its way up a moment after buying
-    check('revealCard_' + luck, card === '+' + pct + '% toward Minnow / Could have been 2% to 8%', card);
-    check('revealSays_' + luck, new RegExp('\\+' + pct + '% toward Minnow, out of a possible 2% to 8%\\.').test(say || ''), say);
+    check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pts, counting);   // still on its way up a moment after buying
+    check('revealCard_' + luck, card === '+' + pts + ' pts toward Minnow / Could have been 21 to 87 pts', card);
+    check('revealSays_' + luck, new RegExp('\\+' + pts + ' pts toward Minnow, out of a possible 21 to 87 pts\\.').test(say || ''), say);
     // selling takes back exactly what it gave from the figure underneath, but the bar keeps it (2026-12-12: "It should never drop.")
     await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
     await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
@@ -55,7 +55,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const ctext = await p.innerText('#fenceText');
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
   const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
-  check('candyRolls', /% to \d+% closer|could make you one/.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
+  check('candyRolls', /Worth [\d,]+ to [\d,]+ pts toward|could make you one/.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
   // every offer on sale, at the bottom of its rank, shows a range inside 1% to 10% (Mike, 2026-12-10: "I don't want purchases to raise
   // ranking more than 9 or ten percent max. It could be as low as one percent")
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
@@ -64,7 +64,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); }, id);
     if (await p.evaluate(() => document.getElementById('fenceSheet').hidden)) await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 3000 }).catch(() => {});   // the first waits for the last hand's table to clear (2026-12-14)
     const t = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText);
-    const m = t && t.match(/(?:gets you )?(?:at least )?(\d+)%(?: to (\d+)%)? closer/i), top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
+    const gap = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? L[o.rank + 1].at - L[o.rank].at : 1; }, id);
+    // the card says points since 2026-12-19; read back as the share of the way the rule is set in (whole percents, as the bar showed them)
+    const mp = t && t.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward/i), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
     const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 0.4 * (o.price || 0) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
     if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 5 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
@@ -109,7 +111,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const cards = await p.evaluate(() => { const O = __bj.OFFERS, t = O.filter(o => o.kind === 'treat' && !o.retired && o.rank === 0).sort((a, b) => b.price - a.price)[0];
     const read = o => { __bj.hideSheets(); __bj.fenceOffer(o); const x = document.getElementById('fenceText').innerText; __bj.hideSheets(); return x; };
     return { id: t.id, price: t.price, treat: read(t), keep: read(Object.assign({}, t, { kind: 'rank' })) }; });
-  const nums = t => (t.match(/(\d+)%(?: to (\d+)%)? closer/) || []).slice(1).map(Number);
+  const nums = t => (t.match(/Worth ([\d,]+)(?: to ([\d,]+))? pts toward/) || []).slice(1).map(v => Math.floor(+v.replace(/,/g, '') / 10));   // points, as whole percents of Guppy's 1,000
   const [ta, tb] = nums(cards.treat), [ka, kb] = nums(cards.keep);
   check('cardTreatHalf', kb > 0 && tb > 0 && tb < kb && tb <= 5 && Math.abs(tb * 2 - kb) <= 1, [cards, ta, tb, ka, kb]);
   // nothing over 10%, and nothing used up over 5%, at any rank, for any offer on sale

@@ -35,7 +35,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   const b0 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, next: __bj.S.sharkNext, n: __bj.handsThisGame() }));
   check('borrowed', b0.bank === 2000 && b0.owe === 1000 && b0.next === b0.n + 5, b0);
   // two hands later, pay it all back: his cut for 2 of 5 hands is 20% x 2/5 = 8% of $1,000 = $80
-  await playHand(5); await playHand(5);
+  await playHand(25); await playHand(25);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkPayIn').value = 1000; document.getElementById('sharkPayIn').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(200);
   const ui = await p.evaluate(() => ({ btn: document.getElementById('sharkPay').textContent, note: document.getElementById('sharkWarn').textContent }));

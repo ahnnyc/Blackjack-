@@ -1,7 +1,7 @@
 // Tables open by rank (Mike, 2026-12-03: "make rank open the bigger tables"): 4 decks at Minnow, 2 decks at Swordfish,
 // 1 deck at Whale; drop below a table's rank and you're moved down after the hand. Starting over loses everything (a
 // standing rule). You also need a table's minimum in chips to sit, and falling below it asks you to borrow or move down.
-// The 6-deck table is $5 to $250. Usage: node tools/buyin-test.js [shotsdir]
+// The 6-deck table is $25 to $250 ($5 to $250 until 2026-12-19). Usage: node tools/buyin-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
 const HOOK = "window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, openTables, moveTo, tableNo, tablesAfterHand, canSit, migrate, TABLES, newGame, maxBet, fenceOffer, OFFERS, brokeAfterHand, stashList };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -32,7 +32,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   };
   await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; S.settings.rules.stay = false; __bj.hideSheets(); });
-  // a new game: only the 6-deck table, $5 to $250
+  // a new game: only the 6-deck table, $25 to $250
   check('start', (await p.evaluate(() => [0, 1, 2, 3].map(i => __bj.canSit(i)))).join() === 'true,false,false,false' && (await p.evaluate(() => __bj.maxBet())) === 250, await p.evaluate(() => [[0, 1, 2, 3].map(i => __bj.canSit(i)), __bj.maxBet()]));
   // every hand counts, whatever you bet; no bet is too big to count
   const h0 = await p.evaluate(() => __bj.history.length);
@@ -46,7 +46,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await pad(70); await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.S.presHigh = 0, __bj.S.playPres = 600; __bj.openTables(); }); await p.waitForTimeout(300);
   const r1 = await rows();
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-1-tables.png' });
-  check('tablesScreen', /^6 decks \/ \$5 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $25 to $5,000 / 🔒 Opens at Minnow. You’re a Guppy.' && /Opens at Swordfish\. You’re a Guppy\./.test(r1[2]) && /Opens at Whale\./.test(r1[3]), r1);
+  check('tablesScreen', /^6 decks \/ \$25 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $100 to $5,000 / 🔒 Opens at Minnow. You’re a Guppy.' && /Opens at Swordfish\. You’re a Guppy\./.test(r1[2]) && /Opens at Whale\./.test(r1[3]), r1);
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
   check('tablesNote', /Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale\. Once open, a table stays open if your rank falls\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // reaching Minnow opens the 4-deck table, with a message
@@ -54,21 +54,21 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
   // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
-  check('openedMessage', /^Moved up \| You’re a Minnow now, so the 4-deck table is open\. You have \$[\d,]+, enough for 10 bets at the 4-deck table, so you’re there now: bets \$25 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
+  check('openedMessage', /^Moved up \| You’re a Minnow now, so the 4-deck table is open\. You have \$[\d,]+, enough for 10 bets at the 4-deck table, so you’re there now: bets \$100 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
   check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
-  // the 1-deck table: opened at Whale, then losing below $2,500 asks, or moves you down to the best table you can afford
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.presHigh = 0, S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 2500; __bj.moveTo(3); __bj.render(); });
+  // the 1-deck table: opened at Whale, then losing below $5,000 asks, or moves you down to the best table you can afford
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.presHigh = 0, S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 5000; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
   // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const ask = await sheet();
-  check('shortAsks', (await p.evaluate(() => __bj.tableNo())) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$2,500\. You have \$2,000/.test(ask || ''), [await p.evaluate(() => __bj.tableNo()), ask]);
+  check('shortAsks', (await p.evaluate(() => __bj.tableNo())) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$5,000\. You have \$2,000/.test(ask || ''), [await p.evaluate(() => __bj.tableNo()), ask]);
   // nothing left to borrow (he always lends since 2026-12-11, so: owing him all he'll lend): cut off as before
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.shark = 1e7; S.line = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const cut = await sheet();
-  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$2,500, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
+  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$5,000, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
   await p.evaluate(() => { __bj.S.shark = 0; });
   await p.evaluate(() => __bj.hideSheets());
   // out of chips: the message says what leaving town would cost (your rank and the table it climbs toward first)
@@ -93,9 +93,9 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
-  const r4 = await rows();
+  const r4 = await rows();   // $494 left is under 10 bets at the 4-deck table's $100 (since 2026-12-19), so it opens without moving you
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-5-bought.png' });
-  check('boughtOpens', /YOU’RE HERE/i.test(r4[1]) && !/Opens at/.test(r4[1]), r4);
+  check('boughtOpens', /(YOU’RE HERE|Move to this table)/i.test(r4[1]) && !/Opens at/.test(r4[1]), r4);
   await p.evaluate(() => __bj.hideSheets());
   // a game saved before this keeps the table it was at; the tables are 6, 4, 2 and 1 deck
   await p.evaluate(() => { const S = __bj.S; S.table = 2; S.settings.decks = 8; __bj.migrate(); });

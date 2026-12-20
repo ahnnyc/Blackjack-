@@ -22,7 +22,7 @@ fs.writeFileSync(dir + '/jd-page.html', '<!doctype html><html><head><meta charse
   const borrowOk = await p.evaluate(t => __bj.lines().flat().includes(t) && !document.getElementById('dealerSay').hidden, onBorrow);
   // 2. his cut, after a hand
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.resetJuice(); document.getElementById('dealerSayT').textContent = '';
-    S.shark = 500; S.sharkNext = __bj.handsThisGame() + 1; S.bet = 5; __bj.render(); });
+    S.shark = 500; S.sharkNext = __bj.handsThisGame() + 1; S.bet = 25; __bj.render(); });
   await p.click('#actions button:has-text("Deal")');
   for (let i = 0; i < 60; i++){
     if (await p.isVisible('#fenceSheet')) break;

@@ -23,7 +23,7 @@ const shots = process.argv[2];
     // behind it, so the tap in step 1 dismissed the game's remark and part 2 read the long one (CI, 2026-12-15). It goes
     // back on once the hand is over, before the test's own remarks.
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, talk: 1, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
-      S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 20; __bj.render(); });
+      S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); });
     await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     await p.click('#actions button:text-is("Stand")');
     await p.waitForFunction(() => !document.getElementById('banner').hidden && !__bj.busy, null, { timeout: 8000 });
@@ -31,7 +31,7 @@ const shots = process.argv[2];
     const quiet = await p.evaluate(() => { __bj.S.settings.rules.dealerTalk = true; return document.getElementById('dealerSay').hidden; });   // nothing of the game's own in the bubble
     // 1. all four together
     await p.evaluate(() => { __bj.dealerSay('A long remark from the dealer that runs onto a second line of the bubble.');
-      __bj.showReveal(4, 'Minnow', 'Could have been 1% to 6%'); const f = document.getElementById('signal'); f.textContent = 'STAND'; f.hidden = false; f.classList.add('on'); __bj.placeMiddle(); });
+      __bj.showReveal(4, 'Minnow', 'Could have been 9 to 36 pts', 21); const f = document.getElementById('signal'); f.textContent = 'STAND'; f.hidden = false; f.classList.add('on'); __bj.placeMiddle(); });
     await p.waitForTimeout(700);
     const all = await p.evaluate(() => { const t = document.getElementById('table').getBoundingClientRect();
       const ids = ['reveal', 'dealerSay', 'banner', 'signal'], rs = ids.map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect();

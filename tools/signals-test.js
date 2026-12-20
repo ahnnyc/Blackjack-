@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     const deal = async () => {
       await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false });
-        S.shoe = [2, 9, 3, 6].concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 20; __bj.render(); });
+        S.shoe = [2, 9, 3, 6].concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); });
       await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     };
     const cards = () => p.evaluate(() => __bj.R.hands[__bj.R.active].cards.length);

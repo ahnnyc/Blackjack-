@@ -1,6 +1,6 @@
-// A big bet out of your usual range gets a remark on how it went (Mike, 2026-11-30). Plays six $5 hands, then a $50
+// A big bet out of your usual range gets a remark on how it went (Mike, 2026-11-30). Plays six $25 hands, then a $250
 // hand rigged to win and another rigged to lose, and checks the dealer's remark after each comes from the right list;
-// a $5 hand after that gets neither. Usage: node tools/bigswing-test.js
+// a $25 hand after that gets neither. Usage: node tools/bigswing-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, lines: k => DEALER_LINES[k], hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -28,10 +28,10 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
   // the big-bet remark comes 9 times in 10 by design (else an ordinary one), so this check failed about 1 run in 10
   // (GitHub, 2026-12-12); pin the game's dice low so it always comes, and the check is whether the right list is used
   await p.evaluate(() => { Math.random = () => 0.01; });
-  for (let i = 0; i < 6; i++) await hand(5, i % 2 ? WIN : LOSE);
-  const bigWin = await hand(50, WIN);
-  const bigLose = await hand(50, LOSE);
-  const smallAfter = await hand(5, WIN);
+  for (let i = 0; i < 6; i++) await hand(25, i % 2 ? WIN : LOSE);
+  const bigWin = await hand(250, WIN);
+  const bigLose = await hand(250, LOSE);
+  const smallAfter = await hand(25, WIN);
   const inList = (t, k) => p.evaluate(([t, k]) => __bj.lines(k).flat().includes(t), [t, k]);
   const out = { bigWin, bigWinOk: await inList(bigWin, 'bigSwingWin'), bigLose, bigLoseOk: await inList(bigLose, 'bigSwingLose'),
     smallAfter, smallQuiet: !(await inList(smallAfter, 'bigSwingWin')) && !(await inList(smallAfter, 'bigSwingLose')), errors: errs };

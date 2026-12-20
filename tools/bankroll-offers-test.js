@@ -16,9 +16,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const S = __bj.S, L = __bj.LEVELS; __bj.hideSheets();
     S.clubCard = S.clubCard || {}; S.clubCard.offerAt = null; S.clubCard.have = true;
     S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {};
-    S.playPres = L[2].at; S.presHigh = 0; S.gifted = 0; S.table = 1;   // a Barracuda at the 4-deck table ($25 to $5,000)
+    S.playPres = L[2].at; S.presHigh = 0; S.gifted = 0; S.table = 1;   // a Barracuda at the 4-deck table ($100 to $5,000 since 2026-12-19)
     const at = chips => { S.bankroll = chips; return __bj.offerPace(); };
-    const pace = { broke: at(240), floor: at(250), mid: at(5000), rich: at(50000), richer: at(500000) };
+    const pace = { broke: at(990), floor: at(1000), mid: at(5000), rich: at(50000), richer: at(500000) };
     S.bankroll = 50000; const rich = __bj.availableOffers().filter(x => x.o.kind === 'treat');
     S.bankroll = 1000; const poor = __bj.availableOffers().filter(x => x.o.kind === 'treat');
     const villa = __bj.OFFERS.find(o => o.id === 'palacevilla'), comedy = __bj.OFFERS.find(o => o.id === 'comedy');

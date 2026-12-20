@@ -33,7 +33,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await set(7000); await p.waitForTimeout(1000);
     await p.evaluate(() => { window.__extra = 0; new MutationObserver(() => { const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra++; })
       .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
-    const want = await p.evaluate(() => { const S = __bj.S, p0 = __bj.prestige(); S.rankBonus = (S.rankBonus || 0) + 400; __bj.render(); window.__said = __bj.rankRise(p0, '1% to 9%'); return __bj.rankPct() + '%'; });
+    const want = await p.evaluate(() => { const S = __bj.S, p0 = __bj.prestige(); S.rankBonus = (S.rankBonus || 0) + 400; __bj.render(); window.__said = __bj.rankRise(p0, '90 to 360 pts'); return Math.round(__bj.prestige()).toLocaleString('en-US') + ' / 10,000 pts'; });   // the bar in points since 2026-12-19
     for (let i = 0; i < 140 && (await state()).n !== want; i++) await p.waitForTimeout(100);
     await p.waitForTimeout(1200);
     const b1 = await state(), extra = await p.evaluate(() => window.__extra);
