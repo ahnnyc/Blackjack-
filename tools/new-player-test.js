@@ -3,10 +3,10 @@
 // Fresh game on a phone-size screen, the $5 minimum every hand, every hand played the right way (the game's own advice), no to
 // every offer. Checks on which hand each part first shows: the players club card (about hand 200 since 2026-12-15, Mike: "Make the
 // first players card offer at $1,000" of bets; it was hand 40), the first offer 3 hands later (or soon after, when a meal or bill
-// comes first) and it is a collectible, and Minnow by hand 150 (one hour at the game's assumed 150 hands an hour), not before day 1 ends.
+// comes first) and it is a collectible, and Minnow by hand 150 (one hour at the game's assumed 150 hands an hour), the hand its points are earned (the day-1 hold was dropped 2026-12-20).
 // Stops once Minnow and the first offer have both come. Usage: node tools/new-player-test.js   (BET=25 for another bet; HANDS= for a longer cap; SHOTS=dir for pictures of the messages)
 const { chromium } = require('playwright');
-const url = require('./page')(process.env.PAGE || 'np-page.html', { hook: 'FIRST_DAY_HOLD.on = true; CARD_HOLD.on = true; COLL_INTRO.on = true; MSG_CLEAR.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, advise, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf, rankPct, hasCard };', rules: { warn: false } });
+const url = require('./page')(process.env.PAGE || 'np-page.html', { hook: 'CARD_HOLD.on = true; COLL_INTRO.on = true; MSG_CLEAR.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, advise, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf, rankPct, hasCard };', rules: { warn: false } });
 const BET = Number(process.env.BET || 5), HANDS = Number(process.env.HANDS || 300);
 const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
 const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
@@ -67,7 +67,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   check('firstOfferSoonAfterCard', first.offer != null && first.offer - first.card >= 3 && first.offer - first.card <= 5, first);   // 3 hands after, or the next hand free of another message (a meal, a bill)
   check('noCollectiblesCard', after < 0 && seen.some(x => /\{No thanks\|(Buy|Tip) /.test(x)), seen.slice(0, 3));   // a tip is an experience too: some games offer one first (2026-12-18)
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);
-  check('minnowNotBeforeDay1Ends', first.minnow == null || first.minnow >= 75, first.minnow);
+  check('minnowAsSoonAsEarned', first.minnow != null && first.minnow === first.minnowEarned, first);   // no day-1 hold since 2026-12-20
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAILED: ' + fails.join(', ') : 'ALL PASS');
   await b.close(); process.exit(fails.length ? 1 : 0);
