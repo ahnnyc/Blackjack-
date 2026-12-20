@@ -39,7 +39,9 @@ const shots = process.argv[2];
     await p.evaluate(() => __bj.dealerSay('Even money. Nobody hurt.'));
     await p.waitForTimeout(700); const resultFirst = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-result-' + tag + '.png' });
-    await p.waitForTimeout(1300); const remarkThen = await state();
+    // since 2026-12-20 the remark waits for the chips to finish paying (Mike: "pace them out"), so it is waited for, not timed
+    await p.waitForFunction(() => { const b = document.getElementById('dealerSay'); return !b.hidden && !b.classList.contains('out'); }, null, { timeout: 6000 }).catch(() => {});
+    await p.waitForTimeout(300); const remarkThen = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-after-' + tag + '.png' });
     await p.waitForTimeout(4500); const resultBack = await state();
     out[tag] = { inFlight: inFlight.shown, landed: landed.shown, centred, band: landed.band, mid: landed.mid,
