@@ -10,7 +10,8 @@
 //  - Download app shows the iPhone steps first on an iPhone (Safari only) and the Android steps first on Android;
 //  - on Android, Chrome finds the game installable from this page, and Download app fires the phone's own one-tap install
 //    (the game's start address, so it is the game that installs), then says Installed;
-//  - "Latest version" is read from the live sw.js;
+//  - short (Mike, 2026-12-20: "1/3 of the amount of copy"): the five highlights he named (Guppy to Whale, realistic rules,
+//    1 to 6 decks, plays offline, online tournaments coming soon), and no how-to-play, What's New, Privacy or Information;
 //  - with the game already on the phone (its offline helper running), a visit to the page stores nothing in the game's
 //    offline store (this fails without the welcome/ line in sw.js: the page and all 7 pictures were kept there), the offline
 //    game is untouched, and a changed screenshot shows on the next visit.
@@ -55,7 +56,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   const labels = await p.$$eval('a.btn.play, [data-add]', bs => bs.map(x => x.textContent.trim()));
   check(labels.filter(l => l === 'Play online').length === 3 && labels.filter(l => l === 'Download app').length === 1 && !labels.includes('Play'), 'buttons read Play online and Download app: ' + labels.join(' / '));
   check(await p.isVisible('#devBadge') && (await p.innerText('#devBadge')).trim() === 'In development', '"In development" badge by the name');
-  check(/Still in development\./.test(await p.innerText('#devNote')) && /changes almost every day/.test(await p.innerText('#devNote')), 'the line saying the game is still being built');
+  check(/early test version/.test(await p.innerText('#devNote')) && /changes/.test(await p.innerText('#devNote')), 'the line saying it is an early test version (Mike, 2026-12-20: the link goes to testers; "It shouldn\'t try to appeal like a finished product")');
   const imgs = await p.$$eval('#shots img', is => is.map(i => i.getAttribute('src')));
   for (const i of await p.$$('#shots img')) await i.scrollIntoViewIfNeeded();
   await p.waitForTimeout(600);
@@ -65,12 +66,16 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   check(kb < 700, 'screenshots weigh ' + Math.round(kb) + ' KB in all (under 700)');
   const og = await p.$eval('meta[property="og:image"]', m => m.content), tw = await p.$eval('meta[name="twitter:card"]', m => m.content);
   check(/^https:\/\/ahnnyc\.github\.io\/Blackjack-\/welcome\/share\.jpg(\?|$)/.test(og) && tw === 'summary_large_image', 'share tags point at welcome/share.jpg, large card');
-  check(/in development/i.test(await p.$eval('meta[property="og:description"]', m => m.content)), 'the share text says it is in development');
+  check(/early test version/i.test(await p.$eval('meta[property="og:description"]', m => m.content)), 'the share text says it is an early test version');
   const share = await p.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('missing'); i.src = u; }), W + 'share.jpg');
   check(share === '1200x630', 'share picture is 1200x630: ' + share);
   const text = await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('meta')].map(m => m.content).join(' '));
   check(!/\brating|\breview|\bstars?\b|★|\d[\d,.]*\s*[KkMm+]*\s*(downloads|installs|players)\b|testimonial|\b\d(\.\d)? out of 5/i.test(text), 'no ratings, reviews, stars or download counts');
-  check(/December \d+, 20\d\d/.test(await p.innerText('#build')), 'latest version read from sw.js: ' + await p.innerText('#build'));
+  const words = await p.evaluate(() => document.querySelector('main').innerText.split(/\s+/).filter(Boolean).length + document.querySelector('.sky').innerText.split(/\s+/).filter(Boolean).length);
+  check(words <= 400, 'short: ' + words + ' words on the page (Mike, 2026-12-20: a third of the 1,160 it had)');
+  const said = await p.evaluate(() => document.body.innerText);
+  check(['Guppy to Whale', 'Realistic rules', '1 to 6 decks', 'Plays offline', 'Online tournaments', 'Planned'].every(x => said.includes(x)), 'the five highlights Mike asked for, tournaments marked Planned');
+  check(!/How to play|What's New|Privacy|Information/.test(said), 'no how-to-play rules, What\'s New, Privacy or Information table');
   check(!(await p.evaluate(() => document.scrollingElement.scrollWidth > innerWidth)), 'nothing spills sideways on a phone');
   await readable(p, 'phone');
   await shot(p, 'welcome-phone.png');
@@ -80,7 +85,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   await shot(p, 'welcome-add.png', false);
   await p.click('#addSheet [data-close]');
   await p.click('#shots .shot button'); await p.waitForTimeout(400);
-  check(await p.isVisible('#zoomSheet') && /Blackjack pays 3 to 2/.test(await p.innerText('#zoomCap')), 'tapping a screenshot shows it bigger');
+  check(await p.isVisible('#zoomSheet') && /A blackjack/.test(await p.innerText('#zoomCap')), 'tapping a screenshot shows it bigger');
   await p.click('[data-zoom="1"]'); await p.waitForTimeout(200);
   check(/2 of 7/.test(await p.innerText('#zoomCap')), 'and steps to the next one');
   await readable(p, 'phone, screenshot full size');

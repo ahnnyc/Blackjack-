@@ -18,8 +18,8 @@ h1{font:400 98px/1 Lobster,cursive;margin:26px 0 0;color:#fff;text-shadow:0 0 5p
 .note{font-size:26px;font-weight:600;color:#d6cbef}
 .ph{position:absolute;width:236px;border-radius:26px;border:2px solid #4a2d80;box-shadow:0 18px 50px #000c}
 </style></head><body><div class=line></div>
-<div class=left><img class=icon src="${w}../icon-512.png"><h1>Vegas Whale</h1><p class=tag>Casino blackjack on your phone.<br>Climb from Guppy to Super Whale.</p>
-<div class=row><span class=pill>In development</span><span class=note>Free · No real money</span></div></div>
+<div class=left><img class=icon src="${w}../icon-512.png"><h1>Vegas Whale</h1><p class=tag>Casino blackjack on your phone.<br>Climb from Guppy to Whale.</p>
+<div class=row><span class=pill>Early test version</span><span class=note>Free · No real money</span></div></div>
 <img class=ph src="${w}shots/3-best-move.webp" style="left:676px;top:96px;transform:rotate(-7deg)">
 <img class=ph src="${w}shots/5-new-rank.webp" style="left:930px;top:96px;transform:rotate(7deg)">
 <img class=ph src="${w}shots/1-blackjack.webp" style="left:800px;top:52px;z-index:2">
