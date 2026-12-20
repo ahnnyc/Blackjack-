@@ -35,7 +35,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(300);
   const fresh = await state(); out.fresh = fresh;
   check('freshGame', fresh.chips === 1000 && fresh.juice === 0 && fresh.casino === 0 && fresh.stuff === 0 && fresh.people === 0 && fresh.game === before.game + 1, fresh);
-  check('freshRank', fresh.rank === 'Guppy' && fresh.pct === '0%', fresh);
+  check('freshRank', fresh.rank === 'Guppy' && fresh.pct === '0 / 1,000 pts', fresh);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/so-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

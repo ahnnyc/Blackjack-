@@ -41,7 +41,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   // deal a hard 16 against a 10 (you, dealer, you, dealer; c % 13 is the rank)
   const deal = async order => {
     await p.evaluate(order => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false, motion: false });
-      S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 10; S.round = null; __bj.render(); }, order);
+      S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; S.round = null; __bj.render(); }, order);
     await p.click('#actions button:has-text("Deal")');
     await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
   };

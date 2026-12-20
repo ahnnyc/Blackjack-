@@ -24,7 +24,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const bar = () => p.evaluate(() => [document.getElementById('levelBtn').textContent, document.getElementById('rbN').textContent, __bj.prestige(), __bj.rawPres()]);
   const settle = async () => { for (let i = 0; i < 4; i++){ await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(400); } };
   const start = await bar(); out.start = start;
-  check('startShark', start[0] === 'Shark' && start[1] === '35%', start);
+  check('startShark', start[0] === 'Shark' && start[1] === '105,000 / 250,000 pts', start);
   // borrow through the real cashier ($95,238 plus the 5% fee: $100,000 owed), then lose every chip but $5,000
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(700);
@@ -34,7 +34,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // buy a thing while the figure underneath is below the bar's mark: the card promises a gain and the bar goes up
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(300);
   const card = await p.innerText('#fenceText'); out.offerCard = card.replace(/\n+/g, ' / ');
-  const m = card.match(/(\d+)%(?: to (\d+)%)? closer/); check('offerPromisesGain', !!m && +(m[2] || m[1]) > 0, out.offerCard);
+  const m = card.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward/); check('offerPromisesGain', !!m && +(m[2] || m[1]).replace(/,/g, '') > 0, out.offerCard);
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
   const said = await p.textContent('#msg').catch(() => ''); out.boughtSaid = said;
   await settle();
@@ -62,7 +62,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // every share the bar showed along the way, in order: never lower than the one before, never a lower rank
   const seen = await p.evaluate(() => window.__seen.filter(([r, n]) => n !== ''));
   const order = ['Guppy', 'Minnow', 'Barracuda', 'Swordfish', 'Shark', 'Whale', 'Super Whale'];
-  const drops = seen.filter((v, i) => i && (order.indexOf(v[0]) < order.indexOf(seen[i - 1][0]) || (v[0] === seen[i - 1][0] && parseInt(v[1]) < parseInt(seen[i - 1][1]))));
+  const drops = seen.filter((v, i) => i && (order.indexOf(v[0]) < order.indexOf(seen[i - 1][0]) || (v[0] === seen[i - 1][0] && parseInt(v[1].replace(/,/g, '')) < parseInt(seen[i - 1][1].replace(/,/g, '')))));
   check('barNeverFell', seen.some(v => v[1] === start[1]) && seen.some(v => v[1] === bought[1]) && drops.length === 0,   // how many readings depends on the machine; both shares must have been seen
      { readings: seen.length, shares: [...new Set(seen.map(v => v.join(' ')))], drops });
   // the mark is saved with the game: reload and the bar is where it was

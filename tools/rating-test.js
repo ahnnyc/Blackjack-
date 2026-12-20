@@ -43,9 +43,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('allOpen', /You’re here/i.test(rows[0]) && /Opens at Minnow/.test(rows[1]) && /Opens at Swordfish/.test(rows[2]) && /Opens at Whale/.test(rows[3]), rows);
   await p.evaluate(() => __bj.hideSheets());
   await playHand(); await sheets();
-  // a Whale may sit at the 6-deck table and bet $5
+  // a Whale may sit at the 6-deck table and bet its $25 minimum ($5 until 2026-12-19)
   await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 300000; S.bankroll = 200000; S.people = { candy:true, crew:true }; __bj.render(); });
-  check('whaleAnyBet', (await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()])).join() === '5,0,5,250', await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()]));
+  check('whaleAnyBet', (await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()])).join() === '5,0,25,250', await p.evaluate(() => [__bj.rankNo(), __bj.tableNo(), __bj.minBet(), __bj.maxBet()]));
   // a low day: averaging $250 as a Whale
   await endOfDay({ ok:149, all:149, bills:1000, bet:149 * 250, hands:149, lvl:2500 });
   await playHand(250);

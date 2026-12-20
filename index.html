@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="044966ad6e72b6c6">
+<meta name="vw-build" content="53e8570437f6bb19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -204,25 +204,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
    to 389px the share moves to the end of the track, so the two longest names (Barracuda, Swordfish) still have room;
    under 360px it takes a row of its own under the buttons, laid out as before. Tapping anywhere on it opens Your story. */
 #top #levelPct.rankbar{flex:1;min-width:0;width:auto;margin:0;cursor:pointer}
-@media (min-width:360px){
-  #top #levelPct.rankbar{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:20px 18px;align-items:center;column-gap:6px;row-gap:3px}
-  #top #levelBtn.rb-name{grid-column:1;grid-row:1;justify-self:start;min-height:0;line-height:20px}
-  #top #rbTo{grid-column:3;grid-row:1;justify-self:end;line-height:20px}
-  #top .rankbar .rb-mid{grid-column:1 / -1;grid-row:2;min-height:18px;max-width:none}
-  #top .rankbar .rb-n{left:50% !important;bottom:auto;top:-23px;line-height:20px}
-  #top #levelPct.rankbar.top{display:flex;justify-content:center}
-}
-@media (min-width:360px) and (max-width:389px){
-  #top .rankbar .rb-mid{margin-right:46px}
-  #top .rankbar .rb-n{left:calc(100% + 6px) !important;top:50%;transform:translateY(-50%)}
-  #top #levelPct.rise #rbN{animation-name:rbPopEnd}
-  #top #levelPct.rise.flash #rbN{animation-name:rbPopEnd, rbFlashN}
-}
-@keyframes rbPopEnd{0%,100%{transform:translateY(-50%) scale(1)}25%,70%{transform:translateY(-50%) scale(1.35)}}
+/* Since rank is in points (2026-12-19) the bar has three rows at every width: the two ranks, the track, and the points
+   ("2,340 / 5,000 pts") centred under the track; the points were too wide to sit between the names or beside the track. */
+#top #levelPct.rankbar{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:20px 12px 18px;align-items:center;column-gap:6px;row-gap:2px}
+#top #levelBtn.rb-name{grid-column:1;grid-row:1;justify-self:start;min-height:0;line-height:20px}
+#top #rbTo{grid-column:3;grid-row:1;justify-self:end;line-height:20px}
+#top .rankbar .rb-mid{grid-column:1 / -1;grid-row:2;min-height:12px;max-width:none}
+#top .rankbar .rb-n{left:50% !important;bottom:auto;top:calc(100% + 2px);line-height:18px}
+#top #levelPct.rankbar.top{display:flex;justify-content:center}
 @media (max-width:359px){
   #top{flex-wrap:wrap}
   #top #openMenu{margin-left:auto}
   #top #levelPct.rankbar{order:3;flex-basis:100%;justify-content:center;margin-top:2px}
+  /* a row of its own: the names sit either side of the track as before, the points under it (two rows, not three, so a
+     small phone keeps its table room) */
+  #top #levelPct.rankbar{grid-template-rows:20px 16px}
+  #top .rankbar .rb-mid{grid-column:2;grid-row:1}
+  #top .rankbar .rb-n{line-height:16px}
 }
 #levelPct.rise #rbN{animation:rbPop 2.4s ease-out}   /* the rank bar rising after a purchase */
 @keyframes rbPop{0%,100%{transform:translateX(-50%) scale(1)}25%,70%{transform:translateX(-50%) scale(1.35)}}
@@ -374,6 +372,7 @@ body.still #countBox .cbar-knob{transition:none}
 #reveal.out{opacity:0}
 #reveal .big{display:block;font-size:clamp(24px, 7.4vw, 32px);font-weight:800;line-height:1.15;color:var(--gold)}
 #reveal .rv-n{display:inline-block;text-align:right}
+#reveal .big.fit{white-space:nowrap}   /* one line, made smaller to fit (2026-12-19: "+141 pts toward Barracuda" is longer than "+3% toward Minnow") */
 /* While a purchase's share counts up the number blinks, for tension; when it stops it lands with a thud and a gold glow
    (Mike, 2026-12-14: "have that number blink so there's tension of watching the percentage rise, and then when it settles on
    whatever percent it is, give it a little animation of it settling"). The blink dims and brightens under three times a
@@ -548,7 +547,7 @@ body.still .btn.suggest{animation:none}
 #actions .row.betrow > button{flex:0 0 calc((100% - 8px) / 2)}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
-.c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
+.c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c50000{background:#0f6e7a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
 .c1000000{background:#6e0f2a;border-color:#f4d070;box-shadow:inset 0 0 0 3px #f4d070} .stack i.c1000000{border-color:#f4d070}   /* the $1M chip (Mike, 2026-12-07): burgundy, gold edge and gold dashes */
 .chip.long{font-size:14px} .stack i.long{font-size:12px}
 
@@ -901,6 +900,7 @@ body.still .btn.suggest{animation:none}
 #bankNote .ic-steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid var(--line);font-size:17px;line-height:1.35}
 #bankNote .ic-steps .ic-ic{flex:none;width:26px;text-align:center;font-size:21px;line-height:1.1;color:var(--gold)}
 #deadStats{margin:4px 0 14px}
+.dead-lost{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--text);text-align:center}   /* What you lost (2026-12-19) */
 .fate-word{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:700;font-style:italic;font-size:clamp(40px, 12.5vw, 54px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#ff6b57;text-shadow:0 0 18px rgba(255,107,87,.4), 2px 2px 0 #000;padding:0 6px 6px 0;text-wrap:balance}   /* the juice man's ending is the title: biggest on the card, leaning italic capitals in blood red (Mike, 2026-12-05: "Choose a serious, noir font", "Dont make the game over bigger than the title", "It's not capturing the intensity of the words. maybe italics", chose option 2). The red is brightened to 4.6:1 on the lightest panel */
 #deadSheet .phead h2{font-family:Oswald, "Bebas Neue", "Arial Narrow", sans-serif;font-weight:500;font-size:clamp(26px, 8vw, 32px);line-height:1;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text);padding-top:4px}   /* GAME OVER above it, set prominent but smaller */
 .fence-say b{color:var(--gold)}
@@ -1088,6 +1088,27 @@ body.still .card.flip{animation:none}
       </div>
       <div class="stmt act" id="cardStmt"><div class="acth">Statement</div><div class="exp ledger" id="cardLedger"></div></div>
     </section>
+    <section class="lender" id="pmBox" aria-labelledby="pmH" hidden>   <!-- the marker on your parents' house (2026-12-19) -->
+      <h3 class="lhead" id="pmH">Marker on your parents’ house</h3>
+      <div class="exp" id="pmSum"></div>
+      <p class="note" id="pmNote">No fee. Due end of tomorrow, from your chips. Can’t pay? Your parents lose their house, and the game ends.</p>
+      <div id="pmCtl">
+      <div class="row tabs"><button class="btn" type="button" id="pmPayTab" aria-controls="pmPayAct">Pay back</button><button class="btn" type="button" id="pmBorTab" aria-controls="pmBorAct">Borrow</button></div>
+      <div class="act" id="pmPayAct">
+        <div class="acth">Pay back</div>
+        <div class="payopts" id="pmPayOpts"></div>
+        <div class="amt-in"><span>$</span><input id="pmPayIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to pay back, marker on your parents’ house"><button class="clr" type="button" id="pmPayClear">Clear</button></div>
+        <button class="btn" type="button" id="pmPay">Pay back</button>
+      </div>
+      <div class="act" id="pmBorAct">
+        <div class="acth">Borrow</div>
+        <p class="note" id="pmTap">Tap amounts to add them up.</p>
+        <div class="seg" id="pmPresets"></div>
+        <div class="amt-in"><span>$</span><input id="pmInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to borrow, marker on your parents’ house"><button class="clr" type="button" id="pmClear">Clear</button></div>
+        <button class="btn primary" type="button" id="pmBorrow">Borrow</button>
+      </div>
+      </div>
+    </section>
     <section class="lender" id="sharkBox" aria-labelledby="sharkH">
       <h3 class="lhead" id="sharkH">Juice man</h3>
       <p class="warnline" id="sharkWarn"></p>   <!-- his only words: the terms, then the warning (filled in by cashierLabels) -->
@@ -1140,6 +1161,7 @@ body.still .card.flip{animation:none}
     <div class="phead"><h2 id="deadH">Game over</h2></div>
     <div class="fate-word" id="deadArt" aria-hidden="true"></div>
     <p class="fence-say" id="deadText"></p>
+    <p class="dead-lost" id="deadLost" hidden></p>
     <div class="exp" id="deadStats"></div>
     <button class="btn primary" type="button" id="deadStart">Start over with $1,000</button>
   </div>
@@ -1160,14 +1182,17 @@ body.still .card.flip{animation:none}
 /* ---------- constants ---------- */
 // Five tables. Fewer decks (the Super Whale table is single-deck like the Whale one, with bigger bets), bigger bets, better odds. To sit at one you need its minimum bet in chips, and falling
 // below it moves you down after the hand.
+// Higher minimums (Mike, 2026-12-19: "Raise the table minimums to force the player to bet higher"): 6 decks $5 to $25,
+// 4 decks $25 to $100, 2 decks $500 to $1,000, 1 deck $2,500 to $5,000, Super Whale $25,000 to $50,000; maximums unchanged.
+// Every chip on a table is at least its minimum, so each one is a bet on its own (the Super Whale table got a $50K chip).
 const TABLES = [
-  { d: 6, min: 5,   max: 250,    chips: [5, 25, 100] },
-  { d: 4, min: 25,  max: 5000,   chips: [25, 100, 500, 1000, 5000] },
-  { d: 2, min: 500, max: 25000,  chips: [500, 1000, 5000, 25000] },
-  { d: 1, min: 2500, max: 100000, chips: [500, 1000, 5000, 25000, 100000] },
-  { d: 1, min: 25000, max: 250000, open: true, chips: [25000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
+  { d: 6, min: 25,   max: 250,    chips: [25, 100] },
+  { d: 4, min: 100,  max: 5000,   chips: [100, 500, 1000, 5000] },
+  { d: 2, min: 1000, max: 25000,  chips: [1000, 5000, 25000] },
+  { d: 1, min: 5000, max: 100000, chips: [5000, 25000, 100000] },
+  { d: 1, min: 50000, max: 250000, open: true, chips: [50000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
 ];
-const DENOMS = [1000000, 250000, 100000, 25000, 5000, 1000, 500, 100, 25, 5];
+const DENOMS = [1000000, 250000, 100000, 50000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v);   // 1M chip: Mike, 2026-12-07 "Add a $1 million chip"
 const deckWord = d => d + (d === 1 ? ' deck' : ' decks');
 const deckTable = t => typeof t === 'object' ? (t.name || t.d + '-deck table') : t + '-deck table';   // a table, or a deck count
@@ -1273,8 +1298,8 @@ function pickDish(place, i){
 // its small regulars instead: the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
 // and your eye candy and entourage, and the end-of-day message says why. Super Whale prices apply only on such a day.
 const LIFE = [
-  { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[6, 8, 11],   level:5,    sponsor:null },
-  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:10,   sponsor:null },
+  { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[6, 8, 11],   level:25,   sponsor:null },   // 5 until the $25 minimum (2026-12-19)
+  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:25,   sponsor:null },   // 10 until then
   { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5 },
   { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true },
   { stay:'a tower suite', eat:'fine dining',        room:799,  meals:[100, 150, 250], level:250,  sponsor:'an energy drink', comp:0.75 },
@@ -1332,16 +1357,16 @@ const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
   : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
-// The note after each hand on what it did for your rank (Mike, 2026-12-19: "Add the note after each hand"): the share of the
-// way to the next rank, to one decimal, since a hand is often under 1% and the bar shows whole percents; or that a wrong
+// The note after each hand on what it did for your rank (Mike, 2026-12-19: "Add the note after each hand"): the points it
+// added toward the next rank (a share of the way, to one decimal, until points came the same day); or that a wrong
 // move earned nothing. Nothing at Super Whale, and nothing when the hand made you a new rank (its own screen says so).
 function handRankNote(p0, p1, wrong){
   const r0 = rankOn(p0), r1 = rankOn(p1), nx = LEVELS[r1 + 1];
   if (!nx || r1 !== r0) return '';
   if (wrong) return 'No rank this hand: wrong move.';
-  const pct = (p1 - p0) / (nx.at - LEVELS[r1].at) * 100, day2 = heldOn(p1) ? ', from day 2' : '';
-  if (pct <= 0) return '';
-  return (pct < 0.05 ? 'A little closer to ' + nx.name : '+' + pct.toFixed(1) + '% toward ' + nx.name) + day2 + '.';
+  const gain = Math.round(p1 - p0), day2 = heldOn(p1) ? ', from day 2' : '';
+  if (gain <= 0) return '';
+  return '+' + ptsW(gain) + ' toward ' + nx.name + day2 + '.';   // in points since 2026-12-19 (was the share of the way, "+1.8%")
 }
 const DEBT_WEIGHT = 0.5;   // every $2 you owe (beyond your chips) takes $1 off the underlying figure (rawPres); the bar never shows the drop (2026-12-12)
 // Sponsors pay this share of the day's bills when you made the right move on at least SPONSOR_GOOD of your hands.
@@ -1743,21 +1768,41 @@ const folksIn = () => S.folks != null;
 const folksLeft = () => folksIn() ? S.folks : 0;
 const yourAssets = () => cents(savingsLeft() + homeLeft());
 const backing = (stash = stashList(), withFolks = true) => cents(collateral(stash) + yourAssets() + (withFolks ? folksLeft() : 0));
-const backedLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, backing(stash));
+// Your parents' house backs a marker of its own (Mike, 2026-12-19: "offer the marker against the parent's house when player
+// runs out of first marker"): once your line or marker is fully drawn, at any rank that has one, the casino offers after a
+// hand a second marker on your parents' house, the same size as your line (never more than the house's $300,000), on marker
+// terms: no fee, no interest, due at the end of the next day from your chips. Can't pay it? The casino takes your chips and
+// then your parents' house, and the game is over. It is its own debt (S.pm, with its own due date: S.pmDue, S.pmLate,
+// S.pmStop), so your first line keeps its own terms and what backs it. Before this, the parents' house was offered only
+// where a line's top was above all your own savings and house cover (the Whale's and the open marker), and it raised that
+// line instead: a game that put it up that way (S.folks with no S.pmLine) keeps working as it did (folksLegacy).
+const folksLegacy = () => folksIn() && !S.pmLine;
+const ownLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, backing(stash, false));
+const backedLimit = (id = S.line && S.line.id, stash = stashList()) => folksLegacy() ? Math.min(BACKED_CAP[id] || Infinity, backing(stash)) : ownLimit(id, stash);
+const pmOn = () => folksIn() && !!S.pmLine;
+const pmOwed = () => S.pm > 0 ? S.pm : 0;
+const pmLimit = () => pmOn() && S.line ? Math.min(FOLKS_HOUSE, folksLeft(), cardLimit()) : 0;   // the same size as your line, at most the house
+const pmRoom = () => pmOn() && !S.pmStop ? Math.max(0, Math.floor(cents(pmLimit() - pmOwed()))) : 0;
+const pmDueText = () => { if (S.pmDue == null) pmClock(); return 'after hand ' + handNo((S.pmStop ? S.pmLate : S.pmDue) * DAY); };
+// the parents' marker's clock, like markerClock: set when you first owe on it, cleared when you owe nothing
+function pmClock(){
+  if (!(S.pm > 0)){ S.pmDue = null; S.pmLate = null; S.pmStop = false; return; }
+  if (S.pmDue == null) S.pmDue = Math.floor(handsThisGame() / DAY) + 1 + MARKER_DAYS;
+}
 const houseBacks = (id = S.line && S.line.id, stash = stashList()) => Math.max(0, cents(backedLimit(id, stash) - collateral(stash)));   // the part of the line your savings and houses cover
 const houseAtStake = () => backed() && S.card > 0 ? Math.max(0, cents(S.card - collateral())) : 0;   // what you owe beyond what your things cover
-const folksAtStake = () => backed() && S.card > 0 ? Math.max(0, cents(S.card - collateral() - yourAssets())) : 0;
+const folksAtStake = () => folksLegacy() && backed() && S.card > 0 ? Math.max(0, cents(S.card - collateral() - yourAssets())) : 0;   // only a game that put the house up the old way
 const HOUSE = 'your parents’ house';
 // what backs your credit, in words: "your savings and your house", ", then your parents' house" once they're in
 const assetWords = () => [stashList().length ? 'your things' : '', savingsLeft() > 0 ? 'your savings' : '', homeLeft() > 0 ? 'your house' : ''].filter(Boolean);
-const backerWords = () => { const a = assetWords(); return (a.length ? andList(a) : 'nothing of your own') + (folksIn() && folksLeft() > 0 ? ', then ' + HOUSE : ''); };
-// the casino would lend more on your parents' house: you've borrowed all your own things, savings and house will cover
-const folksWouldHelp = () => !!S.line && backed() && !folksIn() && !S.folksLost && (BACKED_CAP[S.line.id] || Infinity) > backing(undefined, false) + 1;
-const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && cents(backing(undefined, false) - S.card) < 1;
+const backerWords = () => { const a = assetWords(); return (a.length ? andList(a) : 'nothing of your own') + (folksLegacy() && folksLeft() > 0 ? ', then ' + HOUSE : ''); };
+// the casino would lend on your parents' house: your line or marker is fully drawn, whatever its size (2026-12-19)
+const folksWouldHelp = () => !!S.line && backed() && !folksIn() && !S.folksLost && cardLimit() >= 1;
+const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && lineMax(cardLeft()) < 1;
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const backedWords = id => BACKED_CAP[id] ? 'Up to ' + money(BACKED_CAP[id]) + ', backed by ' + backerWords()
-  : 'Up to what ' + andList(assetWords().concat(folksIn() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
-const houseRisk = amt => cap1(andList(assetWords().filter(w => w !== 'your things').concat(folksIn() && folksLeft() > 0 ? [HOUSE] : [])) || 'nothing') + ' back ' + money(amt) + '. Can’t pay? The casino takes them' + (folksIn() && folksLeft() > 0 ? ', and losing ' + HOUSE + ' ends the game' : '');
+  : 'Up to what ' + andList(assetWords().concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
+const houseRisk = amt => cap1(andList(assetWords().filter(w => w !== 'your things').concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) || 'nothing') + ' back ' + money(amt) + '. Can’t pay? The casino takes them' + (folksLegacy() && folksLeft() > 0 ? ', and losing ' + HOUSE + ' ends the game' : '');
 const BACKED = 'You can borrow half of what your things are worth';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && backedLimit() < 1;   // never, since your parents' house backs every line (2026-12-16); kept for safety
@@ -1803,7 +1848,7 @@ const RULES = [
   // first on the Rules screen, with the comps table under Daily costs.
   { g:'How the game works', k:'stay', type:'info', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'How the game works', k:'host', type:'info', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once it’s all borrowed against, the casino offers to lend on your parents’ house too. A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game; losing your parents’ house does.' },
+  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a show or a treat, a big tip, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once your line or marker is used up, the casino offers a second marker of the same size on your parents’ house (at most $300,000). A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game. The marker on your parents’ house works the same way, but if it bounces and you still can’t pay, the casino takes your parents’ house and the game is over.' },
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
   { g:'Dealer', k:'push22', label:'Dealer 22 is a push', desc:'When the dealer busts with exactly 22, standing hands tie.' },
@@ -2097,7 +2142,7 @@ const people = () => S.people || (S.people = {});
 // Chips you're holding cancel what you owe (Mike, 2026-11-30: a Whale who took the juice man's $1,000,000 rescue loan
 // dropped straight to Guppy holding the $1,000,000): borrowing and holding the money leaves your rank alone; only what
 // you owe beyond your chips counts against it. extraChips previews a purchase or sale (chips out, things in).
-const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
+const debtLeft = (extraChips = 0) => Math.max(0, cents((S.card || 0) + (S.shark || 0) + (S.pm > 0 ? S.pm : 0) - Math.max(0, S.bankroll + inPlay() + extraChips)));
 // What you spend on a purchase while you owe money would add to the debt that counts against you, so it is kept apart in
 // S.debtSpend and left out: in debt, a purchase still moves you its full 1% to 10% (Mike, 2026-12-03 and 2026-12-10). It
 // shrinks as the debt does, so it never counts for more than the debt it offsets.
@@ -2196,14 +2241,21 @@ function rollRank(rr){
 }
 // eye candy and an entourage count for what their roll gave when hired (old saves: their listed prestige)
 const personPres = k => { const v = (S.peoplePres || {})[k]; return v != null ? v : PEOPLE[k].prestige; };
-// Players never see prestige as a number: only their rank and how far along they are toward the next one.
+// Rank in points (Mike, 2026-12-19: "let's change the rank from percentage to some other unit so we can show the player what
+// every purchase, card play, etc. does to advance him"): the prestige figure itself is shown, as prestige points ("pts"),
+// whole numbers with thousands separators, wherever a share of the way used to show. Ranks start at LEVELS' points (Minnow
+// 1,000, Barracuda 5,000 ... Super Whale 5,000,000), so the bar reads "2,340 / 5,000 pts". Points never drop (prestige()).
+// rankPct, the share of the way, still places the bar's marker and paces the roll-up (one step per old percent).
+const ptsN = n => Math.max(0, Math.round(n)).toLocaleString('en-US');
+const ptsW = n => ptsN(n) + ' pts';
+const ptsRange = (a, b) => a === b ? ptsW(a) : ptsN(a) + ' to ' + ptsW(b);
 function rankPct(p = prestige()){
   const i = rankOn(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
 // The rank bar at the top: your rank's name on the left, the next one's on the right, filled as far as you have come.
 // The marker never runs past either end of the track, and the number is centred over it.
-const barHold = { until: 0, pc: 0 };
+const barHold = { until: 0, pc: 0, pts: 0 };
 // the flash when the share goes up (2026-12-12, the styles say more): never on the first draw, a drop or a new rank;
 // after a purchase it fires when the climbing bar lands (riseUntil keeps the redraw from firing it early)
 let shownRank = null, riseUntil = 0, flashTimer = 0;
@@ -2211,15 +2263,17 @@ function rankFlash(){
   const el = $('levelPct'); clearTimeout(flashTimer); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   flashTimer = setTimeout(() => el.classList.remove('flash'), 850);
 }
+const barPts = (p, nx) => ptsN(p) + ' / ' + ptsW(nx.at);   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
   $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld ? ' on day 2' : '') : '';
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
-  const pc = dayHeld ? 100 : Date.now() < barHold.until ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
-  const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the number sits right over it
-  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : pc + '%'; $('rbN').style.left = at;
+  const held = Date.now() < barHold.until, pc = dayHeld ? 100 : held ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
+  const pts = held ? barHold.pts : prestige(); el.dataset.pts = pts;
+  const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the points sit under it
+  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : barPts(pts, nx); $('rbN').style.left = at;
   if (Date.now() >= riseUntil){
     const was = shownRank; shownRank = { li, pc: dayHeld ? -1 : pc };
     if (was && was.li === li && !dayHeld && pc > was.pc) setTimeout(() => { if (Date.now() >= riseUntil) rankFlash(); }, 0);
@@ -2235,34 +2289,35 @@ function rankRise(p0, range){   // range: the offer's range in words, worked out
   // held at Guppy on the first day: the bar stays full toward Minnow; the boost counts toward the rank after the one earned
   if (heldOn(p1)){
     const r0 = rankOn(p0), r1 = rankOn(p1), day2 = 'Counts from day 2';
-    const pct = r1 > r0 ? 100 - rankPct(p0) : rankPct(p1) - rankPct(p0), to = LEVELS[r1 > r0 ? r0 + 1 : r1 + 1];
+    const pct = r1 > r0 ? 100 - rankPct(p0) : rankPct(p1) - rankPct(p0), to = LEVELS[r1 > r0 ? r0 + 1 : r1 + 1], gain = p1 - p0;
     if (!to) return '';
-    if (range) showReveal(pct, to.name, day2 + '. Could have been ' + range);
-    return ' ' + (pct > 0 ? '+' + pct + '%' : 'A little closer') + ' toward ' + to.name + ', counts from day 2' + (range ? ', out of a possible ' + range : '') + '.';
+    if (range) showReveal(pct, to.name, day2 + '. Could have been ' + range, gain);
+    return ' +' + ptsW(gain) + ' toward ' + to.name + ', counts from day 2' + (range ? ', out of a possible ' + range : '') + '.';
   }
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
   const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? Math.max(1, (pc1 - pc0) * REVEAL_STEP) : 1600, lead = range && !reduced ? REVEAL_STEP : 0;   // the bar waits the reveal's beat at +0%
-  if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; }
+  if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; barHold.pts = p0; }
   // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
   // "For the rank percentage animation show flash only with percentage. No additional flashes")
   if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + lead + dur; riseUntil = Date.now() + land + 50; }
   if (!reduced){
     els.forEach(e => { e.style.transition = 'none'; });
-    $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = pc0 + '%';
+    $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = barPts(p0, nx);
     void $('rbFill').offsetWidth;
     setTimeout(() => {
       const ez = range ? 'linear' : 'ease-out'; els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ' + ez + ', left ' + dur + 'ms ' + ez; });
       $('rbFill').style.width = at(pc1); $('rbK').style.left = at(pc1); $('rbN').style.left = at(pc1);
       const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur);
-        $('rbN').textContent = (range ? Math.min(pc1, pc0 + Math.floor((t - t0) / REVEAL_STEP) + 1) : Math.round(pc0 + (pc1 - pc0) * k)) + '%'; if (k < 1) requestAnimationFrame(tick); };
+        const n = pc1 - pc0, f = range && n > 0 ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
+        $('rbN').textContent = barPts(p0 + (p1 - p0) * f, nx); if (k < 1 || f < 1) requestAnimationFrame(tick); };   // the points count up
       requestAnimationFrame(tick);
       setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
     }, wait + lead);
   }
-  if (range) showReveal(pc1 - pc0, nx.name, 'Could have been ' + range);
-  return ' ' + (pc1 > pc0 ? '+' + (pc1 - pc0) + '%' : 'A little closer') + ' toward ' + nx.name + (range ? ', out of a possible ' + range : '') + '.';
+  if (range) showReveal(pc1 - pc0, nx.name, 'Could have been ' + range, p1 - p0);
+  return ' +' + ptsW(p1 - p0) + ' toward ' + nx.name + (range ? ', out of a possible ' + range : '') + '.';
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
@@ -2275,31 +2330,39 @@ const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
 let buyLockTimer = 0, buyTalkUntil = 0;   // buyTalkUntil: the dealer's remark on a purchase, after the roll-up
 const buyShowing = () => Date.now() < Math.max(revealUntil, revealAfter, buyTalkUntil) || !$('reveal').hidden;   // through its fade-out too
 function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(revealUntil, revealAfter, buyTalkUntil) - Date.now(); if (left > 0) buyLockTimer = setTimeout(render, left + 30); }
-// one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s)
+// one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s).
+// Since 2026-12-19 the number is points: it counts up from +0 pts through the same steps and time, the flash and the uptick
+// still once per old percent, so a purchase worth 3% of the way takes the same 4 seconds and flashes 3 times.
 const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
-function showReveal(pct, toward, sub){
+function showReveal(pct, toward, sub, gain = 0){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
   revealUntil = Date.now() + wait + revealCount(pct) + REVEAL_HOLD;
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
-  if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run); }, wait);
-  else startReveal(pct, toward, sub, run);
+  if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run, gain); }, wait);
+  else startReveal(pct, toward, sub, run, gain);
   render();
 }
-function startReveal(pct, toward, sub, run){
+function startReveal(pct, toward, sub, run, gain = 0){
   const el = $('reveal'), big = $('revealBig');
-  const words = n => n > 0 ? '+' + n + '%' : 'A little closer';
-  big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.style.minWidth = (String(pct).length + 2) + 'ch';
+  const words = n => '+' + ptsW(n);
+  big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.style.minWidth = words(gain).length + 'ch';
   big.append(num, ' toward ' + toward); $('revealSub').textContent = sub;
-  el.classList.remove('out', 'pop'); el.hidden = false; placeMiddle(); void el.offsetWidth; el.classList.add('pop');
+  el.classList.remove('out', 'pop'); el.hidden = false;
+  big.style.fontSize = ''; big.classList.add('fit');   // the line in points is longer than it was in percent: shrink it to one line, not below 16px
+  for (let fs = parseFloat(getComputedStyle(big).fontSize); big.scrollWidth > big.clientWidth + 1 && fs > 16;){ fs -= 1; big.style.fontSize = fs + 'px'; }
+  if (big.scrollWidth > big.clientWidth + 1) big.classList.remove('fit');   // still too long: let it wrap
+  placeMiddle(); void el.offsetWidth; el.classList.add('pop');
   const count = revealCount(pct);
   if (count){ num.classList.add('rolling');
     const step = i => { if (run !== revealRun) return;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
-      num.textContent = '+' + i + '%'; num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
+      num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
+      if (i >= 1 && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
+        if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
-  else num.textContent = words(pct);
+  else num.textContent = words(gain);
   revealUntil = Date.now() + count + REVEAL_HOLD;
   clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + REVEAL_HOLD);
 }
@@ -2311,13 +2374,13 @@ function hideReveal(){
 // rank (Mike, 2026-12-18: the Laugh Factory said "out of a possible 1% to 0%", the top end read on the next rank's bar),
 // matching the card's "and could make you one": "1% up to Minnow".
 function rangeWords(rr, person, p = prestige(), spend = 0){
-  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), now = rankPct(p), r0 = rankOn(p), nx = LEVELS[r0 + 1];
-  const up = v => nx && rankOn(at(v)) > r0, a = Math.max(0, rankPct(at(rr.lo)) - now), b = Math.max(0, rankPct(at(rr.hi)) - now);
+  const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend), r0 = rankOn(p), nx = LEVELS[r0 + 1];
+  const up = v => nx && rankOn(at(v)) > r0, a = Math.max(0, at(rr.lo) - p), b = Math.max(0, at(rr.hi) - p);
   if (up(rr.lo)) return nx.name;
-  if (up(rr.hi)) return a + '% up to ' + nx.name;
-  return a === b ? a + '%' : a + '% to ' + b + '%';
+  if (up(rr.hi)) return ptsW(a) + ' up to ' + nx.name;
+  return ptsRange(a, b);   // in points since 2026-12-19: "90 to 360 pts"
 }
-function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? rankPct(p) + '% of the way to ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
+function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx ? ptsN(p) + ' of ' + ptsW(nx.at) + ' toward ' + nx.name + (heldOn(p) ? ' (' + LEVELS[rankOn(p)].name + ' opens on day 2)' : '') : 'the top rank'; }
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$10,000 of casino credit', 'your room at half price and $25,000 of casino credit',
   'your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
@@ -4364,7 +4427,7 @@ function renderControls(){
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? (stashList().length ? 'Borrow or sell things.' : 'Borrow.') + ' You owe the juice man, so you can’t leave town.' : (stashList().length ? 'Borrow, sell things, or leave town.' : 'Borrow or leave town.'));
-      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
+      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
       // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
@@ -4505,7 +4568,7 @@ function renderRecord(){
   const mealsPaid = sum('meal'), roomsPaid = sum('room'), sponsorPaid = sum('sponsor'), interestPaid = cents(cs.filter(c => c.k === 'cardint').reduce((a, c) => a + (c.amt || 0), 0)), comped = cents(cs.filter(c => c.k === 'comp').reduce((a, c) => a + (c.amt || 0), 0));
   const died = cs.filter(c => c.k === 'dead').length;
   $('sessionNote').textContent = scope === 'session'
-    ? 'Game ' + S.session + ', started ' + new Date(sess ? sess.at : Date.now()).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }) + ' with ' + money(sess ? sess.start : START) + '. Now ' + money(S.bankroll) + (S.card + S.shark ? ', owing ' + money(cents(S.card + S.shark)) : '') + '.' + (S.dead ? (S.dead.won ? ' You bought everything Vegas had to sell.' : ' The juice man killed you.') : '')
+    ? 'Game ' + S.session + ', started ' + new Date(sess ? sess.at : Date.now()).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }) + ' with ' + money(sess ? sess.start : START) + '. Now ' + money(S.bankroll) + (S.card + S.shark + pmOwed() ? ', owing ' + money(cents(S.card + S.shark + pmOwed())) : '') + '.' + (S.dead ? (S.dead.won ? ' You bought everything Vegas had to sell.' : ' The juice man killed you.') : '')
     : S.sessions.length + (S.sessions.length === 1 ? ' game' : ' games') + ' so far, ' + history.length + ' hands in all.' + (died ? ' The juice man got you ' + (died === 1 ? 'once.' : died + ' times.') : '');
   drawChart(history.filter(r => r.s === S.session), 'session', '1', cashList().filter(c => c.s === S.session));
   drawChart(history, 'all', '2', cashList());
@@ -4532,11 +4595,11 @@ function renderRecord(){
       const c = it.c;
       const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         club:'Players club credit paid', freeplay:'Free play on your players club card', card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
-        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
+        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', pm:'Borrowed on your parents’ house', pmpay:'Paid back the marker on your parents’ house', pmcash:'The casino cashed the marker on your parents’ house', pmbounce:'Your marker on your parents’ house bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new rank'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your rank', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
-      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' interest', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
+      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', pmbounce: money(c.amt || 0) + ' owed. Pay it, or your parents lose their house', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' interest', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
         (c.a > 0 ? 'Added to your chips' : 'Taken from your chips')) + ' · Chips ' + money(c.b);
       e.append(when, amt, what); log.append(e); return;
     }
@@ -4669,7 +4732,7 @@ const sharkCut = () => cents(S.shark * sharkRate());
 const sharkHandRate = () => sharkRate() / SHARK_EVERY;   // his price per hand (20% per 5 hands is 4% a hand); he collects every SHARK_EVERY hands
 const cardInterest = () => cents(S.card * cardRate());
 // The juice man lends at any time; whether to use him is the player's call (Mike, 2026-11-28).
-function canBorrow(){ return !S.dead && (cardLeft() >= 1 || sharkLeft() >= 1); }
+function canBorrow(){ return !S.dead && (cardLeft() >= 1 || pmRoom() >= 1 || sharkLeft() >= 1); }
 // Every move of money that isn't a bet goes in the record. k says what kind:
 // card / cardpay / cardint, shark / sharkpay / vig, buy / sell / seized, meal / room / comp.
 function moneyMove(amount, k, extra){
@@ -4710,14 +4773,16 @@ function openCashier(at){
   };
   fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', noLimit() ? Math.min(lineMax(cardLeft()), 1000000) : lineMax(cardLeft()), S.card);   // a line with no limit offers up to $1,000,000 at a time; the open marker now has a limit (backed by your things), so All is all of it
   fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
-  ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn'].forEach(id => $(id).value = 0);
+  fill('pmPresets', [1000, 5000, 10000, 25000, 100000], 'pmInput', pmRoom(), pmOwed());
+  ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn', 'pmInput', 'pmPayIn'].forEach(id => $(id).value = 0);
   const costs = at === 'expTop';
   $('cashH').textContent = costs ? 'Daily costs' : 'Credit';
   ['borrowH', 'cardBox', 'sharkBox'].forEach(id => $(id).hidden = costs);
+  $('pmBox').hidden = costs || !pmOn();
   ['expTop', 'expList'].forEach(id => $(id).hidden = !costs);
   // where you came from says what to open: cardBor, cardPay, sharkBor, sharkPay (cardH / sharkH: borrow if you can, else pay)
-  const w = /^card/.test(at || '') ? 'card' : /^shark/.test(at || '') ? 'shark' : null;
-  const canBor = w === 'card' ? cardRoom() >= 1 : sharkLeft() >= 1, owes = w === 'card' ? S.card > 0 : S.shark > 0;
+  const w = /^card/.test(at || '') ? 'card' : /^shark/.test(at || '') ? 'shark' : /^pm/.test(at || '') ? 'pm' : null;
+  const canBor = w === 'card' ? cardRoom() >= 1 : w === 'pm' ? pmRoom() >= 1 : sharkLeft() >= 1, owes = w === 'card' ? S.card > 0 : w === 'pm' ? pmOwed() > 0 : S.shark > 0;
   credOpen = !w ? null : /Pay$/.test(at) ? (owes ? w + 'Pay' : null) : canBor ? w + 'Bor' : owes ? w + 'Pay' : null;
   if (/(Pay|Bor)$/.test(at || '')) at = w + 'H';
   payOpts();
@@ -4852,6 +4917,11 @@ const cardRoom = () => !S.line || (onMarker() && S.mStop) ? 0 : lineMax(cardLeft
 // what has to be paid, and when: the juice man's next cut, a marker coming due (a card's interest is added, not collected)
 function dueRows(){
   const rows = [];
+  if (pmOwed() > 0){
+    if (S.pmDue == null) pmClock();
+    const end = (S.pmStop ? S.pmLate : S.pmDue) * DAY;
+    rows.push([S.pmStop ? 'Your bounced marker on ' + HOUSE : 'Your marker on ' + HOUSE + ' comes due', money(S.pm), (end > handsThisGame() ? handsAway(end) + ' (' + pmDueText() + ')' : 'now') + (S.pmStop ? '. Pay it, or the casino takes your chips, then ' + HOUSE + '.' : '. Taken from your chips.')]);
+  }
   if (S.shark > 0) rows.push(['The juice man’s next interest payment', money(sharkCut()), handsAway(S.sharkNext) + (stashList().length ? '. Short of chips, he takes your things.' : '.')]);
   if (onMarker() && S.card > 0){
     if (S.mDue == null) markerClock();
@@ -4883,13 +4953,13 @@ function cashierLabels(){
   const ip = inPlay(), n = handsThisGame(), nextDay = (Math.floor(n / DAY) + 1) * DAY, lname = S.line ? cap1(S.line.name.replace(/^(a|an) /, '')) : 'Credit';
   const lnameLow = S.line ? S.line.name.replace(/^(a|an) /, '') : 'credit';   // as written, so VIP stays VIP (2026-12-12)
   // At a glance: your chips, what you owe, what's due, what you can borrow
-  const owe = cents(S.card + S.shark), room = cardRoom(), sroom = sharkLeft();
-  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lnameLow : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
+  const owe = cents(S.card + S.shark + pmOwed()), room = cardRoom(), sroom = sharkLeft(), proom = pmRoom();
+  const oweParts = [S.card > 0 ? money(S.card) + ' on your ' + lnameLow : '', pmOwed() > 0 ? money(S.pm) + ' on ' + HOUSE : '', S.shark > 0 ? money(S.shark) + ' to the juice man' : ''].filter(Boolean);
   const fp = freePlay();
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
     ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
-    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
+    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom + proom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
   $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
@@ -4902,14 +4972,14 @@ function cashierLabels(){
        ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
-  if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
+  if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0]) && !/parents/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
   else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added after hand ' + handNo(nextDay) + ' unless you pay first.']);
   cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' + (noBacking() ? ' You also own nothing to borrow against.' : '') : noLimit() ? '' : noBacking() ? BACKED + ', and you own nothing.' : 'Limit ' + money(cardLimit()) + (lineFee(1000) > 0 ? '. ' + pct(CASH_FEE) + ' fee.' : '.')]);
   if (backed()){   // what backs it, one row each (2026-12-16): your savings, your house, your parents' house once it's in
     const atSave = Math.min(savingsLeft(), houseAtStake()), atHome = Math.min(homeLeft(), Math.max(0, cents(houseAtStake() - savingsLeft())));
     cardRows.push(['Your savings', money(savingsLeft()), atSave > 0 ? money(atSave) + ' of what you owe is on it.' : '']);
     cardRows.push(['Your house', money(homeLeft()), atHome > 0 ? money(atHome) + ' of what you owe is on it.' : homeLeft() > 0 ? '' : 'The casino took it.']);
-    if (folksIn()) cardRows.push(['Your parents’ house', money(folksLeft()), folksAtStake() > 0 ? money(folksAtStake()) + ' of what you owe is on it. Lose it and the game is over.' : 'Lose it and the game is over.']);
+    if (folksLegacy()) cardRows.push(['Your parents’ house', money(folksLeft()), folksAtStake() > 0 ? money(folksAtStake()) + ' of what you owe is on it. Lose it and the game is over.' : 'Lose it and the game is over.']);
   }
   sumRows($('cardSum'), cardRows);
   $('cardSum').hidden = $('cardStmt').hidden = !S.line;
@@ -4920,6 +4990,21 @@ function cashierLabels(){
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
   credTabs('card', S.card > 0, room >= 1);
   $('folksBtn').hidden = !needFolks();
+  // the marker on your parents' house (2026-12-19)
+  if (pmOn()){
+    const pv = Math.floor(Number($('pmInput').value) || 0), ppv = Math.floor(Number($('pmPayIn').value) || 0);
+    const pmRows = [['You owe', money(pmOwed()), '', true]];
+    if (pmOwed() > 0){ if (S.pmDue == null) pmClock(); pmRows.push(['Due', money(S.pm), S.pmStop ? 'Bounced. Pay it all back by the end of tomorrow (' + pmDueText() + '), or your parents lose their house.' : cap1(pmDueText()) + ', from your chips.']); }
+    pmRows.push(['You can borrow', S.pmStop ? 'Stopped' : money(proom), S.pmStop ? 'Pay it all back to borrow again.' : 'Limit ' + money(pmLimit()) + '.']);
+    pmRows.push(['Your parents’ house', money(folksLeft()), 'Lose it and the game is over.']);
+    sumRows($('pmSum'), pmRows);
+    const pb = Math.min(pv, proom), pp = Math.min(ppv, pmOwed(), S.bankroll);
+    $('pmBorrow').textContent = pb > 0 ? 'Borrow ' + money(pb) : 'Borrow';
+    $('pmPay').textContent = pp > 0 ? 'Pay back ' + money(pp) : 'Pay back';
+    credTabs('pm', pmOwed() > 0, proom >= 1);
+    $('pmBorrow').disabled = pb <= 0; $('pmPay').disabled = pp <= 0; $('pmClear').disabled = pv <= 0; $('pmPayClear').disabled = ppv <= 0;
+    $('pmCtl').hidden = !(pmOwed() > 0) && proom < 1;
+  }
   $('cardBorrow').disabled = cb <= 0; $('cardPay').disabled = cp <= 0; $('cardClear').disabled = cv <= 0; $('cardPayClear').disabled = cpv <= 0;
   // the juice man
   const sharkRows = [['You owe', money(S.shark), '', true]];
@@ -4964,6 +5049,13 @@ function payOpts(){
     opt(c, 'Pay it all', onMarker() && S.mStop ? 'Lets you borrow again.' : 'You owe nothing after this.', S.card, S.bankroll >= S.card, () => payBack('card', S.card));
     own(c, 'Or another amount:');
   }
+  const m = $('pmPayOpts'); m.replaceChildren();
+  if (pmOwed() > 0){
+    if (S.pmDue == null) pmClock();
+    if (!S.pmStop){ const half = cents(Math.ceil(S.pm / 2)); opt(m, 'Pay half', 'Moves your due date back a day.', half, S.bankroll >= half, () => payBack('pm', half, true)); }
+    opt(m, 'Pay it all', S.pmStop ? 'Lets you borrow again.' : 'You owe nothing after this.', S.pm, S.bankroll >= S.pm, () => payBack('pm', S.pm));
+    own(m, 'Or another amount:');
+  }
   const k = $('sharkPayOpts'); k.replaceChildren();
   if (S.shark > 0){
     const cut = sharkCut(), all = cents(S.shark + earlyCut(S.shark));
@@ -4989,15 +5081,17 @@ function sharkPrepay(){
 function cashErr(t, who){ const e = $('cashErr'); e.textContent = t; e.hidden = false; if (who) $(who + 'Box').append(e); }
 function borrow(who){
   const input = $(who + 'Input'), v = Math.floor(Number(input.value) || 0);
-  const room = who === 'card' ? lineMax(cardLeft()) : sharkLeft();
+  const room = who === 'card' ? lineMax(cardLeft()) : who === 'pm' ? pmRoom() : sharkLeft();
   const amt = Math.min(v, room), fee = who === 'card' ? lineFee(amt) : 0;
+  if (amt <= 0 && who === 'pm') return cashErr(S.pmStop ? 'Your marker bounced. Pay it back to borrow again.' : 'No room left on this marker.', who);
   if (amt <= 0) return cashErr(who === 'card' ? (S.line ? (S.mStop && onMarker() ? 'Your marker bounced. Pay it back to borrow again.' : noBacking() ? NO_BACKING : 'No room left on your credit.') : 'You have no credit yet.') : 'You’ve reached his limit of ' + money(sharkLimit()) + '.', who);
   if (who === 'card'){ S.card = cents(S.card + amt + fee); if (fee > 0) cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardfee', amt: fee }); markerClock(); }
+  else if (who === 'pm'){ S.pm = cents(pmOwed() + amt); pmClock(); }
   else { if (!S.shark) S.sharkNext = handsThisGame() + SHARK_EVERY; S.shark = cents(S.shark + amt); }
   const before = moneyMove(amt, who);
   hideSheets(); render();
   showMove(before, $('openCredit'), $('bankAmt'));
-  say('Borrowed ' + money(amt) + (who === 'card' ? ' on ' + lineName() + (fee > 0 ? ', plus a ' + money(fee) + ' fee.' : '. Due ' + markerDueText() + '.') : ' from the juice man.'));
+  say('Borrowed ' + money(amt) + (who === 'pm' ? ' on ' + HOUSE + '. Due ' + pmDueText() + '.' : who === 'card' ? ' on ' + lineName() + (fee > 0 ? ', plus a ' + money(fee) + ' fee.' : '. Due ' + markerDueText() + '.') : ' from the juice man.'));
   tablesAfterHand();   // borrowed chips count toward opening a table, and move you up to the best table they cover
   if (who === 'shark') dealerJuice();   // borrowing from the juice man gets its own remark
   else if (talkOn()) setTimeout(() => { if (!sheetOpen()) dealerSay(dealerPick('change')); }, 400);   // the dealer calls the change
@@ -5009,20 +5103,21 @@ const earlyCut = a => cents(a * sharkRate() * sharkHandsUsed() / SHARK_EVERY);
 const sharkPayMax = () => Math.min(S.shark, Math.floor(S.bankroll / (1 + sharkRate() * sharkHandsUsed() / SHARK_EVERY)));
 function payBack(who, fixed, extend){
   const input = $(who + 'PayIn'), v = fixed != null ? fixed : Math.floor(Number(input.value) || 0);
-  const owed = who === 'card' ? S.card : S.shark;
+  const owed = who === 'card' ? S.card : who === 'pm' ? pmOwed() : S.shark;
   const amt = cents(Math.min(v, owed, who === 'shark' ? sharkPayMax() : S.bankroll));
   if (amt <= 0) return cashErr('Nothing to pay back with that amount.', who);
   const early = who === 'shark' ? earlyCut(amt) : 0;
   const wasMarker = who === 'card' && onMarker();
   if (who === 'card'){ S.card = cents(S.card - amt); markerClock(); if (extend && S.card > 0 && onMarker() && S.mDue != null) S.mDue += MARKER_DAYS; }
+  else if (who === 'pm'){ S.pm = cents(S.pm - amt); pmClock(); if (extend && S.pm > 0 && S.pmDue != null) S.pmDue += MARKER_DAYS; }
   else { S.shark = cents(S.shark - amt); if (S.shark <= 0){ S.shark = 0; S.sharkNext = 0; } }
   const before = moneyMove(-amt, who + 'pay');
   if (early > 0) moneyMove(-early, 'vig');
   hideSheets(); render();
   showMove(before, $('bankAmt'), $('openCredit'));
-  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + (who === 'shark' && !S.shark ? '. The juice man is paid off.' : who === 'shark' ? '. You still owe him ' + money(S.shark) + '.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
+  say('Paid back ' + money(amt) + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + (who === 'pm' ? (S.pm > 0 ? ' on ' + HOUSE + '. You still owe ' + money(S.pm) + ' on it' + (extend ? ', now due ' + pmDueText() : '') + '.' : '. Your marker on ' + HOUSE + ' is paid off.') : who === 'shark' && !S.shark ? '. The juice man is paid off.' : who === 'shark' ? '. You still owe him ' + money(S.shark) + '.' : wasMarker && !(S.card > 0) ? '. Your marker is paid off.' : '.') + (who === 'card' && extend && S.card > 0 && onMarker() ? ' Your marker is now due ' + markerDueText() + '.' : ''));
   if (who === 'shark') juicePaid('You paid back <b>' + money(amt) + '</b>' + (early > 0 ? ', plus his ' + money(early) + ' interest' : '') + '.');
-  if (!(S.card > 0) && !(S.shark > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
+  if (!(S.card > 0) && !(S.shark > 0) && !(pmOwed() > 0)) dealerEvent('paidOff', {}, 2);   // you owe nothing at all now
   tablesAfterHand();
 }
 // After paying the juice man, a card says what you paid and what you still owe (Mike, 2026-12-13: "show what I still owe after
@@ -5040,7 +5135,8 @@ function juicePaid(paid, more){
 // those two (or if you turn his loan down) he hurts you, matched to what you owe (FATES), and the game is over. He no
 // longer takes your things. Returns true (the game is over).
 function sharkSeize(cut, n){
-  S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
+  S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card + pmOwed()), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
+  S.dead.lost = lostNow(S.dead.fate, false);
   if (juiceTook && juiceTook.n === n) S.dead.took = juiceTook;
   juiceTook = null;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
@@ -5164,6 +5260,23 @@ const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const WON = { word: 'You own Vegas', say: 'You bought everything Vegas had to sell.', log: 'You bought everything Vegas had to sell' };
 const HOUSE_LOST = { word: 'Your parents lost their house', say: 'The casino took your parents’ house.', log: 'The casino took your parents’ house' };
 const fateOf = d => d && (d.won || d.k === 'won') ? WON : d && d.house ? HOUSE_LOST : FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
+// What you lost, said on every losing end screen (Mike, 2026-12-19: "For the end game modals, if they lost tell the player what
+// they lost - their house, parent's house, buried in desert etc. If they didn't borrow from juice man tell the player what he
+// lost of house, parents, etc.", then "don't say what's kept in juice man ending or any ending. just what's lost"): only what
+// was actually lost this game, never what you kept. The juice man's harm if he ended it; your savings, your house and your
+// parents' house only if the casino took them, with how much; anything else taken. Worked out when the game is lost and saved
+// on S.dead.lost, so it can't change afterwards; a game that ended before this has no list and shows just its ending.
+const HARM = ['your pride', 'your hands', 'your kneecaps', 'your life'];   // matched to FATES: roughed up, hands, knees, the desert
+function lostNow(fate, folks){
+  const sv = cents(SAVINGS - savingsLeft()), hs = cents(OWN_HOUSE - homeLeft());
+  const things = cashList().filter(c => c.s === S.session && (c.k === 'cardtook' || c.k === 'sharktook') && c.item && !/^(your savings|your house|part of your house)$/.test(c.item)).map(c => c.item);
+  return { harm: fate != null ? fate : null, savings: sv > 0 ? sv : 0, house: hs > 0 ? hs : 0, folks: folks ? FOLKS_HOUSE : 0, things };
+}
+function lostWords(l){
+  if (!l) return [];
+  return [l.harm != null && HARM[l.harm] ? HARM[l.harm] : '', l.savings > 0 ? 'savings ' + money(l.savings) : '', l.house > 0 ? 'house ' + money(l.house) : '',
+    l.folks > 0 ? 'parents’ house ' + money(l.folks) : '', ...(l.things || [])].filter(Boolean);
+}
 // The game's numbers on the game-over page, in place of tips on how to play (Mike, 2026-12-04: "For the end game message
 // don't give tips on better play - give stats on number of hands played, length of game in time, total bet, etc.").
 // Time played adds up the time between hands, leaving out any gap over PLAY_GAP (a break, not play).
@@ -5197,11 +5310,15 @@ function showDead(){
   $('deadH').textContent = d.won ? 'You win' : 'Game over';
   $('deadStart').textContent = d.won ? 'Start a new game with $1,000' : 'Start over with $1,000';
   if (d.won) $('deadText').innerHTML = 'You bought all ' + EXCL().length + ' Super Whale treasures, everything Vegas had to sell. Nothing is left to buy.';
+  else if (d.house && d.pm) $('deadText').innerHTML = 'Your marker on your parents’ house for <b>' + money(d.marker) + '</b> bounced, and you didn’t pay it. The casino took '
+    + (d.mchips > 0 ? 'your ' + money(d.mchips) + ' in chips' : 'what chips you had') + ', but you still owed <b>' + money(d.owed) + '</b>, so it took your parents’ house.';
   else if (d.house) $('deadText').innerHTML = 'Your marker for <b>' + money(d.marker) + '</b> bounced, and you didn’t pay it. The casino took '
     + (d.mchips > 0 ? 'your ' + money(d.mchips) + ' in chips' : 'what chips you had') + (d.mtook && d.mtook.length ? ', ' + esc(andList(d.mtook)) + ' (' + money(d.mgot) + ')' : '') + (d.assets ? ', your savings and your house' : '')
     + ', but you still owed <b>' + money(d.owed) + '</b>. Your parents’ house backed that, so the casino took it.';
   else $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
     + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say;
+  const lost = d.won ? [] : lostWords(d.lost);
+  $('deadLost').innerHTML = lost.length ? '<b>What you lost:</b> ' + lost.map(esc).join(' · ') : ''; $('deadLost').hidden = !lost.length;
   try { sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session)); } catch (e) { $('deadStats').innerHTML = ''; }   // the numbers must never stop the game-over screen showing
   $('deadSheet').hidden = false; armSheet($('deadSheet'), 2000);   // Start over ignores a tap already on its way; 2 seconds here, because since 2026-12-09 it sits right over where Deal is, so a second tap on Deal must not start a new game unseen
 }
@@ -5230,7 +5347,7 @@ function sitDown(){
 }
 
 /* ---------- tables: 6, 4, 2 and 1 deck ---------- */
-// To sit at a table you need chips for its minimum bet; the 2- and 1-deck tables' minimums ($500, $2,500) keep a new
+// To sit at a table you need chips for its minimum bet; the 2- and 1-deck tables' minimums ($1,000, $5,000 since 2026-12-19) keep a new
 // player from jumping straight to their better odds. Fall below a table's minimum and you're cut off: moved down.
 const buyIn = i => TABLES[i].min;
 // Tables open by rank (Mike, 2026-12-03: "make rank open the bigger tables"): the 4-deck table at Minnow, the 2-deck at
@@ -5310,7 +5427,7 @@ function moveDown(){
   hideSheets(); moveTo(to, true); render();
   dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
 }
-function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardBor' : 'sharkBor'); }
+function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor'); }
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
 // (Mike, 2026-12-02: "when they qualify to move up tell them", then "Always push to the biggest tables") a move up to
 // the biggest open table you can now cover.
@@ -5496,8 +5613,8 @@ const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also cou
 function welcomeBack(){
   if (firstVisit || S.dead) return;
   const lines = [whoYouAre()];
-  const owed = cents((S.card || 0) + (S.shark || 0));
-  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : '') + (onMarker() && S.card > 0 && S.mDue ? ' Your marker is due ' + markerDueText() + '.' : ''));
+  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed());
+  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : '') + (onMarker() && S.card > 0 && S.mDue ? ' Your marker is due ' + markerDueText() + '.' : '') + (pmOwed() > 0 && S.pmDue ? ' Your marker on ' + HOUSE + ' is due ' + pmDueText() + '.' : ''));
   guyOffer = false;
   fenceSheet('Welcome back', { rank: rankNo() }, lines.join('<br><br>'), [btn('Play', () => hideSheets(), { primary:true })]);
 }
@@ -5584,7 +5701,7 @@ function brokeAfterHand(skipJuice){
     guyOffer = false; brokeCheck = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.
-    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && sharkLeft() < 1){
+    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && pmRoom() < 1 && sharkLeft() < 1){
       const cut = sharkCut();
       if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); return sharkRescue(); }
       return sharkSeize(cut, handsThisGame());
@@ -5592,6 +5709,7 @@ function brokeAfterHand(skipJuice){
     const opts = owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))];
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardBor')));
+    else if (pmRoom() >= 1) opts.push(btn('Use credit', () => openCashier('pmBor')));
     if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkBor')));
     fenceSheet('Out of chips', '💸', owesJuice() ? 'You owe the juice man ' + money(S.shark) + ', so you can’t leave town.' : 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
@@ -5641,12 +5759,12 @@ function peopleFee(k, day){
   // day: "make it half"), so 0.5% to 5% of the way, rolled like an offer
   const p0 = prestige(), got = Math.round(rollRank(rankRange(x.fee, p0)) * PEOPLE_DAY_SHARE);
   S.usedPaid = cents((S.usedPaid || 0) + x.fee); S.rankBonus = cents((S.rankBonus || 0) + got - x.fee); earned(r0, s0);
-  const p1 = prestige(), nx = LEVELS[rankOn(p0) + 1], up = nx && rankOn(p1) === rankOn(p0) ? rankPct(p1) - rankPct(p0) : 0;
+  const p1 = prestige(), nx = LEVELS[rankOn(p0) + 1], up = nx && rankOn(p1) === rankOn(p0) ? p1 - p0 : 0;
   touch(); saveLocal(); saveCloudState();
   render(); flyChips($('bankAmt'), $('top'), x.fee, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   fenceSheet('End of day ' + day, picOf(k, x.art), label + '’s fee for the day: <b>' + money(x.fee) + '</b>, taken from your chips.'
-    + (up > 0 ? '<br><br>Having them with you impressed the casino: <b>+' + up + '%</b> toward ' + nx.name + '.' : nx && levelOf(p1) > levelOf(p0) ? '<br><br>Having them with you impressed the casino.' : ''),
+    + (up > 0 ? '<br><br>Having them with you impressed the casino: <b>+' + ptsW(up) + '</b> toward ' + nx.name + '.' : nx && levelOf(p1) > levelOf(p0) ? '<br><br>Having them with you impressed the casino.' : ''),
     [btn('Send home', () => { sendHome(k); touch(); saveLocal(); saveCloudState(); hideSheets(); render(); say((k === 'candy' ? 'Your eye candy went home.' : 'Your entourage went home.')); }),
      btn('OK', () => hideSheets(), { primary:true })]);
 }
@@ -5681,6 +5799,12 @@ function stayAfterHand(){
         else if (!S.mStop && S.mDue === day) markerCash(day);
         else if (!S.mStop && S.mDue === day + 1) queueSheet(() => markerReminder(day));
       }
+      if (pmOwed() > 0 && !S.dead){   // the marker on your parents' house, after your first line's (2026-12-19)
+        pmClock();
+        if (S.pmStop && S.pmLate === day) pmCollect(day);
+        else if (!S.pmStop && S.pmDue === day) pmCash(day);
+        else if (!S.pmStop && S.pmDue === day + 1) queueSheet(() => pmReminder(day));
+      }
       if (rules().stay) queueSheet(() => sponsorDay(day));
     }
   }
@@ -5714,7 +5838,7 @@ function markerCash(day){
     fenceSheet('Your marker bounced', '📜', 'Your marker for <b>' + money(owed) + '</b> came due, and you have ' + money(S.bankroll) + ' in chips. The casino has stopped your credit.' + bullets([
       'Pay it back by the end of tomorrow (' + markerDueText() + ').',
       'If you don’t, the casino takes your chips' + (assetWords().length ? ', then ' + andList(assetWords()) : '') + ', to cover it.',
-      ...(S.card > S.bankroll + collateral() + yourAssets() ? ['Still short? It takes ' + HOUSE + '. Game over.'] : [])]), [payBackBtn(), okBtn()]); });
+      ...(folksLegacy() && S.card > S.bankroll + collateral() + yourAssets() ? ['Still short? It takes ' + HOUSE + '. Game over.'] : [])]), [payBackBtn(), okBtn()]); });
 }
 function markerCollect(day){
   const owed = S.card, before = S.bankroll, chips = Math.min(S.bankroll, owed);
@@ -5741,7 +5865,7 @@ function markerCollect(day){
   };
   const fromSave = fromAsset('savings', SAVINGS, 'your savings'), homeBefore = homeLeft();
   const fromHome = fromAsset('home', OWN_HOUSE, homeBefore <= S.card ? 'your house' : 'part of your house');
-  if (S.card > 0 && backed() && folksLeft() > 0) return houseTaken(owed, chips, took, got);   // what's left was backed by your parents' house
+  if (S.card > 0 && backed() && folksLegacy() && folksLeft() > 0) return houseTaken(owed, chips, took, got);   // a game that put the house up the old way: what's left was backed by your parents' house
   if (!(S.card > 0)){ S.card = 0; markerClock(); }
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openCredit'));
   const lines = [];
@@ -5754,29 +5878,66 @@ function markerCollect(day){
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'You didn’t pay your marker, so the casino collected the <b>' + money(owed) + '</b> you owed:' + bullets(lines), [okBtn()]); });
 }
 // Your parents' house (Mike, 2026-12-16: "when he runs out of credit, give him the option to use his parents' house to borrow
-// against"): once everything of your own is borrowed against, the casino offers to lend on it too, after a hand. Say no and it
-// asks again the next day; the credit screen also has a button for it. Once it's in, it stays in for the rest of the game.
+// against"): once your line or marker is fully drawn (any rank since 2026-12-19), the casino offers a marker on it after a
+// hand. Say no and it asks again the next day; the credit screen also has a button for it. Once it's in, it stays in for the
+// rest of the game. The card is the one Mike approved (2026-12-19).
 function folksAfterHand(){
   if (!needFolks() || (S.folksAsk != null && handsThisGame() < S.folksAsk)) return;
   S.folksAsk = handsThisGame() + DAY;
   queueSheet(() => { if (S.dead || !needFolks()) return pumpSheets(0); guyOffer = false; folksSheet(); });
 }
+const wide = b => { b.dataset.wide = '1'; return b; };   // a button whose words need a row of their own
+const folksOffer = () => Math.min(FOLKS_HOUSE, cardLimit());   // the same size as your line
 function folksSheet(fromCredit){
-  fenceSheet('Your credit is used up', '🏡', 'You’ve borrowed all that ' + (assetWords().length ? andList(assetWords()) + ' cover' : 'you have covers') + '. The casino will lend more against ' + HOUSE + ', worth <b>' + money(FOLKS_HOUSE) + '</b>.'
-    + bullets(['Your credit grows by up to ' + money(Math.min(FOLKS_HOUSE, (BACKED_CAP[S.line.id] || Infinity) - backing(undefined, false))) + '.', 'Can’t pay your marker? The casino takes it, and the game is over.']),
-    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), btn('Put it up', () => pledgeFolks(fromCredit), { primary:true })]);
+  fenceSheet('Your marker is used up', '🏡', 'The casino will lend another <b>' + money(folksOffer()) + '</b> against ' + HOUSE + '.'
+    + bullets(['No fee · Due tomorrow, from your chips']),   // no "Can't pay?" line (Mike, 2026-12-20: "Leave out the can't pay lines from the offer")
+    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
 }
-function pledgeFolks(fromCredit){
+function pledgeFolks(){
   if (folksIn() || S.dead) return hideSheets();
-  S.folks = FOLKS_HOUSE;
-  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: HOUSE + ' as backing', amt: 0 });
+  S.folks = FOLKS_HOUSE; S.pmLine = true; S.pm = 0; pmClock();
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: 'a marker on ' + HOUSE, amt: 0 });
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-  if (fromCredit) openCashier('cardH');
+  openCashier('pmBor');   // straight to choosing how much
+}
+// The marker on your parents' house falls due like the casino's marker: a reminder the day before, cashed from your chips on
+// the day, and if your chips can't cover it, it bounces and you have one more day. Then the casino takes your chips and,
+// for whatever they don't cover, your parents' house: the game is over.
+function pmReminder(day){
+  if (S.dead || !(S.pm > 0 && !S.pmStop && S.pmDue === day + 1)) return pumpSheets(0);
+  guyOffer = false;
+  fenceSheet('Your marker is due tomorrow', '🏡', 'You owe <b>' + money(S.pm) + '</b> on the marker on ' + HOUSE + '. It’s due at the end of tomorrow (' + pmDueText() + '), when the casino cashes it from your chips.'
+    + (S.bankroll < S.pm ? '<br><br>You have ' + money(S.bankroll) + ' in chips. If that can’t cover it, the marker bounces, and if you still can’t pay, your parents lose their house and the game ends.' : ''), [pmPayBtn(), okBtn()]);
+}
+const pmPayBtn = () => btn('Pay back', () => openCashier('pmPay'));
+function pmCash(day){
+  const owed = S.pm;
+  if (S.bankroll >= owed){
+    const before = moneyMove(-owed, 'pmcash'); S.pm = 0; pmClock();
+    render(); showMove(before, $('bankAmt'), $('openCredit'));
+    queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '🏡', 'Your marker on ' + HOUSE + ' came due. The casino cashed it: <b>' + money(owed) + '</b> taken from your chips. You owe nothing on it now.', [okBtn()]); });
+    return;
+  }
+  S.pmStop = true; S.pmLate = day + 1;
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'pmbounce', amt: owed });
+  queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false;
+    fenceSheet('Your marker bounced', '🏡', 'Your marker on ' + HOUSE + ' for <b>' + money(owed) + '</b> came due, and you have ' + money(S.bankroll) + ' in chips.' + bullets([
+      'Pay it back by the end of tomorrow (' + pmDueText() + ').',
+      'If you don’t, the casino takes your chips, then ' + HOUSE + '. Game over.']), [pmPayBtn(), okBtn()]); });
+}
+function pmCollect(day){
+  const owed = S.pm, chips = Math.min(S.bankroll, owed);
+  if (chips > 0) moneyMove(-chips, 'pmcash');
+  const left = cents(owed - chips);
+  if (left > 0) return houseTaken(owed, chips, [], 0, true);
+  S.pm = 0; pmClock(); touch(); saveLocal(); saveCloudState(); render();
+  queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '🏡', 'You didn’t pay your marker on ' + HOUSE + ', so the casino took the <b>' + money(owed) + '</b> from your chips. You owe nothing on it now.', [okBtn()]); });
 }
 // The casino takes your parents' house for what your chips and things didn't cover, and the game is over (Mike, 2026-12-16).
-function houseTaken(owed, chips, took, got){
-  const left = S.card; S.card = 0; markerClock();
-  S.dead = { house: true, assets: true, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session };
+function houseTaken(owed, chips, took, got, pm){
+  const left = pm ? cents(S.pm - chips) : S.card;
+  if (pm){ S.pm = 0; pmClock(); } else { S.card = 0; markerClock(); }
+  S.dead = { house: true, assets: !pm, pm: !!pm, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session, lost: lostNow(null, true) };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', house: true, amt: left });
   touch(); saveLocal(); saveCloudState(); render();
   setTimeout(showDead, D * 2 + 400);
@@ -5992,10 +6153,10 @@ function prestigeLines(rr, person, spend = 0){
   if (hi <= now) out.push('Counts toward your rank.');
   else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>' + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next rank:.*$/, ''));
   else if (r0 < LEVELS.length - 1){
-    const a = Math.max(0, rankPct(lo) - rankPct(now)), nx = LEVELS[r0 + 1].name;
-    if (rh > r0) out.push('Gets you ' + (a > 0 ? 'at least ' + a + '%' : 'a little') + ' closer to <b>' + nx + '</b>, and could make you one, where you can get ' + RANK_GETS[r0 + 1] + '. You find out when you buy.');
-    else { const b = Math.max(0, rankPct(hi) - rankPct(now));
-      out.push('Gets you ' + (b > 0 ? (a === b ? a + '%' : a + '% to ' + b + '%') + ' closer' : 'a little closer') + ' to <b>' + nx + '</b>' + d2 + ', where you can get ' + RANK_GETS[r0 + 1] + '.' + (a !== b ? ' You find out how much when you buy.' : '')); }
+    const a = Math.max(0, lo - now), nx = LEVELS[r0 + 1].name;
+    if (rh > r0) out.push('Worth at least ' + ptsW(a) + ' toward <b>' + nx + '</b>, and could make you one, where you can get ' + RANK_GETS[r0 + 1] + '. You find out when you buy.');
+    else { const b = Math.max(0, hi - now);
+      out.push('Worth ' + ptsRange(a, b) + ' toward <b>' + nx + '</b>' + d2 + ', where you can get ' + RANK_GETS[r0 + 1] + '.' + (a !== b ? ' You find out how much when you buy.' : '')); }
   } else out.push('Counts toward your rank.');
   return out;
 }
@@ -6224,7 +6385,7 @@ function fenceSheet(title, art, html, buttons, card){
   document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
   { const c = card && card.special ? '★ Special offer' : art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner; a special offer says so
   document.querySelector('#fenceSheet .panel').classList.toggle('special', !!(card && card.special));
-  $('fenceBtns').classList.toggle('stack', buttons.length > 2);   // three or more choices sit one under another
+  $('fenceBtns').classList.toggle('stack', buttons.length > 2 || buttons.some(b => b.dataset && b.dataset.wide));   // three or more choices sit one under another, and so do two when one is too long to share a row
   if (typeof art === 'object' && art && art.rank != null){   // your rank's name, large, instead of a picture
     const f = document.createElement('span'); f.className = 'rankword'; f.textContent = LEVELS[art.rank].name;
     $('fenceArt').replaceChildren(f);
@@ -6250,9 +6411,9 @@ function rankShort(rr, spend, person){
   const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = rankOn(now), rl = rankOn(lo), rh = rankOn(hi), d2 = firstDayHold() ? ', from day 2' : '';
   if (hi <= now || r0 >= LEVELS.length - 1) return 'Counts toward your rank';
   if (rl > r0) return 'Makes you a <b>' + LEVELS[rl].name + '</b>' + d2;
-  const a = Math.max(0, rankPct(lo) - rankPct(now)), b = Math.max(0, rankPct(hi) - rankPct(now)), nx = '<b>' + LEVELS[r0 + 1].name + '</b>';
-  if (rh > r0) return (a > 0 ? 'At least <b>' + a + '%</b> closer to ' : 'Closer to ') + nx + ', and could make you one';
-  return (b > 0 ? '<b>' + (a === b ? a + '%' : a + '% to ' + b + '%') + '</b> closer to ' + nx : 'A little closer to ' + nx) + d2;
+  const a = Math.max(0, lo - now), b = Math.max(0, hi - now), nx = '<b>' + LEVELS[r0 + 1].name + '</b>';   // in points since 2026-12-19
+  if (rh > r0) return 'Worth at least <b>' + ptsW(a) + '</b> toward ' + nx + ', and could make you one';
+  return 'Worth <b>' + ptsRange(a, b) + '</b> toward ' + nx + d2;
 }
 // what a money-saving offer saves, short: [advantages, catches]
 function saveShort(o){
@@ -6438,7 +6599,7 @@ function fenceBuy(o){
 // Owning every Super Whale treasure ends the game: there's nothing left to buy (Mike, 2026-12-06). It ends the way a
 // game the juice man ends does (S.dead blocks play and brings back the last card on every load), marked won.
 function winGame(){
-  S.dead = { won: true, t: Date.now(), chips: S.bankroll, owed: cents(S.shark + S.card), hands: handsThisGame(), stuff: stashList().length, game: S.session };
+  S.dead = { won: true, t: Date.now(), chips: S.bankroll, owed: cents(S.shark + S.card + pmOwed()), hands: handsThisGame(), stuff: stashList().length, game: S.session };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'won' });
   touch(); saveLocal(); saveCloudState(); render();
   setTimeout(() => {
@@ -7074,7 +7235,7 @@ $('newBankBtn').addEventListener('click', () => openBank(false));
 $('bankStart').addEventListener('click', sitDown);
 $('levelPct').addEventListener('click', () => openStuff());   // the whole bar opens Your story, not only the rank's name
 $('deadStart').addEventListener('click', () => newGame(true));
-['card', 'shark'].forEach(w => {
+['card', 'shark', 'pm'].forEach(w => {
   ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); credShow(w); }));
   [['Input', 'Clear'], ['PayIn', 'PayClear']].forEach(([i, c]) => {
     $(w + i).addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
