@@ -39,11 +39,11 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(); await closeAll();
   const s1 = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.S.playPres, min: __bj.minBet(), level: document.getElementById('levelBtn').textContent,
     won: __bj.history[__bj.history.length - 1].n > 0, right: __bj.S.play.right === __bj.S.play.all }));
-  // a $5 bet at Guppy: 1/100 of the $1,000 gap to Minnow (2026-12-14: Minnow inside the first hour; it was 1/150, and 1/300 for "Two hours"), then (Mike, 2026-12-12: "Both,
+  // a $25 bet at Guppy (the $5 minimum until 2026-12-19): 1/100 of the $1,000 gap to Minnow (2026-12-14: Minnow inside the first hour; it was 1/150, and 1/300 for "Two hours"), then (Mike, 2026-12-12: "Both,
   // wrong moves earn nothing.") twice that for a win, nothing after a wrong move, all over 1.2155: $16.45 won, $8.23 not, $0 wrong
   // 1/90 since 2026-12-16 (no things to buy, so play moves the rank faster): $18.28 won, $9.14 not
   s1.want = !s1.right ? 0 : s1.won ? 18.28 : 9.14;
-  check('prestigeFromPlay', s1.pres === s1.want && s1.min === 5 && s1.level === 'Guppy', s1);
+  check('prestigeFromPlay', s1.pres === s1.want && s1.min === 25 && s1.level === 'Guppy', s1);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each withdrawal$/.test(await sheet() || ''), await sheet());
@@ -58,7 +58,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('borrowed', s2.owed === 1050, s2);   // $1,000 plus the 5% cash-advance fee
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
-  check('shirtOffer', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ \d+%( to \d+%)? closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
+  check('shirtOffer', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ Worth \d+ to \d+ pts toward Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
   await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === Math.floor(s1.pres + 43.57) &&   // the hand's play (above) plus the sunglasses' $43.57 (2026-12-10: 1% to 10% by price); the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $191 sunglasses count in full
@@ -68,10 +68,10 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtCountsWhenPaid', (await p.evaluate(() => __bj.prestige())) === Math.floor(s1.pres + 43.57), await p.evaluate(() => __bj.prestige()));
   // with no debts, a thing says what it does for you in words: how much closer to the next rank, and what that rank gets you
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
-  check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ [23]% to [89]% closer to Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11); 2% or 3% at the low end, by how far the first hands moved the bar (twice as far since "Two hours", 2026-12-12)
+  check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ Worth \d\d to \d\d pts toward Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11); 2% or 3% at the low end, by how far the first hands moved the bar (twice as far since "Two hours", 2026-12-12)
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
-    const pc = Math.floor(Math.floor(s1.pres + 43.57) / 10);   // the play and the shirt, out of the $1,000 to Minnow: 4% or, after a won hand at the faster first rank (2026-12-14), 5%
-    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, ' + pc + '% of the way to Minnow' && rb.n === pc + '%' && new RegExp(pc + '%').test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
+    const pts = Math.round(await p.evaluate(() => __bj.prestige())), pc = Math.floor(pts / 10);   // the play and the shirt, out of the 1,000 points to Minnow (in points since Mike, 2026-12-19)
+    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, ' + pts + ' of 1,000 pts toward Minnow' && rb.n === pts + ' / 1,000 pts' && new RegExp(pc + '%').test(rb.fill) && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
   // 4) a deal: the weekly meal deal makes meals free for a week
   await p.evaluate(() => { __bj.S.bankroll = 2000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'mealdeal')); }); await p.waitForTimeout(200);
@@ -99,10 +99,10 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.evaluate(() => { const S = __bj.S, H = __bj.history; S.card = 1000; const last = H[H.length - 1]; while (H.filter(r => r.s === S.session).length < 149) H.push({ ...last, t: Date.now() }); S.staySeen = 149; S.settings.rules.stay = false; });
   await playHand(); await closeAll();
   check('dailyInterest', (await p.evaluate(() => __bj.S.card)) === 1015, await p.evaluate(() => __bj.S.card));
-  // 7) no minimum by rank: a Barracuda at the 6-deck table can bet the table's $5
+  // 7) no minimum by rank: a Barracuda at the 6-deck table can bet the table's $25
   await p.evaluate(() => { __bj.S.card = 0; __bj.S.presHigh = 0, __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
-  check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,5', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
-  check('limitsSign', /\$5–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
+  check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,25', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
+  check('limitsSign', /\$25–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
   // (a Barracuda's $10,000: debt no longer pulls the rank down, so he lends at your rank; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
@@ -130,7 +130,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('freshGame', s9.bank === 1000 && s9.owed === 0 && !s9.line && s9.stash === 0 && s9.pres === 0 && s9.session === 2, s9);
   // 10) out of chips with no credit: leave town or borrow from the shark
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.S.fenceLast = 1e9; });
-  for (let k = 0; k < 30; k++) { await p.evaluate(() => { __bj.S.bankroll = 5; __bj.render(); }); await playHand(); if (await p.isVisible('#fenceSheet')) break; }
+  for (let k = 0; k < 30; k++) { await p.evaluate(() => { __bj.S.bankroll = 25; __bj.render(); }); await playHand(); if (await p.isVisible('#fenceSheet')) break; }
   const ob = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
   check('outOfChips', /^Out of chips \| Leave town and you lose:/.test(await sheet() || '') && ob.join('|') === 'Leave town|Go to the juice man', [await sheet(), ob]);
   out.errors = errs; out.fails = fails;

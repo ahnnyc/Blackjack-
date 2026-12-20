@@ -24,7 +24,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
     const t = !b.hidden && r ? b.innerText.replace(/\n+/g, ' ') + ' [' + r.textContent + ']' : null; b.hidden = true; return t; });
   // a shoe: `pre` cards first (to set the count), then the hand p, d, p, d(hole), then sevens
   const deal = async (pre, hand) => {
-    await p.evaluate(([pre, hand]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = 0; S.settings.decks = 6; S.bankroll = 10000; S.bet = 10;
+    await p.evaluate(([pre, hand]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = 0; S.settings.decks = 6; S.bankroll = 10000; S.bet = 25;
       S.shoe = pre.concat(hand, Array(312 - pre.length - hand.length).fill(6)); S.pos = pre.length; S.shoeDecks = 6; __bj.render(); }, [pre, hand]);
     await p.click('#actions button:has-text("Deal")');
     for (let i = 0; i < 100; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent)); if (l.includes('Hit') || l.some(x => /Insur|insurance/.test(x))) break; await p.waitForTimeout(60); }

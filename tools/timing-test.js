@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/tm-page.html', '<!doctype html><html><head><meta charse
   const rig = order => p.evaluate(order => { const S = __bj.S; __bj.hideSheets();
     Object.assign(S.settings.rules, { talk: 4, dealerTalk: true, warn: false, fence: false, stay: false, motion: true, insurance: false, evenMoney: false });
     const fill = Array(300).fill(1); S.shoe = order.concat(fill); S.pos = 0; S.shoeDecks = S.settings.decks;
-    S.talk = Object.assign(S.talk || {}, { restarted: true, streak: 0, quiet: 0 }); S.bet = 5; S.lastBet = 5; __bj.render(); }, order);
+    S.talk = Object.assign(S.talk || {}, { restarted: true, streak: 0, quiet: 0 }); S.bet = 25; S.lastBet = 25; __bj.render(); }, order);
   // 1. stand on 14 against a 10: the remark must show while the dealer is still playing
   await rig([9, 9, 3, 5, 9]);   // you 10+4 = 14; dealer 10 up, 6 down, then draws a 10
   await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(2600);

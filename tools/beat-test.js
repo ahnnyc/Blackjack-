@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/bt2-page.html', '<!doctype html><html><head><meta chars
   const LINE = 'Bless your heart. You tried so nicely.';
   const text = () => p.textContent('#dealerSayT');
   // 1. a shuffle is due: the remark must still be up a second after tapping Deal
-  await p.evaluate(line => { const S = __bj.S; S.shoe = Array(312).fill(1); S.pos = 300; S.shoeDecks = S.settings.decks; S.bet = 5; __bj.render(); __bj.dealerSay(line); }, LINE);
+  await p.evaluate(line => { const S = __bj.S; S.shoe = Array(312).fill(1); S.pos = 300; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); __bj.dealerSay(line); }, LINE);
   await p.click('#actions button:has-text("Deal")');
   await p.waitForTimeout(1000); const at1s = await text();
   await p.waitForTimeout(2500); const at3s = await text();
@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/bt2-page.html', '<!doctype html><html><head><meta chars
     await p.waitForTimeout(150); }
   await p.waitForFunction(() => !__bj.busy, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
   // 2. no shuffle due: the deal starts straight away
-  await p.evaluate(line => { const S = __bj.S; __bj.hideSheets(); S.pos = 10; S.bet = 5; __bj.render(); __bj.dealerSay(line); }, LINE);
+  await p.evaluate(line => { const S = __bj.S; __bj.hideSheets(); S.pos = 10; S.bet = 25; __bj.render(); __bj.dealerSay(line); }, LINE);
   const t0 = Date.now(); await p.click('#actions button:has-text("Deal")', { timeout: 5000 });
   await p.waitForFunction(() => !!__bj.S.round, null, { timeout: 5000 }).catch(() => {});
   const startedIn = Date.now() - t0;

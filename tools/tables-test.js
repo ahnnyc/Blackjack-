@@ -2,7 +2,8 @@
 // 2026-12-03 by rank; buyin-test, stay-table-test, keep-tables-test and superwhale-table-test check those rules now).
 // This checks what no other test does: you start at 6 decks; the Limits sign opens the list of all five tables; a table
 // your rank has opened can be chosen there; and each table deals its own shoe (its number of decks) with its own chips
-// and its own limits on the sign; one you can't cover can't be chosen. Usage: node tools/tables-test.js
+// and its own limits on the sign; one you can't cover can't be chosen. The minimums are $25, $100, $1,000, $5,000 and
+// $50,000 since 2026-12-19, with every chip at least its table's minimum. Usage: node tools/tables-test.js
 const { chromium } = require('playwright'); const dir = __dirname;
 require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S; }, render, applyMotion, hideSheets, TABLES };', rules: { fence: false, warn: false }, autoClose: true });
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
@@ -32,7 +33,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   // the list is drawn when it opens, and while a hand is on it says "Finish this hand first", so play out any hand first
   const list = async () => { await finish(); await p.click('#limits', { timeout: 20000 }); await p.waitForSelector('#tablesList .trow', { timeout: 20000 }); await p.waitForTimeout(300); return p.$$eval('#tablesList .trow', rs => rs.map(r => r.innerText.replace(/\n/g, ' | '))); };
   const s0 = await look();
-  check('startsAt6Decks', s0.table === 0 && s0.decks === 6 && s0.shoeCards === 312 && s0.chips.join() === '5,25,100', s0);
+  check('startsAt6Decks', s0.table === 0 && s0.decks === 6 && s0.shoeCards === 312 && s0.sign === '$25–$250' && s0.chips.join() === '25,100', s0);
   const rows = await list();
   check('listsFiveTables', rows.length === 5, rows);
   await p.evaluate(() => __bj.hideSheets());
@@ -44,14 +45,18 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
     if (b) { await b.click({ timeout: 20000 }).catch(() => {}); await p.waitForFunction(i => __bj.S.table === i, i, { timeout: 20000 }).catch(() => {}); }
     await p.waitForTimeout(500); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300); return look(); };
   const t4 = await pick(1);
-  check('fourDeckTable', t4.table === 1 && t4.decks === 4 && t4.shoeCards === 208 && /\$25/.test(t4.sign) && t4.chips.includes('5K') && !t4.chips.includes('5'), t4);
+  check('fourDeckTable', t4.table === 1 && t4.decks === 4 && t4.shoeCards === 208 && t4.sign === '$100–$5,000' && t4.chips.join() === '100,500,1K,5K', t4);
   await list(); const t2 = await pick(2);
-  check('twoDeckTable', t2.table === 2 && t2.decks === 2 && t2.shoeCards === 104 && /\$500/.test(t2.sign) && t2.chips.includes('25K'), t2);
+  check('twoDeckTable', t2.table === 2 && t2.decks === 2 && t2.shoeCards === 104 && t2.sign === '$1,000–$25K' && t2.chips.join() === '1K,5K,25K', t2);
   // the 1-deck table needs a Whale: a Swordfish can't choose it
   await list(); const t1 = await pick(3);
   check('rankKeepsOneDeckShut', t1.table === 2, t1);
   await list(); const back = await pick(0);
-  check('backTo6Decks', back.table === 0 && back.decks === 6 && back.shoeCards === 312 && back.chips.join() === '5,25,100', back);
+  check('backTo6Decks', back.table === 0 && back.decks === 6 && back.shoeCards === 312 && back.chips.join() === '25,100', back);
+  // the minimums raised to make players bet higher (Mike, 2026-12-19: "Raise the table minimums to force the player to bet higher"),
+  // the maximums unchanged, and every chip at least its table's minimum, so each is a bet on its own
+  const lim = await p.evaluate(() => __bj.TABLES.map(t => [t.min, t.max || 0, t.chips.every(c => c >= t.min)]));
+  check('newMinimums', JSON.stringify(lim.map(x => x[0])) === '[25,100,1000,5000,50000]' && JSON.stringify(lim.slice(0, 4).map(x => x[1])) === '[250,5000,25000,100000]' && lim.every(x => x[2]), lim);
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
   await b.close(); require('fs').unlinkSync(dir + '/tables-page.html'); process.exitCode = fails.length ? 1 : 0; })();

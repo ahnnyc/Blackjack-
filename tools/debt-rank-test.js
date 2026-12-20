@@ -45,14 +45,14 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   for (let i = 0; i < 3; i++){ const sh = await sheet(); if (sh) seen.push(sh); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(500); }
   check('keptWhale', (await pr()).join() === '300000,5', await pr());
   check('noRankDown', !seen.some(x => /^Rank down/.test(x)), seen);
-  check('barSame', (await p.textContent('#levelBtn')) === 'Whale' && (await p.textContent('#rbN')) === '1%' && (await p.textContent('#rbTo')) === 'Super Whale', [await p.textContent('#levelBtn'), await p.textContent('#rbN')]);
+  check('barSame', (await p.textContent('#levelBtn')) === 'Whale' && (await p.textContent('#rbN')) === '300,000 / 5,000,000 pts' && (await p.textContent('#rbTo')) === 'Super Whale', [await p.textContent('#levelBtn'), await p.textContent('#rbN')]);
   // win it back and pay it off: the gap underneath closes, the bar stays where it was (no rank for money won back)
   await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); }); await p.waitForTimeout(900); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);
   await p.evaluate(() => __bj.openCashier('cardPay')); await p.waitForTimeout(200);
   await p.fill('#cardPayIn', '200000'); await p.dispatchEvent('#cardPayIn', 'input'); await p.click('#cardPay'); await p.waitForTimeout(700);
   check('paidBack', (await p.evaluate(() => [__bj.prestige(), __bj.rawPres(), __bj.rankNo(), __bj.S.card])).join() === '300000,300000,5,0', await p.evaluate(() => [__bj.prestige(), __bj.rawPres(), __bj.rankNo(), __bj.S.card]));
   await p.evaluate(() => __bj.hideSheets()); await p.evaluate(() => __bj.render()); await p.waitForTimeout(300);
-  check('barStill1', (await p.textContent('#rbN')) === '1%', await p.textContent('#rbN'));
+  check('barStill1', (await p.textContent('#rbN')) === '300,000 / 5,000,000 pts', await p.textContent('#rbN'));
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/dr-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

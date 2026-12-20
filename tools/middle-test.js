@@ -18,7 +18,7 @@ const shots = process.argv[2];
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     // you 3+4 then a 10 (17) against the dealer's 10 and 7: a push; talk switched to Rarely so the game itself stays quiet
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: true, talk: 1, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
-      S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 20; __bj.render(); });
+      S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); });
     await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     const state = () => p.evaluate(() => { const box = document.getElementById('dealerSay'), ban = document.getElementById('banner');
       const r = box.getBoundingClientRect(), d = document.getElementById('dealerCards').getBoundingClientRect(), y = document.getElementById('hands').getBoundingClientRect();

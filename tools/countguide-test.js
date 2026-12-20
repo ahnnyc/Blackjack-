@@ -4,10 +4,10 @@
 // made on a raised count is left out of your usual bet.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright');
-// the bet under the 0 (Mike, 2026-12-16: MIN, 4×, MAX, 8× on screen; the full sentence only for screen readers) (Mike, 2026-12-15): usual bet $50; 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
+// the bet under the 0 (Mike, 2026-12-16: MIN, 4×, MAX, 8× on screen; the full sentence only for screen readers) (Mike, 2026-12-15): usual bet $50 ($100 at the 4-deck table, its minimum since 2026-12-19); 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
 const tipsOk = (zero, high, low, pinned, four) => [zero, high, low, pinned, four].every(x => x.betUnder0 && x.scaleAbove && !x.oldLine) &&
   zero.bet === 'MIN' && high.bet === '4×' && low.bet === 'MIN' && pinned.bet === 'MAX' && four.bet === '8×' && /^Bet the table minimum \$\d+$/.test(zero.tip) && high.tip === 'Bet 4× your usual $200' &&
-  /^Bet the table minimum/.test(low.tip) && pinned.tip === 'Bet the table maximum $250' && four.tip === 'Bet 8× your usual $400'; const fs = require('fs'); const dir = __dirname;
+  /^Bet the table minimum/.test(low.tip) && pinned.tip === 'Bet the table maximum $250' && four.tip === 'Bet 8× your usual $800'; const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
 fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
@@ -48,11 +48,11 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
     await p.click('#actions .btn.primary');
     await p.waitForFunction(a => __bj.S.lastBet === a, amt, { timeout: 15000 });
     return p.evaluate(() => __bj.S.recent.join(',')); };
-  const minLeftOut = await dealAt([], 5), ownKept = await dealAt([], 25);
+  const minLeftOut = await dealAt([], 25), ownKept = await dealAt([], 100);
   const out = { zero, high, low, pinned, four, usualKept, minLeftOut, ownKept, errors: errs };
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
   const ok = zero.knob === '50%' && zero.label === 'Count 0' && high.knob === '68.75%' && high.label === 'Count +3' && low.knob === '25%' &&
-    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && minLeftOut === '50,50,50' && ownKept === '50,50,50,25' && !errs.length;
+    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && minLeftOut === '50,50,50' && ownKept === '50,50,50,100' && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();

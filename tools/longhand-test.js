@@ -13,15 +13,16 @@ fs.writeFileSync(dir + '/lh-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/lh-page.html'); await p.waitForTimeout(1000);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { motion: false, dealerTalk: true, talk: 2, fence: false, stay: false, host: false });
-    S.recent = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; S.bankroll = 1000; __bj.render(); document.getElementById('banner').hidden = true; });
+    S.recent = [25, 25, 25, 25, 25, 25, 25, 25, 25, 25]; S.bankroll = 1000; __bj.render(); document.getElementById('banner').hidden = true; });
+  // bets at the 6-deck table's $25 minimum (2026-12-19; they were $10)
   // c % 13 is the rank: 0 ace, 1 two ... 9 ten
   const cases = {
-    longBust:   { hands: [{ cards: [1, 2, 4, 9], bet: 10, r: 'bust' }], dealer: [9, 7], net: -10, keys: ['bust'] },
-    dealerLong: { hands: [{ cards: [9, 7], bet: 10, r: 'win' }], dealer: [5, 2, 3, 9], net: 10, keys: ['dealerBust'] },
-    splitWin:   { hands: [{ cards: [7, 9], bet: 10, r: 'win' }, { cards: [7, 8], bet: 10, r: 'win' }], dealer: [9, 6, 9], net: 20, keys: ['bigWin', 'dealerBust', 'dealerBustBig'] },
-    splitLose:  { hands: [{ cards: [7, 5], bet: 10, r: 'lose' }, { cards: [7, 6], bet: 10, r: 'lose' }], dealer: [9, 8], net: -20, keys: ['bigLose'] },
-    dblLose:    { hands: [{ cards: [5, 4, 2], bet: 20, r: 'lose', doubled: true }], dealer: [9, 9], net: -20, keys: ['dblLose'] },
-    plainWin:   { hands: [{ cards: [9, 8], bet: 10, r: 'win' }], dealer: [9, 6, 9], net: 10, keys: [] },
+    longBust:   { hands: [{ cards: [1, 2, 4, 9], bet: 25, r: 'bust' }], dealer: [9, 7], net: -25, keys: ['bust'] },
+    dealerLong: { hands: [{ cards: [9, 7], bet: 25, r: 'win' }], dealer: [5, 2, 3, 9], net: 25, keys: ['dealerBust'] },
+    splitWin:   { hands: [{ cards: [7, 9], bet: 25, r: 'win' }, { cards: [7, 8], bet: 25, r: 'win' }], dealer: [9, 6, 9], net: 50, keys: ['bigWin', 'dealerBust', 'dealerBustBig'] },
+    splitLose:  { hands: [{ cards: [7, 5], bet: 25, r: 'lose' }, { cards: [7, 6], bet: 25, r: 'lose' }], dealer: [9, 8], net: -50, keys: ['bigLose'] },
+    dblLose:    { hands: [{ cards: [5, 4, 2], bet: 50, r: 'lose', doubled: true }], dealer: [9, 9], net: -50, keys: ['dblLose'] },
+    plainWin:   { hands: [{ cards: [9, 8], bet: 25, r: 'win' }], dealer: [9, 6, 9], net: 25, keys: [] },
   };
   const out = {};
   for (const [name, c] of Object.entries(cases)){

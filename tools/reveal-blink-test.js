@@ -1,11 +1,12 @@
-// The rank share flashes once per percent as it steps up after a purchase (Mike, 2026-12-18), then settles (Mike, 2026-12-14: "have that number blink so
+// The rank gain flashes once per old percent of the way as it steps up after a purchase (Mike, 2026-12-18; counted in points
+// between the steps since 2026-12-19: "change the rank from percentage to some other unit"), then settles (Mike, 2026-12-14: "have that number blink so
 // there's tension of watching the percentage rise, and then when it settles on whatever percent it is, give it a little
 // animation of it settling"). On a phone-size screen: buy a collectible, watch the number blink while it climbs, then stop
 // blinking and play the settle once it lands; with Animations off, neither runs. Also: the collectible's offer fits the
 // screen with its buttons in view (Mike, same day: "I have to scroll down to see the buttons").
 // Usage: node tools/reveal-blink-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
-const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; window.__bj = { Sound, get S(){ return S; }, OFFERS, fenceOffer, hideSheets, render, applyMotion };' });
+const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; window.__bj = { Sound, get S(){ return S; }, OFFERS, fenceOffer, hideSheets, render, applyMotion };\nconst _sr = startReveal; startReveal = function (...a){ window.__rv = a; return _sr.apply(this, a); };' });
 (async () => {
   const b = await chromium.launch();
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
@@ -30,9 +31,12 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
     await p.goto(url); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
     await p.evaluate(m => { const S = __bj.S; S.settings.rules.motion = m; __bj.applyMotion(); S.bankroll = 50000; __bj.hideSheets(); __bj.render();
       __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'k01')); }, motion); await p.waitForTimeout(600);
-    await p.evaluate(() => { window.__tick0 = __bj.Sound.count.tick || 0; window.__blips = []; window.__settle = null; window.__anims = [];
+    await p.evaluate(() => { window.__tick0 = __bj.Sound.count.tick || 0; window.__blips = []; window.__settle = null; window.__anims = []; window.__texts = new Set();
+      // each step: the number shown and whether it flashes, taken as its uptick plays (the points run on between steps)
+      const play = __bj.Sound.play; __bj.Sound.play = function (k, ...a){ const n = document.querySelector('#reveal:not([hidden]) .rv-n');
+        if (k === 'tick' && n) __blips.push({ t: n.textContent, blip: n.classList.contains('blip'), at: performance.now() }); return play.call(this, k, ...a); };
       new MutationObserver(() => { const n = document.querySelector('#reveal:not([hidden]) .rv-n'); if (!n) return;
-        if (n.classList.contains('blip') && !__blips.some(x => x.t === n.textContent)) __blips.push({ t: n.textContent, at: performance.now() });
+        __texts.add(n.textContent);
         if (n.classList.contains('settle') && !__settle) __settle = { t: n.textContent, at: performance.now() };
         const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra = (window.__extra || 0) + 1;
         __anims.push(getComputedStyle(n).animationName);
@@ -41,11 +45,12 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
         .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
     await p.click('#fenceBtns button:last-child');
     await p.waitForTimeout(15500);   // up to 10% at 1 s a step (2026-12-18)
-    const r = await p.evaluate(() => ({ ticks: (__bj.Sound.count.tick || 0) - __tick0, blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
+    const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: window.__rv && __rv[4], texts: __texts.size, ticks: (__bj.Sound.count.tick || 0) - __tick0, blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
       last: document.querySelector('#reveal .rv-n') && document.querySelector('#reveal .rv-n').textContent }));
     if (motion){
-      const n = r.last ? parseInt(r.last.replace(/\D/g, ''), 10) : 0, vals = r.blips.map(x => x.t);
-      check('oneFlashPerPercent', n > 0 && vals.length === n && vals.every((v, i) => v === '+' + (i + 1) + '%'), { n, vals });
+      const n = r.pct, vals = r.blips.map(x => x.t), w = v => '+' + Math.max(0, Math.round(v)).toLocaleString('en-US') + ' pts';
+      check('oneFlashPerPercent', n > 0 && vals.length === n && r.blips.every(x => x.blip) && vals.every((v, i) => v === w(r.gain * (i + 1) / n)) && r.last === w(r.gain), { n, gain: r.gain, vals, last: r.last });
+      check('pointsCountUp', r.texts > n + 2, r.texts);   // the points run on between the flashes, not only at them
       const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));
       check('flashEverySecond', gaps.every(g => g >= 950 && g <= 1100), gaps);
       // only the percent's own flashes (Mike, 2026-12-18: "show flash only with percentage. No additional flashes"):
