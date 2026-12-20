@@ -31,7 +31,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
   };
   // 1. the players club card, earned by the hand
   await playHand();
-  await p.waitForFunction(() => !!__bj.S.clubCard, null, { timeout: 4000 }).catch(() => {});   // awarded as the hand's bookkeeping ends
+  await p.waitForFunction(() => !!__bj.S.clubCard, null, { timeout: 10000 }).catch(() => {});   // awarded as the hand's bookkeeping ends (after the result box, sparkle and chips since 2026-12-20)
   const t0 = await p.evaluate(() => ({ busy: __bj.busy, q: __bj.q, sheet: !document.getElementById('fenceSheet').hidden, cards: document.querySelectorAll('#table .card').length, card: !!__bj.S.clubCard }));
   check('cardWaitsForTheTable', t0.card && !t0.sheet && (t0.cards > 0 || t0.busy), t0);   // still on the table, or being cleared
   const bet0 = await p.evaluate(() => __bj.S.bet);
