@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   }
   // the parents' house, put up the old way at Whale: the casino collects chips, savings, the house, then the parents' house
   await reset();
-  await p.evaluate(() => { const S = __bj.S; __bj.giveRankLine(5); S.folks = 300000; S.card = 400000; S.mStop = true; S.bankroll = 1000; __bj.markerCollect(4); });
+  await p.evaluate(() => { const S = __bj.S; __bj.giveRankLine(5); S.folks = 300000; S.card = 700000; S.mStop = true; S.bankroll = 1000; __bj.markerCollect(4); });   // since 2026-12-20 only what is owed comes off the parents' house: owe more than all of it
   const h = await end();
   ok(h.lost === 'What you lost: savings $5,000 · house $300,000 · parents’ house $300,000', 'parents’ house, no juice man: ' + h.lost);
   ok(/Your parents lost their house/i.test(h.all), '  with its own ending');

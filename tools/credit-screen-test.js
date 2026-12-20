@@ -19,9 +19,9 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const vis = id => p.isVisible('#' + id);
   await p.click('#openCredit'); await p.waitForTimeout(300);
   const g = await rows('borrowH');
-  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && g[3] === 'You can borrow $133,190', g);
+  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && /^Your marker comes due In \d+ hands \(after hand \d+\)\. \$12,000$/.test(g[3]) && g[4] === 'You can borrow $135,000', g);   // no fee since 2026-12-20: every rank's credit is a marker
   const c = await rows('cardSum'), k = await rows('sharkSum');
-  check('cardBox', c[0] === 'You owe $12,000' && /^Interest Added after hand 75 unless you pay first\. \$480$/.test(c[1]) && /^You can borrow Limit \$50,000\. 5% fee\. \$36,190$/.test(c[2]), c);
+  check('cardBox', c[0] === 'You owe $12,000' && /^Due In \d+ hands \(after hand \d+\)\. Taken from your chips\. \$12,000$/.test(c[1]) && c[2] === 'You can borrow Limit $50,000. $38,000', c);
   check('sharkBox', k[0] === 'You owe $3,000' && /^His next interest payment In 3 hands\. (Short of chips, he takes your things\. )?\$600$/.test(k[1]) && k[2] === 'You can borrow $97,000', k);
   // nothing folds away (Mike, 2026-12-08): pay back, borrow and the statement are all on show, with no tabs
   check('allOpen', (await vis('cardPayAct')) && (await vis('cardBorAct')) && (await vis('sharkPayAct')) && (await vis('sharkBorAct')) && (await vis('cardLedger'))
