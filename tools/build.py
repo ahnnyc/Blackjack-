@@ -39,6 +39,12 @@ page = f"""<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Vegas Whale">
+<!-- Link preview when the game's address is shared (Mike, 2026-12-20): the home-screen icon, as on the install page. -->
+<meta property="og:title" content="Vegas Whale">
+<meta property="og:description" content="Casino blackjack on your phone. Walk in with $1,000 and climb from Guppy to Super Whale.">
+<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png">
+<meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#09362b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
