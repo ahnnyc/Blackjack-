@@ -36,7 +36,7 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 250000; __bj.render(); }); await p.click('#chips .chip >> text=50K').catch(() => {}); await p.waitForTimeout(200);
   check('pastOldCap', await p.evaluate(() => __bj.S.bet) === 300000, await p.evaluate(() => __bj.S.bet));
   // the $1 million chip (Mike, 2026-12-07: "Add a $1 million chip"): one tap bets $1,000,000 and the bet shows a 1M chip
-  await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 0; __bj.render(); }); await p.click('#chips .chip >> text=1M').catch(() => {}); await p.click('#chips .chip >> text=250K').catch(() => {}); await p.waitForTimeout(300);
+  await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 0; __bj.render(); }); await p.click('#chips .chip >> text=1M').catch(() => {}); await p.click('#chips .chip >> text=250K').catch(() => {}); await p.waitForTimeout(1200);   // the circle shows chips once they land (2026-12-20)
   const mil = await p.evaluate(() => ({ bet: __bj.S.bet, spot: [...document.querySelectorAll('#spot .stack i')].map(i => i.textContent) }));
   check('millionChip', mil.bet === 1250000 && mil.spot[0] === '1M' && mil.spot.includes('250K'), mil);
   if (shots){ await p.waitForTimeout(1500); await p.screenshot({ path: shots + '/sw-million.png' }); }
