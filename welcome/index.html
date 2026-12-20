@@ -23,6 +23,8 @@
 <meta name="twitter:title" content="Vegas Whale: casino blackjack on your phone">
 <meta name="twitter:description" content="Still in development. Walk in with $1,000 and climb from Guppy to Super Whale. Free, no real money.">
 <meta name="twitter:image" content="https://ahnnyc.github.io/Blackjack-/welcome/share.jpg?v=1">
+<!-- The game's own home-screen settings: its start address is the game, so "Download app" on Android installs the game itself (2026-12-20). -->
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,8 +220,8 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
         <p class="sub">Casino blackjack on your phone. Walk in with $1,000 and climb from Guppy to Super Whale.</p>
               </div>
       <div class="cta">
-        <a class="btn play" href="../" id="playTop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play</a>
-        <button class="btn second" type="button" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Add to Home Screen</button>
+        <a class="btn play" href="../" id="playTop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play online</a>
+        <button class="btn second" type="button" data-add id="getApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>Download app</button>
       </div>
       <p class="devnote" id="devNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>
         <span><b>Still in development.</b> The game is being built right now and changes almost every day, so rules, prices and screens may change. It's invite-only for now: Play asks for the password you were given.</span></p>
@@ -373,16 +375,18 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
   </section>
 
   <footer>
-    <a class="btn play" href="../" id="playBottom"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play Vegas Whale</a>
+    <a class="btn play" href="../" id="playBottom"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Play online</a>
     <p>Vegas Whale is a game. No real money can be bet, won or lost, and nothing here can be bought with real money.</p>
   </footer>
 </main>
 
-<!-- Add to Home Screen: the steps start from the game itself, so it is the game that lands on the home screen, not this page -->
+<!-- Download app: Android with Chrome installs in one tap (the phone's own prompt); otherwise these steps, which start from the game
+     itself, so it is the game that lands on the home screen, not this page -->
 <div class="sheet" id="addSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="addH">
-    <div class="phead"><h2 id="addH">Add to Home Screen</h2><button class="close" type="button" data-close>Done</button></div>
-    <p>Put Vegas Whale on your home screen and it opens full-screen, like an app, even with no internet.</p>
+    <div class="phead"><h2 id="addH">Download the app</h2><button class="close" type="button" data-close>Done</button></div>
+    <div id="doneBox" hidden><p class="lead" style="margin-bottom:8px"><b>Installed.</b> Look for Vegas Whale on your home screen.</p></div>
+    <div id="stepsBox"><p>It's free and takes a few taps. Vegas Whale then sits on your home screen and opens full-screen, like any app, even with no internet.</p>
     <div class="os" data-os="ios">
       <h3>iPhone</h3>
       <ol class="num">
@@ -400,8 +404,9 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
         <li><div>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</div></li>
       </ol>
     </div>
+    </div>
     <p style="margin-top:16px">More help, picked for your phone: <a href="../install/">the install page</a> (it asks for the password too).</p>
-    <a class="btn play" href="../" style="width:100%;margin-top:4px">Play</a>
+    <a class="btn play" href="../" style="width:100%;margin-top:4px">Play online</a>
   </div>
 </div>
 
@@ -440,7 +445,18 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
   if (q === 'ios') { ios = true; android = false; } else if (q === 'android') { ios = false; android = true; }
   var add = $('#addSheet'), os = $$('.os', add);
   if (android) os[1].parentNode.insertBefore(os[1], os[0]);
-  $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () { open(add); }); });
+  // Chrome, Edge and Samsung Internet on Android offer their own one-tap install once they decide the game qualifies:
+  // then Download app opens that, and only falls back to the written steps if it isn't offered or is turned down.
+  var deferred = null, done = $('#doneBox'), steps = $('#stepsBox');
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  addEventListener('appinstalled', function () { deferred = null; done.hidden = false; steps.hidden = true; });
+  $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () {
+    if (!deferred) { open(add); return; }
+    var ev = deferred; deferred = null; ev.prompt();
+    ev.userChoice.then(function (c) {
+      var yes = c && c.outcome === 'accepted'; done.hidden = !yes; steps.hidden = yes; if (yes) open(add);
+    }, function () {});
+  }); });
   if (q === 'add') open(add);
 
   // Screenshots: arrows on bigger screens, tap one to see it bigger

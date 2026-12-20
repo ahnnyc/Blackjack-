@@ -5,8 +5,11 @@
 //  - all 7 screenshots and the 1200x630 share picture load, and the share tags point at the picture;
 //  - no ratings, reviews, stars or download counts anywhere;
 //  - every visible piece of text is 16px or more at 4.5:1 or better, on a phone, a small phone and a computer, with the
-//    Add to Home Screen steps and a full-size screenshot open too; nothing spills sideways on a phone;
-//  - Add to Home Screen shows the iPhone steps first on an iPhone (Safari only) and the Android steps first on Android;
+//    Download app steps and a full-size screenshot open too; nothing spills sideways on a phone;
+//  - the buttons read Play online and Download app (Mike, 2026-12-20: "can you make the options play online or download app?");
+//  - Download app shows the iPhone steps first on an iPhone (Safari only) and the Android steps first on Android;
+//  - on Android, Chrome finds the game installable from this page, and Download app fires the phone's own one-tap install
+//    (the game's start address, so it is the game that installs), then says Installed;
 //  - "Latest version" is read from the live sw.js;
 //  - with the game already on the phone (its offline helper running), a visit to the page stores nothing in the game's
 //    offline store (this fails without the welcome/ line in sw.js: the page and all 7 pictures were kept there), the offline
@@ -49,6 +52,8 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   check(!p.reqs.some(u => /lock\.js/.test(u)) && !(await p.$('#vw-lock')), 'the password screen is not loaded');
   const plays = await p.$$eval('a.btn.play', as => as.map(a => a.href));
   check(plays.length >= 2 && plays.every(h => h === site.url), 'every Play button opens the game at the site root: ' + plays.join(', '));
+  const labels = await p.$$eval('a.btn.play, [data-add]', bs => bs.map(x => x.textContent.trim()));
+  check(labels.filter(l => l === 'Play online').length === 3 && labels.filter(l => l === 'Download app').length === 1 && !labels.includes('Play'), 'buttons read Play online and Download app: ' + labels.join(' / '));
   check(await p.isVisible('#devBadge') && (await p.innerText('#devBadge')).trim() === 'In development', '"In development" badge by the name');
   check(/Still in development\./.test(await p.innerText('#devNote')) && /changes almost every day/.test(await p.innerText('#devNote')), 'the line saying the game is still being built');
   const imgs = await p.$$eval('#shots img', is => is.map(i => i.getAttribute('src')));
@@ -64,13 +69,14 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   const share = await p.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('missing'); i.src = u; }), W + 'share.jpg');
   check(share === '1200x630', 'share picture is 1200x630: ' + share);
   const text = await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('meta')].map(m => m.content).join(' '));
-  check(!/\brating|\breview|\bstars?\b|★|downloads?\b|testimonial|\b\d(\.\d)? out of 5/i.test(text), 'no ratings, reviews, stars or download counts');
+  check(!/\brating|\breview|\bstars?\b|★|\d[\d,.]*\s*[KkMm+]*\s*(downloads|installs|players)\b|testimonial|\b\d(\.\d)? out of 5/i.test(text), 'no ratings, reviews, stars or download counts');
   check(/December \d+, 20\d\d/.test(await p.innerText('#build')), 'latest version read from sw.js: ' + await p.innerText('#build'));
   check(!(await p.evaluate(() => document.scrollingElement.scrollWidth > innerWidth)), 'nothing spills sideways on a phone');
   await readable(p, 'phone');
   await shot(p, 'welcome-phone.png');
   await p.click('[data-add]'); await p.waitForTimeout(300);
-  await readable(p, 'phone, Add to Home Screen');
+  check((await p.innerText('#addH')) === 'Download the app' && await p.isVisible('#stepsBox'), 'with no one-tap install offered, Download app shows the steps');
+  await readable(p, 'phone, Download app steps');
   await shot(p, 'welcome-add.png', false);
   await p.click('#addSheet [data-close]');
   await p.click('#shots .shot button'); await p.waitForTimeout(400);
@@ -91,6 +97,24 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
     if (first === 'iPhone') check(/only Safari can add it/.test(await p.innerText('#addSheet')), 'iPhone: says only Safari can add it');
     await ctx.close();
   }
+
+  // ---- Android: the phone's own one-tap install ----
+  ({ ctx, p } = await open({ width: 390, height: 844 }, '?show=android'));
+  { const cdp = await ctx.newCDPSession(p);
+    const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+    check(!installabilityErrors.length, 'Chrome finds the game installable from this page ' + JSON.stringify(installabilityErrors));
+    const m = await cdp.send('Page.getAppManifest');
+    check(/\/manifest\.webmanifest$/.test(m.url) && !m.errors.length && !m.url.includes('welcome'), 'it uses the game\'s own home-screen settings: ' + m.url); }
+  // headless Chrome never offers the prompt on its own: hand the page one the way Chrome does and record what it does
+  await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); window.__prompted = 0;
+    e.prompt = () => { window.__prompted++; return Promise.resolve(); }; e.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' });
+    dispatchEvent(e); window.__held = e.defaultPrevented; });
+  check(await p.evaluate(() => window.__held), 'Chrome\'s own install bar is held back for the button');
+  await p.click('[data-add]'); await p.waitForTimeout(300);
+  check(await p.evaluate(() => window.__prompted) === 1, 'Download app fires the phone\'s own install');
+  check(await p.isVisible('#doneBox') && !(await p.isVisible('#stepsBox')), 'then says Installed');
+  await readable(p, 'Android, installed'); await shot(p, 'welcome-installed.png', false);
+  await ctx.close();
 
   // ---- a small phone and a computer ----
   ({ ctx, p } = await open({ width: 320, height: 568 }));
