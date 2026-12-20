@@ -1,7 +1,8 @@
 // No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
-// animation, don't allow player to place bet. Take the deal button off"). Buys a cigar (a treat: the dealer remarks, then the
-// "+N% toward" count runs) with a bet already down, and checks: during the remark and the count every chip and the clear
+// animation, don't allow player to place bet. Take the deal button off"). Buys a cigar (a treat: the "+N pts toward" count runs;
+// the dealer says nothing since 2026-12-20) with a bet already down, and checks: during the remark and the count every chip and the clear
 // square are off, the Deal button can't be seen or tapped, and tapping a chip adds nothing; once the box has gone, all are back.
+// It also checks the dealer stays silent and the lock ends with the count.
 // Usage: node tools/buy-lock-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
 const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ return S; }, hideSheets, render, fenceOffer, offer: id => OFFERS.find(o => o.id === id) };' });
@@ -24,11 +25,11 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   await p.evaluate(() => { __bj.fenceOffer(__bj.offer('cigar')); }); await p.waitForTimeout(900);
   await p.click('#fenceBtns button.primary'); await p.waitForTimeout(300);
   const during = [], tries = [];
-  let sawRemark = false;   // the remark comes after the roll-up since 2026-12-19, so wait until it too has gone
-  for (let i = 0; i < 60; i++){ const s = await state(); if (s.remark) sawRemark = true; if (sawRemark && !s.remark && !s.reveal) break; during.push(s);
+  let sawReveal = false, spoke = false;   // no remark on a purchase since 2026-12-20 (Mike: "Get rid of the dealer comments that display after a purchase"), so the lock lasts only as long as the roll-up
+  for (let i = 0; i < 60; i++){ const s = await state(); if (s.reveal) sawReveal = true; if (s.remark) spoke = true; if (sawReveal && !s.reveal) break; during.push(s);
     if (i === 2 || i === 10){ await p.click('.chip.c25', { force: true }).catch(() => {}); tries.push(await p.evaluate(() => __bj.S.bet)); }
     await p.waitForTimeout(500); }
-  check('sawRemarkAndCount', during.some(s => s.remark) && during.some(s => s.reveal), during.length);
+  check('countNoRemark', sawReveal && !spoke && during.length < 40, { sawReveal, spoke, samples: during.length });
   check('noDealWhileShowing', during.every(s => !s.dealSeen && !s.dealOn), during.filter(s => s.dealSeen || s.dealOn));
   check('chipsOffWhileShowing', during.every(s => s.chipsOn === 0 && !s.clearOn), during.filter(s => s.chipsOn || s.clearOn));
   check('chipTapAddsNothing', tries.every(t => t === 25), tries);

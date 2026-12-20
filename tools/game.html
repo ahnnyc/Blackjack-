@@ -6607,7 +6607,8 @@ function fenceBuy(o){
     revealAfter = 0; render();
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
     say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
-    dealerBought(isTip(o) ? 'buyTip' : SHOW_IDS.includes(o.id) ? 'buyShow' : 'buyTreat');
+    // no remark from the dealer on any purchase (Mike, 2026-12-20: "Get rid of the dealer comments that display after a purchase
+    // it's unnecessary slow the game"); dealerBought() and its lines are kept, unused
     tablesAfterHand(); return;
   }
   if (o.kind === 'save' && !o.keep){
