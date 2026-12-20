@@ -43,7 +43,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const after = await p.evaluate(() => ({ lim: __bj.cardLimit(), left: __bj.cardLeft(), folks: __bj.S.folks, pm: __bj.pmRoom() }));
   ok(after.lim === 305000 && after.left === 0 && after.pm === 300000, 'after putting it up: the marker stays $305,000 and a $300,000 marker on the parents’ house opens (' + JSON.stringify(after) + ')');
   const credText2 = await p.evaluate(() => document.getElementById('pmBox').innerText);
-  ok(/parents/.test(credText2) && /game is over/.test(credText2), 'credit screen now lists the parents’ house and warns');
+  ok(/parents/.test(credText2) && !/game is over|Can’t pay/.test(credText2), 'credit screen shows the marker on the parents’ house, with no warning row (2026-12-20)');
   if (shots) await p.screenshot({ path: shots + '/credit-with-folks.png' });
   // a fresh game: bounced marker of $50,000, $1,000 in chips -> savings then $44,000 of the house; game goes on
   const c1 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.folks = undefined; S.savings = undefined; S.home = undefined; S.bankroll = 1000; S.card = 50000; S.mStop = true; S.stash = [];

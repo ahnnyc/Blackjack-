@@ -5028,7 +5028,7 @@ function cashierLabels(){
     const pmRows = [['You owe', money(pmOwed()), '', true]];
     if (pmOwed() > 0){ if (S.pmDue == null) pmClock(); pmRows.push(['Due', money(S.pm), S.pmStop ? 'Bounced. Pay it all back by the end of tomorrow (' + pmDueText() + '), or your parents lose their house.' : cap1(pmDueText()) + ', from your chips.']); }
     pmRows.push(['You can borrow', S.pmStop ? 'Stopped' : money(proom), S.pmStop ? 'Pay it all back to borrow again.' : 'Limit ' + money(pmLimit()) + '.']);
-    pmRows.push(['Your parents’ house', money(folksLeft()), 'Lose it and the game is over.']);
+    // no row for the parents' house and what losing it means (Mike, 2026-12-20: "Yes" to removing it with the "Can't pay?" line)
     sumRows($('pmSum'), pmRows);
     const pb = Math.min(pv, proom), pp = Math.min(ppv, pmOwed(), S.bankroll);
     $('pmBorrow').textContent = pb > 0 ? 'Borrow ' + money(pb) : 'Borrow';

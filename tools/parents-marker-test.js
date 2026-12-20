@@ -45,7 +45,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.click('#fenceBtns button:has-text("Borrow against")'); await p.waitForTimeout(500);
   ok(await p.isVisible('#cashSheet') && await p.isVisible('#pmBox'), 'accepting opens the Credit screen at the marker on the parents’ house');
   const pmText = await p.innerText('#pmBox');
-  ok(/Marker on your parents’ house/.test(pmText) && /You can borrow\s*Limit \$10,000\.\s*\$10,000/.test(pmText) && /No fee\. Due end of tomorrow, from your chips\./.test(pmText) && !/Can’t pay/.test(pmText), 'it lends $10,000, no fee: ' + pmText.replace(/\s+/g, ' ').slice(0, 260));
+  ok(/Marker on your parents’ house/.test(pmText) && /You can borrow\s*Limit \$10,000\.\s*\$10,000/.test(pmText) && /No fee\. Due end of tomorrow, from your chips\./.test(pmText) && !/Can’t pay|game is over/.test(pmText), 'it lends $10,000, no fee: ' + pmText.replace(/\s+/g, ' ').slice(0, 260));
   await p.fill('#pmInput', '25000'); await p.dispatchEvent('#pmInput', 'input'); await p.waitForTimeout(100);
   ok((await p.innerText('#pmBorrow')) === 'Borrow $10,000', 'asking for more than its size borrows only $10,000: ' + await p.innerText('#pmBorrow'));
   if (shots) await p.locator('#pmBox').screenshot({ path: shots + '/parents-marker-credit.png' });

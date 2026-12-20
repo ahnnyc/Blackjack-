@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="d72c58b587dcd1f6">
+<meta name="vw-build" content="75c565e401839be6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -5053,7 +5053,7 @@ function cashierLabels(){
     const pmRows = [['You owe', money(pmOwed()), '', true]];
     if (pmOwed() > 0){ if (S.pmDue == null) pmClock(); pmRows.push(['Due', money(S.pm), S.pmStop ? 'Bounced. Pay it all back by the end of tomorrow (' + pmDueText() + '), or your parents lose their house.' : cap1(pmDueText()) + ', from your chips.']); }
     pmRows.push(['You can borrow', S.pmStop ? 'Stopped' : money(proom), S.pmStop ? 'Pay it all back to borrow again.' : 'Limit ' + money(pmLimit()) + '.']);
-    pmRows.push(['Your parents’ house', money(folksLeft()), 'Lose it and the game is over.']);
+    // no row for the parents' house and what losing it means (Mike, 2026-12-20: "Yes" to removing it with the "Can't pay?" line)
     sumRows($('pmSum'), pmRows);
     const pb = Math.min(pv, proom), pp = Math.min(ppv, pmOwed(), S.bankroll);
     $('pmBorrow').textContent = pb > 0 ? 'Borrow ' + money(pb) : 'Borrow';
