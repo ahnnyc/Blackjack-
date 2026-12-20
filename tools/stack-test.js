@@ -50,7 +50,7 @@ const shots = process.argv[2];
     const say = () => p.evaluate(() => { const box = document.getElementById('dealerSay'); return !box.hidden && !box.classList.contains('out') ? document.getElementById('dealerSayT').textContent : ''; });
     // 2. two remarks in a row: the first stays to be read, then the second
     await p.evaluate(() => { __bj.dealerSay('First remark.'); __bj.dealerSay('Second remark.'); });
-    await p.waitForTimeout(400); const q1 = await say();
+    await p.waitForTimeout(900); const q1 = await say();   // 0.9 s, not 0.4: the result box fades first (2026-12-20)
     await p.waitForTimeout(2200); const q2 = await say();
     await p.click('#dealerSay'); await p.waitForTimeout(700);
     // 3. the advice can't wait; the remark it pushed aside comes back after it
