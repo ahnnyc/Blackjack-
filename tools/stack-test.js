@@ -1,5 +1,6 @@
 // Messages shown at once never overlap or cancel each other (Mike, 2026-12-11: "When displaying various messages at once
-// make sure player can see them all and they don't overlap or cancel each other"). Checks, on a tall and a short phone:
+// make sure player can see them all and they don't overlap or cancel each other"). Since 2026-12-20 the result box steps aside
+// while the dealer speaks after a hand (Mike: "do one after the other"). Checks, on a tall and a short phone:
 // 1. the result box, the dealer's remark, the rank reveal and the HIT/STAND word all up together: no two overlapping, all
 //    on the table; where there isn't room for all (the small phone) the result and then the remark wait, and come back
 //    once the reveal has gone; 2. a second remark waits for the first to be read instead of replacing it;
@@ -42,14 +43,14 @@ const shots = process.argv[2];
     // the reveal goes: whatever was waiting comes back
     await p.evaluate(() => { document.getElementById('signal').hidden = true; document.getElementById('reveal').click(); });
     await p.waitForTimeout(600);
-    const back = await p.evaluate(() => ['dealerSay', 'banner'].every(id => { const e = document.getElementById(id); return !e.hidden && getComputedStyle(e).visibility !== 'hidden'; }));
+    const back = await p.evaluate(() => ['dealerSay'].every(id => { const e = document.getElementById(id); return !e.hidden && getComputedStyle(e).visibility !== 'hidden'; }));
     if (shots) await p.screenshot({ path: shots + '/stack-back-' + tag + '.png' });
     await p.evaluate(() => document.getElementById('dealerSay').click());
     await p.waitForTimeout(800);
     const say = () => p.evaluate(() => { const box = document.getElementById('dealerSay'); return !box.hidden && !box.classList.contains('out') ? document.getElementById('dealerSayT').textContent : ''; });
     // 2. two remarks in a row: the first stays to be read, then the second
     await p.evaluate(() => { __bj.dealerSay('First remark.'); __bj.dealerSay('Second remark.'); });
-    await p.waitForTimeout(400); const q1 = await say();
+    await p.waitForTimeout(900); const q1 = await say();   // 0.9 s, not 0.4: the result box fades first (2026-12-20)
     await p.waitForTimeout(2200); const q2 = await say();
     await p.click('#dealerSay'); await p.waitForTimeout(700);
     // 3. the advice can't wait; the remark it pushed aside comes back after it
@@ -62,7 +63,7 @@ const shots = process.argv[2];
     await p.evaluate(() => { __bj.dealerSay('Third remark.'); __bj.dealerSay('Fourth remark.'); });
     await p.waitForTimeout(200); await p.click('#dealerSay'); await p.waitForTimeout(600); const t1 = await say();
     out[tag] = { quiet, clash: all.clash, inside: all.inside, shown: all.rs.filter(r => r.shown).map(r => r.id).join(' '), back, q: [q1, q2], advice: [a1, a2], tap: t1 };
-    out[tag].ok = quiet && !all.clash.length && all.inside && back && (tag !== 'tall' || all.rs.every(r => r.shown)) && all.rs.find(r => r.id === 'reveal').shown && q1 === 'First remark.' && q2 === 'Second remark.' &&
+    out[tag].ok = quiet && !all.clash.length && all.inside && back && (tag !== 'tall' || all.rs.every(r => r.shown || r.id === 'banner')) && !all.rs.find(r => r.id === 'banner').shown && all.rs.find(r => r.id === 'reveal').shown && q1 === 'First remark.' && q2 === 'Second remark.' &&
       a1.startsWith('You have 16') && a2 === 'Chatter about the hand.' && t1 === 'Third remark.';
     await p.context().close();
   }

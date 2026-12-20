@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="67bde07dce80d26d">
+<meta name="vw-build" content="62e7bfa1c4c8f9da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -360,6 +360,7 @@ body.still #countBox .cbar-knob{transition:none}
   width:max-content;max-width:98%;text-align:center;padding:6px 14px;border-radius:16px;
   background:var(--panel);border:3px solid var(--text);box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #banner[hidden]{display:none}
+#banner{transition:opacity .35s} #banner.out{opacity:0}   /* fades before the dealer speaks after a hand (2026-12-20) */
 /* one-handed play: tap the felt to hit, swipe sideways to stand (Mike, 2026-12-09: "Build tap and swipe only").
    The felt keeps up-and-down scrolling; a sideways swipe is left to the game. The word shows where the dealer talks. */
 #table{touch-action:pan-y}
@@ -2567,7 +2568,7 @@ function run(fn){
   if (busy) return;
   busy = true; msgOverride = ''; render();
   Promise.resolve().then(fn)
-    .then(async () => { if (R && R.phase === 'done' && !R.paid){ startWinFx(); render(); await payoutAnim(); } if (R && R.phase === 'done') dealerAfterHand(); })
+    .then(async () => { if (R && R.phase === 'done' && !R.paid) await endOfHand(); if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
     .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
@@ -3603,7 +3604,7 @@ function dealerReadWait(){
 // Remarks take turns (Mike, 2026-12-11: "make sure player can see them all and they don't overlap or cancel each other"):
 // a new one waits until the one on screen has been up long enough to read, instead of replacing it. The advice and the
 // shuffle call can't wait, so they go up at once, and a remark they push aside before it was read comes back after them.
-let dealerPend = 0, cardsLandAt = 0, bannerAt = 0, dealerQ = [], dealerCur = null;
+let dealerPend = 0, cardsLandAt = 0, bannerAt = 0, dealerQ = [], dealerCur = null, banFadeUntil = 0;
 const dealerShowing = () => { const box = $('dealerSay'); return !!box && !box.hidden && !box.classList.contains('out'); };
 // always: a line that tells you something about the game, shown even with the dealer's talk switched off (the shuffle:
 // Mike, 2026-12-07: "When the dealer shuffles, put a message up from the dealer saying that they're shuffling")
@@ -3619,7 +3620,7 @@ function dealerNext(){
   clearTimeout(dealerPend); if (!dealerQ.length) return;
   const it = dealerQ[0], now = Date.now(), ban = $('banner');
   const held = !it.always && dealerShowing() && (sheetOpen() || $('dealerSay').classList.contains('wait'));   // behind a pop-up or waiting for room: the one up hasn't been seen yet, so the line holds
-  const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now, it.always ? 0 : held ? 400 : dealerReadWait());
+  const wait = Math.max(cardsLandAt - now, ban.hidden ? 0 : bannerAt + 1500 - now, it.always ? 0 : held ? 400 : dealerReadWait(), R && R.pacing ? 200 : 0, it.always ? 0 : banFadeUntil - now, !it.always && R && R.banOff === 'fading' ? 60 : 0);   // nothing while the end of a hand plays out
   if (wait > 30){ dealerPend = setTimeout(dealerNext, wait); return; }
   dealerQ.shift();
   if (it.always && dealerCur && !dealerCur.always && dealerShowing() && dealerReadWait() > 0) dealerQ.unshift(dealerCur);   // the unread remark it pushed aside comes back after it
@@ -3628,6 +3629,14 @@ function dealerNext(){
 }
 function dealerShow(text, always = false, shuf = false){
   const box = $('dealerSay'); if (!talkOn() && !always){ if (dealerQ.length) dealerNext(); return; }   // switched off while it waited
+  // after a hand, one thing at a time (Mike, 2026-12-20: "why show at the same time? do one after the other"): the result
+  // box fades away first, then the remark takes the middle of the table, where the dealer always talks
+  if (always && R && R.phase === 'done' && R.banOff !== true && !$('banner').hidden){ R.banOff = true; banFadeUntil = 0; render(); }   // advice can't wait: the box goes at once
+  if (R && R.phase === 'done' && R.banOff !== true && !$('banner').hidden){
+    if (!R.banOff){ const r = R; r.banOff = 'fading'; banFadeUntil = Date.now() + (reduced ? 0 : 380 + PACE_GAP); render();
+      setTimeout(() => { if (r === R){ r.banOff = true; render(); placeMiddle(); } dealerNext(); }, reduced ? 0 : 380 + PACE_GAP); }
+    dealerQ.unshift({ text, always, shuf }); return;   // it goes back to the front of the line and shows once the box has gone
+  }
   dealerCur = { text, always, shuf };
   dealerShownAt = Date.now(); dealerShownLen = text.length;
   clearTimeout(dealerHide);
@@ -3653,10 +3662,24 @@ function placeMiddle(){
     const e = $(id); if (els.includes(e)){ e.classList.add('wait'); els = els.filter(x => x !== e); }
   }
   if (els.length === 1 && els[0].id === 'reveal'){ els[0].style.top = ''; return; }   // alone, the reveal keeps its own place
+  // once the result box is up it stays put (2026-12-20, Mike: the screen "shifting up and down"): what joins it goes above
+  // or below it in the usual order, and only when that would run off the table does the group re-centre
+  const ban = $('banner');
+  if (els.includes(ban) && ban.dataset.pinned && els.length > 1){
+    const off = 0;   // tops are measured from the table's top, as below
+    const bc = parseFloat(ban.style.top), bh = ban.offsetHeight, k = els.indexOf(ban), up = els.slice(0, k), down = els.slice(k + 1);
+    const top = up.length ? bc - bh / 2 - gap - size(up) : bc - bh / 2, bottom = down.length ? bc + bh / 2 + gap + size(down) : bc + bh / 2;
+    if (top >= off + 4 && bottom <= off + t.clientHeight - 4){
+      let y = top; up.forEach(e => { e.style.top = Math.round(y + e.offsetHeight / 2) + 'px'; y += e.offsetHeight + gap; });
+      y = bc + bh / 2 + gap; down.forEach(e => { e.style.top = Math.round(y + e.offsetHeight / 2) + 'px'; y += e.offsetHeight + gap; });
+      return;
+    }
+  }
   const hs = els.map(e => e.offsetHeight), total = size(els);
   let y = pr.offsetTop + pr.offsetHeight / 2 - total / 2;
   y = Math.max(4, Math.min(y, t.clientHeight - total - 4));
   els.forEach((e, i) => { e.style.top = Math.round(y + hs[i] / 2) + 'px'; y += hs[i] + gap; });
+  if (els.includes(ban)) ban.dataset.pinned = '1';
 }
 // The bubble's few seconds only count while you're at the table: while an offer, a bill or any other pop-up is open
 // it waits, and once the pop-up closes it shows again for its full time (Mike, 2026-11-29: the remark was gone by the
@@ -3674,7 +3697,8 @@ function dealerHush(why){
   if (why == null){ dealerQ = dealerQ.filter(x => x.always); if (!dealerQ.length) clearTimeout(dealerPend); }
   const box = $('dealerSay'); if (!box || box.hidden) return;
   clearTimeout(dealerHide);
-  const gone = () => { box.hidden = true; box.classList.remove('out'); placeMiddle(); if (dealerQ.length) dealerNext(); };
+  const gone = () => { box.hidden = true; box.classList.remove('out'); placeMiddle(); if (dealerQ.length) dealerNext();
+    else if (R && R.phase === 'done' && R.banOff === true){ R.banOff = false; render(); bannerAt = 0; placeMiddle(); } };   // coming back is not a new result: the next remark needn't wait for it   // the result box comes back once the dealer is done
   document.body.classList.remove('saying');
   if (reduced){ gone(); return; }
   box.classList.add('out');
@@ -4074,6 +4098,23 @@ function countUp(from, to){
   });
 }
 const handStack = i => document.querySelector('#hands .stack[data-hand="' + i + '"]');
+// The end of a hand, one thing at a time (Mike, 2026-12-20: "just time all the animations so they don't overlap each other.
+// pace them out", then "win box first"). Before, the sparkle on the cards, the chips, the result box and the dealer's remark
+// all started together, and the result box and the remark sat on top of the cards while the chips landed. Now: any remark
+// from the hand clears first, then the result box, then the sparkle on a winning hand, then the chips. A remark after the
+// hand waits for all of it, then sits beside the result box without moving it (placeMiddle).
+const PACE_GAP = 200;   // a short breath between one step and the next
+async function endOfHand(){
+  const r = R; r.banHold = true; r.pacing = true;
+  try {
+    if (dealerShowing()){ dealerHush('timer'); await wait(reduced ? 0 : 380 + PACE_GAP); }
+    r.banHold = false; render();   // the result box pops (0.5 s)
+    if (!reduced) await wait(500 + PACE_GAP);
+    startWinFx(); render();
+    if (winFx && !reduced) await wait(WINFX_MS + PACE_GAP);
+    await payoutAnim();
+  } finally { r.banHold = false; r.pacing = false; }
+}
 async function payoutAnim(){
   const dealer = $('dealerCards'), bank = $('bankAmt');
   // the dealer pays winners and collects losers
@@ -4312,7 +4353,7 @@ function render(){
   $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
   // the result, big
   const ban = $('banner');
-  if (R && R.phase === 'done' && R.net !== undefined){
+  if (R && R.phase === 'done' && R.net !== undefined && !R.banHold && R.banOff !== true){
     const one = R.hands.length === 1 ? R.hands[0] : null, n = R.net;
     let big;
     if (one){
@@ -4320,12 +4361,12 @@ function render(){
     } else big = n > 0 ? 'Up' : n < 0 ? 'Down' : 'Even';
     const wasHidden = ban.hidden || ban.dataset.round !== String(history.length);
     ban.hidden = false; ban.dataset.round = String(history.length);
-    ban.className = n > 0 ? 'good' : n < 0 ? 'bad' : '';
+    ban.className = (n > 0 ? 'good' : n < 0 ? 'bad' : '') + (R.banOff ? ' out' : '');
     $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '= ') + big;
     $('bannerAmt').textContent = n === 0 ? '$0' : signed(n);
     { const rk = $('bannerRank'), note = (R.rankNote || '').replace(/\.$/, '').replace('No rank this hand: wrong move', 'Wrong move: no rank'); rk.hidden = !note; rk.textContent = note; }
-    if (wasHidden){ bannerAt = Date.now(); void ban.offsetWidth; ban.classList.add('pop'); }
-  } else ban.hidden = true;
+    if (wasHidden){ bannerAt = Date.now(); delete ban.dataset.pinned; void ban.offsetWidth; ban.classList.add('pop'); }
+  } else { ban.hidden = true; delete ban.dataset.pinned; }
 
   // insurance
   const showIns = !!(R && R.ins && !R.insTaken && !(R.phase === 'done' && R.paid));

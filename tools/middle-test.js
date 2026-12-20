@@ -1,8 +1,8 @@
 // The dealer's remarks sit in the middle of the table, on the felt between the dealer's cards and yours (Mike,
 // 2026-11-30: "Move the dealer comments to the middle of the screen between animations ... Otherwise player doesn't
 // notice comments"). Checks, on a tall and a short phone: the bubble is centred on that band; a remark made while a
-// card is flying waits for it to land; after a hand the result shows first, then the remark joins it, the two stacked
-// so neither covers the other (Mike, 2026-12-11: "they don't overlap or cancel each other"), and the result stays when it fades. Usage: node tools/middle-test.js [folder for pictures]
+// card is flying waits for it to land; after a hand the result shows first, then it fades and the remark takes the middle
+// (Mike, 2026-12-20: "do one after the other"), and the result comes back when the remark goes (2026-12-11: the result stays). Usage: node tools/middle-test.js [folder for pictures]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, dealerSay, get busy(){ return busy; } };\n";
 fs.writeFileSync(dir + '/mid-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -39,7 +39,9 @@ const shots = process.argv[2];
     await p.evaluate(() => __bj.dealerSay('Even money. Nobody hurt.'));
     await p.waitForTimeout(700); const resultFirst = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-result-' + tag + '.png' });
-    await p.waitForTimeout(1300); const remarkThen = await state();
+    // since 2026-12-20 the remark waits for the chips to finish paying (Mike: "pace them out"), so it is waited for, not timed
+    await p.waitForFunction(() => { const b = document.getElementById('dealerSay'); return !b.hidden && !b.classList.contains('out'); }, null, { timeout: 6000 }).catch(() => {});
+    await p.waitForTimeout(300); const remarkThen = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-after-' + tag + '.png' });
     await p.waitForTimeout(4500); const resultBack = await state();
     out[tag] = { inFlight: inFlight.shown, landed: landed.shown, centred, band: landed.band, mid: landed.mid,
@@ -47,7 +49,7 @@ const shots = process.argv[2];
     // "the remark fades" means this test's remark: at talk Rarely the game may still add its own remark on the tie ("Tie — the
     // deck shrugs."), which then shows after it, rightly; that made this check fail now and then (GitHub, 2026-12-12)
     out[tag].ok = !inFlight.shown && landed.shown && centred && !resultFirst.shown && resultFirst.banner === '1' &&
-      remarkThen.shown && remarkThen.banner === '1' && remarkThen.apart && !(resultBack.shown && resultBack.text === 'Even money. Nobody hurt.') && resultBack.banner === '1';
+      remarkThen.shown && remarkThen.banner === 'none' && !(resultBack.shown && resultBack.text === 'Even money. Nobody hurt.') && resultBack.banner === '1';
     await p.context().close();
   }
   out.errors = errs; console.log(JSON.stringify(out));
