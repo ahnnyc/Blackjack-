@@ -412,7 +412,9 @@ body.still #dealerSay{transition:none}
 body.still #banner.pop{animation:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 .fly-chip{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
-  border:3px dashed rgba(255,255,255,.9);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+  border:2.5px dashed rgba(255,255,255,.88);box-shadow:0 3px 6px rgba(0,0,0,.5);
+  display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+.fly-chip.long{font-size:12px} .fly-chip.c1000000{border-color:#f4d070}   /* a flying chip looks like the same chip sitting still (Mike, 2026-12-20) */
 .stack{display:inline-flex;align-items:center;vertical-align:middle}
 .stack i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(0,0,0,.55);
   font-style:normal;font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
@@ -4048,7 +4050,7 @@ function flyChips(fromX, toX, amount, opts = {}){
   Sound.play('chip', (opts.delay || 0) + 845, n, 120);   // as each chip lands (840ms flight, 120ms apart)
   const a = center(fromX), b = center(toX), list = chipsFor(amount).slice(0, 5), fx = $('fx');
   return Promise.all(list.map((v, k) => new Promise(res => {
-    const c = document.createElement('div'); c.className = 'fly-chip c' + v; fx.append(c);
+    const c = document.createElement('div'); c.className = 'fly-chip c' + v + (chipLabel(v).length > 3 ? ' long' : ''); c.textContent = chipLabel(v); fx.append(c);
     const lift = Math.min(24, Math.abs(b.x - a.x) * .12);   // a gentle curve, never a bounce
     const anim = c.animate([
       { transform: `translate(${a.x}px, ${a.y}px) scale(.9)`, opacity: 1 },
