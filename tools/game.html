@@ -1695,7 +1695,9 @@ const LUX_TIERS = [{ share:0.25 }, { share:0.5 }, { share:1 }];   // how much of
 // things, most valuable first, counted at MARKER_TAKE of what they're worth (the buyback rate; what you paid before 2026-12-12), and gives back anything over;
 // whatever is still owed stays owed, with no interest, and the credit stays stopped until you owe nothing.
 // Applies to all three: the Shark's marker, the Whale's bigger one and the Super Whale's open marker.
-const MARKER_DAYS = 1, MARKER_TAKE = 0.5, CASINO_MARKERS = ['marker', 'marker2', 'openmarker'];
+// Since 2026-12-20 every rank's credit is a marker (Mike: "option 2, which is just like a real casino", then "build it"): the
+// cage's three lines (Minnow, Barracuda, Swordfish) lost their interest and cash fee and fall due the next day like the rest.
+const MARKER_DAYS = 1, MARKER_TAKE = 0.5, CASINO_MARKERS = ['card', 'card2', 'gold', 'marker', 'marker2', 'openmarker'];
 const isCasinoMarker = id => CASINO_MARKERS.includes(id);
 const onMarker = () => !!(S.line && isCasinoMarker(S.line.id));
 const handNo = n => n.toLocaleString('en-US');
@@ -1785,8 +1787,7 @@ const folksWouldHelp = () => !!S.line && backed() && !folksIn() && !S.folksLost 
 // ...and only once you're out of chips (Mike, 2026-12-20: "it should wait until I run out of money, and when I go to credit, the
 // offer should show up there. It's like how the juice man offers to lend you more money after you've run out", then "Wait until
 // out of chips; offer again each time I'm broke").
-const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && lineMax(cardLeft()) < 1 && !S.round && S.bankroll < floorMin();
-let folksNo = false;   // said "No thanks" while broke: the Out of chips choices leave it out until you're broke again
+const needFolks = () => moreFrom() === HOUSE;   // since 2026-12-20: "Borrow more against your parents' house" (see borrowMore)
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const backedWords = id => BACKED_CAP[id] ? 'Up to ' + money(BACKED_CAP[id]) + ', backed by ' + backerWords()
   : 'Up to what ' + andList(assetWords().concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
@@ -4249,7 +4250,6 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : isCageLine(o.id) ? 'The casino gives you ' + o.name + ': <b>' + money(cardLimit()) + '</b> to borrow, ' + pct(o.rate) + ' interest a day and a ' + pct(CASH_FEE) + ' fee on each withdrawal. Borrow it from Credit at the top of the screen.' + (houseBacks(o.id) > 0 ? ' ' + houseRisk(houseBacks(o.id)) + '.' : '')
     : 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, no interest, due tomorrow.' + (houseBacks(o.id) > 0 ? ' ' + houseRisk(houseBacks(o.id)) + '.' : '');
 }
 function checkLevel(){
@@ -5027,7 +5027,7 @@ function cashierLabels(){
   $('cardPay').textContent = cp > 0 ? 'Pay back ' + money(cp) : 'Pay back';
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
   credTabs('card', S.card > 0, room >= 1);
-  $('folksBtn').hidden = !needFolks();
+  $('folksBtn').hidden = !canBorrowMore(); if (canBorrowMore()) $('folksBtn').textContent = 'Borrow more against ' + moreFrom();
   // the marker on your parents' house (2026-12-19)
   if (pmOn()){
     const pv = Math.floor(Number($('pmInput').value) || 0), ppv = Math.floor(Number($('pmPayIn').value) || 0);
@@ -5307,7 +5307,7 @@ const fateOf = d => d && (d.won || d.k === 'won') ? WON : d && d.house ? HOUSE_L
 const HARM = ['your pride', 'your hands', 'your kneecaps', 'your life'];   // matched to FATES: roughed up, hands, knees, the desert
 function lostNow(fate, folks){
   const sv = cents(SAVINGS - savingsLeft()), hs = cents(OWN_HOUSE - homeLeft());
-  const things = cashList().filter(c => c.s === S.session && (c.k === 'cardtook' || c.k === 'sharktook') && c.item && !/^(your savings|your house|part of your house)$/.test(c.item)).map(c => c.item);
+  const things = cashList().filter(c => c.s === S.session && (c.k === 'cardtook' || c.k === 'sharktook') && c.item && !/^(your savings|your house|part of your house|part of your parents’ house)$/.test(c.item)).map(c => c.item);
   return { harm: fate != null ? fate : null, savings: sv > 0 ? sv : 0, house: hs > 0 ? hs : 0, folks: folks ? FOLKS_HOUSE : 0, things };
 }
 function lostWords(l){
@@ -5348,6 +5348,7 @@ function showDead(){
   $('deadH').textContent = d.won ? 'You win' : 'Game over';
   $('deadStart').textContent = d.won ? 'Start a new game with $1,000' : 'Start over with $1,000';
   if (d.won) $('deadText').innerHTML = 'You bought all ' + EXCL().length + ' Super Whale treasures, everything Vegas had to sell. Nothing is left to buy.';
+  else if (d.house && d.all) $('deadText').innerHTML = 'Your savings, your house and your parents’ house are all used up, and you still couldn’t pay the casino. It took everything.';
   else if (d.house && d.pm) $('deadText').innerHTML = 'Your marker on your parents’ house for <b>' + money(d.marker) + '</b> bounced, and you didn’t pay it. The casino took '
     + (d.mchips > 0 ? 'your ' + money(d.mchips) + ' in chips' : 'what chips you had') + ', but you still owed <b>' + money(d.owed) + '</b>, so it took your parents’ house.';
   else if (d.house) $('deadText').innerHTML = 'Your marker for <b>' + money(d.marker) + '</b> bounced, and you didn’t pay it. The casino took '
@@ -5719,7 +5720,6 @@ function loseList(){
 const floorMin = () => TABLES[0].min;
 function brokeAfterHand(skipJuice){
   brokeCheck = false;
-  if (!S.dead && !S.round && S.bankroll >= floorMin()) folksNo = false;   // not broke any more: next time you are, it's offered again
   if (S.dead || S.round || S.bet || S.bankroll >= floorMin()) return;
   // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
   // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
@@ -5740,7 +5740,7 @@ function brokeAfterHand(skipJuice){
     guyOffer = false; brokeCheck = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.
-    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && pmRoom() < 1 && !(needFolks() && !folksNo) && sharkLeft() < 1){
+    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && pmRoom() < 1 && !canBorrowMore() && sharkLeft() < 1){
       const cut = sharkCut();
       if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); return sharkRescue(); }
       return sharkSeize(cut, handsThisGame());
@@ -5749,7 +5749,7 @@ function brokeAfterHand(skipJuice){
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardBor')));
     else if (pmRoom() >= 1) opts.push(btn('Use credit', () => openCashier('pmBor')));
-    else if (needFolks() && !folksNo) opts.push(btn('Use credit', () => { guyOffer = false; folksSheet(false, true); }));   // the parents' house offer (2026-12-20)
+    else if (canBorrowMore()) opts.push(wide(btn('Borrow more against ' + moreFrom(), () => borrowMore())));   // 2026-12-20
     if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkBor')));
     fenceSheet('Out of chips', '💸', owesJuice() ? 'You owe the juice man ' + money(S.shark) + ', so you can’t leave town.' : 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
@@ -5880,6 +5880,48 @@ function markerCash(day){
       'If you don’t, the casino takes your chips' + (assetWords().length ? ', then ' + andList(assetWords()) : '') + ', to cover it.',
       ...(folksLegacy() && S.card > S.bankroll + collateral() + yourAssets() ? ['Still short? It takes ' + HOUSE + '. Game over.'] : [])]), [payBackBtn(), okBtn()]); });
 }
+// Take what you owe on your marker from one of the things that back it, never more than you owe (2026-12-16; lifted out 2026-12-20)
+function takeAsset(key, def, item){
+  if (!(S.card > 0) || !backed()) return 0;
+  const have = S[key] == null ? def : S[key], take = Math.min(have, S.card);
+  if (take <= 0) return 0;
+  S[key] = cents(have - take); S.card = cents(S.card - take);
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item, amt: take });
+  return take;
+}
+// "Borrow more against your savings / your house / your parents' house" (Mike, 2026-12-20: out of chips at Minnow with the
+// $10,000 marker used up, "Borrow more against your house", then "Yes, build it"). Out of chips with nothing left to borrow,
+// the casino covers what you owe on your marker from your savings and then your house, which frees the marker to borrow again;
+// you keep playing. Once your savings and house are used up, it does the same with your parents' house, the last step; when
+// that is used up too, the game is over. Your chips are left alone. A game on the old separate marker on your parents' house
+// (S.pmLine) keeps that instead.
+const ownLeft = () => cents(collateral() + savingsLeft() + homeLeft());
+const moreFrom = () => {
+  if (!S.line || !backed() || S.dead || S.round || S.bankroll >= floorMin() || pmOn() || cardRoom() >= 1) return '';
+  if (ownLeft() > 0) return S.card > 0 ? (savingsLeft() > 0 ? 'your savings' : homeLeft() > 0 ? 'your house' : 'your things') : '';
+  if (S.folksLost || (folksIn() && folksLeft() <= 0)) return '';
+  return !folksIn() || S.card > 0 ? HOUSE : '';
+};
+const canBorrowMore = () => !!moreFrom();
+function borrowMore(){
+  const from = moreFrom(); if (!from) return hideSheets();
+  const owed = S.card;
+  if (from === HOUSE){
+    if (!folksIn()){ S.folks = FOLKS_HOUSE; S.pmLine = false; cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'line', what: 'a marker on ' + HOUSE, amt: 0 }); }
+    takeAsset('folks', FOLKS_HOUSE, 'part of ' + HOUSE);
+    if (folksLeft() <= 0 || S.card > 0) return houseTaken(owed, 0, [], 0);
+  } else {
+    const took = [];
+    for (const x of stashList().slice().sort((a, b) => worthOf(b) - worthOf(a))){ if (!(S.card > 0)) break; took.push(x); S.card = Math.max(0, cents(S.card - cents(worthOf(x) * MARKER_TAKE))); }
+    S.stash = stashList().filter(x => !took.includes(x));
+    took.forEach(x => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item: x.item, paid: x.paid, amt: cents(worthOf(x) * MARKER_TAKE) }));
+    takeAsset('savings', SAVINGS, 'your savings'); takeAsset('home', OWN_HOUSE, homeLeft() <= S.card ? 'your house' : 'part of your house');
+  }
+  if (!(S.card > 0)){ S.card = 0; S.mStop = false; }
+  markerClock();
+  touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  openCashier(cardRoom() >= 1 ? 'cardBor' : 'cardH');
+}
 function markerCollect(day){
   const owed = S.card, before = S.bankroll, chips = Math.min(S.bankroll, owed);
   if (chips > 0) moneyMove(-chips, 'cardcash');
@@ -5895,17 +5937,11 @@ function markerCollect(day){
   if (back > 0) moneyMove(back, 'cardback');
   S.card = Math.max(0, cents(left - got));
   // then your savings and your own house (2026-12-16): the casino takes only what is still owed, and you play on
-  const fromAsset = (key, def, item) => {
-    if (!(S.card > 0) || !backed()) return 0;
-    const have = S[key] == null ? def : S[key], take = Math.min(have, S.card);
-    if (take <= 0) return 0;
-    S[key] = cents(have - take); S.card = cents(S.card - take);
-    cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item, amt: take });
-    return take;
-  };
-  const fromSave = fromAsset('savings', SAVINGS, 'your savings'), homeBefore = homeLeft();
-  const fromHome = fromAsset('home', OWN_HOUSE, homeBefore <= S.card ? 'your house' : 'part of your house');
-  if (S.card > 0 && backed() && folksLegacy() && folksLeft() > 0) return houseTaken(owed, chips, took, got);   // a game that put the house up the old way: what's left was backed by your parents' house
+  const fromSave = takeAsset('savings', SAVINGS, 'your savings'), homeBefore = homeLeft();
+  const fromHome = takeAsset('home', OWN_HOUSE, homeBefore <= S.card ? 'your house' : 'part of your house');
+  // then your parents' house, once it's in: only what is still owed (2026-12-20; it used to go whole), and the game ends when it's used up
+  const fromFolks = folksLegacy() ? takeAsset('folks', FOLKS_HOUSE, 'part of ' + HOUSE) : 0;
+  if (folksLegacy() && backed() && (folksLeft() <= 0 || S.card > 0)) return houseTaken(owed, chips, took, got);
   if (!(S.card > 0)){ S.card = 0; markerClock(); }
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('bankAmt'), $('openCredit'));
   const lines = [];
@@ -5914,6 +5950,7 @@ function markerCollect(day){
   if (back > 0) lines.push('It gave you back ' + money(back) + ', the amount over what you owed.');
   if (fromSave > 0) lines.push('Your savings: ' + money(fromSave) + (savingsLeft() > 0 ? ' (' + money(savingsLeft()) + ' left).' : ', all of it.'));
   if (fromHome > 0) lines.push(homeLeft() > 0 ? money(fromHome) + ' of your house. It now backs ' + money(homeLeft()) + '.' : 'Your house. It’s gone, but you play on.');
+  if (fromFolks > 0) lines.push(money(fromFolks) + ' of ' + HOUSE + '. It now backs ' + money(folksLeft()) + '.');
   lines.push(S.card > 0 ? 'You still owe ' + money(S.card) + '. Your credit stays stopped until you pay it all back.' : 'You owe nothing on it now, and your credit is open again.');
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'You didn’t pay your marker, so the casino collected the <b>' + money(owed) + '</b> you owed:' + bullets(lines), [okBtn()]); });
 }
@@ -5929,10 +5966,10 @@ function folksAfterHand(){
 }
 const wide = b => { b.dataset.wide = '1'; return b; };   // a button whose words need a row of their own
 const folksOffer = () => Math.min(FOLKS_HOUSE, cardLimit());   // the same size as your line
-function folksSheet(fromCredit, fromBroke){
+function folksSheet(fromCredit){   // no longer shown since 2026-12-20 (borrowMore replaced it)
   fenceSheet('Your marker is used up', '🏡', 'The casino will lend another <b>' + money(folksOffer()) + '</b> against ' + HOUSE + '.'
     + bullets(['No fee · Due tomorrow, from your chips']),   // no "Can't pay?" line (Mike, 2026-12-20: "Leave out the can't pay lines from the offer")
-    [btn('No thanks', () => fromCredit ? openCashier('cardH') : fromBroke ? (folksNo = true, hideSheets(), brokeAfterHand(true)) : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
+    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
 }
 function pledgeFolks(){
   if (folksIn() || S.dead) return hideSheets();
@@ -5976,9 +6013,9 @@ function pmCollect(day){
 }
 // The casino takes your parents' house for what your chips and things didn't cover, and the game is over (Mike, 2026-12-16).
 function houseTaken(owed, chips, took, got, pm){
-  const left = pm ? cents(S.pm - chips) : S.card;
+  const left = pm ? cents(S.pm - chips) : S.card, all = !pm && !S.pmLine;   // the parents' house used up the 2026-12-20 way
   if (pm){ S.pm = 0; pmClock(); } else { S.card = 0; markerClock(); }
-  S.dead = { house: true, assets: !pm, pm: !!pm, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session, lost: lostNow(null, true) };
+  S.dead = { house: true, all, assets: !pm, pm: !!pm, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session, lost: lostNow(null, true) };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', house: true, amt: left });
   touch(); saveLocal(); saveCloudState(); render();
   setTimeout(showDead, D * 2 + 400);
@@ -6236,7 +6273,6 @@ const MARKER_DUE = 'Due tomorrow, from your chips.';
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
-    : isCageLine(o.id) ? [backedWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, at ' + pct(o.rate) + ' interest, and a ' + pct(CASH_FEE) + ' cash withdrawal fee.']
     : BACKED_IDS.includes(o.id) ? [backedWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, with no interest and no fee.', MARKER_DUE, 'Can’t pay? The casino takes your chips, then ' + backerWords() + '.']
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
@@ -6248,12 +6284,12 @@ const CREDIT_BLURB = {
   storecard: 'The players club’s own card. Flash it when the chips run low and the club covers you.',
   card: 'Chips on credit, straight from the cage.',
   card2: 'A bigger line from the cage.',
-  gold: 'The cage’s VIP line: more to borrow, less interest.',
+  gold: 'The cage’s VIP line: more to borrow.',
   marker: 'Sign a slip, get chips.',
   marker2: 'Your marker, big enough to bet a fortune.',
   openmarker: 'Borrow against everything you own. No interest.' };
 function creditCard(o){
-  const back = BACKED_IDS.includes(o.id), cage = isCageLine(o.id), mk = (back && !cage) || isMarker(o.id) || isCasinoMarker(o.id);
+  const back = BACKED_IDS.includes(o.id), cage = isCageLine(o.id), mk = back || isMarker(o.id) || isCasinoMarker(o.id);   // the cage's lines are markers too (2026-12-20)
   const limit = back ? backedLimit(o.id) : isMarker(o.id) ? Math.floor(o.limit * LUX_TIERS[luxCount()].share) : o.limit;
   // the cage's lines lend against your things (2026-12-12): say so plainly, and what that is now
   const get = cage ? ['Borrow up to <b>' + money(limit) + '</b> now']
@@ -7263,7 +7299,7 @@ $('openRecord').addEventListener('click', () => openStuff());
 $('openMenu').addEventListener('click', () => { hideSheets(); $('menuSheet').hidden = false; });
 $('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
 $('openCredit').addEventListener('click', () => openCashier('borrowH'));
-$('folksBtn').addEventListener('click', () => { if (!needFolks()) return; hideSheets(); guyOffer = false; folksSheet(true); });   // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
+$('folksBtn').addEventListener('click', () => { if (!canBorrowMore()) return; guyOffer = false; borrowMore(); });   // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
 const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons

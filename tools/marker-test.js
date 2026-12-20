@@ -91,8 +91,8 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.savings = 0; S.home = 0; S.folks = 300000; });
   await playTo(375);
   const dead = await p.evaluate(() => ({ dead: __bj.S.dead, text: document.getElementById('deadText').innerText, art: document.getElementById('deadArt').innerText, shown: !document.getElementById('deadSheet').hidden }));
-  check('houseTaken', !!dead.dead && dead.dead.house === true && dead.dead.owed === 14950 && dead.art.toLowerCase() === 'your parents lost their house'
-    && /^Your marker for \$39,000 bounced, and you didn’t pay it\. The casino took your \$4,000 in chips, a painting, a gold watch and a hat \(\$20,050\), your savings and your house, but you still owed \$14,950\. Your parents’ house backed that, so the casino took it\.$/.test(dead.text), dead);
+  // since 2026-12-20 only what is still owed comes off the parents' house, and you play on
+  check('houseTaken', !dead.dead && (await p.evaluate(() => __bj.S.folks)) === 285050, [dead.dead, await p.evaluate(() => __bj.S.folks)]);
   await shot('house-taken');
   // the rest goes on from a stopped marker, as before the house: the game is put back as it was
   await p.evaluate(() => { const S = __bj.S; S.dead = null; S.card = 14950; S.bankroll = 0; S.mDue = 4; S.mLate = 5; S.mStop = true; S.stash = []; document.getElementById('deadSheet').hidden = true; __bj.render(); });
@@ -122,7 +122,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.012 }; S.card = 0; S.bankroll = 1000; S._stash0 = S.stash; S.stash = (S.stash || []).concat([{ id:'g10', oid:'x10', item:'a thing', art:'🎁', paid:10000 }]); __bj.stayAfterHand(); });
   const b4 = await borrow(1000);
   await p.evaluate(() => { const S = __bj.S; S.stash = S._stash0; delete S._stash0; });
-  check('cardKeepsFee', b4.label === 'Borrow $1,000 (+$50 fee)' && (await st()).card === 1050 && (await st()).due == null, [b4, await st()]);
+  check('cardIsMarker', b4.label === 'Borrow $1,000' && (await st()).card === 1000 && (await st()).due != null, [b4, await st()]);   // 2026-12-20: no fee, a due date
 
   // 11. the reminder warns when your chips won't cover it
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'openmarker', name:'an open marker', limit:1e12, rate:0.006 }; S.card = 5000; S.bankroll = 300; S.mStop = false; S.mLate = null; S.mDue = 8; });

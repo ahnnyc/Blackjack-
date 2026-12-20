@@ -63,7 +63,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.waitForTimeout(1200);
   const intr = (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   if (shots && intr) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/cr-9-interest.png' });
-  check('interestMessage', /^End of day 1 \| Interest on your gold card: \$400 \(4% of the \$10,000 you owe\), added to what you owe\. You now owe \$10,400\.$/.test(intr || ''), intr);
+  check('noInterestMessage', !/Interest/.test(intr || ''), intr);   // every rank's credit is a marker since 2026-12-20: no interest
   await p.evaluate(() => __bj.hideSheets());
   // the juice man's cut gets its own message
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shark = 10000; S.bankroll = 50000; S.sharkNext = __bj.handsThisGame(); S.debtSeen = -1; __bj.debtsAfterHand(); });
@@ -74,7 +74,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.shark = 0; });
   // 7. ordinary cards keep their own limit and interest
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 0; });
-  check('cardsUnaffected', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0.04', '');
+  check('cardsNoInterest', (await p.evaluate(() => [__bj.cardLimit(), __bj.cardRate()])).join() === '50000,0', '');   // 2026-12-20
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/cr-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

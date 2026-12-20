@@ -5,7 +5,7 @@
 // offered once that is used up, and (since 2026-12-19) opens a $300,000 marker of its own; a bounced marker takes savings then the house and the game goes on; taking
 // the parents' house ends it. Usage: node tools/house-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, giveRankLine, cardLeft, cardLimit, hideSheets, render, openCashier, availableOffers, markerCollect, needFolks, pledgeFolks, folksSheet, OFFERS, handsThisGame, pmRoom };\n";
+const HOOK = "window.__bj = { moreFrom, get S(){ return S; }, giveRankLine, cardLeft, cardLimit, hideSheets, render, openCashier, availableOffers, markerCollect, needFolks, pledgeFolks, folksSheet, OFFERS, handsThisGame, pmRoom };\n";
 fs.writeFileSync(dir + '/house-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -29,24 +29,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const credText = await p.evaluate(() => document.getElementById('cardSum').innerText + ' | ' + document.getElementById('cardNote').innerText);
   ok(/Your savings/.test(credText) && /Your house/.test(credText) && !/parents/.test(credText), 'credit screen lists savings and house: ' + credText.replace(/\n/g, ' ').slice(0, 200));
   if (shots) await p.screenshot({ path: shots + '/credit-screen.png' });
-  // use it all up: parents' house offered, button on the credit screen
+  // use it all up, out of chips: "Borrow more against your savings" (2026-12-20; see borrow-more-test.js for the whole run)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 305000; __bj.render(); });
-  ok(!(await p.evaluate(() => __bj.needFolks())), 'credit used up with chips left: not offered yet (2026-12-20)');
-  await p.evaluate(() => { __bj.S.bankroll = 0; __bj.render(); });
-  ok(await p.evaluate(() => __bj.needFolks()), 'credit used up and out of chips: parents’ house offered');
-  await p.evaluate(() => __bj.openCashier('cardH')); await p.waitForTimeout(200);
-  ok(await p.isVisible('#folksBtn'), 'credit screen shows "Borrow against your parents’ house"');
-  await p.click('#folksBtn'); await p.waitForTimeout(400);
-  const sheet = await p.evaluate(() => document.getElementById('fenceSheet').innerText);
-  ok(/parents’ house/.test(sheet) && /300,000/.test(sheet), 'the offer names the parents’ house and $300,000');
-  if (shots) await p.screenshot({ path: shots + '/folks-offer.png' });
-  // since 2026-12-19 the parents' house backs a marker of its own, the same size as the line, at most $300,000
-  await p.click('#fenceBtns button:has-text("Borrow against")'); await p.waitForTimeout(400);
-  const after = await p.evaluate(() => ({ lim: __bj.cardLimit(), left: __bj.cardLeft(), folks: __bj.S.folks, pm: __bj.pmRoom() }));
-  ok(after.lim === 305000 && after.left === 0 && after.pm === 300000, 'after putting it up: the marker stays $305,000 and a $300,000 marker on the parents’ house opens (' + JSON.stringify(after) + ')');
-  const credText2 = await p.evaluate(() => document.getElementById('pmBox').innerText);
-  ok(/parents/.test(credText2) && !/game is over|Can’t pay/.test(credText2), 'credit screen shows the marker on the parents’ house, with no warning row (2026-12-20)');
-  if (shots) await p.screenshot({ path: shots + '/credit-with-folks.png' });
+  ok(!(await p.evaluate(() => __bj.moreFrom())), 'credit used up with chips left: nothing offered');
+  await p.evaluate(() => { __bj.S.bankroll = 0; __bj.render(); __bj.openCashier('cardH'); }); await p.waitForTimeout(200);
+  ok(await p.isVisible('#folksBtn') && (await p.innerText('#folksBtn')) === 'Borrow more against your savings', 'out of chips: the Credit screen shows "Borrow more against your savings"');
+  if (shots) await p.screenshot({ path: shots + '/credit-borrow-more.png' });
   // a fresh game: bounced marker of $50,000, $1,000 in chips -> savings then $44,000 of the house; game goes on
   const c1 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.folks = undefined; S.savings = undefined; S.home = undefined; S.bankroll = 1000; S.card = 50000; S.mStop = true; S.stash = [];
     __bj.markerCollect(3); return { dead: !!S.dead, card: S.card, savings: S.savings, home: S.home, chips: S.bankroll }; });
@@ -59,11 +47,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const c2 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 0; S.card = 400000; S.mStop = true; __bj.markerCollect(4); return { dead: !!S.dead, card: S.card, home: S.home }; });
   ok(!c2.dead && c2.home === 0 && c2.card === 144000, 'house gone, $144,000 still owed, game goes on (' + JSON.stringify(c2) + ')');
   // with the parents' house in the old way (a game from before 2026-12-19): taking it ends the game
-  const c3 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.folks = 300000; S.pmLine = undefined; S.bankroll = 0; S.card = 10000; S.mStop = true; __bj.markerCollect(5); return { dead: !!S.dead, house: S.dead && S.dead.house }; });
-  ok(c3.dead && c3.house, 'taking the parents’ house ends the game');
+  const c3 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.folks = 300000; S.pmLine = undefined; S.bankroll = 0; S.card = 10000; S.mStop = true; __bj.markerCollect(5); return { dead: !!S.dead, folks: S.folks }; });
+  ok(!c3.dead && c3.folks === 290000, 'with the parents’ house in: only the $10,000 owed comes off it, play on (' + JSON.stringify(c3) + ')');
+  const c4 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 0; S.card = 400000; S.mStop = true; __bj.markerCollect(6); return { dead: !!S.dead, house: S.dead && S.dead.house }; });
+  ok(c4.dead && c4.house, 'owing more than all of it: the parents’ house is used up and the game is over');
   await p.waitForFunction(() => !document.getElementById('deadSheet').hidden, null, { timeout: 15000 }).catch(() => {});
   const dead = await p.evaluate(() => document.getElementById('deadText') && document.getElementById('deadText').innerText);
-  ok(/savings and your house/.test(dead || ''), 'game-over page: ' + (dead || '').slice(0, 200));
+  ok(/all used up/.test(dead || ''), 'game-over page: ' + (dead || '').slice(0, 200));
   if (shots) await p.screenshot({ path: shots + '/dead.png' });
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
