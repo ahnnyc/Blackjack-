@@ -4,14 +4,14 @@
 // last stretch before Minnow, at the lowest roll, and checks no message has a range whose top is below its bottom, and
 // that the range names Minnow where the card says it could make you one. Fails on the old game.
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const url = require('./page')('rw-page.html', { hook: "FIRST_DAY_HOLD.on = true; window.__bj = { get S(){ return S; }, hideSheets, offer: id => OFFERS.find(o => o.id === id), LEVELS, prestige, RANK_LUCK, rankRange, rankShort, fenceBuy };" });
+const url = require('./page')('rw-page.html', { hook: "window.__bj = { get S(){ return S; }, hideSheets, offer: id => OFFERS.find(o => o.id === id), LEVELS, prestige, RANK_LUCK, rankRange, rankShort, fenceBuy };" });
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext()).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1200);
   const out = await p.evaluate(() => { const S = __bj.S, L = __bj.LEVELS, o = __bj.offer('comedy'); let backwards = 0, named = 0, could = 0, n = 0;
     for (let k = 1; k < 300; k++){
-      __bj.hideSheets(); S.round = null; S.playPres = L[1].at - k; S.presHigh = null; S.bankroll = 1e7; S.usedPaid = 0; S.rankBonus = 0; S.stash = []; S.card = 0; S.shark = 0; S.debtSpend = 0;
+      __bj.hideSheets(); S.round = null; S.playPres = L[1].at - k; S.presHigh = null; S.bankroll = 1e7; S.usedPaid = 0; S.rankBonus = 0; S.stash = []; S.card = 0; S.shark = 0; S.debtSpend = 0; S.gifted = 0; S.level = 0;   // a buy that reached Minnow keeps the rank (no day-1 hold since 2026-12-20): start each one a Guppy
       __bj.RANK_LUCK.roll = () => 0;
       const card = __bj.rankShort(__bj.rankRange(o.price, __bj.prestige(), o), o.price);
       __bj.fenceBuy(o); const msg = document.getElementById('msg').textContent; n++;
