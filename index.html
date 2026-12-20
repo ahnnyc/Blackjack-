@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="c6e6c1421f48696d">
+<meta name="vw-build" content="43ac618b182cc638">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1807,7 +1807,11 @@ const assetWords = () => [stashList().length ? 'your things' : '', savingsLeft()
 const backerWords = () => { const a = assetWords(); return (a.length ? andList(a) : 'nothing of your own') + (folksLegacy() && folksLeft() > 0 ? ', then ' + HOUSE : ''); };
 // the casino would lend on your parents' house: your line or marker is fully drawn, whatever its size (2026-12-19)
 const folksWouldHelp = () => !!S.line && backed() && !folksIn() && !S.folksLost && cardLimit() >= 1;
-const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && lineMax(cardLeft()) < 1;
+// ...and only once you're out of chips (Mike, 2026-12-20: "it should wait until I run out of money, and when I go to credit, the
+// offer should show up there. It's like how the juice man offers to lend you more money after you've run out", then "Wait until
+// out of chips; offer again each time I'm broke").
+const needFolks = () => folksWouldHelp() && !(onMarker() && S.mStop) && lineMax(cardLeft()) < 1 && !S.round && S.bankroll < floorMin();
+let folksNo = false;   // said "No thanks" while broke: the Out of chips choices leave it out until you're broke again
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const backedWords = id => BACKED_CAP[id] ? 'Up to ' + money(BACKED_CAP[id]) + ', backed by ' + backerWords()
   : 'Up to what ' + andList(assetWords().concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
@@ -5740,6 +5744,7 @@ function loseList(){
 const floorMin = () => TABLES[0].min;
 function brokeAfterHand(skipJuice){
   brokeCheck = false;
+  if (!S.dead && !S.round && S.bankroll >= floorMin()) folksNo = false;   // not broke any more: next time you are, it's offered again
   if (S.dead || S.round || S.bet || S.bankroll >= floorMin()) return;
   // Out of chips while you owe the juice man: he doesn't wait for his next cut, he comes for it now (Mike, 2026-11-29:
   // "I borrowed money from the juice man and lost it all and he didn't offer to loan me more nor beat me up").
@@ -5760,7 +5765,7 @@ function brokeAfterHand(skipJuice){
     guyOffer = false; brokeCheck = false;
     // Just the choices, no explanations (Mike, 2026-11-28); the list of what leaving town costs stays.
     // Owing the juice man there's no leaving town; with nothing to sell and no credit he comes for his cut now.
-    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && pmRoom() < 1 && sharkLeft() < 1){
+    if (owesJuice() && !stashList().length && !(S.line && !cardMaxed()) && pmRoom() < 1 && !(needFolks() && !folksNo) && sharkLeft() < 1){
       const cut = sharkCut();
       if (!sharkCutOff()){ S.sharkOffer = { cut, broke: true }; touch(); saveLocal(); saveCloudState(); return sharkRescue(); }
       return sharkSeize(cut, handsThisGame());
@@ -5769,6 +5774,7 @@ function brokeAfterHand(skipJuice){
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardBor')));
     else if (pmRoom() >= 1) opts.push(btn('Use credit', () => openCashier('pmBor')));
+    else if (needFolks() && !folksNo) opts.push(btn('Use credit', () => { guyOffer = false; folksSheet(false, true); }));   // the parents' house offer (2026-12-20)
     if (sharkLeft() >= 1) opts.push(btn('Go to the juice man', () => openCashier('sharkBor')));
     fenceSheet('Out of chips', '💸', owesJuice() ? 'You owe the juice man ' + money(S.shark) + ', so you can’t leave town.' : 'Leave town and you lose:<br>' + loseList().map(l => '• ' + l).join('<br>'), opts);
   });
@@ -5941,16 +5947,17 @@ function markerCollect(day){
 // hand. Say no and it asks again the next day; the credit screen also has a button for it. Once it's in, it stays in for the
 // rest of the game. The card is the one Mike approved (2026-12-19).
 function folksAfterHand(){
+  return;   // no longer offered after a hand (2026-12-20): it comes with Out of chips and on the Credit screen
   if (!needFolks() || (S.folksAsk != null && handsThisGame() < S.folksAsk)) return;
   S.folksAsk = handsThisGame() + DAY;
   queueSheet(() => { if (S.dead || !needFolks()) return pumpSheets(0); guyOffer = false; folksSheet(); });
 }
 const wide = b => { b.dataset.wide = '1'; return b; };   // a button whose words need a row of their own
 const folksOffer = () => Math.min(FOLKS_HOUSE, cardLimit());   // the same size as your line
-function folksSheet(fromCredit){
+function folksSheet(fromCredit, fromBroke){
   fenceSheet('Your marker is used up', '🏡', 'The casino will lend another <b>' + money(folksOffer()) + '</b> against ' + HOUSE + '.'
     + bullets(['No fee · Due tomorrow, from your chips']),   // no "Can't pay?" line (Mike, 2026-12-20: "Leave out the can't pay lines from the offer")
-    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
+    [btn('No thanks', () => fromCredit ? openCashier('cardH') : fromBroke ? (folksNo = true, hideSheets(), brokeAfterHand(true)) : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
 }
 function pledgeFolks(){
   if (folksIn() || S.dead) return hideSheets();

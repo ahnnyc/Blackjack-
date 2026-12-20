@@ -31,7 +31,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   if (shots) await p.screenshot({ path: shots + '/credit-screen.png' });
   // use it all up: parents' house offered, button on the credit screen
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 305000; __bj.render(); });
-  ok(await p.evaluate(() => __bj.needFolks()), 'credit used up: parents’ house offered');
+  ok(!(await p.evaluate(() => __bj.needFolks())), 'credit used up with chips left: not offered yet (2026-12-20)');
+  await p.evaluate(() => { __bj.S.bankroll = 0; __bj.render(); });
+  ok(await p.evaluate(() => __bj.needFolks()), 'credit used up and out of chips: parents’ house offered');
   await p.evaluate(() => __bj.openCashier('cardH')); await p.waitForTimeout(200);
   ok(await p.isVisible('#folksBtn'), 'credit screen shows "Borrow against your parents’ house"');
   await p.click('#folksBtn'); await p.waitForTimeout(400);
