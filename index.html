@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="5d1c24d292c78ca9">
+<meta name="vw-build" content="40f535fd9a31c24f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -4671,7 +4671,7 @@ function renderRecord(){
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
-      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', pmbounce: money(c.amt || 0) + ' owed. Pay it, or your parents lose their house', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' interest', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
+      what.textContent = ({ seized:'You had paid ' + money(c.paid || 0), cardint: money(c.amt || 0) + ' added to what you owe', cardfee: money(c.amt || 0) + ' added to what you owe', cardtook: 'Counted at ' + money(c.amt || 0) + ' toward your marker', mbounce: money(c.amt || 0) + ' owed. Credit stopped', pmbounce: money(c.amt || 0) + ' owed. Credit stopped', dead:'Couldn’t cover his ' + money(c.amt || 0) + ' interest', comp: c.whale ? 'Comped for high rollers' : 'Comped' + (c.pres ? ' for your rank' : '') + ', worth ' + money(c.amt || 0) }[c.k] ||
         (c.a > 0 ? 'Added to your chips' : 'Taken from your chips')) + ' · Chips ' + money(c.b);
       e.append(when, amt, what); log.append(e); return;
     }
