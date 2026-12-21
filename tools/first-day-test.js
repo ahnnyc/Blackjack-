@@ -14,7 +14,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+    await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.bankroll = 3000; __bj.render(); __bj.hideSheets(); });
     let minnowAt = null, held = null, bought = 0;
     for (let i = 0; i < 160 && minnowAt == null; i++){

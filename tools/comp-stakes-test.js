@@ -11,7 +11,7 @@ const cleanup = () => fs.rmSync(dir + '/' + PAGE, { force: true });
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto(url); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const fails = [], check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const at = (pres, bet, lvl) => p.evaluate(([pres, bet, lvl]) => { const S = __bj.S; S.presHigh = 0; S.playPres = pres; S.bankroll = 5000000; S.day = { ok:0, all:0, bills:0, bet: bet * 10, hands: 10, lvl }; S.choice = {}; __bj.render();
     return { r: __bj.rankNo(), room: __bj.compBoost(__bj.LIFE[__bj.rankNo()].comp || 0, __bj.rankNo()) }; }, [pres, bet, lvl]);

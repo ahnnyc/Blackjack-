@@ -10,7 +10,7 @@ fs.writeFileSync(dir + '/js-page.html', '<!doctype html><html><head><meta charse
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/js-page.html'); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+  await p.goto('file://' + dir + '/js-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   const btns = () => p.$$eval('#fenceBtns button', bs => bs.map(x => x.innerText));

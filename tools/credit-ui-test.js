@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/cu-page.html', '<!doctype html><html><head><meta charse
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.stack || e.message));
     await p.goto('file://' + dir + '/cu-page.html'); await p.waitForTimeout(1500);
-    await p.click('#bankStart'); await p.waitForTimeout(400);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.presHigh = 0, S.playPres = 70000; S.bankroll = 30000; S.line = { id:'marker', name:'a casino marker', limit:50000, rate:0 }; S.card = 10000; S.stash = [{ id:'y1', oid:'yacht', item:'a yacht', art:'🛥️', paid:200000 }]; S.shark = 20000; S.sharkNext = __bj.handsThisGame() + 5; __bj.hideSheets(); __bj.render(); __bj.openCashier('borrowH'); });
     await p.waitForTimeout(400);
     if (w === 390) check('headings', (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#sharkH')) === 'Juice man' && /^Your (bigger )?casino marker$/.test(await p.textContent('#cardSub')),

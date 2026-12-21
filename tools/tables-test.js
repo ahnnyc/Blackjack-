@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const dir = __dirname;
 require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S; }, render, applyMotion, hideSheets, TABLES };', rules: { fence: false, warn: false }, autoClose: true });
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/tables-page.html'); await p.waitForTimeout(1600); await p.click('#bankStart');
+  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/tables-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);

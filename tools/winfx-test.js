@@ -30,7 +30,7 @@ const WATCH = () => new Promise(res => {
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(url + q); await p.waitForTimeout(1500);
-    await p.click('#bankStart').catch(() => {}); await p.waitForTimeout(400);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.hidden = true); });
     return { ctx, p, errs };
   };

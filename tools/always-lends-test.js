@@ -10,7 +10,7 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/al-page.html'); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+  await p.goto('file://' + dir + '/al-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const open = async () => { await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300); };
   // a Whale who has used both rescues

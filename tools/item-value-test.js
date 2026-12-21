@@ -48,7 +48,7 @@ const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; win
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' ')));
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
 
   const missing = await p.evaluate(() => __bj.OFFERS.filter(o => !__bj.isTip(o) && (o.kind === 'rank' || (o.kind === 'save' && o.keep)))

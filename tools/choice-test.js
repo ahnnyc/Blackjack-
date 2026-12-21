@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/ch-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const rows = () => p.$$eval('#expList .er', rs => rs.map(r => (r.tagName === 'BUTTON' ? '[tap] ' : '') + r.innerText.replace(/\n+/g, ' | ')));
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.presHigh = 0, S.playPres = 300000; S.bankroll = 50000; S.people = { crew: true }; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); });
   await p.waitForTimeout(300);
   const r0 = await rows();

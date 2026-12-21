@@ -16,7 +16,7 @@ const fs = require('fs');
   let loads = 0; p.on('load', () => loads++);
   await p.goto(url);
   await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.waitForTimeout(500);
   const backOnScreen = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
   const closeSheets = async () => { for (let i = 0; i < 8 && await p.isVisible('#fenceSheet'); i++) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); } };

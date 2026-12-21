@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const dir = __dirname;
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
-  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); await p.click('#bankStart');
+  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); });
   let at = null;
   for (let h = 1; h <= 30 && !at; h++) {

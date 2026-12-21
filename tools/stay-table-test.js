@@ -11,7 +11,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/st-page.html'); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto('file://' + dir + '/st-page.html'); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   const bar = () => p.$$eval('#actions button', bs => bs.map(x => x.textContent + (x.disabled ? '(off)' : '')));

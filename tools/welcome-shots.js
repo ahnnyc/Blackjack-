@@ -14,7 +14,7 @@ async function fresh(b, setup) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
   const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto(url); await p.waitForTimeout(1800);
-  await p.click('#bankStart'); await p.waitForTimeout(600);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(600);
   await p.evaluate(setup);
   await p.waitForTimeout(700);
   return { p, ctx };

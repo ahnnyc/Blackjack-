@@ -12,7 +12,7 @@ const OFTEN = ['bigWin', 'bigLose', 'dealerBust', 'dealerBustBig', 'colorPlay', 
   const b = await chromium.launch(), p = await b.newPage(), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/dv-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(300);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const short = await p.evaluate(OFTEN => OFTEN.flatMap(k => __bj.DEALER_LINES[k].map((r, i) => r.length < 10 ? k + ' ' + i + ': ' + r.length : null)).filter(Boolean), OFTEN);
   check('tenOrMoreLines', short.length === 0, short);
   // at each rank, as many big wins in a row as there are lines: every one different

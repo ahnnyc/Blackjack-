@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 763 } })).newPage();
   const errs = [], fails = [], out = {}; p.on('pageerror', e => errs.push(e.message));
   const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-  await p.goto(site.url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(500);
+  await p.goto(site.url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   // play to hand n (fake hands), then call the after-hand check; returns how many sheets it queued
   const to = (n, seen) => p.evaluate(([n, seen]) => { const { S, history, stayAfterHand, handsThisGame, sheetQueue } = __bj;
     while (handsThisGame() < n) history.push({ t: Date.now(), s: S.session, b: S.bankroll, d: [], h: [], w: 0, n: 0 });

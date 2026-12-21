@@ -12,7 +12,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/sc-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); S.talk = Object.assign(S.talk || {}, { restarted: true }); S.bet = 25; S.pos = 1e9; });   // the shoe is used up: the next deal shuffles
   await p.evaluate(() => __bj.deal()); await p.waitForTimeout(600);
   const look = () => p.evaluate(() => { const e = document.getElementById('dealerSay'), cs = getComputedStyle(e); return { shown: !e.hidden, shuf: e.classList.contains('shuf'), bg: cs.backgroundColor, fg: cs.color, text: e.innerText }; });

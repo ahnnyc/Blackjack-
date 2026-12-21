@@ -20,7 +20,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/sync-page.html'); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(800);
+  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/sync-page.html'); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(800);
   for (let h = 0; h < 4; h++) {
     await p.click('.chip.c25'); await p.waitForTimeout(1100); await p.click('#actions button:has-text("Deal")');
     for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

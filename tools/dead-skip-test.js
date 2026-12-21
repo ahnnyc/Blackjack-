@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/ds-page.html', '<!doctype html><html><head><meta charse
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/ds-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const rounds = [];
   for (const motion of [true, false]){
     for (const wait of [50, 300, 900, 1500]){

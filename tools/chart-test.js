@@ -9,7 +9,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/chart-page.html');
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   const playHands = async n => {
     for (let k = 0; k < n; k++) {
       await p.click('.chip.c25'); await p.waitForTimeout(300);
@@ -43,7 +43,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   await p.screenshot({ path: require('os').tmpdir() + '/chart-updown.png' });
   await p.click('#recordSheet [data-close]');
   // a second bankroll
-  await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); await p.click('#bankStart'); await p.waitForTimeout(800);
+  await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(800);
   if (await p.isVisible('#bankSheet')) await p.click('#bankStart');   // starting over then shows the opening card: sit down with $1,000
   await playHands(3);
   n = await nets();

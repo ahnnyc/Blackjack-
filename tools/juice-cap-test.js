@@ -11,7 +11,7 @@ fs.writeFileSync(dir + '/jc-page.html', '<!doctype html><html><head><meta charse
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/jc-page.html'); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+  await p.goto('file://' + dir + '/jc-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const lim = (pres, bonus) => p.evaluate(([pres, bonus]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.buyBonus = bonus; S.shark = 0; S.sharkRescues = 0; S.bankroll = 1e7; return [__bj.rankNo(), __bj.sharkMax()]; }, [pres, bonus]);
   const top = 1e9;

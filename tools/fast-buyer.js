@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const dir = __dirname;
 const tap = (p, sel) => p.click(sel, { timeout: 1500 }).then(() => true, () => false);
 const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
-  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/' + (process.argv[2] || 'real-page.html')); await p.waitForTimeout(1600); await p.click('#bankStart'); if (process.env.BUY) await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); });
+  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/' + (process.argv[2] || 'real-page.html')); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); if (process.env.BUY) await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); });
   const HANDS = Number(process.env.HANDS || 25); let visits = 0, hands = 0;
   await p.click('.chip.c25');
   let lastHands = 0, since = Date.now();

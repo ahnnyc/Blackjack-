@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/pk-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = true; S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
   const rankTo = async (pres, name) => { await p.evaluate(v => { __bj.S.presHigh = 0, __bj.S.playPres = v; __bj.render(); }, pres); await p.waitForTimeout(700);
     const s = await sheet(); if (shots && name) await p.screenshot({ path: shots + '/' + name + '.png' }); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300); return s; };

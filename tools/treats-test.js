@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
     }
     await p.waitForTimeout(500);
   };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = false; __bj.hideSheets(); });
   // every offer is sold by the casino
   const noFrom = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'people' && !o.from).map(o => o.id));

@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/tg-page.html', '<!doctype html><html><head><meta charse
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/tg-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.presHigh = 0, S.playPres = 12000; __bj.hideSheets(); __bj.render(); });
   const shown = () => p.evaluate(() => !document.getElementById('fenceSheet').hidden);
   const rebet = await p.evaluate(() => { const r = [...document.querySelectorAll('#actions button')].find(x => /Rebet|Deal/.test(x.textContent)).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });

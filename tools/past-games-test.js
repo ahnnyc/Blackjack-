@@ -12,7 +12,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1 }), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/pg-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   // three games: 1 (old save, no rank saved, lost to the juice man), 2 (played, then started over: rank saved by newGame), 3 = now
   await p.evaluate(() => { const S = __bj.S, H = __bj.history, t0 = Date.UTC(2026, 10, 20, 15);
     S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets();

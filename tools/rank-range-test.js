@@ -11,7 +11,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/rr-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const reset = (pres, luck) => p.evaluate(([pres, luck]) => { const S = __bj.S; S.settings.rules.motion = false; S.settings.rules.host = true; S.settings.rules.dealerTalk = false;   /* the dealer's remark on a treat now holds the next offer back (2026-12-16); these checks are about rank, not him */ __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 1e7;
     S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {}; S.tipped = {}; S.presHigh = 0, S.playPres = pres; S.level = 0; S.gifted = 0; __bj.RANK_LUCK.roll = () => luck; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, [pres, luck]);
   // the dice: half at 0, the old amount at 2/3, double at 1; averages the old amount

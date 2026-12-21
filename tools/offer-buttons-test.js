@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
     const ctx = await b.newContext({ viewport: { width: W, height: W === 320 ? 568 : 844 }, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-    await p.goto('file://' + dir + '/ob-page.html'); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(400);
+    await p.goto('file://' + dir + '/ob-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { const r = __bj.S.settings.rules; r.motion = false; r.dealerTalk = false; r.fence = false; r.stay = false; r.warn = false; r.lateSurrender = true; r.insurance = true; __bj.S.fenceLast = 1e9; });
     const look = () => p.$$eval('#actions button', bs => bs.map(x => { const cs = getComputedStyle(x), bf = getComputedStyle(x, '::before'), r = x.getBoundingClientRect();
       return { t: x.textContent, cls: x.className, rad: parseFloat(cs.borderTopLeftRadius), icon: bf.content, bg: cs.backgroundColor, dis: x.disabled, fits: x.scrollWidth <= x.clientWidth + 1 }; }));

@@ -11,7 +11,7 @@ const url = require('./page')('co-page.html', { hook: 'COLL_INTRO.on = true; win
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
   const all = await p.evaluate(() => __bj.OFFERS.filter(o => o.coll).map(o => ({ id: o.id, pic: !!__bj.COLL_PICS[o.id], story: (o.blurb || '').split(' ').length, retired: !!o.retired })));
