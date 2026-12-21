@@ -1,6 +1,6 @@
 // The meal menu cards (Mike, 2026-12-11: "present the meal reports as if they were itemized off of a menu", "build it the
 // one-line-item way", then "Go"). Checks, on an iPhone 13 (from the home screen) with Reduce Motion on: each of the seven places you eat gets its
-// own card with the restaurant and what you had as a list (bullets below fine dining, none from there up; no price column since 2026-12-21); a paid meal has no stamp (2026-12-12) and the stamp says COMPED
+// own card with the restaurant and what you had as a list (bullets below fine dining, none from there up; the big price beside the list again, a dollar sign only below fine dining (Mike, 2026-12-21: "you removed the large price")); a paid meal has no stamp (2026-12-12) and the stamp says COMPED
 // or FREE in words; nothing on a card is under 16px or under 4.5:1 contrast; no card scrolls; and, through the real offline
 // helper, the cards' fonts are saved while online and still used once the phone is offline.
 // Usage: node tools/meal-cards-test.js [shotsdir]
@@ -43,7 +43,7 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
   for (const [k, pres, chips, font, cur] of TIERS){
     const b0 = await meal(pres, chips, 2, k === 'pent' ? 0.5 : 0.99), r = await read(), spent = b0 - r.money;
     const paid = k !== 'pent';
-    check(k, r.kind === 'mc c-' + k && r.place.length > 2 && r.price === '' && r.items >= 2 && (cur ? r.bullets === 'disc' : r.bullets === 'none') && r.minF >= 16 && r.minC >= 4.5 && !r.scrolls
+    check(k, r.kind === 'mc c-' + k && r.place.length > 2 && (cur ? /^\$[\d,]+$/ : /^[\d,]+$/).test(r.price) && (!paid || r.price.replace('$', '') === spent.toLocaleString('en-US')) && r.items >= 2 && (cur ? r.bullets === 'disc' : r.bullets === 'none') && r.minF >= 16 && r.minC >= 4.5 && !r.scrolls
       && r.font === font && r.fontLoaded && (paid ? r.stamp === '' && spent > 0 && r.note === '$' + spent.toLocaleString('en-US') + ', taken from your chips.'
         : /^comped$/i.test(r.stamp) && spent === 0 && r.note === 'On the house, as always.'), [r, spent]);
     // the meal is named in the sentence and nowhere up top (Mike, 2026-12-15)
