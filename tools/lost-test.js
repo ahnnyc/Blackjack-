@@ -31,6 +31,21 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     ok(!/kept|still have|parents/i.test(e.all.split('What you lost')[0] + (e.lost || '').replace(want, '')), '  nothing kept is mentioned');
     if (shots && shot === 'juice-desert') await p.locator('#deadSheet .panel').screenshot({ path: shots + '/' + shot + '-end.png' });
   }
+  // an unpaid casino debt at a juice-man ending takes everything that backed it, whole (Mike, 2026-12-21: "assume that if any
+  // debt can't be paid the collateral is taken. Even if it's not for the full value"): he ended at Swordfish with kneecaps only
+  const debts = [
+    ['marker owed: savings and house', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000', /You still owed the casino \$1,000, so it took your savings and your house\./],
+    ['marker owed, parents’ house in the old way', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = false; S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000 · parents’ house $300,000', /so it took your savings, your house and your parents’ house\./],
+    ['marker on the parents’ house owed', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = true; S.pm = 2000; S.shark = 50000; }, 'What you lost: your kneecaps · parents’ house $300,000', /You still owed the casino \$2,000, so it took your parents’ house\./],
+    ['nothing owed to the casino: nothing taken', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 0; S.shark = 50000; }, 'What you lost: your kneecaps', null],
+  ];
+  for (const [name, set, want, says] of debts){
+    await reset(); await p.evaluate(set); await p.evaluate(() => __bj.sharkSeize(Math.round(__bj.S.shark * 0.2), 300));
+    const e = await end();
+    ok(e.lost === want, 'juice man, ' + name + ': ' + e.lost);
+    if (says) ok(says.test(e.all), '  the ending says what the casino took: ' + e.all.split('What you lost')[0]);
+    else ok(!/still owed the casino/.test(e.all), '  no casino line when nothing was owed');
+  }
   // the parents' house, put up the old way at Whale: the casino collects chips, savings, the house, then the parents' house
   await reset();
   await p.evaluate(() => { const S = __bj.S; __bj.giveRankLine(5); S.folks = 300000; S.card = 700000; S.mStop = true; S.bankroll = 1000; __bj.markerCollect(4); });   // since 2026-12-20 only what is owed comes off the parents' house: owe more than all of it

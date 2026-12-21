@@ -515,11 +515,12 @@ body.still .btn.suggest{animation:none}
 .btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
 .btn.ins.primary:disabled{background:transparent;color:#e3eeff}
 .btn.ins::before{content:'🛡\FE0F\00A0' / ''}
-/* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21). Mike is colourblind, so the words and the side
+/* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21); Deal, Rebet and Hit green and Stand red too (same day). Mike is colourblind, so the words and the side
    (taking on the left, declining on the right) still carry the meaning; the colours only back them up. */
 .btn.take,.btn.ins.take{background:#1e7a3c;color:#fff;border-color:#7fe0a0}
 .btn.pass,.btn.ins.pass{background:#a3231b;color:#fff;border-color:#ff9a90}
 .btn.take:disabled,.btn.ins.take:disabled{background:transparent;color:#7fe0a0}
+.btn.pass:disabled,.btn.ins.pass:disabled{background:transparent;color:#ff9a90}
 .btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
 .btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
 @media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
@@ -4456,11 +4457,11 @@ function renderControls(){
       text = R.msg || (rules().totals
         ? (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + ': ' : 'You have ') + totalText(h.cards) + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.'
         : (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + '. ' : '') + 'Your move.');
-      a.append(row(btn('Hit', () => action('hit'), { move:'hit', disabled: !canHit(h) }), btn('Stand', () => action('stand'), { move:'stand', primary:true })));
+      a.append(row(btn('Hit', () => action('hit'), { move:'hit', disabled: !canHit(h), cls:'take' }), btn('Stand', () => action('stand'), { move:'stand', primary:true, cls:'pass' })));
       if (!busy) setTimeout(showSignalsIntro, 600);
     } else {
       text = R.msg || 'Dealer’s turn…';
-      a.append(row(btn('Hit', () => {}, { disabled:true }), btn('Stand', () => {}, { disabled:true, primary:true })));
+      a.append(row(btn('Hit', () => {}, { disabled:true, cls:'take' }), btn('Stand', () => {}, { disabled:true, primary:true, cls:'pass' })));
     }
   } else {
     if (R && R.phase === 'done' && R.net !== undefined){
@@ -4504,8 +4505,8 @@ function renderControls(){
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
-        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
-        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet, { cls:'take' })
       ); r2.classList.add('betrow'); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
@@ -5188,9 +5189,30 @@ function juicePaid(paid, more){
 // steeper loan. Default and he hurts you"): a cut you can't pay brings a bridge loan, the next a steeper one, and after
 // those two (or if you turn his loan down) he hurts you, matched to what you owe (FATES), and the game is over. He no
 // longer takes your things. Returns true (the game is over).
+// A losing game that ends with a debt to the casino unpaid: the casino takes everything that backed that debt, whole, even
+// when you owed less than it was worth (Mike, 2026-12-21: "assume that if any debt can't be paid the collateral is taken.
+// Even if it's not for the full value", after a juice-man ending said only "your kneecaps" with his savings, house and
+// parents' house still pledged). Your marker is backed by your things, your savings and your house (and your parents'
+// house, if it went up the old way); the marker on your parents' house by that house. Returns { owed, took, folks }.
+function seizeAtEnd(){
+  const owed = cents((backed() && S.card > 0 ? S.card : 0) + pmOwed()), took = []; let folks = false;
+  const log = (item, amt, x) => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item, amt, ...(x ? { paid: x.paid } : {}) });
+  const takeFolks = () => { if (folksIn() && folksLeft() > 0 && !folks){ log(HOUSE, folksLeft()); S.folks = 0; S.folksLost = true; folks = true; took.push(HOUSE); } };
+  if (backed() && S.card > 0){
+    const things = stashList().slice(); S.stash = [];
+    things.forEach(x => { log(x.item, cents(worthOf(x) * MARKER_TAKE), x); took.push(x.item); });
+    if (savingsLeft() > 0){ log('your savings', savingsLeft()); S.savings = 0; took.push('your savings'); }
+    if (homeLeft() > 0){ log('your house', homeLeft()); S.home = 0; took.push('your house'); }
+    if (folksLegacy()) takeFolks();
+    S.card = 0; markerClock();
+  }
+  if (S.pm > 0){ takeFolks(); S.pm = 0; pmClock(); }
+  return { owed, took, folks };
+}
 function sharkSeize(cut, n){
   S.dead = { t: Date.now(), cut, chips: S.bankroll, owed: cents(S.shark + S.card + pmOwed()), sharkOwed: S.shark, fate: fateFor(S.shark), hands: n, stuff: stashList().length, game: S.session };
-  S.dead.lost = lostNow(S.dead.fate, false);
+  const seized = seizeAtEnd(); if (seized.took.length) S.dead.casino = { owed: seized.owed, took: seized.took };
+  S.dead.lost = lostNow(S.dead.fate, seized.folks);
   if (juiceTook && juiceTook.n === n) S.dead.took = juiceTook;
   juiceTook = null;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', amt: cut, fate: S.dead.fate });
@@ -5323,7 +5345,7 @@ const fateOf = d => d && (d.won || d.k === 'won') ? WON : d && d.house ? HOUSE_L
 const HARM = ['your pride', 'your hands', 'your kneecaps', 'your life'];   // matched to FATES: roughed up, hands, knees, the desert
 function lostNow(fate, folks){
   const sv = cents(SAVINGS - savingsLeft()), hs = cents(OWN_HOUSE - homeLeft());
-  const things = cashList().filter(c => c.s === S.session && (c.k === 'cardtook' || c.k === 'sharktook') && c.item && !/^(your savings|your house|part of your house|part of your parents’ house)$/.test(c.item)).map(c => c.item);
+  const things = cashList().filter(c => c.s === S.session && (c.k === 'cardtook' || c.k === 'sharktook') && c.item && !/^(your savings|your house|part of your house|your parents’ house|part of your parents’ house)$/.test(c.item)).map(c => c.item);
   return { harm: fate != null ? fate : null, savings: sv > 0 ? sv : 0, house: hs > 0 ? hs : 0, folks: folks ? FOLKS_HOUSE : 0, things };
 }
 function lostWords(l){
@@ -5371,7 +5393,9 @@ function showDead(){
     + (d.mchips > 0 ? 'your ' + money(d.mchips) + ' in chips' : 'what chips you had') + (d.mtook && d.mtook.length ? ', ' + esc(andList(d.mtook)) + ' (' + money(d.mgot) + ')' : '') + (d.assets ? ', your savings and your house' : '')
     + ', but you still owed <b>' + money(d.owed) + '</b>. Your parents’ house backed that, so the casino took it.';
   else $('deadText').innerHTML = 'You couldn’t pay the juice man his <b>' + money(d.took ? d.took.cut : d.cut) + '</b> interest.'
-    + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say;
+    + (d.took ? ' He took ' + esc(andList(d.took.items)) + ' first (' + money(d.took.got) + ' to him), but it wasn’t enough.' : '') + ' You owed him ' + money(d.sharkOwed != null ? d.sharkOwed : d.owed) + '. ' + fateOf(d).say
+    + (d.casino ? ' You still owed the casino <b>' + money(d.casino.owed) + '</b>, so it took ' + esc(andList(d.casino.took)) + '.' : '');
+  if (d.house && d.casino) $('deadText').innerHTML += ' You also owed <b>' + money(d.casino.owed) + '</b> on your marker, so it took ' + esc(andList(d.casino.took)) + ' too.';
   const lost = d.won ? [] : lostWords(d.lost);
   $('deadLost').innerHTML = lost.length ? '<b>What you lost:</b> ' + lost.map(esc).join(' · ') : ''; $('deadLost').hidden = !lost.length;
   try { sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session)); } catch (e) { $('deadStats').innerHTML = ''; }   // the numbers must never stop the game-over screen showing
@@ -6031,7 +6055,8 @@ function pmCollect(day){
 function houseTaken(owed, chips, took, got, pm){
   const left = pm ? cents(S.pm - chips) : S.card, all = !pm && !S.pmLine;   // the parents' house used up the 2026-12-20 way
   if (pm){ S.pm = 0; pmClock(); } else { S.card = 0; markerClock(); }
-  S.dead = { house: true, all, assets: !pm, pm: !!pm, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session, lost: lostNow(null, true) };
+  const seized = seizeAtEnd();   // anything else still owed takes what backs it too (2026-12-21)
+  S.dead = { house: true, ...(seized.took.length ? { casino: { owed: seized.owed, took: seized.took } } : {}), all, assets: !pm, pm: !!pm, t: Date.now(), chips: S.bankroll, owed: left, marker: owed, mchips: chips, mtook: took.map(x => x.item), mgot: got, hands: handsThisGame(), stuff: stashList().length, game: S.session, lost: lostNow(null, true) };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'dead', house: true, amt: left });
   touch(); saveLocal(); saveCloudState(); render();
   setTimeout(showDead, D * 2 + 400);
