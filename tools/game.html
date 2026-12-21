@@ -5010,14 +5010,14 @@ function cashierLabels(){
        ''].filter(Boolean).join(' ');
   $('cardNote').hidden = !$('cardNote').textContent;
   const cardRows = [['You owe', money(S.card), '', true]];
-  if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0]) && !/parents/.test(r[0])).map(r => ['Due', r[1], cap1(r[2])]));
+  if (onMarker() && S.card > 0) cardRows.push(...dueRows().filter(r => /marker/.test(r[0]) && !/parents/.test(r[0])).map(r => ['Due', r[1], cap1(r[2].replace(/\. Pay it, or the casino takes.*$/, '.'))]));   // no "Pay it, or the casino takes" (Mike, 2026-12-21: "Remove the can't pay lines from the Credit screen too")
   else if (S.card > 0 && cardRate() > 0) cardRows.push(['Interest', money(cardInterest()), 'Added after hand ' + handNo(nextDay) + ' unless you pay first.']);
   cardRows.push(['You can borrow', onMarker() && S.mStop ? 'Stopped' : noLimit() ? 'No limit' : noBacking() ? 'Nothing to borrow against' : money(room), onMarker() && S.mStop ? 'Pay it all back to borrow again.' + (noBacking() ? ' You also own nothing to borrow against.' : '') : noLimit() ? '' : noBacking() ? BACKED + ', and you own nothing.' : 'Limit ' + money(cardLimit()) + (lineFee(1000) > 0 ? '. ' + pct(CASH_FEE) + ' fee.' : '.')]);
   if (backed()){   // what backs it, one row each (2026-12-16): your savings, your house, your parents' house once it's in
     const atSave = Math.min(savingsLeft(), houseAtStake()), atHome = Math.min(homeLeft(), Math.max(0, cents(houseAtStake() - savingsLeft())));
     cardRows.push(['Your savings', money(savingsLeft()), atSave > 0 ? money(atSave) + ' of what you owe is on it.' : '']);
     cardRows.push(['Your house', money(homeLeft()), atHome > 0 ? money(atHome) + ' of what you owe is on it.' : homeLeft() > 0 ? '' : 'The casino took it.']);
-    if (folksLegacy()) cardRows.push(['Your parents’ house', money(folksLeft()), folksAtStake() > 0 ? money(folksAtStake()) + ' of what you owe is on it. Lose it and the game is over.' : 'Lose it and the game is over.']);
+    if (folksLegacy()) cardRows.push(['Your parents’ house', money(folksLeft()), folksAtStake() > 0 ? money(folksAtStake()) + ' of what you owe is on it.' : '']);   // no "Lose it and the game is over" (Mike, 2026-12-21)
   }
   sumRows($('cardSum'), cardRows);
   $('cardSum').hidden = $('cardStmt').hidden = !S.line;
@@ -5032,7 +5032,7 @@ function cashierLabels(){
   if (pmOn()){
     const pv = Math.floor(Number($('pmInput').value) || 0), ppv = Math.floor(Number($('pmPayIn').value) || 0);
     const pmRows = [['You owe', money(pmOwed()), '', true]];
-    if (pmOwed() > 0){ if (S.pmDue == null) pmClock(); pmRows.push(['Due', money(S.pm), S.pmStop ? 'Bounced. Pay it all back by the end of tomorrow (' + pmDueText() + '), or your parents lose their house.' : cap1(pmDueText()) + ', from your chips.']); }
+    if (pmOwed() > 0){ if (S.pmDue == null) pmClock(); pmRows.push(['Due', money(S.pm), S.pmStop ? 'Bounced. Pay it all back by the end of tomorrow (' + pmDueText() + ').' : cap1(pmDueText()) + ', from your chips.']); }
     pmRows.push(['You can borrow', S.pmStop ? 'Stopped' : money(proom), S.pmStop ? 'Pay it all back to borrow again.' : 'Limit ' + money(pmLimit()) + '.']);
     // no row for the parents' house and what losing it means (Mike, 2026-12-20: "Yes" to removing it with the "Can't pay?" line)
     sumRows($('pmSum'), pmRows);

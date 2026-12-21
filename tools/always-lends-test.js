@@ -37,7 +37,7 @@ fs.writeFileSync(dir + '/al-page.html', '<!doctype html><html><head><meta charse
   // bounced and nothing owned: both reasons
   await p.evaluate(() => { const S = __bj.S; S.card = 50000; S.mStop = true; S.mLate = 99; S.mDue = 98; }); await open();
   const c2 = await p.innerText('#cardSum');
-  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\./.test(c2) && /then your savings and your house/.test(c2) && /\$45,000 of what you owe is on it\./.test(c2), c2);
+  check('bouncedAndNothing', /Stopped/.test(c2) && /Pay it all back to borrow again\./.test(c2) && !/then your savings and your house|casino takes/.test(c2) && /\$45,000 of what you owe is on it\./.test(c2), c2);
   // own something: the limit comes back as a number
   await p.evaluate(() => { const S = __bj.S; S.card = 0; S.mStop = false; S.mLate = null; S.mDue = null; S.stash = [{ id: 'w', oid: 'watch', item: 'a gold watch', art: '⌚', paid: 200000 }]; }); await open();
   const c3 = await p.innerText('#cardSum');
