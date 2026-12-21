@@ -11,7 +11,7 @@ const val = l => { const r = l.split(' of ')[0]; return ['2','3','4','5','6'].in
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/count-page.html');
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { __bj.S.fenceLast = 1e9; });   // no offers between hands: an offer sweeps the cards off first (2026-12-14), before this test has counted them
   await p.waitForSelector('#countBox:not([hidden])');   // the count bar is on by default (no Count button since 2026-12-04)
   const shown = async () => Number((await p.getAttribute('#cbar', 'aria-label')).replace('Count ', '').replace('−', '-').replace('+', ''));

@@ -12,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto(url); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const reset = () => p.evaluate(() => { const S = __bj.S; S.dead = null; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.savings = undefined; S.home = undefined; S.folks = undefined; S.pmLine = undefined;
     S.card = 0; S.pm = 0; S.shark = 0; S.mStop = false; S.line = null; S.stash = []; S.cash = (S.cash || []).filter(c => c.s !== S.session); S.bankroll = 0; __bj.queue.length = 0; __bj.hideSheets(); document.getElementById('deadSheet').hidden = true; });
   const end = async () => { await p.waitForTimeout(1500); await p.evaluate(() => __bj.showDead()); await p.waitForTimeout(200);

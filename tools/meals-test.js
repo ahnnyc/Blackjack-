@@ -14,7 +14,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/ml-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   // every place a rank eats has a menu of more than 20 dishes, no repeats
   const menus = await p.evaluate(() => __bj.LIFE.map(L => { const m = __bj.MENUS[L.eat]; if (!m) return [L.eat, 0]; const all = m.flat(); return [L.eat, all.length, new Set(all.map(x => [].concat(x[0]).join('|'))).size, m.map(x => x.length).join('/'), all.every(x => Array.isArray(x) && x.length === 2 && Array.isArray(x[0]) && x[0].length >= 2 && x[0].every(t => typeof t === 'string' && /^[A-Z0-9]/.test(t)) && x[1])]; }));
   check('menus', menus.every(m => m[1] === 24 && m[2] === 24 && m[3] === '8/8/8' && m[4]), menus);

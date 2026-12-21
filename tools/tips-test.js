@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/tip-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; S.presHigh = 0, S.playPres = 1200; __bj.render(); __bj.hideSheets(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'buspass'))); await p.waitForTimeout(300);
   const sheet = (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');

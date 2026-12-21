@@ -14,7 +14,7 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
   for (const [w, h] of [[390, 664], [375, 667]]){
     const p = await (await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })).newPage();
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(url); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+    await p.goto(url); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     const over = [];
     const ids = await p.evaluate(() => __bj.OFFERS.filter(o => o.coll).map(o => o.id));
     for (const id of ids){
@@ -28,7 +28,7 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
   for (const motion of [true, false]){
     const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(url); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+    await p.goto(url); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     await p.evaluate(m => { const S = __bj.S; S.settings.rules.motion = m; __bj.applyMotion(); S.bankroll = 50000; __bj.hideSheets(); __bj.render();
       __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'k01')); }, motion); await p.waitForTimeout(600);
     await p.evaluate(() => { window.__tick0 = __bj.Sound.count.tick || 0; window.__blips = []; window.__settle = null; window.__anims = []; window.__texts = new Set();

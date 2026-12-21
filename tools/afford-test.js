@@ -10,7 +10,7 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets(); });
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const at = (pres, chips) => p.evaluate(([pres, chips]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.gifted = 0; S.bankroll = chips; S.stash = []; S.line = null; S.card = 0; __bj.render(); __bj.hideSheets(); S.bankroll = chips;   // reaching a rank can hand out free chips; set them again

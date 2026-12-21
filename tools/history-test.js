@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/hist-page.html', '<!doctype html><html><head><meta char
     }
     await p.waitForTimeout(500);
   };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; S.settings.rules.stay = false; __bj.hideSheets(); });
   for (let i = 0; i < 3; i++) await playHand(25);
   await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openRecord').click(); }); await p.waitForTimeout(500);

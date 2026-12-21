@@ -14,7 +14,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/rbt-page.html'); await p.waitForTimeout(1200);
-    await p.click('#bankStart'); await p.waitForTimeout(300);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     for (const pp of [7000, 6000000]){
       await p.evaluate(pp => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.presHigh = 0, S.playPres = pp; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, pp);
       await p.waitForTimeout(300);

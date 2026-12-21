@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + dir + '/kt-page.html'); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto('file://' + dir + '/kt-page.html'); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : '';
   const setup = (x) => p.evaluate(x => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
     Object.assign(S.settings.rules, { motion:false, fence:false, stay:false, host:false }); __bj.applyMotion(); S.fenceLast = 1e9;

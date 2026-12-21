@@ -9,7 +9,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/fitmsg-page.html');
-    await p.click('#bankStart');
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     const seen = new Set(), bad = []; let shot = 0, splitSeen = 0;
     for (let round = 0; round < 12; round++) {
       if (await p.evaluate(() => Number(document.getElementById('bankAmt').textContent.replace(/[^0-9.]/g, '')) < 200)) break;   // keep a stake for a split

@@ -12,7 +12,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/steady-page.html');
     await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('cg.state.v2') || 'null'); });
-    await p.click('#bankStart');
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     const rail = new Set(), panel = new Set(), slots = {}, phasesSeen = new Set(); let shots = 0;
     const snap = async tag => {
       const m = await p.evaluate(() => {

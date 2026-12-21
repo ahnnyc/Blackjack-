@@ -11,7 +11,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const setUp = () => p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9;
     S.presHigh = 0; S.playPres = 100000; S.level = 4; S.gifted = 4; S.bankroll = 3000; S.shark = 112000; S.sharkNext = 999; S.card = 50000;
     S.line = { id:'testline', name:'a bigger casino marker', limit:1000000, rate:0.03 };
@@ -30,7 +30,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.click('#bankCancel'); await p.waitForTimeout(300);
   const kept = await state(); check('cancelKeeps', JSON.stringify(kept) === JSON.stringify(before), kept);
   // confirm: a brand new game
-  await tapStartOver(); await p.click('#bankStart'); await p.waitForTimeout(500);
+  await tapStartOver(); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   if (await p.isVisible('#bankStart')) { await p.click('#bankStart'); await p.waitForTimeout(500); }   // the opening message of the new game
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(300);
   const fresh = await state(); out.fresh = fresh;

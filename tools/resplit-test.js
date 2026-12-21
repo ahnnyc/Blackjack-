@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const dir = __dirname;
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 797 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route(/fonts/, r => r.abort()); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); await p.click('#bankStart');
+  await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   const out = {};
   out.switchOnInNewGame = await p.evaluate(() => __bj.S.settings.rules.resplitAces);
   // aces everywhere: player A A, dealer 5 9, then more aces

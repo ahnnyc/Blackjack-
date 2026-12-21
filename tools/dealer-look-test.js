@@ -13,7 +13,7 @@ const lum = c => { const v = c.match(/\d+/g).slice(0, 3).map(x => { x /= 255; re
   for (const w of [390, 320]){
     const p = await b.newPage({ viewport: { width: w, height: 700 } }); p.on('pageerror', e => errors.push(String(e)));
     await p.goto('file://' + dir + '/dlook-page.html'); await p.waitForTimeout(1500);
-    await p.click('#bankStart'); await p.waitForTimeout(400);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     const longest = await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); __bj.hideSheets();
       const all = Object.values(__bj.DEALER_LINES).flat(2).filter(t => !/\{/.test(t)); return all.sort((a, b) => b.length - a.length)[0]; });
     await p.evaluate(t => __bj.dealerShow(t), longest); await p.waitForTimeout(500);

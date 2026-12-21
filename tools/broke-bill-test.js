@@ -12,7 +12,7 @@ fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charse
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/bb-page.html'); await p.waitForTimeout(1000);
-    await p.click('#bankStart'); await p.waitForTimeout(300);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     await p.evaluate(st => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.talk = false; S.settings.rules.stay = true;
       Object.assign(S, { playPres: 6000, sharkNext: __bj.handsThisGame() + 4, stash: [] }, st); S.level = __bj.levelOf(__bj.prestige()); __bj.hideSheets(); __bj.render(); __bj.hideSheets(); }, st);
     await p.waitForTimeout(800); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);

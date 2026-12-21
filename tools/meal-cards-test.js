@@ -16,7 +16,7 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const fails = [], out = {}; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   await p.goto(site.url); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload();
-  await p.click('#bankStart'); await p.waitForTimeout(6000);   // the game asks for the cards' fonts 4 seconds after opening
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(6000);   // the game asks for the cards' fonts 4 seconds after opening
   await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1500);
   if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); }
   check('offline', await p.evaluate(() => !navigator.onLine && !!navigator.serviceWorker.controller), '');

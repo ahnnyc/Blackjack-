@@ -10,7 +10,7 @@ const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); await p.goto('file://' + out + '.html');
-    await p.click('#bankStart');
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     for (const id of ['#openRecord', '#openRules', '#openSettings', '#openCredit']) {
       if (id !== '#openCredit') await p.click('#openMenu');
       await p.click(id); await p.waitForTimeout(500);

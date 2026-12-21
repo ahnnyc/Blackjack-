@@ -15,7 +15,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   const offer = async (id, shot) => { await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === id)), id); await p.waitForTimeout(300); const s = await sheet(); if (shots && shot) await p.screenshot({ path: shots + '/' + shot + '.png' }); return s; };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000000; S.settings.rules.stay = true; __bj.hideSheets(); });
   // Swordfish: no car to rent any more (transport went, 2026-12-04); that slot became an espresso machine, then a big tip for the dealer (Mike, 2026-12-04)
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });

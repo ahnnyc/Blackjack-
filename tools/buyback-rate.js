@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const dir = __dirname;
 const isChip = l => /^(5|25|100|500|1K)$/.test(l);
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
-  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); await p.click('#bankStart');
+  await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = true;
     __bj.stashList().push({ id: 'x', item: 'a speedboat', art: '🚤', paid: 60000, worth: 90000, said: 90000, t: Date.now(), hand: 0 }); __bj.render(); });
   let buybacks = 0, offers = 0, security = 0, hands = 40, firstAt = null;

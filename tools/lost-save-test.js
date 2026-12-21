@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() !== 'log' && !m.text().includes('ERR_FAILED')) errs.push(m.type() + ': ' + m.text()); });
   await p.goto(url);
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.waitForTimeout(300);
   const oldState = await p.evaluate(() => localStorage.getItem('cg.state.v2'));   // what the iPhone kept
   let played = 0;

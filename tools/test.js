@@ -13,12 +13,12 @@ require('./page')('page.html', { rules: { fence: false, warn: false }, cover: tr
   await p.goto('file://' + dir + '/page.html');
   await p.waitForTimeout(300);
   await p.screenshot({ path: dir + '/shot-first.png' });
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   let rounds = 0, shotTaken = false;
   for (let step = 0; step < 8000 && rounds < Number(process.argv[2] || 300); step++) {
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(b => b.textContent));
     if (!labels.length) { await p.waitForTimeout(50); continue; }
-    if (labels.includes('See what happened')) { await p.click('#actions button:text-is("See what happened")'); await p.waitForTimeout(800); await p.click('#deadStart'); await p.click('#bankStart'); continue; }
+    if (labels.includes('See what happened')) { await p.click('#actions button:text-is("See what happened")'); await p.waitForTimeout(800); await p.click('#deadStart'); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); continue; }
     if (labels.includes('Hit') && !shotTaken && rounds > 3) { await p.screenshot({ path: dir + '/shot-play.png' }); shotTaken = true; }
     if (labels.includes('Hit') && !global.s3) { const n = await p.$$eval('#hands .hand', hs => Math.max(...hs.map(h => h.querySelectorAll('.card').length), 0)); if (n >= 3) { await p.screenshot({ path: dir + '/shot-3cards.png' }); global.s3 = 1; } }
     if (labels.includes('Hit') && !global.s2) { const n = await p.$$eval('#hands .hand', hs => hs.length); if (n >= 2) { await p.screenshot({ path: dir + '/shot-split.png' }); global.s2 = 1; } }

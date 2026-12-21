@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto(url); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9;
     S.playPres = 100000; S.bankroll = 20000; S.open = [true, true, true, true]; S.table = 1;
     S.line = { id:'testline', name:'a bigger casino marker', limit:1000000, rate:0.03 };

@@ -12,7 +12,7 @@ fs.writeFileSync(dir + '/fw-page.html', '<!doctype html><html><head><meta charse
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
     await p.goto('file://' + dir + '/fw-page.html'); await p.waitForTimeout(1500);
-    await p.click('#bankStart'); await p.waitForTimeout(400);
+    if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = true; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
     const panelBox = () => p.evaluate(() => { const s = [...document.querySelectorAll('.sheet')].find(x => !x.hidden); if (!s) return null; const r = s.querySelector('.panel').getBoundingClientRect();
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), mid: Math.round((r.top + r.bottom) / 2), vh: innerHeight, left: Math.round(r.left), right: Math.round(r.right), vw: innerWidth, op: getComputedStyle(s.querySelector('.panel')).opacity }; });

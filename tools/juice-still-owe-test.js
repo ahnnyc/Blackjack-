@@ -13,7 +13,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   const shot = async n => { if (shots) await p.screenshot({ path: shots + '/' + n + '.png' }); };
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.motion = false; S.settings.rules.dealerTalk = false; S.settings.rules.talk = 0; __bj.applyMotion(); S.fenceLast = 1e9;
     S.bankroll = 100000; S.shark = 112000; S.sharkNext = 5; __bj.render(); });
   // what the card on screen says after paying (and the message line screen readers hear), then OK

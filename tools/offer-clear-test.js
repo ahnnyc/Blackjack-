@@ -14,7 +14,7 @@ const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ 
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(500);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.hideSheets(); __bj.render(); });
   // play one real hand
   await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")');

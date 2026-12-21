@@ -11,7 +11,7 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/sw-page.html'); await p.waitForTimeout(1500);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const t = await p.evaluate(() => __bj.TABLES.map(x => [x.d, x.min, x.max, x.chips.join('/'), __bj.deckTable(x)]));
   check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 50000, 250000, '50000/100000/250000/1000000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
   // no maximum bet at the Super Whale table (Mike, 2026-12-07: "Don't cap limits at super whale", "Just table")

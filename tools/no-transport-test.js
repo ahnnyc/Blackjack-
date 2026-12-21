@@ -21,7 +21,7 @@ check('noTransportWords', shown.length === 0, shown);
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.goto('file://' + dir + '/nt-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; __bj.hideSheets(); });
   check('lifeHasNoTravel', await p.evaluate(() => __bj.LIFE.every(L => !('go' in L) && !('ride' in L)) && __bj.LIFE_ART.every(a => a.length === 2)), '');
   check('noOfferCoversTravel', await p.evaluate(() => __bj.OFFERS.every(o => o.covers !== 'ride')), '');

@@ -10,7 +10,7 @@ fs.writeFileSync(dir + '/dc-page.html', '<!doctype html><html><head><meta charse
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
-  await p.goto('file://' + dir + '/dc-page.html'); await p.waitForTimeout(1200); await p.click('#bankStart'); await p.waitForTimeout(300);
+  await p.goto('file://' + dir + '/dc-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const st = () => p.evaluate(() => { const S = __bj.S; return { rank: __bj.LEVELS[__bj.levelOf(__bj.prestige())].name, chips: S.bankroll, owes: S.shark, rate: Math.round(__bj.sharkRate() * 100) / 100, rescues: S.sharkRescues || 0 }; });
   const rescueButtons = async () => { await p.evaluate(() => __bj.sharkRescue()); await p.waitForTimeout(700); return { text: (await p.innerText('#fenceText')).replace(/\n+/g, ' / '), btns: await p.$$eval('#fenceBtns button', bs => bs.map(x => x.innerText)) }; };

@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => navigator.serviceWorker.ready);
   await p.reload();
   const controlled = await p.evaluate(() => !!navigator.serviceWorker.controller);
-  await p.click('#bankStart');
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart');
 
   await ctx.setOffline(true);
   await p.reload();

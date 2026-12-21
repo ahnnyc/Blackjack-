@@ -11,7 +11,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errors = [];
   p.on('pageerror', e => errors.push(String(e)));
   await p.goto('file://' + dir + '/bo-page.html'); await p.waitForTimeout(1500);
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     const S = __bj.S, L = __bj.LEVELS; __bj.hideSheets();
     S.clubCard = S.clubCard || {}; S.clubCard.offerAt = null; S.clubCard.have = true;

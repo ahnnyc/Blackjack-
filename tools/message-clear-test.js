@@ -12,7 +12,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const fails = []; const check = (n, ok, got) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
-  await p.goto(url); await p.waitForTimeout(1500); await p.click('#bankStart'); await p.waitForTimeout(500);
+  await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 1000; S.settings.rules.fence = true; __bj.betAtList()[0] = __bj.CARD.need - 10; __bj.hideSheets(); __bj.render(); });   // $10 short of the card
   // watch the screen: was a message ever up while the table was in use?
   await p.evaluate(() => { window.__clash = []; window.__shown = null; setInterval(() => {

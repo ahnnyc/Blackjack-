@@ -28,7 +28,7 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
     }
     await p.waitForTimeout(500);
   };
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; S.settings.rules.stay = false; __bj.hideSheets(); });
   // borrow $1,000 from the juice man (no credit yet, so he lends)
   await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 1000; __bj.borrow('shark'); });

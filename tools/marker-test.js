@@ -32,7 +32,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
     await p.click('#cardPay'); await p.waitForTimeout(400); };
   const ledger = async () => { await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('cardH'); }); await p.waitForTimeout(300); const l = (await p.$$eval('#cardLedger .er', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()))); return l; };
 
-  await p.click('#bankStart'); await p.waitForTimeout(400);
+  if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = true; S.settings.rules.stay = false; S.presHigh = 0, S.playPres = 3000000; S.bankroll = 1000; S.line = null; S.card = 0; S.deals = {}; S.stash = []; S.staySeen = 0; __bj.hideSheets(); __bj.render(); __bj.hideSheets(); });
   await closeAll();
 

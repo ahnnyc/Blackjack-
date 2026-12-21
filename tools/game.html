@@ -5396,7 +5396,8 @@ function newGame(welcome){
   sheetQueue.length = 0;   // nothing from the old game pops up in the new one
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render();
-  if (welcome === true){ freshWelcome = true; firstVisit = true; openBank(true); }   // starting over goes back to the opening message
+  // no opening card any more, on a first visit or after starting over (Mike, 2026-12-21: "Remove ... the instructions that appear
+  // at the start of the game"): the game opens straight at the table
   if (history.length){ dealerMem().restarted = true; dealerEvent('startOver', {}, 3); }   // a fresh start after a game: the dealer remembers you (not on a first visit)
 }
 let freshWelcome = false;
@@ -7376,7 +7377,7 @@ if (!S.round) render();
   migrate();
   resumeRound();
   render();
-  if (firstVisit) openBank(true);
+  if (firstVisit) newGame(false);   // straight to the table, no opening card (2026-12-21)
   else if (S.dead) showDead();
   else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated) queueSheet(welcomeBack); }
   initCloud();
