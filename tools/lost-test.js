@@ -31,11 +31,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     ok(!/kept|still have|parents/i.test(e.all.split('What you lost')[0] + (e.lost || '').replace(want, '')), '  nothing kept is mentioned');
     if (shots && shot === 'juice-desert') await p.locator('#deadSheet .panel').screenshot({ path: shots + '/' + shot + '-end.png' });
   }
-  // an unpaid casino debt at a juice-man ending takes everything that backed it, whole (Mike, 2026-12-21: "assume that if any
-  // debt can't be paid the collateral is taken. Even if it's not for the full value"): he ended at Swordfish with kneecaps only
+  // an unpaid casino debt at a juice-man ending takes what backed it, one thing at a time and each whole, until it is covered
+  // (Mike, 2026-12-21: "assume that if any debt can't be paid the collateral is taken. Even if it's not for the full value",
+  // then on owing $1,000: "They'd have taken his savings"); he had ended at Swordfish with kneecaps only
   const debts = [
-    ['marker owed: savings and house', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000', /You still owed the casino \$1,000, so it took your savings and your house\./],
-    ['marker owed, parents’ house in the old way', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = false; S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000 · parents’ house $300,000', /so it took your savings, your house and your parents’ house\./],
+    ['marker owed $1,000: the savings cover it', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000', /You still owed the casino \$1,000, so it took your savings\./],
+    ['marker owed $20,000: savings, then the house', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 20000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000', /You still owed the casino \$20,000, so it took your savings and your house\./],
+    ['marker owed beyond the house, parents’ house in the old way', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = false; S.card = 400000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000 · house $300,000 · parents’ house $300,000', /so it took your savings, your house and your parents’ house\./],
+    ['marker owed $1,000, parents’ house in the old way: only the savings', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = false; S.card = 1000; S.shark = 50000; }, 'What you lost: your kneecaps · savings $5,000', /so it took your savings\./],
     ['marker on the parents’ house owed', () => { const S = __bj.S; __bj.giveRankLine(3); S.folks = 300000; S.pmLine = true; S.pm = 2000; S.shark = 50000; }, 'What you lost: your kneecaps · parents’ house $300,000', /You still owed the casino \$2,000, so it took your parents’ house\./],
     ['nothing owed to the casino: nothing taken', () => { const S = __bj.S; __bj.giveRankLine(3); S.card = 0; S.shark = 50000; }, 'What you lost: your kneecaps', null],
   ];

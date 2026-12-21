@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="b3d342d95dfb2493">
+<meta name="vw-build" content="d13c204b5b629e92">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -5214,21 +5214,24 @@ function juicePaid(paid, more){
 // steeper loan. Default and he hurts you"): a cut you can't pay brings a bridge loan, the next a steeper one, and after
 // those two (or if you turn his loan down) he hurts you, matched to what you owe (FATES), and the game is over. He no
 // longer takes your things. Returns true (the game is over).
-// A losing game that ends with a debt to the casino unpaid: the casino takes everything that backed that debt, whole, even
-// when you owed less than it was worth (Mike, 2026-12-21: "assume that if any debt can't be paid the collateral is taken.
-// Even if it's not for the full value", after a juice-man ending said only "your kneecaps" with his savings, house and
-// parents' house still pledged). Your marker is backed by your things, your savings and your house (and your parents'
-// house, if it went up the old way); the marker on your parents' house by that house. Returns { owed, took, folks }.
+// A losing game that ends with a debt to the casino unpaid: the casino takes what backed that debt, one thing at a time and
+// each one whole, until what you owe is covered (Mike, 2026-12-21: "assume that if any debt can't be paid the collateral is
+// taken. Even if it's not for the full value", then, on owing $1,000: "They'd have taken his savings"). The order is the one
+// a bounced marker uses in play: your things, your savings, your house, then your parents' house if it went up the old way;
+// the marker on your parents' house is backed by that house. Returns { owed, took, folks }.
 function seizeAtEnd(){
   const owed = cents((backed() && S.card > 0 ? S.card : 0) + pmOwed()), took = []; let folks = false;
   const log = (item, amt, x) => cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'cardtook', item, amt, ...(x ? { paid: x.paid } : {}) });
-  const takeFolks = () => { if (folksIn() && folksLeft() > 0 && !folks){ log(HOUSE, folksLeft()); S.folks = 0; S.folksLost = true; folks = true; took.push(HOUSE); } };
+  const takeFolks = () => { if (folksIn() && folksLeft() > 0 && !folks){ const v = folksLeft(); log(HOUSE, v); S.folks = 0; S.folksLost = true; folks = true; took.push(HOUSE); return v; } return 0; };
   if (backed() && S.card > 0){
-    const things = stashList().slice(); S.stash = [];
-    things.forEach(x => { log(x.item, cents(worthOf(x) * MARKER_TAKE), x); took.push(x.item); });
-    if (savingsLeft() > 0){ log('your savings', savingsLeft()); S.savings = 0; took.push('your savings'); }
-    if (homeLeft() > 0){ log('your house', homeLeft()); S.home = 0; took.push('your house'); }
-    if (folksLegacy()) takeFolks();
+    let left = S.card;
+    for (const x of stashList().slice().sort((a, b) => worthOf(b) - worthOf(a))){
+      if (left <= 0) break;
+      const v = cents(worthOf(x) * MARKER_TAKE); S.stash = stashList().filter(y => y !== x); log(x.item, v, x); took.push(x.item); left = cents(left - v);
+    }
+    if (left > 0 && savingsLeft() > 0){ const v = savingsLeft(); log('your savings', v); S.savings = 0; took.push('your savings'); left = cents(left - v); }
+    if (left > 0 && homeLeft() > 0){ const v = homeLeft(); log('your house', v); S.home = 0; took.push('your house'); left = cents(left - v); }
+    if (left > 0 && folksLegacy()) left = cents(left - takeFolks());
     S.card = 0; markerClock();
   }
   if (S.pm > 0){ takeFolks(); S.pm = 0; pmClock(); }
