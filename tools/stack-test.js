@@ -32,16 +32,16 @@ const shots = process.argv[2];
     const quiet = await p.evaluate(() => { __bj.S.settings.rules.dealerTalk = true; return document.getElementById('dealerSay').hidden; });   // nothing of the game's own in the bubble
     // 1. all four together
     await p.evaluate(() => { __bj.dealerSay('A long remark from the dealer that runs onto a second line of the bubble.');
-      __bj.showReveal(4, 'Minnow', 'Could have been 9 to 36 pts', 21); const f = document.getElementById('signal'); f.textContent = 'STAND'; f.hidden = false; f.classList.add('on'); __bj.placeMiddle(); });
+      __bj.showReveal(4, 'Minnow', 'Could have been 9 to 36 pts', 21); __bj.placeMiddle(); });
     await p.waitForTimeout(700);
     const all = await p.evaluate(() => { const t = document.getElementById('table').getBoundingClientRect();
-      const ids = ['reveal', 'dealerSay', 'banner', 'signal'], rs = ids.map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect();
+      const ids = ['reveal', 'dealerSay', 'banner'], rs = ids.map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect();
         return { id, shown: !e.hidden && getComputedStyle(e).opacity !== '0' && getComputedStyle(e).visibility !== 'hidden', top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       const vis = rs.filter(r => r.shown), clash = []; for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (vis[i].top < vis[j].bottom - 1 && vis[j].top < vis[i].bottom - 1) clash.push(vis[i].id + '/' + vis[j].id);
       return { rs, clash, inside: vis.every(r => r.top >= t.top - 1 && r.bottom <= t.bottom + 1) }; });
     if (shots) await p.screenshot({ path: shots + '/stack-all-' + tag + '.png' });
     // the reveal goes: whatever was waiting comes back
-    await p.evaluate(() => { document.getElementById('signal').hidden = true; document.getElementById('reveal').click(); });
+    await p.evaluate(() => { document.getElementById('reveal').click(); });
     await p.waitForTimeout(600);
     const back = await p.evaluate(() => ['dealerSay'].every(id => { const e = document.getElementById(id); return !e.hidden && getComputedStyle(e).visibility !== 'hidden'; }));
     if (shots) await p.screenshot({ path: shots + '/stack-back-' + tag + '.png' });
