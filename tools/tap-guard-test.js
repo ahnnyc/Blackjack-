@@ -22,7 +22,7 @@ fs.writeFileSync(dir + '/tg-page.html', '<!doctype html><html><head><meta charse
   await p.mouse.click(rebet.x, rebet.y);
   check('rebetTapKeepsOffer', await shown(), await shown());
   // a tap on its own button in the first moment does nothing either
-  const btnBox = await p.evaluate(() => { const r = document.querySelector('#fenceBtns button:last-child').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const btnBox = await p.evaluate(() => { const r = document.querySelector('#fenceBtns button.take, #fenceBtns button:last-child').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   await p.mouse.click(btnBox.x, btnBox.y);
   check('earlyButtonTapIgnored', (await shown()) && (await p.evaluate(() => __bj.S.bankroll)) === 5000, [await shown(), await p.evaluate(() => __bj.S.bankroll)]);
   // after a moment, the dimmed area still doesn't close it, but its button works

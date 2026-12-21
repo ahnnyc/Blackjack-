@@ -15,8 +15,8 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     await p.waitForTimeout(1000);
     if (await p.isVisible('#fenceSheet')) { const t = await p.textContent('#fenceText');
       if (/buyer/.test(t)) { buybacks++; (global.at = global.at || []).push(h); if (!firstAt) firstAt = h; } else if (/security|dark suits/.test(t)) security++; else offers++;
-      await p.click('#fenceBtns button:first-child'); await p.waitForTimeout(100);
-      if (await p.isVisible('#fenceSheet')) await p.click('#fenceBtns button:first-child'); }
+      await p.click('#fenceBtns button:not(.take)'); await p.waitForTimeout(100);
+      if (await p.isVisible('#fenceSheet')) await p.click('#fenceBtns button:not(.take)'); }
     if (!(await p.evaluate(() => __bj.stashList().length))) { await p.evaluate(() => __bj.stashList().push({ id: 'x', item: 'a speedboat', art: '🚤', paid: 60000, worth: 90000, said: 90000, t: Date.now(), hand: 0 })); }
   }
   console.log(JSON.stringify({ hands, buyerOffers: buybacks, firstBuyerAfterHand: firstAt, guySellingOffers: offers, securityVisits: security, buyerHands: global.at })); await b.close(); })();

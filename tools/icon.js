@@ -16,8 +16,10 @@ const svg = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://w
   <rect width="512" height="512" fill="url(#sky)"/>
   <rect y="336" width="512" height="176" fill="url(#sea)"/>
   <!-- neon reflection of the hump in the water -->
-  <path d="M 120 358 L 392 358" stroke="#ff2fa0" stroke-width="5" opacity=".35" filter="url(#glow)" stroke-dasharray="26 18"/>
-  <path d="M 150 382 L 360 382" stroke="#ff2fa0" stroke-width="4" opacity=".22" filter="url(#glow)" stroke-dasharray="18 22"/>
+  <!-- three ripples, bright enough to see on an iPhone's home screen (Mike, 2026-12-21: "you used to have 3 lines that indicated ripples in the water ... make sure we could see it on an iPhone") -->
+  <path d="M 112 362 L 404 362" stroke="#ff2fa0" stroke-width="8" stroke-linecap="round" opacity=".75" filter="url(#glow)" stroke-dasharray="34 22"/>
+  <path d="M 150 392 L 366 392" stroke="#ff2fa0" stroke-width="7" stroke-linecap="round" opacity=".6" filter="url(#glow)" stroke-dasharray="26 22"/>
+  <path d="M 186 420 L 330 420" stroke="#ff2fa0" stroke-width="6" stroke-linecap="round" opacity=".45" filter="url(#glow)" stroke-dasharray="18 22"/>
   <path d="M -10 336 L 522 336" fill="none" stroke="#1fe3ff" stroke-width="23.400000000000002" stroke-linecap="round" opacity=".55" filter="url(#bigglow)"/>
   <path d="M -10 336 L 522 336" fill="none" stroke="#1fe3ff" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
   <path d="M -10 336 L 522 336" fill="none" stroke="#fff4fb" stroke-width="3.06" stroke-linecap="round"/>

@@ -35,7 +35,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(300);
   const card = await p.innerText('#fenceText'); out.offerCard = card.replace(/\n+/g, ' / ');
   const m = card.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward/); check('offerPromisesGain', !!m && +(m[2] || m[1]).replace(/,/g, '') > 0, out.offerCard);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
   const said = await p.textContent('#msg').catch(() => ''); out.boughtSaid = said;
   await settle();
   const bought = await bar(); out.bought = bought;
@@ -45,7 +45,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => __bj.fenceSellOffer(__bj.stashList()[__bj.stashList().length - 1])); await p.waitForTimeout(300);
   const sellCard = (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); out.sellCard = sellCard;
   check('sellCardSaysStays', /Your rank stays where it is/.test(sellCard) && !/fall back|lowers your rank/i.test(sellCard), sellCard);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await settle();
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500); await settle();
   const sold = await bar(); out.sold = sold;
   check('sold', (await p.evaluate(() => __bj.stashList().length)) === x - 1, x);
   check('sellNoDrop', sold[0] === bought[0] && sold[1] === bought[1] && sold[2] === bought[2], sold);

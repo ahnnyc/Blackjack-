@@ -91,7 +91,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   const suit = await sheet();
   check('offerSaysTable', /(Makes you a Minnow|closer to Minnow, and could make you one)/.test(suit || '') && !/opens the/.test(suit || ''), suit);   // the rank line only: which table a rank opens is a rank perk, left off the card (Mike, 2026-12-11: \"Don't show the next rank perks\")
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   const r4 = await rows();   // $494 left is under 10 bets at the 4-deck table's $100 (since 2026-12-19), so it opens without moving you
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-5-bought.png' });

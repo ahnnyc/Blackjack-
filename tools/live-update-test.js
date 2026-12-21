@@ -19,7 +19,7 @@ const fs = require('fs');
   await p.click('#bankStart');
   await p.waitForTimeout(500);
   const backOnScreen = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
-  const closeSheets = async () => { for (let i = 0; i < 8 && await p.isVisible('#fenceSheet'); i++) { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); } };
+  const closeSheets = async () => { for (let i = 0; i < 8 && await p.isVisible('#fenceSheet'); i++) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); } };
   const labels = () => p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
   const result = {};
   const st = () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('cg.state.v2') || '{}'); return { bank: s.bankroll, bet: s.bet, round: !!s.round,

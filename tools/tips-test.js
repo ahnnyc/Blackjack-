@@ -18,9 +18,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'buspass'))); await p.waitForTimeout(300);
   const sheet = (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ');
   check('sheet', /^Tip the server big \| ◆ \/ [^/]+ \/ PRICE \/ \$60 \/ YOUR CASH \/ [^/]+ \/ WHAT YOU GET \/ Worth [^/]* pts toward [^/]+ \/ One use only$/.test(sheet) && !/candle/i.test(sheet), sheet);
-  check('button', (await p.textContent('#fenceBtns button:last-child')) === 'Tip $60', await p.textContent('#fenceBtns button:last-child'));
+  check('button', (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Tip $60', await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child'));
   const pres0 = await p.evaluate(() => __bj.prestige());
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('said', /^You tipped the server \$60\./.test(await p.textContent('#msg')), await p.textContent('#msg'));
   check('countsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 20,   /* $60 at Minnow: 28 cents per dollar is $16.80, under the 0.5% minimum of $20 (2026-12-19) */   // $60 at Minnow counts $64.30: half of $128.61, as a tip is used up (2026-12-12)
     [pres0, await p.evaluate(() => __bj.prestige())]);

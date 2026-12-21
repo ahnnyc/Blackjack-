@@ -22,8 +22,10 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
       for (let k = 0; k < 6 && await p.isVisible('#fenceSheet'); k++){
         const btns = await p.$$eval('#fenceBtns button', bs => bs.map(x => x.textContent));
         if (btns.some(t => /^(Buy|Join|Tip|Rent|Hire|Take it)/.test(t))) bought++;
-        await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(250);
+        await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(250);
       }
+      // a purchase can bring Minnow between hands; Minnow's table starts at $100, so a $25 Deal would stay greyed out (2026-12-21)
+      { const st = await p.evaluate(() => ({ n: __bj.handsThisGame(), r: __bj.rankNo() })); if (st.r >= 1){ minnowAt = st.n; break; } }
       await p.evaluate(b => { __bj.hideSheets(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); const S = __bj.S; if (S.bankroll < b * 4) S.bankroll = 3000; S.bet = b; __bj.render(); }, bet);
       if (!(await p.isVisible('#actions button:has-text("Deal")'))) { await p.waitForTimeout(200); continue; }
       await p.click('#actions button:has-text("Deal")');

@@ -65,7 +65,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   check('cardByHand220', first.card != null && first.card <= 220, first.card);   // $1,000 of bets: hand 200 at $5, sooner with doubles and splits
   // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first offer is a Vegas experience, still 3 hands after the card
   check('firstOfferSoonAfterCard', first.offer != null && first.offer - first.card >= 3 && first.offer - first.card <= 5, first);   // 3 hands after, or the next hand free of another message (a meal, a bill)
-  check('noCollectiblesCard', after < 0 && seen.some(x => /\{No thanks\|(Buy|Tip) /.test(x)), seen.slice(0, 3));   // a tip is an experience too: some games offer one first (2026-12-18)
+  check('noCollectiblesCard', after < 0 && seen.some(x => /\{(Buy|Tip) [^|]*\|No thanks\}/.test(x)), seen.slice(0, 3));   // a tip is an experience too: some games offer one first (2026-12-18)
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);
   check('minnowAsSoonAsEarned', first.minnow != null && first.minnow === first.minnowEarned, first);   // no day-1 hold since 2026-12-20
   check('noErrors', !errs.length, errs);

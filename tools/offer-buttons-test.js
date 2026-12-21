@@ -30,7 +30,8 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
       const ins = await look(), tag = W + '-t' + tb;
       const noI = ins.find(x => x.t === 'No insurance'), yes = ins.find(x => /^Insure \$/.test(x.t));
       check('insWords-' + tag, !!noI && !!yes, ins.map(x => x.t));
-      check('insLook-' + tag, noI && yes && /\bins\b/.test(noI.cls) && /\bins\b/.test(yes.cls) && noI.rad >= 20 && yes.rad >= 20 && /🛡/.test(noI.icon) && /🛡/.test(yes.icon) && yes.bg === 'rgb(42, 100, 176)', { noI, yes });
+      check('insLook-' + tag, noI && yes && /\bins\b/.test(noI.cls) && /\bins\b/.test(yes.cls) && noI.rad >= 20 && yes.rad >= 20 && /🛡/.test(noI.icon) && /🛡/.test(yes.icon) && yes.bg === 'rgb(30, 122, 60)' && noI.bg === 'rgb(163, 35, 27)'   /* take green, decline red (Mike, 2026-12-21) */, { noI, yes });
+      check('insTakeLeft-' + tag, ins.indexOf(yes) >= 0 && ins.indexOf(yes) < ins.indexOf(noI), ins.map(x => x.t));   // taking it on the left (Mike, 2026-12-21)
       check('insFits-' + tag, ins.every(x => x.fits), ins.filter(x => !x.fits));
       if (shots) await p.screenshot({ path: shots + '/offer-ins-' + tag + '.png' });
       await p.click('#actions button:text-is("No insurance")'); await p.waitForTimeout(900);
@@ -45,6 +46,7 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
       await deal([0, 0, 9, 5]);
       const em = await look(), e1 = em.find(x => x.t === 'Even money'), e0 = em.find(x => x.t === 'No thanks');
       check('emLook-' + tag, e1 && e0 && /\bins\b/.test(e1.cls) && /\bins\b/.test(e0.cls) && /🛡/.test(e1.icon), { e1, e0 });
+      check('emTakeLeft-' + tag, em.indexOf(e1) >= 0 && em.indexOf(e1) < em.indexOf(e0), em.map(x => x.t));
       if (shots && tb === 0) await p.screenshot({ path: shots + '/offer-em-' + tag + '.png' });
       await p.click('#actions button:text-is("No thanks")'); await p.waitForTimeout(1500);
     }

@@ -515,6 +515,11 @@ body.still .btn.suggest{animation:none}
 .btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
 .btn.ins.primary:disabled{background:transparent;color:#e3eeff}
 .btn.ins::before{content:'🛡\FE0F\00A0' / ''}
+/* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21). Mike is colourblind, so the words and the side
+   (taking on the left, declining on the right) still carry the meaning; the colours only back them up. */
+.btn.take,.btn.ins.take{background:#1e7a3c;color:#fff;border-color:#7fe0a0}
+.btn.pass,.btn.ins.pass{background:#a3231b;color:#fff;border-color:#ff9a90}
+.btn.take:disabled,.btn.ins.take:disabled{background:transparent;color:#7fe0a0}
 .btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
 .btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
 @media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
@@ -2282,8 +2287,10 @@ function rankBar(li, nx){
 // After a purchase the bar under your chips slides from where you were to where you are now, so you see what you got
 // (Mike, 2026-12-03: "buying it should show the rank going up, so the player knows what they got"). Returns the words for
 // the message line: how much closer, or why it didn't move. A new rank brings its own message.
-function rankRise(p0, range){   // range: the offer's range in words, worked out before buying (rangeWords)
-  const p1 = prestige(), l0 = levelOf(p0), l1 = levelOf(p1), nx = LEVELS[l1 + 1];
+// lv0: the rank before buying, taken before it. A purchase that crosses into a rank records the rank at once, so levelOf(p0)
+// read afterwards already says the new one, and the line said "+201 pts toward Barracuda, out of a possible 60 pts up to Minnow" (2026-12-21).
+function rankRise(p0, range, lv0){   // range: the offer's range in words, worked out before buying (rangeWords)
+  const p1 = prestige(), l0 = lv0 == null ? levelOf(p0) : lv0, l1 = levelOf(p1), nx = LEVELS[l1 + 1];
   if (p1 <= p0) return '';
   if (l1 !== l0 || !nx) return '';
   // held at Guppy on the first day: the bar stays full toward Minnow; the boost counts toward the rank after the one earned
@@ -2585,7 +2592,7 @@ async function shuffleAfterHand(){
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
+    S.moveShuffle = false; newShoe(); R.shuffling = true; R.shuffled = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
     R.shuffling = false; R.fresh = true; if (R.blank) R.msg = S.settings.decks === 1 ? 'Fresh deck. Place your next bet.' : 'Fresh shoe. Place your next bet.';
@@ -3698,7 +3705,7 @@ function dealerHush(why){
   const box = $('dealerSay'); if (!box || box.hidden) return;
   clearTimeout(dealerHide);
   const gone = () => { box.hidden = true; box.classList.remove('out'); placeMiddle(); if (dealerQ.length) dealerNext();
-    else if (R && R.phase === 'done' && R.banOff === true){ R.banOff = false; render(); bannerAt = 0; placeMiddle(); } };   // coming back is not a new result: the next remark needn't wait for it   // the result box comes back once the dealer is done
+    else if (R && R.phase === 'done' && R.banOff === true && !R.shuffled){ R.banOff = false; render(); bannerAt = 0; placeMiddle(); } };   // not after a shuffle: the table is then ready for your bet (Mike, 2026-12-21)   // coming back is not a new result: the next remark needn't wait for it   // the result box comes back once the dealer is done
   document.body.classList.remove('saying');
   if (reduced){ gone(); return; }
   box.classList.add('out');
@@ -4439,10 +4446,10 @@ function renderControls(){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
         text = 'You have blackjack and the dealer shows an ace. Take even money (' + signed(R.hands[0].bet) + ' for sure)?';
-        a.append(row(btn('No thanks', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { move:'em', primary:true, cls:'offer ins' })));
+        a.append(row(btn('Even money', () => insuranceChoice('em'), { move:'em', primary:true, cls:'offer ins take' }), btn('No thanks', () => insuranceChoice('no'), { move:'no', cls:'offer ins pass' })));   // taking it on the left (Mike, 2026-12-21)
       } else {
         text = 'Dealer shows an ace. Insurance costs ' + money(cost) + ' and pays 2 to 1 if the dealer has blackjack.';
-        a.append(row(btn('No insurance', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { move:'take', primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
+        a.append(row(btn('Insure ' + money(cost), () => insuranceChoice('take'), { move:'take', primary:true, disabled: S.bankroll < cost, cls:'offer ins take' }), btn('No insurance', () => insuranceChoice('no'), { move:'no', cls:'offer ins pass' })));
       }
     } else if (playing){
       const up = R.dealer[0].c;
@@ -5779,8 +5786,8 @@ function hostOffer(k){
   if (!rules().host || people()[k]) return pumpSheets(0);
   guyOffer = false;
   const x = PEOPLE[k];
-  const hire = who => { const p0 = prestige(), r0 = rawPres(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; earned(r0, p0); touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
+  const hire = who => { const p0 = prestige(), lv0 = levelOf(p0), r0 = rawPres(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; earned(r0, p0); touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words, lv0)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
   // the same card as every offer (Mike, 2026-12-11: "Same editorial format for all offers")
   const card = { price: x.fee, per: 'a day',
@@ -5788,7 +5795,7 @@ function hostOffer(k){
     get: [rankShort(range(), 0, true), 'Every day you keep them moves you closer to your next rank'],
     notes: ['Charged at the end of each day', 'Send them home at the end of any day'] };
   fenceSheet(k === 'candy' ? 'Eye candy' : 'An entourage', picOf(k, x.art), '',
-    [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })], card);
+    [btn('Hire', () => hire(true), { primary:true, cls:'take' }), btn('No thanks', () => hideSheets(), { cls:'pass' })], card);
 }
 const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
@@ -5978,7 +5985,7 @@ const folksOffer = () => Math.min(FOLKS_HOUSE, cardLimit());   // the same size 
 function folksSheet(fromCredit){   // no longer shown since 2026-12-20 (borrowMore replaced it)
   fenceSheet('Your marker is used up', '🏡', 'The casino will lend another <b>' + money(folksOffer()) + '</b> against ' + HOUSE + '.'
     + bullets(['No fee · Due tomorrow, from your chips']),   // no "Can't pay?" line (Mike, 2026-12-20: "Leave out the can't pay lines from the offer")
-    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
+    [wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true, cls:'take' })), btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets(), { cls:'pass' })]);
 }
 function pledgeFolks(){
   if (folksIn() || S.dead) return hideSheets();
@@ -6551,7 +6558,7 @@ function fenceOffer(o, cleared){
   }
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
-    [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
+    [btn('Take it', () => takeLine(o), { primary:true, cls:'take' }), btn('No thanks', () => guyDecline(), { cls:'pass' })], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
   const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
@@ -6567,7 +6574,7 @@ function fenceOffer(o, cleared){
   if (o.excl) notes.push(times ? 'It was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + ' last time; up 5% each time you pass' : 'The price goes up 5% each time it comes back');
   else if (o.kind === 'save' && !covered(o.covers) && !sponsorOf(life()) && dailyCost(o.covers) > 0) notes.push('Waiting costs ' + money(dailyCost(o.covers)) + ' a day for ' + (o.covers === 'room' ? 'your room' : 'your meals'));
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
-    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })],
+    [btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true, cls:'take' }), btn('No thanks', () => guyDecline(), { cls:'pass' })],
     { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
@@ -6646,7 +6653,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
+  const p0 = prestige(), lv0 = levelOf(p0), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const r0 = rawPres(), owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
   debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
@@ -6659,7 +6666,7 @@ function fenceBuy(o){
     // down with the roll-up. No chips fly up for an experience (Mike, 2026-12-18).
     revealAfter = 0; render();
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
+    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range, lv0));
     // no remark from the dealer on any purchase (Mike, 2026-12-20: "Get rid of the dealer comments that display after a purchase
     // it's unnecessary slow the game"); dealerBought() and its lines are kept, unused
     tablesAfterHand(); return;
@@ -6669,7 +6676,7 @@ function fenceBuy(o){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say((o.verb ? 'You ' + { Rent:'rented', Lease:'leased', Hire:'hired' }[o.verb] + ' ' + o.thing + ' for ' + o.days + ' days.' : 'You bought ' + o.name + ': it runs for ' + o.days + ' days.') + rankRise(p0, range));
+    say((o.verb ? 'You ' + { Rent:'rented', Lease:'leased', Hire:'hired' }[o.verb] + ' ' + o.thing + ' for ' + o.days + ' days.' : 'You bought ' + o.name + ': it runs for ' + o.days + ' days.') + rankRise(p0, range, lv0));
     tablesAfterHand(); return;   // the dealer talks only about Vegas experiences (Mike, 2026-12-13)
   }
   const x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: o.id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: handsThisGame() };
@@ -6680,7 +6687,7 @@ function fenceBuy(o){
   flyChips($('bankAmt'), $('openMenu'), o.price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   cardFly(x);
-  say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0, range));
+  say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0, range, lv0));
   if (o.excl && exclOwned() === EXCL().length) return winGame();
   tablesAfterHand();   // no word from the dealer on what you buy to keep (Mike, 2026-12-13: "The dealer shouldn't comment on those purchases")
 }

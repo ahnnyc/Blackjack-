@@ -30,7 +30,7 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
     check(id + (r.keep ? ' not offered' : ' offered'), r.keep ? !r.offered : r.offered, r);
     const before = await p.evaluate(() => ({ p: __bj.prestige(), chips: __bj.S.bankroll }));
     await p.evaluate(id => __bj.fenceOffer(__bj.OFFERS.find(x => x.id === id)), id); await p.waitForTimeout(250);
-    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(250);
+    await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(250);
     const after = await p.evaluate(([id, rank]) => { const L = __bj.LEVELS, gap = L[rank + 1].at - L[rank].at; return { p: __bj.prestige(), gap, chips: __bj.S.bankroll, owned: __bj.S.stash.some(x => x.oid === id) }; }, [id, r.rank]);
     const pct = (after.p - before.p) / after.gap * 100, price = await p.evaluate(id => __bj.OFFERS.find(x => x.id === id).price, id);
     check(id + ' bought', after.owned && Math.abs(before.chips - after.chips - price) < 1, { before, after });
@@ -39,7 +39,7 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
     await p.evaluate(id => { __bj.hideSheets(); __bj.openStuff(__bj.S.stash.find(x => x.oid === id)); }, id); await p.waitForTimeout(250);
     const card = await p.textContent('#stuffCard'), name = await p.evaluate(id => __bj.OFFERS.find(x => x.id === id).name, id);
     check(id + ' in What you own', card.toLowerCase().includes(name.replace(/^(a|an|the) /, '').toLowerCase()), card.slice(0, 120));
-    await p.click('#stuffSell'); await p.waitForTimeout(250); await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(250);
+    await p.click('#stuffSell'); await p.waitForTimeout(250); await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(250);
     const sold = await p.evaluate(id => ({ gone: !__bj.S.stash.some(x => x.oid === id), chips: __bj.S.bankroll }), id);
     check(id + ' sells for half', sold.gone && Math.abs(sold.chips - after.chips - Math.floor(price / 2)) < 1, { sold, after, price });
     await p.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.hidden = true); __bj.hideSheets(); });
