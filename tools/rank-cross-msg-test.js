@@ -9,9 +9,9 @@ const url = require('./page')('rank-cross-page.html', { hook: 'window.__bj = { g
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); await p.route(/sw\.js/, r => r.abort());
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForTimeout(800); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-  // 30 pts short of Minnow; a $198 ticket is worth more than that, so buying it crosses the line
+  // 5 pts short of Minnow; the ticket's smallest roll (about 20 pts) is more than that, so buying it always crosses the line
   const before = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.settings.rules.dealerTalk = false; S.bankroll = 5000; S.level = 0; S.gifted = 0;
-    S.rankBonus = (S.rankBonus || 0) + (__bj.LEVELS[1].at - 30 - __bj.prestige()); __bj.render(); const p0 = __bj.prestige();
+    S.rankBonus = (S.rankBonus || 0) + (__bj.LEVELS[1].at - 5 - __bj.prestige()); __bj.render(); const p0 = __bj.prestige();
     __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'sphereoz')); return p0; });
   await p.waitForTimeout(500);
   await p.click('#fenceBtns button.take'); await p.waitForTimeout(800);
