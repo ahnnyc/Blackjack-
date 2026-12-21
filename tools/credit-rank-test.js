@@ -70,7 +70,7 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   for (let k = 0; k < 40 && !/your house back \$/.test(await p.evaluate(() => document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceSheet').innerText)); k++){
     await p.evaluate(() => { const s = document.getElementById('fenceSheet'); if (!s.hidden && !/your house back \$/.test(s.innerText)) __bj.hideSheets(); }); await p.waitForTimeout(150); }
   const t = await p.evaluate(() => document.getElementById('fenceSheet').innerText);
-  check('offerCardSaysBacked', /Borrow up to \$50,000 now/.test(t) && /Your savings and your house back \$[\d,]+\. Can’t pay\? The casino takes them/.test(t), t);
+  check('offerCardSaysBacked', /Borrow up to \$50,000 now/.test(t) && /Your savings and your house back \$[\d,]+/.test(t) && !/Can’t pay|takes them/.test(t), t);
   const t2 = await p.evaluate(() => { const S = __bj.S; S.stash = [{ id: 'x1', oid: 'ring', item: 'a ring', paid: 20000, t: 1 }]; __bj.render(); __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'gold')); return document.getElementById('fenceSheet').innerText; });
   check('offerCardSaysNow', /Borrow up to \$50,000 now/.test(t2), t2);
   check('noErrors', !errs.length, errs);

@@ -24,7 +24,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await things([60000]);
   check('goldBacked', (await p.evaluate(() => __bj.cardLimit())) === 50000,   /* your things back $30,000, the house the rest (2026-12-16) */ await p.evaluate(() => __bj.cardLimit()));
   const kept = await p.evaluate(() => { const t = __bj.giveRankLine(4); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /Your savings and your house back \$70,000\. Can’t pay\? The casino takes them\./.test(kept.t), kept);
+  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /Your savings and your house back \$70,000\./.test(kept.t) && !/Can’t pay|takes them/.test(kept.t), kept);
   check('noMarkerOfferWhenSmaller', !(await offerIds()).includes('marker'), await offerIds());
   // 2. owning more: the marker is offered, and it says how it works
   await p.evaluate(() => { __bj.S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; });
