@@ -42,7 +42,7 @@ fs.writeFileSync(dir + '/treat-page.html', '<!doctype html><html><head><meta cha
   const t = await sheet();
   check('treatOffer', t === 'Ticket to the comedy club | From the casino’s comedy club. / Price: $40. / • Gets you 4% closer to Minnow, where you can get $100 in free chips, breakfast comped every day and $10,000 of casino credit. / • Used once: it can’t be sold back.', t);
   if (shots) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/treat-1-comedy.png' });
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ bank: __bj.S.bankroll, spent: __bj.S.spent, stash: __bj.stashList().length }));
   check('treatBought', after.bank === 960 && after.spent === 40 && after.stash === 0, after);
   // the purchase loop: no players club card until you own the designer sunglasses, and they say so

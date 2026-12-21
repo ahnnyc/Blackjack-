@@ -47,7 +47,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 2) a store card from Guy, then borrowing on it through the real cashier
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'storecard'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('creditOffer', /^Players club card \| ◆ \/ .+ \/ CREDIT LINE \/ \$2,000 \/ INTEREST \/ 1\.5% \/ a day \/ WHAT YOU GET \/ Borrow up to \$2,000 whenever you like \/ 5% fee on each withdrawal$/.test(await sheet() || ''), await sheet());
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   // taking the line opens the cashier with the whole line filled in, and only amounts you can borrow on offer
   check('cashierOpensFilled', (await p.isVisible('#cashSheet')) && (await p.inputValue('#cardInput')) === '1904' && (await p.textContent('#cardH')) === 'Casino credit' && (await p.textContent('#cardSub')) === 'Your players club card'
     && JSON.stringify(await p.$$eval('#cardPresets button', bs => bs.map(x => x.textContent))) === '["+$1,000","All $1,904"]',
@@ -59,7 +59,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 3) things bought while your chips still cover what you owe count in full (bought outright with borrowed money they don't: tools/debt-chips-test.js)
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(200);   // an offer waits for the table to clear (2026-12-14)
   check('shirtOffer', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ PRICE \/ \$191 \/ YOUR CASH \/ \$[\d,]+(\.\d\d)? \/ WHAT YOU GET \/ Worth \d+ to \d+ pts toward Minnow( \/ Earns you a players club card \(\$2,000\))? \/ Yours to keep$/.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500); await closeAll();
   const s3 = await p.evaluate(() => ({ prestige: __bj.prestige(), stash: __bj.S.stash.map(x => x.item) }));
   check('shirtCountsLater', s3.prestige === Math.floor(s1.pres + 43.57) &&   // the hand's play (above) plus the sunglasses' $43.57 (2026-12-10: 1% to 10% by price); the $1,050 owed is covered by the chips still in hand (2026-11-30), so the $191 sunglasses count in full
     s3.stash.includes('a pair of Ray-Ban Wayfarers'), s3);
@@ -76,7 +76,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 4) a deal: the weekly meal deal makes meals free for a week
   await p.evaluate(() => { __bj.S.bankroll = 2000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'mealdeal')); }); await p.waitForTimeout(200);
   check('dealOffer', /Saves \$55 on your meals this week/.test(await sheet() || ''), await sheet());
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); await closeAll();
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); await closeAll();
   await p.evaluate(() => { __bj.S.settings.rules.stay = true; __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(2, 1); }); await p.waitForTimeout(200);
   check('mealFree', / \/ Your (dinner|supper), on your weekly food court pass \/ [^|]+ \/ FREE \/ Nothing taken from your chips\.$/.test(await sheet() || ''), await sheet());
   await closeAll();

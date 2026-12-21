@@ -27,7 +27,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   for (const [luck, pct, pts] of [[0, 2, 21], [1, 8, 87]]){   // in points since 2026-12-19; the count still steps once per old percent
     await reset(0, luck);
     await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
-    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+    await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
     const early = await p.evaluate(() => document.getElementById('reveal').hidden);   // waits for the card flying to your stuff
     await p.waitForTimeout(1000);
     const counting = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.querySelector('#reveal .rv-n').textContent);
@@ -42,7 +42,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     check('revealSays_' + luck, new RegExp('\\+' + pts + ' pts toward Minnow, out of a possible 21 to 87 pts\\.').test(say || ''), say);
     // selling takes back exactly what it gave from the figure underneath, but the bar keeps it (2026-12-12: "It should never drop.")
     await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
-    await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+    await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
     check('sellTakesBack_' + luck, (await p.evaluate(() => [__bj.rawPres(), __bj.prestige()])).join() === '0,' + r.p, await p.evaluate(() => [__bj.rawPres(), __bj.prestige()]));   // underneath, back where it started (chips you hold don't count); the bar stays
   }
   // a $25 offer at Guppy (2.5% of the gap) is worth $34.45, so $17.23 to $68.90: inside 1% to 10%
@@ -53,7 +53,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const before = await p.evaluate(() => __bj.prestige());
   await p.evaluate(() => __bj.hostOffer('candy')); await p.waitForTimeout(200);
   const ctext = await p.innerText('#fenceText');
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400);
   const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
   check('candyRolls', /Worth [\d,]+ to [\d,]+ pts toward|could make you one/.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
   // every offer on sale, at the bottom of its rank, shows a range inside 1% to 10% (Mike, 2026-12-10: "I don't want purchases to raise

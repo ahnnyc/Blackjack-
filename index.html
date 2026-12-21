@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="40f535fd9a31c24f">
+<meta name="vw-build" content="c4ddd1d06aa0468b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -13,7 +13,7 @@
 <!-- Link preview when the game's address is shared (Mike, 2026-12-20): the home-screen icon, as on the install page. -->
 <meta property="og:title" content="Vegas Whale">
 <meta property="og:description" content="Casino blackjack on your phone. Walk in with $1,000 and climb from Guppy to Super Whale.">
-<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png?v=j2">
+<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png?v=j3">
 <meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#09362b">
@@ -2610,7 +2610,7 @@ async function shuffleAfterHand(){
     if (w > 0) await wait(w + 50);   // the result first
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
-    S.moveShuffle = false; newShoe(); R.shuffling = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
+    S.moveShuffle = false; newShoe(); R.shuffling = true; R.shuffled = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
     R.shuffling = false; R.fresh = true; if (R.blank) R.msg = S.settings.decks === 1 ? 'Fresh deck. Place your next bet.' : 'Fresh shoe. Place your next bet.';
@@ -3723,7 +3723,7 @@ function dealerHush(why){
   const box = $('dealerSay'); if (!box || box.hidden) return;
   clearTimeout(dealerHide);
   const gone = () => { box.hidden = true; box.classList.remove('out'); placeMiddle(); if (dealerQ.length) dealerNext();
-    else if (R && R.phase === 'done' && R.banOff === true){ R.banOff = false; render(); bannerAt = 0; placeMiddle(); } };   // coming back is not a new result: the next remark needn't wait for it   // the result box comes back once the dealer is done
+    else if (R && R.phase === 'done' && R.banOff === true && !R.shuffled){ R.banOff = false; render(); bannerAt = 0; placeMiddle(); } };   // not after a shuffle: the table is then ready for your bet (Mike, 2026-12-21)   // coming back is not a new result: the next remark needn't wait for it   // the result box comes back once the dealer is done
   document.body.classList.remove('saying');
   if (reduced){ gone(); return; }
   box.classList.add('out');
@@ -4464,10 +4464,10 @@ function renderControls(){
       const cost = cents(R.hands[0].bet / 2);
       if (R.offerEM){
         text = 'You have blackjack and the dealer shows an ace. Take even money (' + signed(R.hands[0].bet) + ' for sure)?';
-        a.append(row(btn('No thanks', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Even money', () => insuranceChoice('em'), { move:'em', primary:true, cls:'offer ins' })));
+        a.append(row(btn('Even money', () => insuranceChoice('em'), { move:'em', primary:true, cls:'offer ins' }), btn('No thanks', () => insuranceChoice('no'), { move:'no', cls:'offer ins' })));   // taking it on the left (Mike, 2026-12-21)
       } else {
         text = 'Dealer shows an ace. Insurance costs ' + money(cost) + ' and pays 2 to 1 if the dealer has blackjack.';
-        a.append(row(btn('No insurance', () => insuranceChoice('no'), { move:'no', cls:'offer ins' }), btn('Insure ' + money(cost), () => insuranceChoice('take'), { move:'take', primary:true, disabled: S.bankroll < cost, cls:'offer ins' })));
+        a.append(row(btn('Insure ' + money(cost), () => insuranceChoice('take'), { move:'take', primary:true, disabled: S.bankroll < cost, cls:'offer ins' }), btn('No insurance', () => insuranceChoice('no'), { move:'no', cls:'offer ins' })));
       }
     } else if (playing){
       const up = R.dealer[0].c;
@@ -5813,7 +5813,7 @@ function hostOffer(k){
     get: [rankShort(range(), 0, true), 'Every day you keep them moves you closer to your next rank'],
     notes: ['Charged at the end of each day', 'Send them home at the end of any day'] };
   fenceSheet(k === 'candy' ? 'Eye candy' : 'An entourage', picOf(k, x.art), '',
-    [btn('No thanks', () => hideSheets()), btn('Hire', () => hire(true), { primary:true })], card);
+    [btn('Hire', () => hire(true), { primary:true, cls:'take' }), btn('No thanks', () => hideSheets())], card);
 }
 const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
@@ -6003,7 +6003,7 @@ const folksOffer = () => Math.min(FOLKS_HOUSE, cardLimit());   // the same size 
 function folksSheet(fromCredit){   // no longer shown since 2026-12-20 (borrowMore replaced it)
   fenceSheet('Your marker is used up', '🏡', 'The casino will lend another <b>' + money(folksOffer()) + '</b> against ' + HOUSE + '.'
     + bullets(['No fee · Due tomorrow, from your chips']),   // no "Can't pay?" line (Mike, 2026-12-20: "Leave out the can't pay lines from the offer")
-    [btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets()), wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true }))]);
+    [wide(btn('Borrow against your parents’ house', () => pledgeFolks(), { primary:true, cls:'take' })), btn('No thanks', () => fromCredit ? openCashier('cardH') : hideSheets())]);
 }
 function pledgeFolks(){
   if (folksIn() || S.dead) return hideSheets();
@@ -6576,7 +6576,7 @@ function fenceOffer(o, cleared){
   }
   const nm = esc(o.name);
   if (o.kind === 'credit') return fenceSheet(cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
-    [btn('No thanks', () => guyDecline()), btn('Take it', () => takeLine(o), { primary:true })], creditCard(o));
+    [btn('Take it', () => takeLine(o), { primary:true, cls:'take' }), btn('No thanks', () => guyDecline())], creditCard(o));
   // the card (Mike, 2026-12-11): what it does for your rank, what it saves, the credit it opens, then "Yours to keep" or "One use only"
   const get = [rankShort(rankRange(o.price, prestige(), o), o.price)], notes = [];
   if (o.kind === 'save'){ const [g, n] = saveShort(o); get.push(...g); notes.push(...n); }
@@ -6592,7 +6592,7 @@ function fenceOffer(o, cleared){
   if (o.excl) notes.push(times ? 'It was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + ' last time; up 5% each time you pass' : 'The price goes up 5% each time it comes back');
   else if (o.kind === 'save' && !covered(o.covers) && !sponsorOf(life()) && dailyCost(o.covers) > 0) notes.push('Waiting costs ' + money(dailyCost(o.covers)) + ' a day for ' + (o.covers === 'room' ? 'your room' : 'your meals'));
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
-    [btn('No thanks', () => guyDecline()), btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true })],
+    [btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true, cls:'take' }), btn('No thanks', () => guyDecline())],
     { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }

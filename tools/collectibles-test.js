@@ -21,10 +21,10 @@ const url = require('./page')('co-page.html', { hook: 'COLL_INTRO.on = true; win
   check('introFirst', /Collectibles/.test(intro) && /as your rank grows/i.test(intro) && /investments/.test(intro), intro.slice(0, 160));
   check('introNoCash', !/Your cash/.test(intro), intro);   // Mike, 2026-12-15: "Remove the Your Cache and the number"
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(700);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(700);
   const offer = await p.evaluate(() => ({ h: document.getElementById('fenceH').textContent, img: !!document.querySelector('#fenceArt img.cpic'), text: document.getElementById('fenceSheet').textContent }));
   check('thenTheOffer', offer.h === 'Piece of the Berlin Wall' && offer.img, offer.h);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(800);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(800);
   for (let i = 0; i < 20; i++){ await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); }); await p.waitForTimeout(250); }
   const after = await p.evaluate(() => ({ owned: __bj.S.stash.some(x => x.oid === 'k01'), said: !document.getElementById('dealerSay').hidden && document.getElementById('dealerSayT').textContent }));
   check('bought', after.owned, after);

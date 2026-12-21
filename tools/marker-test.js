@@ -40,7 +40,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'openmarker'))); await p.waitForTimeout(900);
   const offer = await sheet(); await shot('0-offer');
   check('offerTerms', /CREDIT LINE \/ \$305,000 \/ INTEREST \/ None \/ WHAT YOU GET \/ No fee \/ Due tomorrow, from your chips \/ Your savings and your house back \$305,000/.test(offer || '') && !/Can’t pay|takes them/.test(offer || '') && !/%/.test(offer || ''), offer);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600); await closeAll();
 
   // 2. borrowing: no fee, the due date set, said as you borrow, on the statement
   // the open marker is backed by your things (2026-12-08): a $200,000 yacht lets you borrow $100,000

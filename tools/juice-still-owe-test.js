@@ -21,7 +21,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       card: document.getElementById('fenceSheet').hidden ? '' : document.getElementById('fenceText').innerText.replace(/\n+/g, ' / '), heard: document.getElementById('msg').innerText }));
     out['card' + (++cards)] = t; return t; };
   let cards = 0;
-  const ok = async () => { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); };
+  const ok = async () => { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); };
   const openPay = async () => { await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('sharkPay'); }); await p.waitForTimeout(400); };
   // 1. the interest choice says paying it leaves what you owe as it is
   await openPay();

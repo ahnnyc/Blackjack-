@@ -42,7 +42,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'condorent'))); await p.waitForTimeout(900);
   const lease = await sheet(); await shot('1-lease');
   check('leaseNoCredit', /^Rent a Veer Towers condo/.test(lease || '') && !/credit|big player/i.test(lease || ''), lease);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(500); await p.evaluate(() => __bj.hideSheets());
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500); await p.evaluate(() => __bj.hideSheets());
   const before = await p.evaluate(() => __bj.cardLimit());
   await p.evaluate(() => { const S = __bj.S; S.deals.condorent = __bj.handsThisGame(); __bj.creditWatch(); }); await p.waitForTimeout(900);
   const cut = await sheet();

@@ -74,6 +74,12 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
   check('dealerCallsIt', r.call, r);
   check('freshShoeReady', r.newShoe && r.count === 0 && /Fresh shoe\. Place your next bet\.$/.test(r.msg) && r.chipsOn, r);
 
+  // and once the dealer's shuffle call has gone, the result box stays gone: the table is ready for a bet (Mike, 2026-12-21: "after a
+  // shuffle, the outcome text reappears on the screen instead of the screen being ready for the player to place his bet")
+  await p.waitForFunction(() => document.getElementById('dealerSay').hidden, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1200);
+  r = await p.evaluate(() => ({ sayGone: document.getElementById('dealerSay').hidden, banner: !document.getElementById('banner').hidden && document.getElementById('banner').textContent, msg: document.getElementById('msg').textContent }));
+  check('noResultAfterShuffle', r.sayGone && !r.banner && /Fresh shoe\. Place your next bet\.$/.test(r.msg), r);
+
   // 3) the next deal does not shuffle again
   await hand(() => { window.__shoe0 = __bj.S.shoe; });
   await settle();

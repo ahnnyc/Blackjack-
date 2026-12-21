@@ -14,7 +14,7 @@ const { chromium, devices } = require('playwright');
   const oldState = await p.evaluate(() => localStorage.getItem('cg.state.v2'));   // what the iPhone kept
   let played = 0;
   for (let i = 0; i < 600 && played < 5; i++) {
-    if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
+    if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     if (labels.some(l => l.startsWith('Deal'))) { await p.click('#actions button:has-text("Deal")'); played++; continue; }
@@ -25,7 +25,7 @@ const { chromium, devices } = require('playwright');
   }
   // finish the last hand
   for (let i = 0; i < 100; i++) {
-    if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
+    if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || l.startsWith('Deal') || l.startsWith('Rebet'))) break;
     if (!labels.length) { await p.waitForTimeout(80); continue; }
@@ -44,7 +44,7 @@ const { chromium, devices } = require('playwright');
   await p2.goto(url); await p2.waitForTimeout(1500); await settle(p2);
   const rolledBack = oldState;
   const after = await p2.evaluate(() => ({ bank: document.querySelector('#bankAmt').textContent, hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length, bankSheetOpen: !document.querySelector('#bankSheet').hidden }));
-  for (let i = 0; i < 5 && await p2.isVisible('#fenceSheet'); i++) { await p2.click('#fenceBtns button:last-child'); await p2.waitForTimeout(300); }   // Welcome back
+  for (let i = 0; i < 5 && await p2.isVisible('#fenceSheet'); i++) { await p2.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p2.waitForTimeout(300); }   // Welcome back
   await p2.click('#openMenu'); await p2.click('#openRecord'); await p2.waitForTimeout(300);
   const listed = await p2.$$eval('#log .entry', es => es.length);
   console.log(JSON.stringify({ before, after, listedInRecord: listed, errors: errs }));

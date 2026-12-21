@@ -68,7 +68,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     return out;
   });
   check('awardSheetReadable', design.length === 0, design);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(600);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
   const bank = await p.innerText('#bank'); await shot('club-2-bank');
   check('bankShowsFreePlay', /Free play \$500/.test(bank), bank);
   check('offersAfterCard', (await ids()).length > 0, await ids());
@@ -112,7 +112,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const up0 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1000; S.clubCard.fp = 100; __bj.render(); return { up: S.clubCard.up, rank: __bj.rankNo() }; });
   check('cardStartsAtItsRank', up0.up === up0.rank && up0.rank === 0, up0);
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.render(); }); await p.waitForTimeout(400);   // Minnow
-  for (let k = 0; k < 3 && await p.isVisible('#fenceSheet') && !/Your card is upgraded/.test(await sheet()); k++){ await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(400); }
+  for (let k = 0; k < 3 && await p.isVisible('#fenceSheet') && !/Your card is upgraded/.test(await sheet()); k++){ await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400); }
   const upSheet = await sheet(); await shot('club-5-upgrade');
   const m = await p.evaluate(() => { const S = __bj.S; return { fp: S.clubCard.fp, up: S.clubCard.up, chips: S.bankroll, cups: S.stash.filter(x => x.oid === 'atiffcups').map(x => x.paid), rankGift: S.cash.filter(x => x.k === 'gift').map(x => x.a) }; });
   check('minnowUpgrade', m.fp === 600 && m.up === 1 && m.chips === 1500 && m.cups.length === 0 && !m.rankGift.length, m);

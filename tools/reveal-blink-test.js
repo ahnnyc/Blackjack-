@@ -43,7 +43,7 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
       }).observe(document.getElementById('reveal'), { subtree: true, attributes: true, childList: true, characterData: true });
       new MutationObserver(() => { const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra = (window.__extra || 0) + 1; })
         .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
-    await p.click('#fenceBtns button:last-child');
+    await p.click('#fenceBtns button.take, #fenceBtns button:last-child');
     await p.waitForTimeout(15500);   // up to 10% at 1 s a step (2026-12-18)
     const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: window.__rv && __rv[4], texts: __texts.size, ticks: (__bj.Sound.count.tick || 0) - __tick0, blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
       last: document.querySelector('#reveal .rv-n') && document.querySelector('#reveal .rv-n').textContent }));

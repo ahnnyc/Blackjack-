@@ -8,7 +8,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const HANDS = Number(process.env.HANDS || 25); let visits = 0, hands = 0;
   await p.click('.chip.c25');
   while (hands < HANDS) {
-    if (await p.isVisible('#fenceSheet')) { visits++; await p.click('#fenceBtns button:first-child'); await p.waitForTimeout(200); continue; }
+    if (await p.isVisible('#fenceSheet')) { visits++; await p.click('#fenceBtns button:not(.take)'); await p.waitForTimeout(200); continue; }
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(30); continue; }
     if (labels.some(l => l.startsWith('Deal')) && !labels.some(l => l === 'Deal')) {

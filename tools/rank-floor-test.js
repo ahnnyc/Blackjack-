@@ -32,16 +32,16 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // a cigar ($30, 3% of the $1,000 to Minnow) counts $17.63: half of $35.26, as it is used up (2026-12-12; 2026-12-10: 1% to 10%, by price)
   const cig = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.presHigh = 0, S.playPres = 0; __bj.hideSheets();
     const p0 = __bj.prestige(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'cigar')); return p0; });
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('cigarCounts17', (await p.evaluate(() => __bj.prestige())) === cig + 6,   /* $30 at Guppy counts $6.60: 22 cents per dollar (2026-12-19) */ [cig, await p.evaluate(() => __bj.prestige())]);
   // a scarf at Shark costs $506 (0.2% of the $225,000 gap): counts $5,318.36, and selling takes it all away underneath, but the bar keeps it (2026-12-12: "It should never drop.")
   const sold = await p.evaluate(async () => { const S = __bj.S; S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.presHigh = 0, S.playPres = 25000; __bj.hideSheets(); return __bj.prestige(); });
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(200);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => ({ p: __bj.prestige(), x: __bj.stashList()[0] }));
   check('suitBonus', after.p === sold + 5318 && after.x.paid === 506 && after.x.bonus === 4812.36, after);
   await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
-  await p.click('#fenceBtns button:last-child'); await p.waitForTimeout(300);
+  await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('sellTakesBonus', (await p.evaluate(() => [__bj.rawPres(), __bj.prestige()])).join() === [sold, after.p].join(), await p.evaluate(() => [__bj.rawPres(), __bj.prestige()]));
   await b.close(); fs.unlinkSync(dir + '/rf-page.html');
   console.log(JSON.stringify({ ...out, errors, fails }, null, 1)); process.exit(fails.length || errors.length ? 1 : 0);
