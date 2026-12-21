@@ -515,11 +515,12 @@ body.still .btn.suggest{animation:none}
 .btn.ins.primary{background:#2a64b0;color:#fff;border-color:#b9d6fa}
 .btn.ins.primary:disabled{background:transparent;color:#e3eeff}
 .btn.ins::before{content:'🛡\FE0F\00A0' / ''}
-/* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21). Mike is colourblind, so the words and the side
+/* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21); Deal, Rebet and Hit green and Stand red too (same day). Mike is colourblind, so the words and the side
    (taking on the left, declining on the right) still carry the meaning; the colours only back them up. */
 .btn.take,.btn.ins.take{background:#1e7a3c;color:#fff;border-color:#7fe0a0}
 .btn.pass,.btn.ins.pass{background:#a3231b;color:#fff;border-color:#ff9a90}
 .btn.take:disabled,.btn.ins.take:disabled{background:transparent;color:#7fe0a0}
+.btn.pass:disabled,.btn.ins.pass:disabled{background:transparent;color:#ff9a90}
 .btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
 .btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
 @media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
@@ -4456,11 +4457,11 @@ function renderControls(){
       text = R.msg || (rules().totals
         ? (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + ': ' : 'You have ') + totalText(h.cards) + ' against the dealer’s ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.'
         : (R.hands.length > 1 ? 'Hand ' + (R.active + 1) + ' of ' + R.hands.length + '. ' : '') + 'Your move.');
-      a.append(row(btn('Hit', () => action('hit'), { move:'hit', disabled: !canHit(h) }), btn('Stand', () => action('stand'), { move:'stand', primary:true })));
+      a.append(row(btn('Hit', () => action('hit'), { move:'hit', disabled: !canHit(h), cls:'take' }), btn('Stand', () => action('stand'), { move:'stand', primary:true, cls:'pass' })));
       if (!busy) setTimeout(showSignalsIntro, 600);
     } else {
       text = R.msg || 'Dealer’s turn…';
-      a.append(row(btn('Hit', () => {}, { disabled:true }), btn('Stand', () => {}, { disabled:true, primary:true })));
+      a.append(row(btn('Hit', () => {}, { disabled:true, cls:'take' }), btn('Stand', () => {}, { disabled:true, primary:true, cls:'pass' })));
     }
   } else {
     if (R && R.phase === 'done' && R.net !== undefined){
@@ -4504,8 +4505,8 @@ function renderControls(){
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
-        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
-        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet)
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet, { cls:'take' })
       ); r2.classList.add('betrow'); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
