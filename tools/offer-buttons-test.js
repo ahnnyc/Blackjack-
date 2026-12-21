@@ -30,7 +30,7 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
       const ins = await look(), tag = W + '-t' + tb;
       const noI = ins.find(x => x.t === 'No insurance'), yes = ins.find(x => /^Insure \$/.test(x.t));
       check('insWords-' + tag, !!noI && !!yes, ins.map(x => x.t));
-      check('insLook-' + tag, noI && yes && /\bins\b/.test(noI.cls) && /\bins\b/.test(yes.cls) && noI.rad >= 20 && yes.rad >= 20 && /🛡/.test(noI.icon) && /🛡/.test(yes.icon) && yes.bg === 'rgb(42, 100, 176)', { noI, yes });
+      check('insLook-' + tag, noI && yes && /\bins\b/.test(noI.cls) && /\bins\b/.test(yes.cls) && noI.rad >= 20 && yes.rad >= 20 && /🛡/.test(noI.icon) && /🛡/.test(yes.icon) && yes.bg === 'rgb(30, 122, 60)' && noI.bg === 'rgb(163, 35, 27)'   /* take green, decline red (Mike, 2026-12-21) */, { noI, yes });
       check('insTakeLeft-' + tag, ins.indexOf(yes) >= 0 && ins.indexOf(yes) < ins.indexOf(noI), ins.map(x => x.t));   // taking it on the left (Mike, 2026-12-21)
       check('insFits-' + tag, ins.every(x => x.fits), ins.filter(x => !x.fits));
       if (shots) await p.screenshot({ path: shots + '/offer-ins-' + tag + '.png' });
