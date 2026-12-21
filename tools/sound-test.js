@@ -7,6 +7,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   const p = await (await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push(m.text()); });
   await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/snd-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
+  await p.keyboard.press('Shift');   // a first gesture, as a player's first tap would be: audio may only start after one (2026-12-21: no opening card any more)
   const counts = () => p.evaluate(() => ({ ...__bj.Sound.count }));
   const steps = {};
   await p.waitForTimeout(800);
