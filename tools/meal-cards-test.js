@@ -1,11 +1,11 @@
 // The meal menu cards (Mike, 2026-12-11: "present the meal reports as if they were itemized off of a menu", "build it the
 // one-line-item way", then "Go"). Checks, on an iPhone 13 (from the home screen) with Reduce Motion on: each of the seven places you eat gets its
-// own card with the restaurant, the one dish and its price (no dollar sign from fine dining up); a paid meal has no stamp (2026-12-12) and the stamp says COMPED
+// own card with the restaurant and what you had as a list (bullets below fine dining, none from there up; no price column since 2026-12-21); a paid meal has no stamp (2026-12-12) and the stamp says COMPED
 // or FREE in words; nothing on a card is under 16px or under 4.5:1 contrast; no card scrolls; and, through the real offline
 // helper, the cards' fonts are saved while online and still used once the phone is offline.
 // Usage: node tools/meal-cards-test.js [shotsdir]
 const { chromium, devices } = require('playwright'); const shots = process.argv[2];
-const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Bebas Neue', '$'], ['diner', 6000, 1500, 'Alfa Slab One', '$'], ['cafe', 15000, 3000, 'Caveat', '$'],
+const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Bebas Neue', '$'], ['diner', 6000, 1500, 'Alfa Slab One', '$'], ['cafe', 15000, 3000, 'Caveat', '$'],   // the last field: bullets (cheaper places) or not (fine dining up), 2026-12-21
   ['fine', 50000, 5000, 'Cormorant Garamond', ''], ['chef', 2000000, 200000, 'Playfair Display', ''], ['pent', 6000000, 900000, 'Cinzel', '']];
 (async () => {
   const site = await require('./serve')(), fs = require('fs'), page = site.dir + '/index.html';   // the served copy gets a handle on the game for the test
@@ -36,15 +36,15 @@ const TIERS = [['fast', 0, 1000, 'Bebas Neue', '$'], ['court', 2000, 1000, 'Beba
     const card = document.querySelector('#fenceText .mc'), pn = document.querySelector('#fenceSheet .panel'), q = s => (card.querySelector(s) || {}).textContent || '';
     const pcs = getComputedStyle(card.querySelector('.mc-place') || card.querySelector('.mc-top')), fam = pcs.fontFamily.split(',')[0].replace(/"/g, '');
     const face = pcs.fontStyle + ' ' + pcs.fontWeight + ' 24px "' + fam + '"';   // the very face the restaurant's name is set in
-    return { kind: card.className, mood: q('.mc-mood'), top: q('.mc-top'), mealTag: !!card.querySelector('.mc-meal'), place: q('.mc-place') || q('.mc-top'), price: q('.mc-price'), stamp: q('.mc-stamp'), note: q('.mc-note'), minF, minC: Math.round(minC * 10) / 10,
+    return { kind: card.className, mood: q('.mc-mood'), top: q('.mc-top'), mealTag: !!card.querySelector('.mc-meal'), place: q('.mc-place') || q('.mc-top'), price: q('.mc-price'), items: card.querySelectorAll('.mc-list li').length, bullets: getComputedStyle(card.querySelector('.mc-list')).listStyleType, stamp: q('.mc-stamp'), note: q('.mc-note'), minF, minC: Math.round(minC * 10) / 10,
       scrolls: pn.scrollHeight > pn.clientHeight + 1, font: fam, fontLoaded: document.fonts.check(face) && [...document.fonts].some(f => f.family.replace(/"/g, '') === fam && f.status === 'loaded'),
       money: __bj.S.bankroll };
   }); };
   for (const [k, pres, chips, font, cur] of TIERS){
     const b0 = await meal(pres, chips, 2, k === 'pent' ? 0.5 : 0.99), r = await read(), spent = b0 - r.money;
-    const paid = k !== 'pent', price = r.price.replace(/[$,]/g, '');
-    check(k, r.kind === 'mc c-' + k && r.place.length > 2 && (cur ? r.price.startsWith('$') : !r.price.includes('$')) && r.minF >= 16 && r.minC >= 4.5 && !r.scrolls
-      && r.font === font && r.fontLoaded && (paid ? r.stamp === '' && +price === spent && r.note === '$' + spent.toLocaleString('en-US') + ', taken from your chips.'
+    const paid = k !== 'pent';
+    check(k, r.kind === 'mc c-' + k && r.place.length > 2 && r.price === '' && r.items >= 2 && (cur ? r.bullets === 'disc' : r.bullets === 'none') && r.minF >= 16 && r.minC >= 4.5 && !r.scrolls
+      && r.font === font && r.fontLoaded && (paid ? r.stamp === '' && spent > 0 && r.note === '$' + spent.toLocaleString('en-US') + ', taken from your chips.'
         : /^comped$/i.test(r.stamp) && spent === 0 && r.note === 'On the house, as always.'), [r, spent]);
     // the meal is named in the sentence and nowhere up top (Mike, 2026-12-15)
     check(k + 'MealInSentence', /\b(dinner|supper)\b/i.test(r.mood) && !/dinner|supper/i.test(r.top) && !r.mealTag, [r.mood, r.top]);

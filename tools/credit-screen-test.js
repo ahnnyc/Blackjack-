@@ -2,7 +2,7 @@
 // to pay back and what I can borrow"): a summary at the top, one box per lender with its own summary, Pay back and Borrow
 // each behind a button, daily costs on their own screen. Usage: node tools/credit-screen-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, sharkCut, handsThisGame };\ngiveRankLine = () => '';   // this test keeps the gold card at Shark; the rank's own line is given automatically since 2026-12-17\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openCashier, sharkCut, handsThisGame, renderRecord, cashList };\ngiveRankLine = () => '';   // this test keeps the gold card at Shark; the rank's own line is given automatically since 2026-12-17\n";
 fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -59,6 +59,9 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   await p.waitForTimeout(200);
   const t2 = await p.innerText('#cashSheet');
   check('noCantPayParents', /Bounced/.test(t2) && !bad.test(t2), t2.slice(0, 1200));
+  // nor in the money history: a bounced marker on your parents' house reads "$5,000 owed. Credit stopped" (Mike, 2026-12-21: "Yes")
+  const hist = await p.evaluate(() => { const S = __bj.S; __bj.cashList().push({ t: Date.now(), s: S.session, a: 0, b: 0, k: 'pmbounce', amt: 5000 }); __bj.renderRecord(); return document.getElementById('recordSheet').textContent; });
+  check('noCantPayHistory', /\$5,000 owed\. Credit stopped/.test(hist) && !/parents lose their house/.test(hist), (hist.match(/.{0,80}owed.{0,60}/g) || []).join(' | '));
   // nothing wider than the phone
   for (const W of [320, 390]){ await p.setViewportSize({ width: W, height: 800 }); await p.waitForTimeout(150);
     check('fits ' + W, await p.evaluate(() => { const pn = document.querySelector('#cashSheet .panel'); return pn.scrollWidth <= pn.clientWidth + 1; }), ''); }
