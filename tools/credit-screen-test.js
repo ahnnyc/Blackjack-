@@ -49,6 +49,16 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.card = 0; S.shark = 0; __bj.openCashier('borrowH'); }); await p.waitForTimeout(200);
   const g2 = await rows('borrowH');
   check('noDebts', g2.length === 3 && g2[1] === 'You owe $0' && !(await vis('cardPayAct')) && (await vis('cardBorAct')), g2);
+  // no "can't pay" lines on the Credit screen (Mike, 2026-12-21: "Remove the can't pay lines from the Credit screen too")
+  const bad = /Pay it, or the casino takes|Lose it and the game is over|or your parents lose their house/;
+  await p.evaluate(() => { const S = __bj.S; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 40000; S.bankroll = 0; S.mDue = 1; S.mLate = 99; S.mStop = true; S.folks = 300000; delete S.pmLine; S.savings = 0; S.home = 0; __bj.openCashier('cardPay'); });
+  await p.waitForTimeout(200);
+  const t1 = await p.innerText('#cashSheet');
+  check('noCantPayMarker', /Bounced|bounced/.test(t1) && /Your parents’ house/.test(t1) && !bad.test(t1), t1.slice(0, 1200));
+  await p.evaluate(() => { const S = __bj.S; S.pmLine = { id:'pm' }; S.pm = 5000; S.pmStop = true; S.pmLate = 99; S.pmDue = 1; S.mStop = false; __bj.openCashier('pmPay'); });
+  await p.waitForTimeout(200);
+  const t2 = await p.innerText('#cashSheet');
+  check('noCantPayParents', /Bounced/.test(t2) && !bad.test(t2), t2.slice(0, 1200));
   // nothing wider than the phone
   for (const W of [320, 390]){ await p.setViewportSize({ width: W, height: 800 }); await p.waitForTimeout(150);
     check('fits ' + W, await p.evaluate(() => { const pn = document.querySelector('#cashSheet .panel'); return pn.scrollWidth <= pn.clientWidth + 1; }), ''); }
