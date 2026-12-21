@@ -33,9 +33,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('richFast', r.pace.rich && r.pace.rich.gap === 4 && r.pace.rich.chance === 0.5, r.pace.rich);
   check('midBetween', r.pace.mid.gap < 10 && r.pace.mid.gap > 4, r.pace.mid);
   check('richerCapped', r.pace.richer.gap === 4, r.pace.richer);
-  check('richSeesHigherRanks', r.richHigher && r.richMax <= 25000 && r.richMax >= 20000, { max: r.richMax });
-  check('richWeightsDear', r.richTop >= 20000, r.richTop);
-  check('poorCappedAtHalf', r.poorMax <= 500, r.poorMax);
+  // a third of your chips under $500,000 (Mike, 2026-12-21): $50,000 reaches $16,666 (the $10,000 experiences, no $25,000 villa), $1,000 reaches $333
+  check('richSeesHigherRanks', r.richHigher && r.richMax <= 50000 / 3 && r.richMax >= 10000, { max: r.richMax });
+  check('richWeightsDear', r.richTop >= 10000, r.richTop);
+  check('poorCappedAtThird', r.poorMax <= 1000 / 3, r.poorMax);
   check('villaScales', Math.abs(r.villa.base - 25000 * 0.21) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.21) < 0.01, r.villa);   // even per dollar since 2026-12-19
   check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.005) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.005) < 0.01, r.comedy);   // 0.5% minimum (2026-12-19)
   check('noErrors', !errors.length, errors);
