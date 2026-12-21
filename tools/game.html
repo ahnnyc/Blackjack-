@@ -1791,7 +1791,7 @@ const needFolks = () => moreFrom() === HOUSE;   // since 2026-12-20: "Borrow mor
 const capWords = id => BACKED_CAP[id] ? ', never more than ' + money(BACKED_CAP[id]) : '';
 const backedWords = id => BACKED_CAP[id] ? 'Up to ' + money(BACKED_CAP[id]) + ', backed by ' + backerWords()
   : 'Up to what ' + andList(assetWords().concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) + ' are worth';
-const houseRisk = amt => cap1(andList(assetWords().filter(w => w !== 'your things').concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) || 'nothing') + ' back ' + money(amt) + '. Can’t pay? The casino takes them' + (folksLegacy() && folksLeft() > 0 ? ', and losing ' + HOUSE + ' ends the game' : '');
+const houseRisk = amt => cap1(andList(assetWords().filter(w => w !== 'your things').concat(folksLegacy() && folksLeft() > 0 ? [HOUSE] : [])) || 'nothing') + ' back ' + money(amt);   // no "Can't pay?" line (Mike, 2026-12-21: "Take out the can't pay. The casino takes your house lines from the offers and the upgrades")
 const BACKED = 'You can borrow half of what your things are worth';
 // a marker backed by your things, and you own nothing: say so (Mike, 2026-12-11: "It should tell me that I don't have anything to borrow against")
 const noBacking = () => backed() && backedLimit() < 1;   // never, since your parents' house backs every line (2026-12-16); kept for safety
@@ -6273,7 +6273,7 @@ const MARKER_DUE = 'Due tomorrow, from your chips.';
 function creditLines(o){
   const out = isMarker(o.id)
     ? [markerTerms(Math.floor(o.limit * LUX_TIERS[luxCount()].share)), MARKER_DUE, 'More luxuries raise it. With a condo and a chef: ' + money(o.limit) + '.']
-    : BACKED_IDS.includes(o.id) ? [backedWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, with no interest and no fee.', MARKER_DUE, 'Can’t pay? The casino takes your chips, then ' + backerWords() + '.']
+    : BACKED_IDS.includes(o.id) ? [backedWords(o.id) + ': ' + money(backedLimit(o.id)) + ' now, with no interest and no fee.', MARKER_DUE]   // no "Can't pay?" line (Mike, 2026-12-21)
     : isCasinoMarker(o.id) ? [markerTerms(o.limit), MARKER_DUE] : [lineTerms(o.limit, o.rate)];
   if (S.line) out.push('Replaces ' + esc(S.line.name.replace(/^(a|an) /, 'your ')) + '. What you owe carries over.');
   return out;
