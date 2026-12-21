@@ -2287,8 +2287,10 @@ function rankBar(li, nx){
 // After a purchase the bar under your chips slides from where you were to where you are now, so you see what you got
 // (Mike, 2026-12-03: "buying it should show the rank going up, so the player knows what they got"). Returns the words for
 // the message line: how much closer, or why it didn't move. A new rank brings its own message.
-function rankRise(p0, range){   // range: the offer's range in words, worked out before buying (rangeWords)
-  const p1 = prestige(), l0 = levelOf(p0), l1 = levelOf(p1), nx = LEVELS[l1 + 1];
+// lv0: the rank before buying, taken before it. A purchase that crosses into a rank records the rank at once, so levelOf(p0)
+// read afterwards already says the new one, and the line said "+201 pts toward Barracuda, out of a possible 60 pts up to Minnow" (2026-12-21).
+function rankRise(p0, range, lv0){   // range: the offer's range in words, worked out before buying (rangeWords)
+  const p1 = prestige(), l0 = lv0 == null ? levelOf(p0) : lv0, l1 = levelOf(p1), nx = LEVELS[l1 + 1];
   if (p1 <= p0) return '';
   if (l1 !== l0 || !nx) return '';
   // held at Guppy on the first day: the bar stays full toward Minnow; the boost counts toward the rank after the one earned
@@ -5784,8 +5786,8 @@ function hostOffer(k){
   if (!rules().host || people()[k]) return pumpSheets(0);
   guyOffer = false;
   const x = PEOPLE[k];
-  const hire = who => { const p0 = prestige(), r0 = rawPres(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; earned(r0, p0); touch(); saveLocal(); saveCloudState(); hideSheets(); render();
-    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
+  const hire = who => { const p0 = prestige(), lv0 = levelOf(p0), r0 = rawPres(), rr = range(), words = rangeWords(rr, true, p0); people()[k] = who; (S.peoplePres || (S.peoplePres = {}))[k] = rollRank(rr); if (S.gone) delete S.gone[k]; earned(r0, p0); touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+    say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words, lv0)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
   // the same card as every offer (Mike, 2026-12-11: "Same editorial format for all offers")
   const card = { price: x.fee, per: 'a day',
@@ -6651,7 +6653,7 @@ function fenceBuy(o){
   guyOffer = false;
   if (o.price > spendable() || S.round) { hideSheets(); return; }
   if (lastOnCredit(o)) { hideSheets(); say('The casino won’t sell you your last treasure while you owe on your marker. Pay it back first.'); return; }
-  const p0 = prestige(), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
+  const p0 = prestige(), lv0 = levelOf(p0), rr = rankRange(o.price, p0, o), bonus = cents(rollRank(rr) - o.price), range = rangeWords(rr, false, p0, o.price);   // the roll: what it really does for your rank
   const r0 = rawPres(), owed0 = debtLeft(), before = moneyMove(-o.price, 'buy', { item: o.name });
   debtAfterBuy(owed0);
   S.spent = cents((S.spent || 0) + o.price);   // what you've spent this game
@@ -6664,7 +6666,7 @@ function fenceBuy(o){
     // down with the roll-up. No chips fly up for an experience (Mike, 2026-12-18).
     revealAfter = 0; render();
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range));
+    say((isTip(o) ? 'You tipped ' + o.tip + ' ' + money(o.price) + '.' : 'You bought ' + o.name + ' for ' + money(o.price) + '.') + rankRise(p0, range, lv0));
     // no remark from the dealer on any purchase (Mike, 2026-12-20: "Get rid of the dealer comments that display after a purchase
     // it's unnecessary slow the game"); dealerBought() and its lines are kept, unused
     tablesAfterHand(); return;
@@ -6674,7 +6676,7 @@ function fenceBuy(o){
     touch(); saveLocal(); saveCloudState(); hideSheets(); render();
     flyChips($('bankAmt'), $('top'), o.price, { fade: true });
     if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
-    say((o.verb ? 'You ' + { Rent:'rented', Lease:'leased', Hire:'hired' }[o.verb] + ' ' + o.thing + ' for ' + o.days + ' days.' : 'You bought ' + o.name + ': it runs for ' + o.days + ' days.') + rankRise(p0, range));
+    say((o.verb ? 'You ' + { Rent:'rented', Lease:'leased', Hire:'hired' }[o.verb] + ' ' + o.thing + ' for ' + o.days + ' days.' : 'You bought ' + o.name + ': it runs for ' + o.days + ' days.') + rankRise(p0, range, lv0));
     tablesAfterHand(); return;   // the dealer talks only about Vegas experiences (Mike, 2026-12-13)
   }
   const x = { id: Date.now() + '' + Math.floor(Math.random() * 1000), oid: o.id, item: o.name, art: o.art, paid: o.price, t: Date.now(), game: S.session, hand: handsThisGame() };
@@ -6685,7 +6687,7 @@ function fenceBuy(o){
   flyChips($('bankAmt'), $('openMenu'), o.price, { fade: true });
   if (!(R && R.countFrom != null)) countUp(before, S.bankroll);
   cardFly(x);
-  say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0, range));
+  say('You bought ' + o.name + ' for ' + money(o.price) + '.' + rankRise(p0, range, lv0));
   if (o.excl && exclOwned() === EXCL().length) return winGame();
   tablesAfterHand();   // no word from the dealer on what you buy to keep (Mike, 2026-12-13: "The dealer shouldn't comment on those purchases")
 }
