@@ -31,10 +31,10 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await p.evaluate(() => { __bj.S.bankroll = 5000; __bj.render(); }); await settle();
   const debt = await bar(); out.inDebt = debt;
   check('debtNoDrop', debt[0] === start[0] && debt[1] === start[1] && debt[2] === start[2] && debt[3] < start[3], debt);
-  // buy a thing while the figure underneath is below the bar's mark: the card promises a gain and the bar goes up
+  // buy a thing while the figure underneath is below the bar's mark: the bar goes up
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(300);
   const card = await p.innerText('#fenceText'); out.offerCard = card.replace(/\n+/g, ' / ');
-  const m = card.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward/); check('offerPromisesGain', !!m && +(m[2] || m[1]).replace(/,/g, '') > 0, out.offerCard);
+  check('offerHidesRank', !/pts|toward/.test(card), out.offerCard);   // the card says nothing about rank since 2026-12-22
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
   const said = await p.textContent('#msg').catch(() => ''); out.boughtSaid = said;
   await settle();

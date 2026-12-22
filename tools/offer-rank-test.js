@@ -2,7 +2,7 @@
 // paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03). Run: node tools/offer-rank-test.js
 const fs = require('fs'), dir = __dirname;
 { let g = fs.readFileSync(dir + '/game.html', 'utf8');
-  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
+  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { rangeWords, rankRange,  render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
   fs.writeFileSync(dir + '/offer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + g + '</body></html>'); }
 const { chromium } = require('playwright');
 (async () => {
@@ -15,9 +15,9 @@ const { chromium } = require('playwright');
   if (await pg.isVisible('#bankStart')) await pg.click('#bankStart');
   const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const txt = s => pg.evaluate(s=>{const e=document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText.replace(/\n+/g,' / ') : null;}, s);
-  // 1. a treat: the offer says what it does for your rank; buying it moves the bar
+  // 1. a treat: the offer says nothing about your rank (Mike, 2026-12-22); buying it moves the bar
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.S.settings.rules.dealerTalk = false; /* his remark on a treat holds the next offer back (2026-12-16); these checks are about rank */ __bj.S.level = 0; __bj.S.gifted = 0; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
-  const treatOffer = await txt('#fenceSheet .panel'); check('treatOfferSaysRank', /pts toward Minnow/.test(treatOffer) && !/doesn’t raise your rank/.test(treatOffer), treatOffer);
+  const treatOffer = await txt('#fenceSheet .panel'); check('treatOfferHidesRank', /\$73/.test(treatOffer) && !/pts|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(treatOffer), treatOffer);
   const p0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
@@ -25,18 +25,18 @@ const { chromium } = require('playwright');
   check('treatRaisesRank', after.p === p0 + 16 &&   /* $73 at Guppy counts $16.06: 22 cents per dollar (2026-12-19) */ after.used === 73 && /\+[\d,]+ pts toward Minnow, out of a possible [\d,]+( to [\d,]+)? pts\./.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
-  const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferSaysRank', /pts toward Minnow/.test(dealOffer), dealOffer);
+  const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferHidesRank', /\$120/.test(dealOffer) && !/pts|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(dealOffer), dealOffer);
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
   check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 193, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
   // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your rank even if you have debt"); debt costs half its size
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.presHigh = 0, S.playPres = (S.playPres || 0) + 300; S.shark = S.bankroll + 200; S.sharkNext = __bj.handsThisGame() + 5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
-  const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige());
+  const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige()), debtRange = await pg.evaluate(()=>{ const o = __bj.OFFERS.find(o=>o.id==='comedy'); return __bj.rangeWords(__bj.rankRange(o.price, __bj.prestige(), o), false, __bj.prestige(), o.price); });
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
   const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());
-  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && /pts toward/.test(debtOffer) && dp1 > dp0 && /toward Minnow, out of a possible /.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
+  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && !/pts toward/.test(debtOffer) && dp1 > dp0 && /toward Minnow, out of a possible /.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
   // the range said after buying is the one the offer showed, and once the debt is gone the purchase's own cost stops being set
   // aside, so buying in debt never ends up worth more than buying out of it (Mike, 2026-12-10)
-  const shown = (debtOffer.match(/Worth ([\d,]+ to [\d,]+ pts) toward/) || [])[1];   // in points since 2026-12-19   // the offer card's short line (2026-12-11)
+  const shown = debtRange;   // worked out before buying; not on the card since 2026-12-22
   check('debtRangeMatches', !!shown && dmsg.includes('out of a possible ' + shown + '.'), [shown, dmsg]);
   const cleared = await pg.evaluate(()=>{ const S=__bj.S, set = S.debtSpend; S.shark = 0; __bj.prestige(); return [set, S.debtSpend]; });
   check('debtSetAsideClears', cleared[0] > 0 && cleared[1] === 0, cleared);

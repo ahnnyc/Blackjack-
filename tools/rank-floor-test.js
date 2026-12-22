@@ -4,7 +4,7 @@
 // sells a thing and checks what it gave goes with it from the figure underneath, while the bar keeps it (2026-12-12).
 // Usage: node tools/rank-floor-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, rawPres, stashList, fenceSellOffer };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, rawPres, stashList, fenceSellOffer, rangeWords, PEOPLE, rankRange };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 const src = fs.readFileSync(dir + '/game.html', 'utf8');
 fs.writeFileSync(dir + '/rf-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   src.replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
@@ -18,12 +18,13 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id));
   const low = [];
   for (const id of ids){
-    const t = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {};
+    const seen = await p.evaluate(id => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id); S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.peoplePres = {}; S.deals = {};
       S.presHigh = 0, S.playPres = __bj.LEVELS[o.rank].at; __bj.hideSheets(); o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o);
       return document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText; }, id);
+    const t = seen && !/you win the game/.test(seen) && await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); if (!__bj.LEVELS[o.rank + 1]) return ''; const P = o.kind === 'people', rr = P ? __bj.rankRange(__bj.PEOPLE[id].prestige, __bj.prestige()) : __bj.rankRange(o.price, __bj.prestige(), o); return __bj.rangeWords(rr, P, __bj.prestige(), P ? 0 : o.price); }, id);   // the range is no longer on the card (2026-12-22)
     const gap = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? L[o.rank + 1].at - L[o.rank].at : 1; }, id);
     // the card says points since 2026-12-19; read back as the share of the way the rule is set in (whole percents, as the bar showed them)
-    const mp = t && t.match(/Worth (?:at least )?([\d,]+)(?: to ([\d,]+))? pts toward/i), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = t && (/Makes you a|Counts toward your rank\.?(\n|$)/.test(t) || (/you win the game/.test(t) && !/Counts toward your rank/.test(t)));   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
+    const mp = t && t.match(/^([\d,]+)(?: to ([\d,]+))? pts/), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = seen && !mp;   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['pct_' + id] = m ? +m[1] : top ? 'rank up / top' : t;
     const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 0.4 * (o.price || 0) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, 0.5% (shown 0%) to 5% (2026-12-12)
     if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 5 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) low.push(id);
