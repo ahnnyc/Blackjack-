@@ -43,7 +43,10 @@ const shots = process.argv[2];
     await p.waitForFunction(() => { const b = document.getElementById('dealerSay'); return !b.hidden && !b.classList.contains('out'); }, null, { timeout: 6000 }).catch(() => {});
     await p.waitForTimeout(300); const remarkThen = await state();
     if (shots) await p.screenshot({ path: shots + '/middle-after-' + tag + '.png' });
-    await p.waitForTimeout(4500); const resultBack = await state();
+    await p.waitForTimeout(4500);
+    // the game may add its own remark on the tie after this one, and the result waits for that to go too (GitHub, 2026-12-22)
+    await p.waitForFunction(() => { const b = document.getElementById('dealerSay'); return b.hidden || b.classList.contains('out') || document.getElementById('dealerSayT').textContent === 'Even money. Nobody hurt.'; }, null, { timeout: 9000 }).catch(() => {});
+    await p.waitForTimeout(600); const resultBack = await state();
     out[tag] = { inFlight: inFlight.shown, landed: landed.shown, centred, band: landed.band, mid: landed.mid,
       resultFirst: [resultFirst.shown, resultFirst.banner], remarkThen: [remarkThen.shown, remarkThen.banner, remarkThen.apart], resultBack: [resultBack.shown, resultBack.banner, resultBack.text] };
     // "the remark fades" means this test's remark: at talk Rarely the game may still add its own remark on the tie ("Tie — the
