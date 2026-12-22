@@ -2294,7 +2294,8 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
-  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? Math.max(1, (pc1 - pc0) * REVEAL_STEP) : 1600, lead = range && !reduced ? REVEAL_STEP : 0;   // the bar waits the reveal's beat at +0%
+  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, small = range && pc1 - pc0 <= 1, dur = range ? Math.max(1, pc1 - pc0) * REVEAL_STEP : 1600, lead = range && !reduced ? small ? 50 : REVEAL_STEP : 0;   // small: one percent or less, which rolls straight up (startReveal)
+  // bigger gains: the bar waits the reveal's beat at +0%
   if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; barHold.pts = p0; }
   // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
   // "For the rank percentage animation show flash only with percentage. No additional flashes")
@@ -2307,7 +2308,7 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
       const ez = range ? 'linear' : 'ease-out'; els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ' + ez + ', left ' + dur + 'ms ' + ez; });
       $('rbFill').style.width = at(pc1); $('rbK').style.left = at(pc1); $('rbN').style.left = at(pc1);
       const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur);
-        const n = pc1 - pc0, f = range && n > 0 ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
+        const n = pc1 - pc0, f = range && !small ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
         $('rbN').textContent = barPts(p0 + (p1 - p0) * f, nx); if (k < 1 || f < 1) requestAnimationFrame(tick); };   // the points count up
       requestAnimationFrame(tick);
       setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
@@ -2330,7 +2331,10 @@ function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(reve
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s).
 // Since 2026-12-19 the number is points: it counts up from +0 pts through the same steps and time, the flash and the uptick
 // still once per old percent, so a purchase worth 3% of the way takes the same 4 seconds and flashes 3 times.
-const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
+// A gain of one percent or less rolls from +0 to its number over that first second, then lands with one flash and one uptick
+// (Mike, 2026-12-22: "It should always animate a little bit, even a little bit if the number is small"); under one percent it
+// used to simply appear.
+const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub, gain = 0){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
@@ -2351,12 +2355,12 @@ function startReveal(pct, toward, sub, run, gain = 0){
   if (big.scrollWidth > big.clientWidth + 1) big.classList.remove('fit');   // still too long: let it wrap
   num.style.minWidth = Math.ceil(num.offsetWidth) + 'px';   // its real width: counted in characters it was too wide and pushed the line off centre (2026-12-22)
   placeMiddle(); void el.offsetWidth; el.classList.add('pop');
-  const count = revealCount(pct);
-  if (count){ num.classList.add('rolling');
-    const step = i => { if (run !== revealRun) return;
+  const count = revealCount(pct); pct = Math.max(1, pct);
+  if (count){ num.classList.add('rolling'); let at = -1;   // the step showing: a late frame of the one before must not write over it (it landed on 114, then slipped back to 113, 2026-12-22)
+    const step = i => { if (run !== revealRun) return; at = i;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
-      if (i >= 1 && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
