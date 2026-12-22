@@ -19,12 +19,12 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.bankroll = 5000000; S.settings.rules.stay = true; __bj.hideSheets(); });
   // Swordfish: no car to rent any more (transport went, 2026-12-04); that slot became an espresso machine, then a big tip for the dealer (Mike, 2026-12-04)
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 12000; __bj.render(); __bj.hideSheets(); });
-  check('carRental', /^Tip the dealer big \| ◆ \/ [^/]+ \/ PRICE \/ \$900 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:Worth (?:at least )?[\d,]+ (?:to [\d,]+ )?pts toward [A-Za-z ]+(, and could make you one)?|Counts toward your rank|Makes you a [A-Za-z ]+) \/ One use only$/.test(await offer('carrental') || '') && !/30 days|getting around|\bcar\b|where you can get/i.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
+  check('carRental', /^Tip the dealer big \| ◆ \/ [^/]+ \/ PRICE \/ \$900 \/ YOUR CASH \/ \$[\d,]+$/.test(await offer('carrental') || '') && !/30 days|getting around|\bcar\b|where you can get/i.test(await sheet() || ''), await sheet());   // the offer card (2026-12-11)
   await p.evaluate(() => __bj.hideSheets());
   // Shark: rent a condo, which counts nothing toward rank
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.render(); __bj.hideSheets(); });
   const pres0 = await p.evaluate(() => __bj.prestige());
-  check('condoRent', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$3,100 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:Worth (?:at least )?[\d,]+ (?:to [\d,]+ )?pts toward [A-Za-z ]+(, and could make you one)?|Counts toward your rank|Makes you a [A-Za-z ]+) \/ Saves \$2,900 on your room over 30 days( \/ Waiting costs \$[\d,]+ a day for your room)?$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
+  check('condoRent', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$3,100 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
   check('rentButton', (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Rent for $3,100', await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child'));
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+[\d,]+ pts toward Whale, out of a possible [\d,]+( to [\d,]+)? pts\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
@@ -33,22 +33,22 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$10,833 \/ for 30 days/.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Hire for $10,833', await sheet()); await p.evaluate(() => __bj.hideSheets());
-  check('carLease', /^A T\. rex tooth \| ◆ \/ A real T\. rex tooth, almost five inches long and about 66 million years old\.[^/]* \/ PRICE \/ \$27,500 \/ .*Yours to keep$/.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Buy for $27,500', await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('carLease', /^A T\. rex tooth \| ◆ \/ A real T\. rex tooth, almost five inches long and about 66 million years old\.[^/]* \/ PRICE \/ \$27,500 \/ YOUR CASH \/ \$[\d,]+$/.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Buy for $27,500', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
   check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // Whale: buy a penthouse at a real price, which counts toward rank
   await p.evaluate(() => { __bj.S.deals = {}; });   // the condo rental ended
   const pent = await offer('penthouse', 'offer-penthouse');
-  check('penthouseBuy', /^Buy a penthouse at Turnberry Place \| ◆ \/ [^/]+ \/ PRICE \/ \$3,700,000 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:Worth (?:at least )?[\d,]+ (?:to [\d,]+ )?pts toward [A-Za-z ]+(, and could make you one)?|Makes you a Super Whale) \/ No more paying for your room \(\$375 a day now\) \/ Yours to keep( \/ Waiting costs \$375 a day for your room)?$/.test(pent || '') && !/where you can get/.test(pent || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Buy for $3,700,000', pent);
+  check('penthouseBuy', /^Buy a penthouse at Turnberry Place \| ◆ \/ [^/]+ \/ PRICE \/ \$3,700,000 \/ YOUR CASH \/ \$[\d,]+$/.test(pent || '') && !/where you can get/.test(pent || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Buy for $3,700,000', pent);
   await p.evaluate(() => __bj.hideSheets());
-  check('limoBuy', /^Marilyn Monroe’s Pucci dress \| ◆ \/ The pink silk Emilio Pucci gown Marilyn Monroe wore for a Vogue shoot\.[^/]* \/ PRICE \/ \$325,000 \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:Worth (?:at least )?[\d,]+ (?:to [\d,]+ )?pts toward [A-Za-z ]+(, and could make you one)?|Makes you a Super Whale) \/ Yours to keep$/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
+  check('limoBuy', /^Marilyn Monroe’s Pucci dress \| ◆ \/ The pink silk Emilio Pucci gown Marilyn Monroe wore for a Vogue shoot\.[^/]* \/ PRICE \/ \$325,000 \/ YOUR CASH \/ \$[\d,]+$/.test(await offer('limo') || ''), await sheet()); await p.evaluate(() => __bj.hideSheets());
   // a rental skipped at Shark comes back at Whale, re-priced for a Whale's villa (meals are no longer comped since 2026-12-05)
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.stash = []; });
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
   check('rentalsBackRepriced', back.includes('condorent:7300') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:19500') && !back.some(x => /^carrental/.test(x)), back);
   const cond = await p.evaluate(() => { const x = __bj.availableOffers().find(x => x.o.id === 'condorent'); __bj.fenceOffer(x.o); return 1; }); await p.waitForTimeout(300);
-  check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$7,300 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+ \/ WHAT YOU GET \/ (?:Worth (?:at least )?[\d,]+ (?:to [\d,]+ )?pts toward [A-Za-z ]+(, and could make you one)?|Counts toward your rank|Makes you a [A-Za-z ]+) \/ Saves \$3,950 on your room over 30 days( \/ Waiting costs \$[\d,]+ a day for your room)?$/.test(await sheet() || ''), await sheet());
+  check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$7,300 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // nothing to rent once everything is comped
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });
