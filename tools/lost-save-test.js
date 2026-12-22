@@ -23,15 +23,18 @@ const { chromium, devices } = require('playwright');
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
   }
-  // finish the last hand
-  for (let i = 0; i < 100; i++) {
+  // finish the last hand, however slow the machine: at 100 tries (8 s) it could give up while a win was still being paid,
+  // and read the chips before they landed ($987.50 for $1,037.50, 2026-12-22)
+  let over = false;
+  for (let i = 0; i < 600 && !over; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-    if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || l.startsWith('Deal') || l.startsWith('Rebet'))) break;
+    if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || l.startsWith('Deal') || l.startsWith('Rebet'))) { over = true; break; }
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
   }
+  if (!over) throw new Error('the last hand never finished');
   // the chips count up after a win: wait until the number on screen stops moving (read mid-count it was $1,014.64 for $1,015, 2026-12-15)
   const settle = async pg => { let last = null; for (let k = 0; k < 40; k++){ await pg.waitForTimeout(250); const t = await pg.textContent('#bankAmt'); if (t === last) return; last = t; } };
   await p.waitForTimeout(800); await settle(p);
