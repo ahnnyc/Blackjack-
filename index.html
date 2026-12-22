@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="57552f459da072fc">
+<meta name="vw-build" content="58a6b18706325714">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2366,7 +2366,6 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
-let bankHold = null;   // the total shown while a purchase's chips wait for the dealer's remark
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
 const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
 // No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
@@ -4133,17 +4132,44 @@ function flyChips(fromX, toX, amount, opts = {}){
     anim.oncancel = () => { c.remove(); res(); };
   })));
 }
+// Chips, what you owe and net worth move as one (Mike, 2026-12-22: "After a hand is played total up the owed and net worth
+// like you do with the bankroll. All three should roll up and down together"): one roll drives all three, and net worth is
+// always the chips shown minus the debt shown, so it never gives the result away before the chips arrive.
+let moneyRoll = null, moneyShown = null;   // the roll under way; what the panel shows now {chips, owe, s: which game}
+const oweNow = () => cents(S.card + S.shark);
+const chipsNow = () => R && R.countFrom != null ? R.countFrom : S.bankroll;   // held at the start of the payout until the chips fly
+function paintMoney(chips, owe){
+  moneyShown = { chips, owe, s: S.session };
+  $('bankAmt').textContent = money(chips);
+  const hide = !owe && !oweNow(), net = cents(chips - owe), n = (net < 0 ? 'minus ' : '') + money(Math.abs(net));
+  $('oweV').hidden = $('netV').hidden = hide;
+  $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
+  $('netV').textContent = 'Net worth ' + n; $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + n);
+}
+// called on every draw: a roll under way keeps its place, and a debt that changed on its own starts one
+function renderMoney(){
+  if (moneyRoll && (reduced || moneyRoll.s !== S.session)){ const r = moneyRoll; moneyRoll = null; r.res(); }
+  if (moneyRoll) return moneyRoll.paint();
+  if (!reduced && moneyShown && moneyShown.s === S.session && moneyShown.owe !== oweNow()) return void countUp(chipsNow(), chipsNow());
+  paintMoney(chipsNow(), oweNow());
+}
 function countUp(from, to){
-  const el = $('bankAmt');
-  if (reduced || from === to){ el.textContent = money(to); return Promise.resolve(); }
+  const owe0 = moneyShown && moneyShown.s === S.session ? moneyShown.owe : oweNow();
+  if (moneyRoll){ const r = moneyRoll; moneyRoll = null; r.res(); }   // a newer move takes over from where the numbers stand
+  if (reduced || (from === to && owe0 === oweNow())){ paintMoney(to, oweNow()); return Promise.resolve(); }
+  const pay = !!(R && R.countFrom != null) && to !== R.countFrom;   // the payout: on to the new total while the draw still holds the old one
   return new Promise(res => {
-    const t0 = performance.now(), dur = 1300;
+    const t0 = performance.now(), dur = 1300, roll = moneyRoll = { s: S.session, res, k: 0 };
+    roll.paint = () => { const e = 1 - Math.pow(1 - roll.k, 2), at = (a, b) => { const v = a + (b - a) * e; return Number.isInteger(a) && Number.isInteger(b) ? Math.round(v) : cents(v); };   // whole dollars stay whole on the way: cents would widen the lines and jog the panel on a small phone
+      paintMoney(from === to ? chipsNow() : at(from, pay ? to : chipsNow()), at(owe0, oweNow())); };
     const step = t => {
-      const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 2);   // a frame stamped just before the start would overshoot
-      el.textContent = money(cents(from + (to - from) * e));
-      if (k < 1) requestAnimationFrame(step); else res();
+      if (moneyRoll !== roll) return;
+      roll.k = Math.max(0, Math.min(1, (t - t0) / dur));   // a frame stamped just before the start would overshoot
+      if (roll.k >= 1) moneyRoll = null;
+      roll.paint();
+      if (roll.k < 1) requestAnimationFrame(step); else res();
     };
-    requestAnimationFrame(step);
+    roll.paint(); requestAnimationFrame(step);
   });
 }
 const handStack = i => document.querySelector('#hands .stack[data-hand="' + i + '"]');
@@ -4339,7 +4365,7 @@ function render(){
   checkLevel();
   const root = document.documentElement; for (let i = 0; i < TABLES.length; i++) root.classList.toggle('t' + i, i === tableNo()); root.classList.toggle('t3', tableNo() >= 3);   // the Super Whale table dresses like the Whale table, in its own colours
   if (S.round && !R) R = S.round;
-  $('bankAmt').textContent = money(bankHold != null ? bankHold : R && R.countFrom != null ? R.countFrom : S.bankroll);
+  renderMoney();
   renderPrint();
   // Up / Down was taken off the panel (Mike, 2026-11-28): chips and debt say where you stand; Record keeps the net result.
   const n = R ? R.hands.length : 1;
@@ -4395,10 +4421,7 @@ function render(){
   $('shoeLabel').textContent = S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks');
   const short = v => v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v;
   $('limitsV').textContent = shortMoney(minBet()) + (tbl().open ? '+' : '–' + shortMoney(maxBet()));
-  const owe = cents(S.card + S.shark);
   { const f = freePlay(); $('fpV').hidden = !f; $('fpV').textContent = 'Free play ' + money(f); $('fpV').setAttribute('aria-label', money(f) + ' of your chips is free play: bet it, it can’t buy things'); }
-  $('oweV').hidden = !owe; $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
-  { const net = cents(S.bankroll - owe); $('netV').hidden = !owe; $('netV').textContent = 'Net worth ' + (net < 0 ? 'minus ' + money(-net) : money(net)); $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + (net < 0 ? 'minus ' : '') + money(Math.abs(net))); }
   $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
   // the result, big
   const ban = $('banner');
