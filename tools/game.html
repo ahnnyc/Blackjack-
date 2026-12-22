@@ -553,6 +553,11 @@ body.still .btn.suggest{animation:none}
 #fwCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}   /* over the message */
 #fenceSheet .panel{position:relative;z-index:1;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}
 #fenceSheet.fw-wait .panel{opacity:0;transform:scale(.6);pointer-events:none}
+/* An offer leaves the rank bar in view (Mike, 2026-12-22: "When an offer shows up on screen, don't hide the rank bar behind it. So
+   the player can see how much more they have to go"): its shade and its card start under the top bar (--rk, rankClear). The
+   sheet still covers the whole screen, so nothing up there can be tapped; Credit and the menu dim to say so. */
+#fenceSheet.seebar{background:linear-gradient(transparent var(--rk, 0px), rgba(3,14,10,.72) var(--rk, 0px));padding-top:calc(var(--rk, 0px) + 10px)}
+body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 .sheet.arming .panel button{pointer-events:none}   /* a tap already on its way can't answer a message that just appeared */
 .panel > *, #sharkCtl > *, #cardCtl > *, .lender > *, .lender .act > *{flex-shrink:0}   /* a long sheet scrolls; nothing in it gets squashed */
 .phead{display:flex;align-items:center;gap:10px}
@@ -887,6 +892,23 @@ body.still .btn.suggest{animation:none}
   .pro .o-blurb{font-size:17px;line-height:1.3;margin-bottom:10px} .pro .o-price{margin-bottom:8px;padding:6px}
   .pro .o-price b{font-size:21px} .pro .o-get{margin-bottom:8px} .pro .o-get li{font-size:17px;padding:4px 0}
 }
+/* An offer under the rank bar has less room: it tightens a step at a time, only as far as this screen needs, until the whole
+   card fits with its buttons in view (fitOffer, 2026-12-22). Nothing goes under 16px. */
+#fenceSheet.fit1 .panel.pro{padding:10px 14px 10px;gap:6px}
+.fit1 .pro #fenceArt{width:44px;height:44px;font-size:24px;margin-bottom:0} .fit1 .pro #fenceArt svg{width:32px}
+.fit1 .pro #fenceArt:has(.cpic){height:84px;margin-bottom:0} .fit1 .pro #fenceArt .cpic{max-height:80px}
+.fit1 .pro .phead h2{font-size:22px} .fit1 .pro .o-rule{display:none}
+.fit1 .pro .o-blurb{font-size:16px;line-height:1.25;margin-bottom:8px} .fit1 .pro .o-price{padding:4px 6px;margin-bottom:4px} .fit1 .pro .o-get{margin-bottom:4px} .fit1 .pro .o-get li{font-size:16px;line-height:1.2;padding:3px 0}
+.fit1 .pro .o-get li::before{width:20px;height:20px;line-height:20px;font-size:13px} .fit1 .pro .o-get li.note::before{width:17px;height:17px;line-height:16px} .fit1 .pro .o-get > span{margin-bottom:2px;letter-spacing:.06em}
+.fit1 .pro #fenceBtns{margin-top:0}
+.fit2 .pro #fenceArt, .fit2 .pro #fenceCat{display:none}
+#fenceSheet.fit2{padding-top:calc(var(--rk, 0px) + 6px);padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px))} #fenceSheet.fit2 .panel.pro{padding:8px 12px;gap:4px}
+/* a phone on its side: the words on the left, the price (or a credit offer's list) on the right */
+#fenceSheet.side .panel.pro{max-width:720px}
+.side .pro #fenceText{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}
+.side .pro .o-blurb, .side .pro .o-price{margin:0 0 4px} .side .pro .o-get{grid-column:2;grid-row:1 / span 2;margin:0}
+/* the last step, for the very smallest screens: the words scroll and the buttons stay put */
+.fit3 .pro #fenceBtns{position:sticky;bottom:-8px;background:var(--panel);padding:6px 0 8px;margin-bottom:-8px}
 .fence-say{font-size:19px;line-height:1.4;margin:0}
 /* the opening card (Mike, 2026-12-14; list 2026-12-15): the goal, then How to climb as five points */
 #bankSheet.intro .panel{gap:12px}
@@ -2294,7 +2316,8 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
   const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
   const els = [$('rbFill'), $('rbK'), $('rbN')];
   // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
-  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, dur = range ? Math.max(1, (pc1 - pc0) * REVEAL_STEP) : 1600, lead = range && !reduced ? REVEAL_STEP : 0;   // the bar waits the reveal's beat at +0%
+  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, small = range && pc1 - pc0 <= 1, dur = range ? Math.max(1, pc1 - pc0) * REVEAL_STEP : 1600, lead = range && !reduced ? small ? 50 : REVEAL_STEP : 0;   // small: one percent or less, which rolls straight up (startReveal)
+  // bigger gains: the bar waits the reveal's beat at +0%
   if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; barHold.pts = p0; }
   // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
   // "For the rank percentage animation show flash only with percentage. No additional flashes")
@@ -2307,7 +2330,7 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
       const ez = range ? 'linear' : 'ease-out'; els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ' + ez + ', left ' + dur + 'ms ' + ez; });
       $('rbFill').style.width = at(pc1); $('rbK').style.left = at(pc1); $('rbN').style.left = at(pc1);
       const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur);
-        const n = pc1 - pc0, f = range && n > 0 ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
+        const n = pc1 - pc0, f = range && !small ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
         $('rbN').textContent = barPts(p0 + (p1 - p0) * f, nx); if (k < 1 || f < 1) requestAnimationFrame(tick); };   // the points count up
       requestAnimationFrame(tick);
       setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
@@ -2330,7 +2353,10 @@ function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(reve
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s).
 // Since 2026-12-19 the number is points: it counts up from +0 pts through the same steps and time, the flash and the uptick
 // still once per old percent, so a purchase worth 3% of the way takes the same 4 seconds and flashes 3 times.
-const revealCount = pct => pct > 0 && !reduced ? (pct + 1) * REVEAL_STEP : 0;
+// A gain of one percent or less rolls from +0 to its number over that first second, then lands with one flash and one uptick
+// (Mike, 2026-12-22: "It should always animate a little bit, even a little bit if the number is small"); under one percent it
+// used to simply appear.
+const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub, gain = 0){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
@@ -2351,12 +2377,12 @@ function startReveal(pct, toward, sub, run, gain = 0){
   if (big.scrollWidth > big.clientWidth + 1) big.classList.remove('fit');   // still too long: let it wrap
   num.style.minWidth = Math.ceil(num.offsetWidth) + 'px';   // its real width: counted in characters it was too wide and pushed the line off centre (2026-12-22)
   placeMiddle(); void el.offsetWidth; el.classList.add('pop');
-  const count = revealCount(pct);
-  if (count){ num.classList.add('rolling');
-    const step = i => { if (run !== revealRun) return;
+  const count = revealCount(pct); pct = Math.max(1, pct);
+  if (count){ num.classList.add('rolling'); let at = -1;   // the step showing: a late frame of the one before must not write over it (it landed on 114, then slipped back to 113, 2026-12-22)
+    const step = i => { if (run !== revealRun) return; at = i;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
-      if (i >= 1 && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
@@ -6492,6 +6518,17 @@ function creditWatch(){
     queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + '.' + allLine, [ok()]); });
   }
 }
+// where the top bar ends, measured as it is laid out on this screen (one row, or two on the narrowest phones)
+function rankClear(){ $('fenceSheet').style.setProperty('--rk', Math.ceil($('top').getBoundingClientRect().bottom) + 'px'); fitOffer(); }
+function fitOffer(){
+  const s = $('fenceSheet'), pn = s.querySelector('.panel'), c = s.classList; c.remove('fit1', 'fit2', 'fit3', 'side');
+  if (s.hidden || !c.contains('seebar')) return;
+  const over = () => pn.scrollHeight > pn.clientHeight + 1;
+  if (over() && innerWidth >= 560 && innerHeight <= 500) c.add('side');
+  for (const k of ['fit1', 'fit2', 'fit3']) if (over()) c.add(k);
+}
+window.addEventListener('resize', () => requestAnimationFrame(rankClear));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rankClear());   // the real letters can be wider than the stand-ins
 function fenceSheet(title, art, html, buttons, card){
   hideSheets();
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
@@ -6508,7 +6545,8 @@ function fenceSheet(title, art, html, buttons, card){
   } else if (art && typeof art === 'object' && art.svg) $('fenceArt').innerHTML = art.svg;   // a drawn picture (our own, never player text)
   else $('fenceArt').textContent = art;
   $('fenceBtns').replaceChildren(...buttons);
-  $('fenceSheet').hidden = false;
+  $('fenceSheet').classList.toggle('seebar', buttons.some(b => b.classList && b.classList.contains('take')));   // an offer: the rank bar stays in view
+  $('fenceSheet').hidden = false; rankClear();
   armSheet($('fenceSheet'));
 }
 // The inside of a purchase offer's card: description, price beside your cash, then what you get (ticks) and any catches (dashes).
