@@ -24,7 +24,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await things([60000]);
   check('goldBacked', (await p.evaluate(() => __bj.cardLimit())) === 50000,   /* your things back $30,000, the house the rest (2026-12-16) */ await p.evaluate(() => __bj.cardLimit()));
   const kept = await p.evaluate(() => { const t = __bj.giveRankLine(4); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /Your savings and your house back \$70,000\./.test(kept.t) && !/Can’t pay|takes them/.test(kept.t), kept);
+  check('noDowngrade', kept.t !== '' && kept.line === 'marker' && kept.limit === 100000 && /due tomorrow\.$/.test(kept.t) && !/savings|house|Can’t pay|takes them/.test(kept.t), kept);
   check('noMarkerOfferWhenSmaller', !(await offerIds()).includes('marker'), await offerIds());
   // 2. owning more: the marker is offered, and it says how it works
   await p.evaluate(() => { __bj.S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; });
@@ -55,7 +55,7 @@ fs.writeFileSync(dir + '/cr-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => __bj.hideSheets());
   // 6. the Whale's marker at rank-up: no cap of its own since 2026-12-16, only what you have: half of $3,150,000 of things plus $305,000
   const whale = await p.evaluate(() => { const t = __bj.giveRankLine(5); return { t, line: __bj.S.line.id, limit: __bj.cardLimit() }; });
-  check('whaleRankUp', whale.line === 'marker2' && whale.limit === 1880000 && /<b>\$1,880,000<\/b> to borrow, no interest, due tomorrow\. Your savings and your house back \$305,000\./.test(whale.t), whale);
+  check('whaleRankUp', whale.line === 'marker2' && whale.limit === 1880000 && /<b>\$1,880,000<\/b> to borrow, no interest, due tomorrow\.$/.test(whale.t) && !/savings|house/.test(whale.t), whale);
   await p.evaluate(() => __bj.hideSheets());
   // the day's interest gets its own message
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S, H = __bj.history; S.line = { id:'gold', name:'a gold card', limit:50000, rate:0.04 }; S.card = 10000; S.settings.rules.stay = false;
