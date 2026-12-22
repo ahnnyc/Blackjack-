@@ -4283,7 +4283,7 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
   markerClock();   // what you owe carries over onto the marker: its clock starts now
   S.luxN = luxCount(); S.luxSeen = luxuryHeld();
   return isMarker(o.id) ? 'The casino opens ' + o.name.replace(' casino marker', ' marker') + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, with no interest, due at the end of the next day.' + (luxCount() < 2 ? ' A condo and a chef raise it to ' + money(o.limit) + '.' : '')
-    : 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, no interest, due tomorrow.' + (houseBacks(o.id) > 0 ? ' ' + houseRisk(houseBacks(o.id)) + '.' : '');
+    : 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, no interest, due tomorrow.';   // nothing about what backs it (Mike, 2026-12-22: "When player advances in rank get rid of line about savings and house")
 }
 function checkLevel(){
   const i = levelOf(prestige());
