@@ -32,7 +32,7 @@ const shots = process.argv[2];
     const quiet = await p.evaluate(() => { __bj.S.settings.rules.dealerTalk = true; return document.getElementById('dealerSay').hidden; });   // nothing of the game's own in the bubble
     // 1. all four together
     await p.evaluate(() => { __bj.dealerSay('A long remark from the dealer that runs onto a second line of the bubble.');
-      __bj.showReveal(4, 'Minnow', 'Could have been 9 to 36 pts', 21); __bj.placeMiddle(); });
+      __bj.showReveal(4, 'Minnow', '', 21); __bj.placeMiddle(); });
     await p.waitForTimeout(700);
     const all = await p.evaluate(() => { const t = document.getElementById('table').getBoundingClientRect();
       const ids = ['reveal', 'dealerSay', 'banner'], rs = ids.map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect();

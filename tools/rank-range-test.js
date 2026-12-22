@@ -1,5 +1,5 @@
 // What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
-// buying rolls a value in that range, the message reveals it ("+7% toward Minnow, out of a possible 3% to 12%"), a low roll
+// buying rolls a value in that range, the message reveals it ("+7% toward Minnow"; what it could have been is not said since 2026-12-22), a low roll
 // gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
 // exactly what it gave from the figure underneath (the bar keeps it, 2026-12-12), and eye candy rolls too. Usage: node tools/rank-range-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
@@ -38,8 +38,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const card = await p.evaluate(() => document.getElementById('reveal').hidden ? null : document.getElementById('reveal').innerText.replace(/\n+/g, ' / '));
     check('waitsForCard_' + luck, early, early);
     check('countsUp_' + luck, !!counting && +counting.replace(/\D/g, '') < pts, counting);   // still on its way up a moment after buying
-    check('revealCard_' + luck, card === '+' + pts + ' pts toward Minnow / Could have been 21 to 87 pts', card);
-    check('revealSays_' + luck, new RegExp('\\+' + pts + ' pts toward Minnow, out of a possible 21 to 87 pts\\.').test(say || ''), say);
+    check('revealCard_' + luck, card === '+' + pts + ' pts toward Minnow', card);
+    check('revealSays_' + luck, new RegExp('\\+' + pts + ' pts toward Minnow\\.').test(say || ''), say);
     // selling takes back exactly what it gave from the figure underneath, but the bar keeps it (2026-12-12: "It should never drop.")
     await p.evaluate(() => { __bj.hideSheets(); __bj.fenceSellOffer(__bj.stashList()[0]); }); await p.waitForTimeout(200);
     await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
