@@ -4,7 +4,7 @@
 const fs = require('fs');
 const src = fs.readFileSync(__dirname + '/game.html', 'utf8');
 const grab = (start, end) => { const a = src.indexOf(start); return src.slice(a, src.indexOf(end, a) + end.length); };
-const code = grab('const DEALER_LINES = {', '\n};') + '\n' + grab('const noShoe = ', ";\n") + '\n({ DEALER_LINES, noShoe })';
+const code = grab('const DEALER_LINES = {', "f.split(' '); });\n") + '\n' + grab('const noShoe = ', ";\n") + '\n({ DEALER_LINES, noShoe })';
 const S = { settings: { decks: 1 } };
 const { DEALER_LINES, noShoe } = new Function('S', 'return eval(' + JSON.stringify(code) + ')')(S);
 const all = []; for (const [k, ranks] of Object.entries(DEALER_LINES)) ranks.forEach((r, i) => r.forEach(t => all.push([k + ' ' + i, t])));

@@ -3,7 +3,7 @@
 // dealer's "standing" remark is on screen while the dealer is still drawing. Also checks a pair of aces gets its
 // remark as the cards land. Usage: node tools/timing-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, lines: k => DEALER_LINES[k] };\n";
+const HOOK = "window.__bj = { " + require('./page').SUITS + ", get S(){ return S; }, get R(){ return R; }, hideSheets, render, hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/tm-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -24,17 +24,17 @@ fs.writeFileSync(dir + '/tm-page.html', '<!doctype html><html><head><meta charse
   for (let i = 0; i < 40; i++){ await p.waitForTimeout(100);
     const st = await p.evaluate(() => ({ t: document.getElementById('dealerSayT').textContent, shown: !document.getElementById('dealerSay').hidden, phase: __bj.R && __bj.R.phase }));
     if (st.shown && st.t && st.phase !== 'done'){ during = st; break; } }
-  const timidOk = !!during && await p.evaluate(t => __bj.lines('timid').flat().includes(t), during.t);
-  await p.waitForTimeout(4000);
+  const timidOk = !!during && await p.evaluate(t => __bj.suits(t, 'timid'), during.t);
+  await p.waitForFunction(() => __bj.R && __bj.R.talked, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(2500);
   // 2. a pair of aces: the remark comes as they land
   await rig([0, 9, 13, 7]);   // you A + A; dealer 10 up, 8 down
-  await p.evaluate(() => { document.getElementById('dealerSayT').textContent = ''; });
+  await p.evaluate(() => { __bj.hush(); document.getElementById('dealerSayT').textContent = ''; });   // hand 1's own remark (the dealer busting from a ten) may still be waiting its turn
   await p.click('#actions button:has-text("Deal")');
   let aces = null;
   for (let i = 0; i < 40; i++){ await p.waitForTimeout(100);
     const st = await p.evaluate(() => ({ t: document.getElementById('dealerSayT').textContent, phase: __bj.R && __bj.R.phase }));
     if (st.t){ aces = st; break; } }
-  const acesOk = !!aces && aces.phase !== 'done' && await p.evaluate(t => __bj.lines('aces').flat().includes(t), aces.t);
+  const acesOk = !!aces && aces.phase !== 'done' && await p.evaluate(t => __bj.suits(t, 'aces'), aces.t);
   const out = { standRemark: during, timidOk, acesRemark: aces, acesOk, errors: errs };
   console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/tm-page.html');
