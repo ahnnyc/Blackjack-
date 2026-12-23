@@ -71,10 +71,13 @@ const shots = process.argv[2];
   // tapping the bubble closes it
   // first let any remark from the last hand show and go (one still waiting in line came up after the tap and made this
   // fail now and then, on GitHub and on the live game alike, 2026-12-12), then tap the test remark once it is up
-  await p.evaluate(() => __bj.hideSheets());
+  // chips first: a random last hand that left you broke brought up "Out of chips" over the bubble, so the tap never reached it (2026-12-23)
+  await p.evaluate(() => { __bj.S.bankroll = 2000000; __bj.render(); __bj.hideSheets(); });
   await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return box.hidden || box.classList.contains('out'); }, null, { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(2500);
   await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return box.hidden || box.classList.contains('out'); }, null, { timeout: 20000 }).catch(() => {});
+  // messages wait in line and each opens as the last one closes: close them all, or one covers the bubble and the tap never reaches it
+  for (let clear = 0, i = 0; clear < 3 && i < 40; i++){ clear = await p.evaluate(() => { const up = [...document.querySelectorAll('.sheet')].some(x => !x.hidden); if (up) __bj.hideSheets(); return up; }) ? 0 : clear + 1; await p.waitForTimeout(400); }
   await p.evaluate(() => __bj.dealerSay('Tap test.'));
   await p.waitForFunction(() => { const box = document.getElementById('dealerSay'); return !box.hidden && !box.classList.contains('out') && document.getElementById('dealerSayT').textContent === 'Tap test.'; }, null, { timeout: 10000 }).catch(() => {});
   await p.click('#dealerSay'); await p.waitForTimeout(500);
