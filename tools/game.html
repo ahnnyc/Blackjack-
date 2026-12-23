@@ -5819,7 +5819,8 @@ const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
 // offers to lend you more, each time at 2% a hand more; after SHARK_RESCUES of those he cuts you off. A rescue gives you at
 // most SHARK_RESCUE_MAX to play with, and he gives you two chances (Mike, 2026-11-30: "cap his rescue loans to half a
 // million. He gives you two chances"). His rate doesn't follow your rank (Mike, same day: "he doesn't care about your rank").
-const SHARK_LIMITS = [1000, 2500, 10000, 25000, 100000, 1000000, 5000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
+// Minnow, Barracuda and Swordfish match the casino's credit there (Mike, 2026-12-23: "match the casino and leave Whale and Super Whale").
+const SHARK_LIMITS = [1000, 10000, 25000, 50000, 100000, 1000000, 5000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
 // The steeper (second) loan comes with him taking everything you own, counted at SHARK_TAKE of what you paid off what
 // you owe him (Mike, 2026-11-30: "Second time he takes all your stuff too").
 const stuffWorth = () => cents(stashList().reduce((a, x) => a + cents((x.paid || 0) * SHARK_TAKE), 0));
@@ -5828,9 +5829,10 @@ const sharkCutOff = () => (S.sharkRescues || 0) >= SHARK_RESCUES;   // no rescue
 // keep the rate as is"): bigger than that, even the table's top bet is timid next to what you owe, and his 20% every 5
 // hands buries you. Modelled: borrowing $1,000 at 20%, betting a quarter of the loan a hand pays him off with a quarter
 // left over 56% of the time; betting a tenth, 14%. A Whale's $1,000,000 at a $100,000 table was the tenth.
-const SHARK_TABLE_X = 4;
+// Barracuda's $25,000 is let past the cap (4-deck table: $20,000) to match the casino (Mike, 2026-12-23).
+const SHARK_TABLE_X = 4, SHARK_UNCAPPED_RANK = 2;
 const bestOpenTable = () => { for (let i = TABLES.length - 1; i > 0; i--) if (tableOpen(i)) return i; return 0; };
-const sharkLimit = () => Math.min(SHARK_LIMITS[rankNo()], SHARK_TABLE_X * TABLES[bestOpenTable()].max);
+const sharkLimit = () => rankNo() === SHARK_UNCAPPED_RANK ? SHARK_LIMITS[rankNo()] : Math.min(SHARK_LIMITS[rankNo()], SHARK_TABLE_X * TABLES[bestOpenTable()].max);
 const sharkTableCapped = () => sharkLimit() < SHARK_LIMITS[rankNo()];
 const sharkMax = () => sharkLimit();
 const sharkRate = () => SHARK_RATE + SHARK_BUMP * (S.sharkRescues || 0);   // 20% every 5 hands, whatever your rank, plus 10% after each rescue

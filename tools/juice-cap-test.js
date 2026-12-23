@@ -1,7 +1,7 @@
 // The juice man lends at most four times the biggest bet at the best table you've opened, or your rank's limit if that
 // is smaller (Mike, 2026-12-02). Since 2026-12-03 rank opens the tables (4-deck at Minnow, 2-deck at Swordfish, 1-deck
 // at Whale), so the table cap only bites from Whale up: $400,000, four times the 1-deck table's $100,000; below that the
-// rank's own limit is the smaller. The loans screen says why, and a rescue loan's "to play with" follows the cap.
+// rank's own limit is the smaller, except Barracuda, whose $25,000 is let past its $20,000 cap (2026-12-23). The loans screen says why, and a rescue loan's "to play with" follows the cap.
 // Usage: node tools/juice-cap-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, rankNo, sharkMax, sharkRescue, openCashier };\n";
@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/jc-page.html', '<!doctype html><html><head><meta charse
   const lim = (pres, bonus) => p.evaluate(([pres, bonus]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.buyBonus = bonus; S.shark = 0; S.sharkRescues = 0; S.bankroll = 1e7; return [__bj.rankNo(), __bj.sharkMax()]; }, [pres, bonus]);
   const top = 1e9;
   const r = { guppy: await lim(0, 0), minnow: await lim(1000, 0), barracuda: await lim(5000, 0), swordfish: await lim(10000, 0), shark: await lim(25000, 0), whale: await lim(250000, 0), top: await lim(top, 0) };
-  check('limits', r.guppy.join() === '0,1000' && r.minnow.join() === '1,2500' && r.barracuda.join() === '2,10000' && r.swordfish.join() === '3,25000' && r.shark.join() === '4,100000' && r.whale.join() === '5,400000' && r.top.join() === '6,1000000', r);
+  check('limits', r.guppy.join() === '0,1000' && r.minnow.join() === '1,10000' && r.barracuda.join() === '2,25000' && r.swordfish.join() === '3,50000' && r.shark.join() === '4,100000' && r.whale.join() === '5,400000' && r.top.join() === '6,1000000', r);
   await lim(top, 0); await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300);
   const note = await p.innerText('#sharkWarn');
   check('warnShowsLimit', /Limit: \$1,000,000\./.test(note), note);   // the reason (four times the biggest bet) is no longer spelled out (Mike, 2026-12-11)
