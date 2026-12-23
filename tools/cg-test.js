@@ -104,11 +104,11 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,25', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
   check('limitsSign', /\$25–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
-  // (a Barracuda's $10,000: debt no longer pulls the rank down, so he lends at your rank; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
+  // (a Barracuda's $25,000 since 2026-12-23, $10,000 before: debt no longer pulls the rank down, so he lends at your rank; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
   const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));
-  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 interest\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his interest: $400|His interest plus $10,000 to play with|His interest plus your casino credit ($2,000)|No thanks', [rescue, rb]);
+  check('rescueOffered', /^A bridge loan \| You can’t pay his \$400 interest\. He’ll lend it to you at 6% a hand\. Say no and he hurts you\.$/.test(rescue || '') && rb.join('|') === 'Cover his interest: $400|His interest plus $25,000 to play with|His interest plus your casino credit ($2,000)|No thanks', [rescue, rb]);
   const bank0 = await p.evaluate(() => __bj.S.bankroll);
   await p.click('#fenceBtns button:has-text("Cover his interest")'); await p.waitForTimeout(400);
   const after = await p.evaluate(() => ({ owe: __bj.S.shark, n: __bj.S.sharkRescues, bank: __bj.S.bankroll }));
