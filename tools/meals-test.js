@@ -32,11 +32,11 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const spent = () => p.evaluate(() => window.__b0 - __bj.S.bankroll);
   // a Guppy pays for fast food
   const g = await bill(0, { bankroll: 1000 }, 1, 'guppy');
-  check('guppyPays', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal) at [^|]+ \/ (?:[^|/]+ \/ ){2,5}\$8, taken from your chips\.$/.test(g) && (await spent()) === 8, [g, await spent()]);
+  check('guppyPays', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal) at [^|]+ \/ (?:[^|/]+ \/ ){2,5}\$15, taken from your chips\.$/.test(g) && (await spent()) === 15, [g, await spent()]);
   // a Whale pays when the casino doesn't comp this one (a roll above its 80%)
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.99; });
   const w = await bill(2000000, { bankroll: 200000 }, 2, 'whale');
-  check('whalePays', /^ \| [A-Z][^|]+ \/ You [^|]*(dinner|supper)[^|]* at [^|]+ \/ (?:[^|/]+ \/ ){2,5}\$500, taken from your chips\.$/.test(w) && (await spent()) === 500, [w, await spent()]);
+  check('whalePays', /^ \| [A-Z][^|]+ \/ You [^|]*(dinner|supper)[^|]* at [^|]+ \/ (?:[^|/]+ \/ ){2,5}\$807, taken from your chips\.$/.test(w) && (await spent()) === 807, [w, await spent()]);
   // a Super Whale's meals and room are both comped by the casino (Mike, 2026-12-08: "Make Super Whale meals comped by the casino")
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
   check('superWhaleMeal', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal)[^|]* at [^|]+ \/ (?:[^|/]+ \/ ){2,5}COMPED \/ On the house, as always\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
@@ -48,11 +48,11 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // or in debt, which comped before.
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });
   const big = await bill(0, { bankroll: 1000, mealW: 200, mealN: 10 }, 2, 'big-bet');
-  check('fastFoodNeverComped', /\$11, taken from your chips/.test(big) && !/comped/i.test(big), big);
+  check('fastFoodNeverComped', /\$16, taken from your chips/.test(big) && !/comped/i.test(big), big);
   const debt = await bill(0, { bankroll: 300, shark: 1000 }, 0);
-  check('fastFoodInDebtPays', /\$6, taken from your chips/.test(debt) && !/comped/i.test(debt), debt);
+  check('fastFoodInDebtPays', /\$11, taken from your chips/.test(debt) && !/comped/i.test(debt), debt);
   const court = await bill(2000, { bankroll: 1000 }, 1), courtRank = await p.evaluate(() => __bj.rankNo());
-  check('foodCourtNeverComped', courtRank === 1 && /food court|\$8, taken from your chips/.test(court) && !/comped/i.test(court), [courtRank, court]);
+  check('foodCourtNeverComped', courtRank === 1 && /food court|\$20, taken from your chips/.test(court) && !/comped/i.test(court), [courtRank, court]);
   // [prestige, chips, roll, rank, comped?]: the diner 2%, the café 4%, fine dining 50%, the chef's table 80%
   const cases = [[6000, 1000, 0.01, 2, true], [6000, 1000, 0.03, 2, false], [15000, 1000, 0.03, 3, true], [15000, 1000, 0.05, 3, false],
     [50000, 5000, 0.49, 4, true], [50000, 5000, 0.51, 4, false], [2000000, 200000, 0.79, 5, true], [2000000, 200000, 0.81, 5, false]];
@@ -66,7 +66,7 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // a Shark who chooses the diner gets the diner's chance, not fine dining's
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.03; });
   const cheap = await bill(50000, { bankroll: 5000, choice: { meals: 2 } }, 2);
-  check('cheaperChoiceDinerOdds', /\$20, taken from your chips/.test(cheap), cheap);
+  check('cheaperChoiceDinerOdds', /\$53, taken from your chips/.test(cheap), cheap);
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.01; });
   const cheap2 = await bill(50000, { bankroll: 5000, choice: { meals: 2 } }, 2);
   check('cheaperChoiceDinerComped', /Your casino host picked up the check/.test(cheap2), cheap2);

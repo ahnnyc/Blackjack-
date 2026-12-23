@@ -46,9 +46,9 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   // a rental skipped at Shark comes back at Whale, re-priced for a Whale's villa (meals are no longer comped since 2026-12-05)
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.stash = []; });
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
-  check('rentalsBackRepriced', back.includes('condorent:7300') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:19500') && !back.some(x => /^carrental/.test(x)), back);
+  check('rentalsBackRepriced', back.includes('condorent:19500') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:29500') && !back.some(x => /^carrental/.test(x)), back);
   const cond = await p.evaluate(() => { const x = __bj.availableOffers().find(x => x.o.id === 'condorent'); __bj.fenceOffer(x.o); return 1; }); await p.waitForTimeout(300);
-  check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$7,300 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+$/.test(await sheet() || ''), await sheet());
+  check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ PRICE \/ \$19,500 \/ for 30 days \/ YOUR CASH \/ \$[\d,]+$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
   // nothing to rent once everything is comped
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 6000000; __bj.render(); __bj.hideSheets(); });

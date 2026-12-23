@@ -41,7 +41,7 @@ check('noTransportWords', shown.length === 0, shown);
   const rows = await p.evaluate(() => __bj.expenseRows().map(r => r.what));
   check('expensesRoomAndMeals', rows.join('|') === 'Room|Meals|A day in all', rows);
   const who = await p.evaluate(() => __bj.whoYouAre());
-  check('whoNoTravel', !/get around|walk|ride|taxi|car\b/i.test(who) && /You stay in a deluxe room at the casino, comped, and eat at a café: \$95 a day in all/.test(who), who);
+  check('whoNoTravel', !/get around|walk|ride|taxi|car\b/i.test(who) && /You stay in a deluxe room at the casino, comped, and eat at a café: \$200 a day in all/.test(who), who);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/nt-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

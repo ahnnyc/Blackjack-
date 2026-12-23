@@ -22,25 +22,25 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   // no free chips at a new rank any more (Mike, 2026-12-14: "don't give free chips with the card"); meals are always paid, each a named dish (2026-12-05)
   let b0 = await bank();
   const m = await rankTo(1000, 'rank-minnow');
-  check('minnowNoChips', /^New rank \| You are now a Minnow\. \/ The casino opens casino credit for you: \$10,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$22 a night for a discount room at the casino and eat at the casino food court: \$47 a day in all\./.test(m || '') && !/free chips|Welcome gift/.test(m || '') && (await bank()) === b0, [m, await bank() - b0]);
-  check('breakfastComped', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal) at [^|]+ \/ \$6, taken from your chips\.$/.test(await bill(0) || ''), await bill(0));
-  check('lunchCharged', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal)[^|]* at [^|]+ \/ \$8, taken from your chips\.$/.test(await bill(1) || ''), await bill(1));
+  check('minnowNoChips', /^New rank \| You are now a Minnow\. \/ The casino opens casino credit for you: \$10,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$112 a night for a discount room at the casino and eat at the casino food court: \$171 a day in all\./.test(m || '') && !/free chips|Welcome gift/.test(m || '') && (await bank()) === b0, [m, await bank() - b0]);
+  check('breakfastComped', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal) at [^|]+ \/ \$15, taken from your chips\.$/.test(await bill(0) || ''), await bill(0));
+  check('lunchCharged', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal)[^|]* at [^|]+ \/ \$20, taken from your chips\.$/.test(await bill(1) || ''), await bill(1));
   // a deal covers only its own place: the hostel rate pays for the hostel at Minnow, not the casino room at Barracuda
   await p.evaluate(() => { __bj.S.deals = { extstay: 1e9 }; });
   check('hostelDealAtHostel', /A night in a discount room at the casino: free \(your weekly discount-room rate\)/.test(await bill(3) || ''), await bill(3));
   // Barracuda: $500, room half price
   b0 = await bank();
   const bc = await rankTo(5000, 'rank-barracuda');
-  check('barracudaNoChips', /You are now a Barracuda\. \/ The casino gives you its room rate: half price\. The casino opens more casino credit for you: \$25,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$30 a night for a standard room at the casino \(half price\) and eat at the casino’s diner: \$75 a day in all\./.test(bc || '') && !/free chips|Welcome gift/.test(bc || '') && (await bank()) === b0, [bc, await bank() - b0]);
-  check('hostelDealNotAtCasino', /A night in a standard room at the casino \(half price\): \$30/.test(await bill(3) || '') && !/hostel rate/.test(await p.evaluate(() => __bj.whoYouAre())), [await bill(3), await p.evaluate(() => __bj.whoYouAre())]);
+  check('barracudaNoChips', /You are now a Barracuda\. \/ The casino gives you its room rate: half price\. The casino opens more casino credit for you: \$25,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$86 a night for a standard room at the casino \(half price\) and eat at the casino’s diner: \$209 a day in all\./.test(bc || '') && !/free chips|Welcome gift/.test(bc || '') && (await bank()) === b0, [bc, await bank() - b0]);
+  check('hostelDealNotAtCasino', /A night in a standard room at the casino \(half price\): \$86/.test(await bill(3) || '') && !/hostel rate/.test(await p.evaluate(() => __bj.whoYouAre())), [await bill(3), await p.evaluate(() => __bj.whoYouAre())]);
   await p.evaluate(() => { __bj.S.deals = {}; });
-  check('roomHalf', /A night in a standard room at the casino \(half price\): \$30/.test(await bill(3) || ''), await bill(3));
+  check('roomHalf', /A night in a standard room at the casino \(half price\): \$86/.test(await bill(3) || ''), await bill(3));
   // Swordfish: $1,000, room comped
   b0 = await bank();
   const sw = await rankTo(10000, 'rank-swordfish');
-  check('swordfishNoChips', /You are now a Swordfish\. \/ Your room is comped from now on\. The casino opens VIP casino credit for you: \$50,000 to borrow, no interest, due tomorrow\.[^/]* \/ You stay in a deluxe room at the casino, comped, and eat at a café: \$95 a day in all\./.test(sw || '') && !/free chips|Welcome gift/.test(sw || '') && (await bank()) === b0, [sw, await bank() - b0]);
+  check('swordfishNoChips', /You are now a Swordfish\. \/ Your room is comped from now on\. The casino opens VIP casino credit for you: \$50,000 to borrow, no interest, due tomorrow\.[^/]* \/ You stay in a deluxe room at the casino, comped, and eat at a café: \$200 a day in all\./.test(sw || '') && !/free chips|Welcome gift/.test(sw || '') && (await bank()) === b0, [sw, await bank() - b0]);
   check('roomComped', /^End of day 1: your room \| A night in a deluxe room at the casino: comped by the casino$/.test(await bill(3) || ''), await bill(3));
-  check('whoSwordfish', /You stay in a deluxe room at the casino, comped, and eat at a café: \$95 a day in all\./.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
+  check('whoSwordfish', /You stay in a deluxe room at the casino, comped, and eat at a café: \$200 a day in all\./.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
   // the rank's name in words (the fish badges were removed 2026-12-03) on the new-rank message and on Welcome back
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.render(); }); await p.waitForTimeout(700);
   check('badgeOnNewRank', (await p.$eval('#fenceArt', e => e.querySelector('.rankword') ? 'rankword ' + e.textContent : e.innerHTML)) === 'rankword Shark', await p.$eval('#fenceArt', e => e.innerHTML));
