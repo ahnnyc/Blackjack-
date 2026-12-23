@@ -22,3 +22,10 @@ module.exports = (name, { hook = '', rules = null, cover = false, autoClose = fa
 // It first waits out any offer on screen (autoClose may be about to buy it), then the purchase itself.
 module.exports.waitBuy = async p => { await p.waitForTimeout(350);
   await p.waitForFunction(() => { const f = document.getElementById('fenceSheet'); return (!f || f.hidden) && document.getElementById('reveal').hidden && !document.querySelector('#actions .betrow[style*="hidden"]'); }, null, { timeout: 30000 }).catch(() => {}); };
+
+// For a test page's hook: is this text one of that moment's remarks? Either a longer line of its own (blanks filled in) or one of
+// the very short ones the moment may use (2026-12-23, when the short ones got lists of their own). suits(text, moment)
+// No dollar sign may follow a quote or stand before one in here: it goes in through String.replace.
+module.exports.SUITS = String.raw`suits: (t, k) => { const pool = TALK_BASIC[k], all = [...DEALER_LINES[k].flat(), ...(pool ? DEALER_LINES[pool][0] : []), ...(pool === 'simpleWon' ? DEALER_LINES.simpleRight[0] : [])];
+  const safe = x => noShoe(x).replace(/[^\w\s]/g, c => '\\' + c);
+  return !!t && all.some(l => { const m = t.match(new RegExp('^' + l.split(/\{\w+\}/).map(safe).join('.+'), 'i')); return !!m && m[0] === t; }); }`;

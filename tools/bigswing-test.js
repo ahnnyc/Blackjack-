@@ -2,7 +2,7 @@
 // hand rigged to win and another rigged to lose, and checks the dealer's remark after each comes from the right list;
 // a $25 hand after that gets neither. Usage: node tools/bigswing-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, lines: k => DEALER_LINES[k], hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
+const HOOK = "window.__bj = { " + require('./page').SUITS + ", get S(){ return S; }, get R(){ return R; }, hideSheets, render, hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -33,7 +33,7 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
   const bigWin = await hand(250, WIN);
   const bigLose = await hand(250, LOSE);
   const smallAfter = await hand(25, WIN);
-  const inList = (t, k) => p.evaluate(([t, k]) => __bj.lines(k).flat().includes(t), [t, k]);
+  const inList = (t, k) => p.evaluate(([t, k]) => __bj.suits(t, k), [t, k]);
   const out = { bigWin, bigWinOk: await inList(bigWin, 'bigSwingWin'), bigLose, bigLoseOk: await inList(bigLose, 'bigSwingLose'),
     smallAfter, smallQuiet: !(await inList(smallAfter, 'bigSwingWin')) && !(await inList(smallAfter, 'bigSwingLose')), errors: errs };
   console.log(JSON.stringify(out));

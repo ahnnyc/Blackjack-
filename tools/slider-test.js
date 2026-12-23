@@ -1,6 +1,7 @@
 // The "How often the dealer talks" slider (Mike, 2026-11-29). Moves the real slider on the Rules screen and checks the
 // setting and its name in words, then plays the same steady game (a $25 bet, the minimum since 2026-12-19, stand on everything) at Rarely, Sometimes
-// and Every hand and counts the dealer's remarks: each level must talk more than the one before, and Off not at all.
+// and Every hand and counts the dealer's remarks: Every hand must talk more than either, and Off not at all.
+// (Rarely and Sometimes speak of unusual hands only since 2026-12-23, a handful in 60, too few to tell apart here: talk-rate-test.js compares all the levels over thousands of hands.)
 // Usage: node tools/slider-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
@@ -56,6 +57,6 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
   out.stored = await p.evaluate(() => __bj.S.settings.rules.talk);
   out.errors = errs; console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/sl-page.html');
-  const ok = out.off === 0 && out.rarely < out.sometimes && out.sometimes < out.everyHand && out.names.rarely === 'Rarely' && out.names.every === 'Every hand' && out.stored === 4 && !errs.length;
+  const ok = out.off === 0 && out.rarely < out.everyHand && out.sometimes < out.everyHand && out.names.rarely === 'Rarely' && out.names.every === 'Every hand' && out.stored === 4 && !errs.length;
   process.exit(ok ? 0 : 1);
 })();

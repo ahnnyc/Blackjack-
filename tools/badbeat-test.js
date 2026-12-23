@@ -1,8 +1,9 @@
 // The dealer's bad-beat and comeback remarks (Mike, 2026-11-29 and 11-30): you stand on 18 or better, the dealer starts on 16 or less and
 // draws past you. Sets up finished hands and checks the remark comes for a bad beat and not for ordinary losses.
+// Out of 80 tries each at Sometimes; since 2026-12-23 he speaks about 7 times in 10 for a lost 20 and 3 in 10 for an 18, a comeback 3 or 4 in 10.
 // Usage: node tools/badbeat-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, setR(x){ R = x; }, dealerAfterHand, hideSheets, render, beats: () => DEALER_LINES.badBeat, lines: k => DEALER_LINES[k], hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
+const HOOK = "window.__bj = { " + require('./page').SUITS + ", get S(){ return S; }, setR(x){ R = x; }, dealerAfterHand, hideSheets, render, hush(){ dealerHush(); dealerQ = []; clearTimeout(dealerPend); } };\n";
 fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -16,10 +17,10 @@ fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charse
     __bj.S.talk = Object.assign(__bj.S.talk || {}, { streak: 0 });
     __bj.setR({ hands: [{ cards: pl.map(c => ({ c })), bet: 5, ret: 0, r: result }], dealer: dl.map(c => ({ c })), phase: 'done', net });
     __bj.dealerAfterHand();
-    const t = document.getElementById('dealerSayT').textContent, all = __bj.lines(key).flat();
-    return { said: t, isBadBeat: all.includes(t) };
+    const t = document.getElementById('dealerSayT').textContent;
+    return { said: t, isBadBeat: __bj.suits(t, key) };
   }, [player, dealer, key, result, net]);
-  const tries = async (player, dealer, key, result, net) => { let hits = 0; for (let i = 0; i < 20; i++) if ((await run(player, dealer, key, result, net)).isBadBeat) hits++; return hits; };
+  const tries = async (player, dealer, key, result, net) => { let hits = 0; for (let i = 0; i < 80; i++) if ((await run(player, dealer, key, result, net)).isBadBeat) hits++; return hits; };
   const beat20 = await tries([9, 12], [5, 9, 4]);      // you 20; dealer 6+10 = 16, draws a 5 to 21
   const beat18 = await tries([7, 9], [3, 4, 5, 3]);    // you 18; dealer 4+5, draws 6 then 4 = 19
   const no17 = await tries([7, 9], [9, 7]);            // you 18; dealer stood on 10+8: no draw, no bad beat
@@ -32,5 +33,5 @@ fs.writeFileSync(dir + '/bb-page.html', '<!doctype html><html><head><meta charse
   const out = { beat20, beat18, no17, noWeak, dealerBack, dealerOneCard, youBack, youThree, errors: errs };
   console.log(JSON.stringify(out));
   await b.close(); fs.unlinkSync(dir + '/bb-page.html');
-  process.exit(beat20 >= 15 && beat18 >= 15 && no17 === 0 && noWeak === 0 && dealerBack >= 12 && dealerOneCard === 0 && youBack >= 12 && youThree === 0 && !errs.length ? 0 : 1);
+  process.exit(beat20 >= 35 && beat18 >= 8 && beat20 > beat18 && no17 === 0 && noWeak === 0 && dealerBack >= 8 && dealerOneCard === 0 && youBack >= 12 && youThree === 0 && !errs.length ? 0 : 1);
 })();

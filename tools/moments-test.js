@@ -1,9 +1,9 @@
 // The 24 dealer moments added 2026-11-29 ("All of them except 25"). Each moment is set off through the game's own code
 // (a hand set up and finished, a deal, a message, hiring, selling, paying back, starting over...) and the dealer's
-// bubble must then hold a line from that moment's own list. Some moments speak only most of the time, so each gets up
-// to 30 tries. Usage: node tools/moments-test.js
+// bubble must then hold a line from that moment's own list. Played at Every hand, where a moment always speaks
+// (at Sometimes the rarer ones are quiet more often than not, 2026-12-23); each still gets up to 30 tries. Usage: node tools/moments-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = `window.__bj = { get S(){ return S; }, setR(x){ R = x; }, get R(){ return R; }, hideSheets, render, fenceSheet, btn, LEVELS,
+const HOOK = `window.__bj = { ${require('./page').SUITS}, get S(){ return S; }, setR(x){ R = x; }, get R(){ return R; }, hideSheets, render, fenceSheet, btn, LEVELS,
   dealerAfterHand, dealerAtDeal, dealerMove, dealerMem, hostOffer, sendHome, takeLine, fenceSellOffer, payBack, newGame, tablesAfterHand,
   brokeAfterHand, OFFERS, TABLES, setVisit(n){ dealerVisitHands = n; }, resetEvt(){ dealerEvtAt = 0; dealerEvtPri = 0; dealerHush(); dealerQ = []; clearTimeout(dealerPend); }, lines: k => DEALER_LINES[k] };\n`;
 fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + dir + '/mo-page.html'); await p.waitForTimeout(1000);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { motion:false, warn:false, fence:true, host:true, stay:true }); S.fenceLast = 1e9; __bj.render(); });   // no random offers between hands: one clears the table and the dealer's remark first (2026-12-14)
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { talk:4, motion:false, warn:false, fence:true, host:true, stay:true }); S.fenceLast = 1e9; __bj.render(); });   // no random offers between hands: one clears the table and the dealer's remark first (2026-12-14)
   // A finished hand: cards are numbers, c % 13 is the rank (0 ace, 9 ten, 12 king)
   const H = (cards, r, extra = {}) => ({ cards: cards.map(c => ({ c })), bet: 10, ret: 0, r, ...extra });
   const results = {};
@@ -25,7 +25,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
       await p.waitForTimeout(150);
       await p.evaluate(() => __bj.hideSheets());
       got = await p.textContent('#dealerSayT');
-      ok = await p.evaluate(([t, k]) => !!t && __bj.lines(k).flat().some(l => t.toLowerCase() === l.toLowerCase() || new RegExp('^' + l.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}|\{\w+\}/g, '.+') + '$', 'i').test(t)), [got, key]);
+      ok = await p.evaluate(([t, k]) => __bj.suits(t, k), [got, key]);
     }
     results[key] = ok ? 'ok' : 'FAILED (' + got + ')';
   }
