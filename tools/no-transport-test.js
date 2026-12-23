@@ -13,7 +13,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
 const WORDS = /\b(limos?|chauffeur|drivers?|cars?|taxis?|cabs?|bus|buses|shuttle|jets?|helicopter|valet|monorail|airport|flight|parking|leased?|rental car|getting around|get around)\b/i;
 // the table that renames old saves' things, and the line that renames old history, hold the old names on purpose
 const scan = src.replace(/const TRANSPORT_NAMES = \{[^}]*\};/, '').replace(/if \(c\.what === 'the penthouse and your car'\)/, '');
-const shown = []; for (const m of scan.matchAll(/(["'])((?:(?!\1)[^\\\n]|\\.){3,}?)\1/g)) { const t = m[2]; if (/ /.test(t) && WORDS.test(t) && !/^(data:|<svg)/.test(t)) shown.push(t); }
+// a limo and a helicopter are back as things to buy on the trip, not ways of getting about (Mike, 2026-12-23: "limo service")
+const TRIP = /^(a limo for the evening|a helicopter ride over the Strip)$/i;
+const shown = []; for (const m of scan.matchAll(/(["'])((?:(?!\1)[^\\\n]|\\.){3,}?)\1/g)) { const t = m[2]; if (/ /.test(t) && WORDS.test(t) && !/^(data:|<svg)/.test(t) && !TRIP.test(t)) shown.push(t); }
 check('noTransportWords', shown.length === 0, shown);
 (async () => {
   const b = await chromium.launch();

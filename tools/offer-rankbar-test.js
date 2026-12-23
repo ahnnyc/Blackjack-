@@ -28,7 +28,7 @@ const SIZES = [[320, 568], [320, 480], [360, 560], [360, 640], [375, 548], [375,
     await p.route(/fonts/, r => r.abort()); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(1200);
     const r = await p.evaluate(src => { const look = eval(src), S = __bj.S, L = __bj.LEVELS, bad = {}; let n = 0; S.settings.rules.dealerTalk = false; S.clubCard = { t: 1, fp: 0, up: 6 };
       const list = __bj.OFFERS.map(o => [o.id, () => __bj.fenceOffer(o), o]).concat(Object.keys(__bj.PEOPLE).map(k => [k, () => __bj.hostOffer(k), {}]));
-      for (const [id, open, o] of list){ const rk = Math.min(5, o.rank || 0); S.level = S.gifted = rk; S.playPres = L[rk].at + Math.round((L[rk + 1].at - L[rk].at) * .4); S.bankroll = Math.max(1000, (o.price || 0) * 3); __bj.hideSheets(); __bj.render(); open();
+      for (const [id, open, o] of list){ const rk = Math.min(5, o.rank || 0); S.line = null; S.presHigh = 0; /* a line left from a higher rank's card can't happen in play */ S.level = S.gifted = rk; S.playPres = L[rk].at + Math.round((L[rk + 1].at - L[rk].at) * .4); S.bankroll = Math.max(1000, (o.price || 0) * 3); __bj.hideSheets(); __bj.render(); if (o.kind === 'credit') S.line = null; open();
         if (document.getElementById('fenceSheet').hidden || !document.querySelector('#fenceBtns .take')) continue; n++; const x = look(); if (x.length) bad[id] = x; }
       return { bad, n }; }, '(' + look + ')');
     const show = () => p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.level = S.gifted = 2; S.playPres = 9000; S.bankroll = 1e5; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'comedy')); });
