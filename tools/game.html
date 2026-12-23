@@ -1096,7 +1096,7 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="settingsSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settingsH">
     <div class="phead"><h2 id="settingsH">Settings</h2><button class="topbtn" type="button" data-close>Done</button></div>
-    <p class="note" id="settingsNote">Changes take effect on the next hand.</p>
+    <p class="note" id="settingsNote">Changes work right away, even in the middle of a hand.</p>
     <div class="group" id="settingsList"></div>
   </div>
 </div>
@@ -5688,10 +5688,11 @@ function renderRules(){
   $('tableNote').textContent = 'You’re at the ' + deckTable(tbl()) + ': bets ' + betRange(tbl()) + '.';
   const left = S.shoe && S.shoeDecks === d ? S.shoe.length - S.pos : d * 52;
   $('shoeNote').textContent = left + ' of ' + d * 52 + ' cards left before the next shuffle point.';
-  $('settingsNote').textContent = $('rulesNote').textContent;
+  $('settingsNote').textContent = 'Changes work right away, even in the middle of a hand.';
   $('ruleList').replaceChildren(); $('settingsList').replaceChildren(); $('howList').replaceChildren();
   let g = '';
   RULES.forEach(r => {
+    const held = locked && !SETTINGS_GROUPS.includes(r.g);   // only table rules wait for the hand to end; Settings never do (Mike, 2026-12-23: "The slider for dealer comment frequency doesn't move")
     const list = r.type === 'info' ? $('howList') : SETTINGS_GROUPS.includes(r.g) ? $('settingsList') : $('ruleList');   // the game's own options live on Settings (Mike, 2026-12-03)
     if (r.g !== g){ g = r.g; const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g; list.append(t); }
     const rowEl = document.createElement('div'); rowEl.className = 'rule';
@@ -5702,7 +5703,7 @@ function renderRules(){
       const lv = talkSet(), val = document.createElement('span'); val.className = 'slv'; val.id = 'sv-' + r.k; val.textContent = TALK_LEVELS[lv];
       b.append(' ', val);
       const sl = document.createElement('input'); sl.type = 'range'; sl.min = '0'; sl.max = '4'; sl.step = '1'; sl.value = String(lv); sl.id = 'sl-' + r.k; sl.className = 'slider';
-      sl.setAttribute('aria-labelledby', 'rl-' + r.k); sl.setAttribute('aria-valuetext', TALK_LEVELS[lv]); sl.disabled = locked;
+      sl.setAttribute('aria-labelledby', 'rl-' + r.k); sl.setAttribute('aria-valuetext', TALK_LEVELS[lv]);
       sl.addEventListener('input', () => { const v = +sl.value; val.textContent = TALK_LEVELS[v]; sl.setAttribute('aria-valuetext', TALK_LEVELS[v]); });
       sl.addEventListener('change', () => { rules().talk = +sl.value; rules().dealerTalk = +sl.value > 0; settingsChanged(); });
       const ends = document.createElement('div'); ends.className = 'slends'; ends.innerHTML = '<span>Off</span><span>Every hand</span>';
@@ -5712,7 +5713,7 @@ function renderRules(){
     const on = r.k === 'tale' ? taleOn() : r.type === 'multi' ? r.keys().every(k => rules()[k]) : !!rules()[r.k];
     const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.id = 'sw-' + r.k;
     sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(on)); sw.setAttribute('aria-labelledby', 'rl-' + r.k);
-    sw.disabled = locked && r.k !== 'tale';   // the story isn't a table rule: it can be switched in the middle of a hand
+    sw.disabled = held;
     const word = document.createElement('span'); word.textContent = on ? 'On' : 'Off';
     const trk = document.createElement('span'); trk.className = 'trk';
     sw.append(word, trk);
