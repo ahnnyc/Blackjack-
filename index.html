@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="e2dcce401b45bc28">
+<meta name="vw-build" content="23af5a88a72effd1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1956,7 +1956,7 @@ const RULES = [
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'Rarely and Sometimes: unusual hands only. Often and Every hand: ordinary hands too.' },
-  { g:'Display', k:'tale', label:'Dealer’s story', desc:'Connie, your dealer, tells you a story as you play, one message every five hands, in place of the usual remarks. Read it again under Story so far in the menu. Needs a code the first time.' },
+  { g:'Display', k:'tale', label:'Dealer’s story', desc:'Connie, your dealer, tells you a story as you play, in place of the usual remarks. The slider above sets how often. Read it again under Story so far in the menu. Needs a code the first time.' },
   { g:'Display', k:'totals', label:'Show hand totals', desc:'Off: count the cards yourself, as at a real table. Blackjack and Bust still show.' },
   { g:'Display', k:'count', label:'Show the card count', desc:'A bar under your chips shows the Hi-Lo count. Right of the middle, the cards left favor you. While it shows, the “Are you sure?” warnings go by the count too.' },
 ];
@@ -4573,7 +4573,10 @@ const TALE_BOX = '03d1c4613508deb75809eb366d7ffefb3b882f6be099ab95c461265d4a99be
 // The story is private (Mike, 2026-12-23: "do not share with others"): this file is public, so it holds the story scrambled, and it
 // opens only with a code typed once in Settings. The phone then keeps the opened story, so it plays with no connection.
 let TALE = [], TALE_LINES = [], taleAsk = false;
-const TALE_GAP = 5, TALE_KEY = 'vw.tale.v1', TALE_TEXT = 'vw.tale.text';
+// the dealer's slider sets how often the story comes (Mike, 2026-12-23: "I turned it to every hand and it didn't work"):
+// hands from one message to the next at Off (none), Rarely, Sometimes, Often and Every hand. The very first comes within two hands.
+const TALE_GAPS = [0, 10, 5, 2, 1], taleGap = () => { const g = TALE_GAPS[talkSet()]; return tale.n ? g : Math.min(2, g); };
+const TALE_KEY = 'vw.tale.v1', TALE_TEXT = 'vw.tale.text';
 const taleSet = t => { TALE = t; TALE_LINES = t.flatMap(p => p[1]); };
 try { const t = JSON.parse(localStorage.getItem(TALE_TEXT)); if (t && t.box === TALE_BOX.slice(0, 32)) taleSet(t.story); } catch (e) {}
 async function taleOpen(code){
@@ -4596,14 +4599,14 @@ function taleCodeBox(){
     if (ok){ taleAsk = false; rules().tale = true; settingsChanged(); } else msg.textContent = 'That isn’t the code. Check the words and try again.'; });
   return f;
 }
-let tale = { n:0, hands:TALE_GAP - 2 }, talePend = null;   // the first message comes after the second hand; kept apart from the game, so starting over never loses your place
+let tale = { n:0, hands:0 }, talePend = null;   // kept apart from the game, so starting over never loses your place
 try { const t = JSON.parse(localStorage.getItem(TALE_KEY)); if (t && t.n >= 0) tale = { n:t.n, hands:t.hands || 0 }; } catch (e) {}
 const taleSave = () => { try { localStorage.setItem(TALE_KEY, JSON.stringify(tale)); } catch (e) {} };
 const taleUp = () => talePend !== null && dealerShowing() && !!dealerCur && dealerCur.text === talePend;
 function taleAfterHand(){
   if (!taleOn() || tale.n >= TALE_LINES.length || S.dead) return false;
   tale.hands++; taleSave();
-  if (tale.hands < TALE_GAP) return false;
+  if (!taleGap() || tale.hands < taleGap()) return false;
   talePend = TALE_LINES[tale.n]; dealerQ = dealerQ.filter(x => x.always); dealerSay(talePend); return true;
 }
 // the message leaves the table: told if you tapped it or it was up long enough to read, otherwise it comes again after the next hand
@@ -4626,8 +4629,8 @@ function renderTale(){
   let k = tale.n, h = '';
   TALE.forEach(([t, l], i) => { if (k > 0) h += '<h3>Part ' + (i + 1) + ': ' + esc(t) + '</h3>' + l.slice(0, k).map(x => '<p>' + esc(x) + '</p>').join(''); k -= l.length; });
   $('taleBody').innerHTML = h || '<p>Play a couple of hands and Connie will start talking.</p>';
-  const end = tale.n >= TALE_LINES.length, left = Math.max(1, TALE_GAP - tale.hands);
-  $('taleNote').textContent = end ? 'The end.' : tale.n + ' of ' + TALE_LINES.length + ' messages. The next comes after ' + (left === 1 ? 'your next hand.' : left + ' more hands.');
+  const end = tale.n >= TALE_LINES.length, left = Math.max(1, taleGap() - tale.hands);
+  $('taleNote').textContent = end ? 'The end.' : tale.n + ' of ' + TALE_LINES.length + ' messages. ' + (!taleGap() ? 'How often the dealer talks is Off in Settings, so no more come until you turn it up.' : 'The next comes after ' + (left === 1 ? 'your next hand.' : left + ' more hands.'));
   $('taleNext').hidden = end;
 }
 let dealerHide = 0;
@@ -5723,7 +5726,7 @@ function renderRules(){
     const rowEl = document.createElement('div'); rowEl.className = 'rule';
     const t = document.createElement('div'); t.className = 't';
     const b = document.createElement('b'); b.textContent = r.label; b.id = 'rl-' + r.k; t.append(b);
-    if (r.desc){ const s = document.createElement('span'); s.textContent = r.desc; t.append(s); }
+    if (r.desc){ const s = document.createElement('span'); s.textContent = r.k === 'talk' && taleOnly() ? 'The next message in the story comes: Rarely, every 10 hands. Sometimes, every 5. Often, every 2. Every hand, after each one.' : r.desc; t.append(s); }
     if (r.type === 'slider'){   // the dealer's slider: five stops, the chosen one named in words beside it
       const lv = talkSet(), val = document.createElement('span'); val.className = 'slv'; val.id = 'sv-' + r.k; val.textContent = TALK_LEVELS[lv];
       b.append(' ', val);
