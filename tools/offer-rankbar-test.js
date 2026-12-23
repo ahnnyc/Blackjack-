@@ -15,6 +15,12 @@ const SIZES = [[320, 568], [320, 480], [360, 560], [360, 640], [375, 548], [375,
     if (P.top < low) bad.push('card over bar ' + Math.round(low - P.top)); if (parseFloat(S.style.getPropertyValue('--rk')) < low) bad.push('bar dimmed');
     if (P.bottom > H + .5) bad.push('card off screen'); if (pn.scrollHeight > pn.clientHeight + 1 && !(innerWidth * innerHeight < 182000 && S.classList.contains('fit3'))) bad.push('scrolls ' + (pn.scrollHeight - pn.clientHeight));
     for (const x of document.querySelectorAll('#fenceBtns button')) if (r(x).bottom > P.bottom + .5 || r(x).height < 44) bad.push('button ' + x.textContent);
+    // the price is on the button, with No thanks centred under it, in red (Mike, 2026-12-23)
+    if (pn.classList.contains('deal')){ const T = document.querySelector('#fenceBtns .take'), N = document.querySelector('#fenceBtns .pass'), t = r(T), q = r(N);
+      if (!/^(Buy for|Rent for|Hire for|Tip) \$[\d,]+/.test(T.textContent)) bad.push('words ' + T.textContent); if (document.querySelector('#fenceText .o-price')) bad.push('price still listed');
+      if (q.top < t.bottom || Math.abs(q.left + q.right - t.left - t.right) > 2) bad.push('No thanks not centred under'); if (getComputedStyle(N).backgroundColor !== 'rgb(163, 35, 27)') bad.push('No thanks not red');
+      if (T.scrollWidth > T.clientWidth + 1) bad.push('button words spill'); }
+    else if (document.querySelector('#fenceText .o-price') === null) bad.push('no price button');
     for (const id of ['openCredit', 'openMenu', 'levelBtn']){ const x = r(document.getElementById(id)), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); if (e && e.closest('#top')) bad.push('tappable ' + id); }
     return bad; };
   const one = async ([w, h]) => {
