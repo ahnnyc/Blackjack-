@@ -75,8 +75,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   // free play can't buy things: $600 of chips with $500 of free play leaves $100 to spend
   const buy = await p.evaluate(() => {
     const S = __bj.S; __bj.hideSheets(); S.bankroll = 600; S.clubCard.fp = 500; __bj.render();
-    const o = __bj.OFFERS.find(x => x.id === 'comedy');   // $73: more than half of $100, so not offered
-    const offered = __bj.availableOffers().some(x => x.o.id === 'comedy');
+    const o = __bj.OFFERS.find(x => x.id === 'v07');   // $73: more than half of $100, so not offered
+    const offered = __bj.availableOffers().some(x => x.o.id === 'v07');
     const tip = __bj.OFFERS.find(x => x.id === 'mob'); const n = S.stash.length;
     __bj.fenceBuy(Object.assign({}, __bj.OFFERS.find(x => x.id === 'cigar'), { price: 150 }));   // $150: more than your own $100
     return { offered, spend: __bj.spendable(), chips: S.bankroll, bought: S.stash.length !== n || S.bankroll !== 600 };

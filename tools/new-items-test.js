@@ -5,7 +5,7 @@
 // was bought at a lower rank. Also: every rank below Super Whale has at least 9 things to keep, each with a category icon or a photo.
 // Usage: node tools/new-items-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
-const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, CAT_OF, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers, houseBacks };' });
+const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, catOf, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers, houseBacks };' });
 // the collectibles replaced the shop goods (2026-12-13): the cheapest and dearest at each rank
 const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42', 'k43', 'k50'];
 (async () => {
@@ -19,7 +19,7 @@ const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42
   // enough of them, each with an icon
   const counts = await p.evaluate(() => [0, 1, 2, 3, 4, 5].map(r => __bj.OFFERS.filter(o => o.rank === r && !o.retired && !o.tip && (o.kind === 'rank' || o.keep)).length));
   check('nineOrMorePerRank', counts.every(n => n >= 9), counts);
-  check('everyOfferHasIcon', await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.price && !__bj.CAT_OF[o.id] && !__bj.COLL_PICS[o.id]).map(o => o.id)).then(a => !a.length), '');
+  check('everyOfferHasIcon', await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.price && !__bj.catOf(o.id) && !__bj.COLL_PICS[o.id]).map(o => o.id)).then(a => !a.length), '');
   const START = [0, 1000, 5000, 10000, 25000, 250000];
   for (const id of NEW){
     const r = await p.evaluate(([id, START]) => { const S = __bj.S, o = __bj.OFFERS.find(x => x.id === id);

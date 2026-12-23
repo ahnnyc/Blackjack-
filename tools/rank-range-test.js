@@ -78,9 +78,9 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // from lower ranks that cost under 0.1% of the gap all sit at the bottom, 1% to 4%
   const order = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;   // the rank comes from each loop's own prestige
     for (let r = 0; r < L.length - 1; r++){
-      const list = __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people' && o.rank <= r).map(o => ({ id: o.id, rank: o.rank, price: o.price, rr: __bj.rankRange(o.price, L[r].at) })).sort((a, b) => a.price - b.price);
+      const list = __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people' && o.rank <= r).map(o => ({ id: o.id, rank: o.rank, price: o.price, vegas: o.vegas, rr: __bj.rankRange(o.price, L[r].at) })).sort((a, b) => a.price - b.price);
       for (let i = 1; i < list.length; i++){ const a = list[i - 1], b = list[i];
-        const own = a.rank === r && b.rank === r;
+        const own = a.rank === r && b.rank === r && !(a.vegas && a.price > 1000);   // a Guppy's Las Vegas offers go up to $3,000 (2026-12-23), past where this scale for things to keep tops out
         if (b.price > a.price && !(b.rr.base >= a.rr.base && b.rr.lo >= a.rr.lo && b.rr.hi >= a.rr.hi && (!own || (b.rr.base > a.rr.base && b.rr.hi > a.rr.hi)))) bad.push(L[r].name + ': ' + a.id + ' $' + a.price + ' vs ' + b.id + ' $' + b.price); } }
     return bad; });
   check('dearerGivesMore', order.length === 0, order);
@@ -94,7 +94,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // tips and deals count"): a treat, a tip and a deal that runs out each count exactly half what a thing to keep at the same
   // price counts, at every roll; a thing to keep and a home you keep are unchanged
   const half = await p.evaluate(() => { const O = __bj.OFFERS, res = {}, S = __bj.S;
-    const pick = { treat: O.find(o => o.kind === 'treat' && !o.retired && !o.tip), tip: O.find(o => o.tip && !o.retired), deal: O.find(o => o.kind === 'save' && !o.keep && !o.retired), home: O.find(o => o.kind === 'save' && o.keep && !o.retired), thing: O.find(o => o.kind === 'rank' && !o.retired && !o.excl && !o.tip) };
+    const pick = { treat: O.find(o => o.kind === 'treat' && !o.retired && !o.tip), tip: O.find(o => o.tip), deal: O.find(o => o.kind === 'save' && !o.keep && !o.retired), home: O.find(o => o.kind === 'save' && o.keep && !o.retired), thing: O.find(o => o.kind === 'rank' && !o.retired && !o.excl && !o.tip) };
     for (const [k, o] of Object.entries(pick)){
       const keep = Object.assign({}, o, { kind: 'rank', keep: undefined, tip: undefined }), r = [];
       for (const u of [0, 0.3, 2 / 3, 0.9, 1]){ __bj.RANK_LUCK.roll = () => u;
@@ -109,7 +109,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   for (const k of ['home', 'thing']) check('full_' + k, half[k].r.every(x => x.got === x.keepGot && x.roll === x.keepRoll && x.rr.hi === x.rrK.hi && !x.rr.full), half[k]);
   // the range of a treat and of a thing to keep at the same price, side by side: the treat's is half
   await reset(0, 2 / 3);
-  const cards = await p.evaluate(() => { const O = __bj.OFFERS, t = O.filter(o => o.kind === 'treat' && !o.retired && o.rank === 0).sort((a, b) => b.price - a.price)[0];
+  const cards = await p.evaluate(() => { const O = __bj.OFFERS, t = O.find(o => o.id === 'v07');   // $73, as the dearest Guppy show was
     const read = o => __bj.rangeWords(__bj.rankRange(o.price, __bj.prestige(), o), false, __bj.prestige(), o.price);
     return { id: t.id, price: t.price, treat: read(t), keep: read(Object.assign({}, t, { kind: 'rank' })) }; });
   const nums = t => (t.match(/^([\d,]+)(?: to ([\d,]+))? pts/) || []).slice(1).map(v => Math.floor(+v.replace(/,/g, '') / 10));   // points, as whole percents of Guppy's 1,000
