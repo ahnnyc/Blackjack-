@@ -14,6 +14,9 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   check('wishesFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('w')(x)), pools.map(x => x.length));
   const words = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vw]\d\d$/.test(o.id)).map(o => o.name + ' ' + o.blurb).join(' '));
   check('noBrands', !/Davidoff|Laugh Factory|Mob Museum|Eiffel|Penn|Cirque|Caesars|Bellagio|Wynn|Sphere|LINQ|Qua\b|High Roller|MGM|Neon Museum/.test(words), '');
+  // no food at all: the meals the player gets have their own messages (Mike, 2026-12-23: "Don't do meals since that is confusing with the meals messages")
+  const food = words.match(/\b(dinner|lunch|brunch|breakfast|supper|buffet|steak|pizza|slice|pie|pancakes?|meals?|feast|picnic|cookout|dessert|cake|food|eat|chef|tasting)\b/gi);
+  check('noFood', !food, food);
   const bad = await p.evaluate(() => { const bad = []; __bj.S.bankroll = 1e6; __bj.render(); for (const o of __bj.OFFERS.filter(o => /^[vw]\d\d$/.test(o.id))){ __bj.hideSheets(); __bj.fenceOffer(o);
     const bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()); if (bs.length !== 2 || !__bj.catOf(o.id) || bs.some(r => r.bottom > innerHeight || r.top < 0 || !r.height)) bad.push(o.id); } return bad; });
   check('cardsFit', !bad.length, bad);
