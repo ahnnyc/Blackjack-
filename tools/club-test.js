@@ -84,7 +84,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   check('freePlayCantBuy', !buy.offered && buy.spend === 100 && buy.chips === 600 && !buy.bought, buy);
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 900; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(x => x.id === 'cigar')); }); await p.waitForTimeout(300);
   const offer = await sheet(); await shot('club-3-offer');
-  check('offerShowsOwnCash', /Your cash \/ \$400/i.test(offer || ''), offer);
+  check('offerShowsOwnCash', /Your cash: \$400/i.test(offer || ''), offer);
   await p.evaluate(() => __bj.hideSheets());
   // free play can be bet: all of it, at $250 a hand; a lost bet uses it first, a win leaves it
   let betOk = true, seen = [];

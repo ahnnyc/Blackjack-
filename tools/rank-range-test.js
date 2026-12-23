@@ -22,7 +22,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // sunglasses ($191) at the start of Guppy, 19% of the $1,000 gap: worth $43.57 (2026-12-10: 1% to 10%), so $21.79 to $87.14: 2% to 8% of the way to Minnow
   await reset(0, 0);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
-  const offer = await p.innerText('#fenceText');
+  const offer = await p.innerText('#fenceText') + ' ' + await p.innerText('#fenceBtns');   // the price is on the button (2026-12-23)
   check('offerHidesRank', /\$191/.test(offer) && /Your cash/i.test(offer) && !/pts|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(offer), offer);   // only the offer, its cost and your cash (Mike, 2026-12-22)
   for (const [luck, pct, pts] of [[0, 2, 21], [1, 8, 87]]){   // in points since 2026-12-19; the count still steps once per old percent
     await reset(0, luck);
@@ -52,7 +52,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await reset(25000, 1);
   const before = await p.evaluate(() => __bj.prestige());
   await p.evaluate(() => __bj.hostOffer('candy')); await p.waitForTimeout(200);
-  const ctext = await p.innerText('#fenceText');
+  const ctext = await p.innerText('#fenceText') + ' ' + await p.innerText('#fenceBtns');
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400);
   const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
   check('candyRolls', /\$300/.test(ctext) && !/pts|toward|closer|rank/i.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);

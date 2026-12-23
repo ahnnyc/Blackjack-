@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="35deec15bfec1b92">
+<meta name="vw-build" content="0d069daadcbd837e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -538,7 +538,7 @@ body.still .btn.suggest{animation:none}
 .btn.ins.primary:disabled{background:transparent;color:#e3eeff}
 .btn.ins::before{content:'🛡\FE0F\00A0' / ''}
 /* Take-it buttons green, no-thanks buttons red (Mike, 2026-12-21); Deal, Rebet and Hit green and Stand red too (same day). Mike is colourblind, so the words and the side
-   (taking on the left, declining on the right) still carry the meaning; the colours only back them up. */
+   (taking on the left, or on top in a priced offer; declining on the right, or under it) still carry the meaning; the colours only back them up. */
 .btn.take,.btn.ins.take{background:#1e7a3c;color:#fff;border-color:#7fe0a0}
 .btn.pass,.btn.ins.pass{background:#a3231b;color:#fff;border-color:#ff9a90}
 .btn.take:disabled,.btn.ins.take:disabled{background:transparent;color:#7fe0a0}
@@ -931,6 +931,21 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #fenceSheet.side .panel.pro{max-width:720px}
 .side .pro #fenceText{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}
 .side .pro .o-blurb, .side .pro .o-price{margin:0 0 4px} .side .pro .o-get{grid-column:2;grid-row:1 / span 2;margin:0}
+/* A priced offer (Mike, 2026-12-23: "where the price is currently listed, have it be a button that says buy for and list the
+   price. Beneath that centered, there should be a no thanks button that's red"): one big button with the price, No thanks
+   centred under it. The two read apart by place, size and words, not only colour. */
+.pro.deal .o-cash{margin-bottom:8px}
+.pro.deal #fenceBtns{flex-direction:column;align-items:center;gap:10px;height:auto}
+.pro.deal #fenceBtns > button{flex:none;width:100%;height:auto}
+.pro.deal #fenceBtns > .take{min-height:60px;font-size:23px;font-weight:700;padding:6px 8px}
+.pro.deal #fenceBtns > .take small{display:block;font-size:16px;font-weight:600;line-height:1.2}
+.pro.deal #fenceBtns > .pass{width:60%;min-height:48px}
+.fit1 .pro.deal .o-cash{font-size:18px;margin-bottom:4px} .fit1 .pro.deal .o-cash b{font-size:20px}
+.fit1 .pro.deal #fenceBtns{gap:8px} .fit1 .pro.deal #fenceBtns > .take{min-height:50px;font-size:21px;padding:3px 8px} .fit1 .pro.deal #fenceBtns > .pass{min-height:44px}
+/* sideways: the words on the left, the two buttons one under the other on the right */
+#fenceSheet.side .panel.pro.deal{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2px 18px;align-items:center}
+.side .pro.deal > *{grid-column:1} .side .pro.deal #fenceText{display:block}
+.side .pro.deal #fenceBtns{grid-column:2;grid-row:1 / span 5;align-self:center}
 /* the last step, for the very smallest screens: the words scroll and the buttons stay put */
 .fit3 .pro #fenceBtns{position:sticky;bottom:-8px;background:var(--panel);padding:6px 0 8px;margin-bottom:-8px}
 .fence-say{font-size:19px;line-height:1.4;margin:0}
@@ -5890,11 +5905,11 @@ function hostOffer(k){
     say((k === 'candy' ? 'Your eye candy is at your side.' : 'Your entourage is with you.') + rankRise(p0, words, lv0)); dealerEvent('hirePeople', {}, 2); tablesAfterHand(); };
   const range = () => rankRange(x.prestige, prestige());   // eye candy and an entourage count like an offer worth their listed prestige, inside the same 1% to 10% (2026-12-10: "cap people too")
   // the same card as every offer (Mike, 2026-12-11: "Same editorial format for all offers")
-  const card = { price: x.fee, per: 'a day',
+  const card = { price: x.fee,
     blurb: k === 'candy' ? 'Your casino host sends a dazzling companion to sit at your side. Heads turn every time you bet.' : 'Your casino host gathers a crowd of friends who follow you from table to table and cheer every win.',
     get: [], notes: [] };
   fenceSheet(k === 'candy' ? 'Eye candy' : 'An entourage', picOf(k, x.art), '',
-    [btn('Hire', () => hire(true), { primary:true, cls:'take' }), btn('No thanks', () => hideSheets(), { cls:'pass' })], card);
+    [priceBtn('Hire for', x.fee, 'a day', () => hire(true)), btn('No thanks', () => hideSheets(), { cls:'pass' })], card);
 }
 const PEOPLE_DAY_SHARE = 0.5;   // a paid day of company counts half what an offer at that price would
 function peopleFee(k, day){
@@ -6585,6 +6600,12 @@ function fitOffer(){
 }
 window.addEventListener('resize', () => requestAnimationFrame(rankClear));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rankClear());   // the real letters can be wider than the stand-ins
+// the button that takes a priced offer: "Buy for $185", with how long it lasts in small words under it
+function priceBtn(verb, price, per, onClick){
+  const b = btn(verb + ' ' + money(price), onClick, { primary:true, cls:'take' });
+  if (per){ const m = document.createElement('small'); m.textContent = per; b.append(' ', m); }
+  return b;
+}
 function fenceSheet(title, art, html, buttons, card){
   hideSheets();
   if (art === JUICE_ART) dealerJuice();   // the dealer reacts once his message is closed
@@ -6592,6 +6613,7 @@ function fenceSheet(title, art, html, buttons, card){
   mustAnswer = false;
   $('fenceH').textContent = title; $('fenceH').parentNode.style.display = title ? '' : 'none'; $('fenceText').innerHTML = card ? offerCard(card) : html;
   document.querySelector('#fenceSheet .panel').classList.toggle('pro', !!card);
+  document.querySelector('#fenceSheet .panel').classList.toggle('deal', !!card && card.price != null && !card.box);   // the price is on its button, No thanks under it
   { const c = card && card.special ? '★ Special offer' : art && typeof art === 'object' && art.cat; $('fenceCat').textContent = c || ''; $('fenceCat').hidden = !c; }   // its kind, in the top corner; a special offer says so
   document.querySelector('#fenceSheet .panel').classList.toggle('special', !!(card && card.special));
   $('fenceBtns').classList.toggle('stack', buttons.length > 2 || buttons.some(b => b.dataset && b.dataset.wide));   // three or more choices sit one under another, and so do two when one is too long to share a row
@@ -6607,13 +6629,16 @@ function fenceSheet(title, art, html, buttons, card){
 }
 // The inside of a purchase offer's card: description, price beside your cash, then what you get (ticks) and any catches (dashes).
 function offerCard(c){
+  const deal = c.price != null && !c.box;   // the price is on the button; the card keeps your cash
   const amt = v => { const t = typeof v === 'string' ? v : money(v); return '<b' + (t.length > 12 ? ' class="s2"' : t.length > 9 ? ' class="s1"' : '') + '>' + t + '</b>'; };   // big sums shrink to fit their half
   const li = (x, note) => '<li' + (note ? ' class="note"' : '') + '><span>' + x + '</span></li>';
+  const list = (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
   return '<span class="o-rule" aria-hidden="true">◆</span>' + (c.blurb ? '<span class="o-blurb">' + esc(c.blurb) + '</span>' : '')
+    + (deal ? list : '')
     + (c.noCash ? ''   // no price and no cash at all (Mike, 2026-12-15, on the collectibles card: "Remove the Your Cache and the number")
-      : c.cashLine ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15)
-      : '<span class="o-price">' + (c.box || [['Price', c.price, c.per], ['Your cash', spendable()]]).map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>')
-    + (c.get.length || c.notes.length ? '<span class="o-get"><span>' + (c.head || 'What you get') + '</span><ul>' + c.get.map(x => li(x)).join('') + c.notes.map(x => li(x, true)).join('') + '</ul></span>' : '');
+      : deal ? '<span class="o-cash">Your cash: <b>' + money(spendable()) + '</b></span>'   // one centered line, no inset (Mike, 2026-12-15); the price is on the button under it (Mike, 2026-12-23)
+      : '<span class="o-price">' + c.box.map(([l, v, per]) => '<span><span class="o-lab">' + l + '</span>' + amt(v) + (per ? '<small>' + per + '</small>' : '') + '</span>').join('<i></i>') + '</span>')
+    + (deal ? '' : list);
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
 // An offer comes to a clear table (since 2026-12-15 every message between hands does, in pumpSheets) (Mike, 2026-12-14: "when you show me an offer, first clear the table of cards and comments.
@@ -6666,8 +6691,8 @@ function fenceOffer(o, cleared){
   // what waiting costs (Mike, 2026-12-07: "if there's a penalty for waiting ... list the penalty")
   if (o.excl) notes.push(times ? 'It was ' + money(exclPriceAt(OFFERS.find(x => x.id === o.id), times - 1)) + ' last time; up 5% each time you pass' : 'The price goes up 5% each time it comes back');
   fenceSheet(o.title || cap1(o.name.replace(/^(a|an) /, '')), picOf(o.id, o.art), '',
-    [btn(isTip(o) ? 'Tip ' + money(o.price) : (o.verb || 'Buy') + ' for ' + money(o.price), () => fenceBuy(o), { primary:true, cls:'take' }), btn('No thanks', () => guyDecline(), { cls:'pass' })],
-    { blurb: o.blurb, price: o.price, per: o.days ? 'for ' + o.days + ' days' : '', get, notes });
+    [priceBtn(isTip(o) ? 'Tip' : (o.verb || 'Buy') + ' for', o.price, o.days ? 'for ' + o.days + ' days' : '', () => fenceBuy(o)), btn('No thanks', () => guyDecline(), { cls:'pass' })],
+    { blurb: o.blurb, price: o.price, get, notes });
 }
 function guyDecline(){ guyOffer = false; hideSheets(); }
 // The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
