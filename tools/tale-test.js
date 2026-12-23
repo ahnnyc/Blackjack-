@@ -1,8 +1,8 @@
-// The dealer's story (Mike, 2026-12-23): off until switched on in Settings; then one message at a time, in order, as often as the dealer's slider says,
+// The dealer's story (Mike, 2026-12-23): switched off altogether since that evening (TALE_LIVE); when on, one message at a time, in order, as often as the dealer's slider says,
 // up until tapped or played past, never skipped however fast you deal, with Story so far in the menu, your place kept after a
 // reload and after starting over, and all 100 messages fitting the smallest phone. Usage: node tools/tale-test.js [shotsdir]
 const { chromium } = require('playwright'), fs = require('fs'), shots = process.argv[2];
-const hook = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get tale(){ return tale; }, set tale(v){ tale = v; }, get TALE_LINES(){ return TALE_LINES; }, taleUp, dealerSay, dealerHush, shuf: s => [].concat(...DEALER_LINES.shuffle.flat(2)).some(l => l === s), hideSheets, newGame, taleSave, set pend(v){ talePend = v; }, get busy(){ return busy; } };';
+const hook = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get tale(){ return tale; }, set tale(v){ tale = v; }, get TALE_LINES(){ return TALE_LINES; }, taleUp, dealerSay, dealerHush, load: t => taleSet(t), on: () => taleOn(), talk: () => talkLevel(), shuf: s => [].concat(...DEALER_LINES.shuffle.flat(2)).some(l => l === s), hideSheets, newGame, taleSave, set pend(v){ talePend = v; }, get busy(){ return busy; } };';
 // The real story is scrambled and its code is not in this repository, so the check plays 100 stand-in lines, sealed the same way
 // with a code of its own. TALE_CODE='the code' node tools/tale-test.js opens the real one instead, to check that every line fits.
 const { webcrypto } = require('crypto'), CODE = process.env.TALE_CODE || 'plain test words here', hex = b => Buffer.from(b).toString('hex');
@@ -13,6 +13,11 @@ const seal = async () => { const e = new TextEncoder(), salt = webcrypto.getRand
 const page = require('./page'), url = page('tale-page.html', { hook, autoClose: true });
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
 (async () => {
+  // as it ships: off, even on a phone that had it on
+  { const b0 = await chromium.launch(), p = await (await b0.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true })).newPage(); await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
+    const r = await p.evaluate(async () => { __bj.S.settings.rules.tale = true; __bj.S.settings.rules.talk = 4; __bj.load([['x', Array(100).fill('A line of the story.')]]); __bj.hideSheets(); document.getElementById('openMenu').click(); const menu = !document.getElementById('openTale').hidden; document.getElementById('openSettings').click(); const sw = !!document.getElementById('sw-tale'); __bj.hideSheets(); return { menu, sw, on: __bj.on(), talk: __bj.talk(), label: document.getElementById('dealerLabel').textContent }; });
+    check('offForEveryone', !r.menu && !r.sw && !r.on && r.talk === 4 && r.label === 'Dealer', r); await b0.close(); }
+  { const f = __dirname + '/tale-page.html', t = fs.readFileSync(f, 'utf8'); if (!t.includes('const TALE_LIVE = false;')) throw new Error('TALE_LIVE not found'); fs.writeFileSync(f, t.replace('const TALE_LIVE = false;', 'const TALE_LIVE = true;')); }   // the rest checks the dormant story
   if (!process.env.TALE_CODE){ const f = __dirname + '/tale-page.html', s = await seal(); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/const TALE_BOX = '[0-9a-f]+'/, () => "const TALE_BOX = '" + s + "'")); }
   const b = await chromium.launch(), errs = [];
   const open = async (w, h, still) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage();

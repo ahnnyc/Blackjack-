@@ -2,7 +2,7 @@
 // played, a finger drags the dealer's slider up and down and turns every switch on Settings over and back; the table rules stay
 // locked, and the hand can still be finished with its bet and cards untouched. Usage: node tools/settings-in-hand-test.js [picture.png]
 const { chromium } = require('playwright');
-const url = require('./page')('settings-in-hand-page.html', { autoClose: true, rules: { fence: false }, hook: "window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, hideSheets }; taleSet([['x', Array(100).fill('A line of the story.')]]);" });
+const url = require('./page')('settings-in-hand-page.html', { autoClose: true, rules: { fence: false }, hook: "window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, hideSheets };" });
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
 (async () => {
   const b = await chromium.launch(), errs = [];
@@ -22,7 +22,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     if (process.argv[2] && w === 390) await p.screenshot({ path: process.argv[2] });
     const ids = await p.$$eval('#settingsList .sw', a => a.map(x => x.id)), bad = [], on = id => p.getAttribute('#' + id, 'aria-checked');
     for (const id of ids){ const a = await on(id); await p.tap('#' + id); const m = await on(id); await p.tap('#' + id); if (m === a || await on(id) !== a) bad.push(id); }
-    check(k + 'everySwitchWorks', ids.length >= 6 && !bad.length, { ids, bad }); check(k + 'handUntouched', await snap() === before, '');
+    check(k + 'everySwitchWorks', ids.length >= 5 && !bad.length, { ids, bad }); check(k + 'handUntouched', await snap() === before, '');
     await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openMenu').click(); document.getElementById('openRules').click(); });
     check(k + 'rulesStillLocked', await p.$$eval('#ruleList .sw', a => a.length > 0 && a.every(x => x.disabled)), ''); await p.evaluate(() => __bj.hideSheets());
     for (let i = 0; i < 80 && await p.evaluate(() => !!__bj.S.round); i++){ await act('^(Stand|No insurance)'); await p.waitForTimeout(200); } check(k + 'handFinishes', await p.evaluate(() => !__bj.S.round), '');
