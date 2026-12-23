@@ -2368,10 +2368,13 @@ let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revea
 const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
 // No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
 // animation, don't allow player to place bet. Take the deal button off"): from the dealer's remark until the "+N% toward"
-// box has gone, the chips and the clear square are off and the Deal or Rebet button is hidden (its space kept, so nothing jumps).
+// points have finished counting, the chips and the clear square are off and the Deal or Rebet button is hidden (its space kept, so nothing jumps).
+// The box itself then stays up to be read, but no longer holds up betting (Mike, 2026-12-23: "activate the rebet button as soon as
+// the offer rollup is completed"; before, betting waited for the box to go, almost 4 seconds more). Dealing puts it away.
+let revealCounting = false;   // from the purchase until its points land on their last number
 let buyLockTimer = 0, buyTalkUntil = 0;   // buyTalkUntil: the dealer's remark on a purchase, after the roll-up
-const buyShowing = () => Date.now() < Math.max(revealUntil, revealAfter, buyTalkUntil) || !$('reveal').hidden;   // through its fade-out too
-function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(revealUntil, revealAfter, buyTalkUntil) - Date.now(); if (left > 0) buyLockTimer = setTimeout(render, left + 30); }
+const buyShowing = () => Date.now() < Math.max(revealAfter, buyTalkUntil) || revealCounting;
+function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(revealAfter, buyTalkUntil) - Date.now(); if (left > 0) buyLockTimer = setTimeout(render, left + 30); }
 // one step, and one flash, per percent, after a beat at +0% (the card you bought is still flying off over the first 0.7 s).
 // Since 2026-12-19 the number is points: it counts up from +0 pts through the same steps and time, the flash and the uptick
 // still once per old percent, so a purchase worth 3% of the way takes the same 4 seconds and flashes 3 times.
@@ -2382,7 +2385,7 @@ const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub, gain = 0){
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
-  revealUntil = Date.now() + wait + revealCount(pct) + REVEAL_HOLD;
+  revealUntil = Date.now() + wait + revealCount(pct) + REVEAL_HOLD; revealCounting = true;
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run, gain); }, wait);
   else startReveal(pct, toward, sub, run, gain);
@@ -2404,16 +2407,17 @@ function startReveal(pct, toward, sub, run, gain = 0){
     const step = i => { if (run !== revealRun) return; at = i;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
+      if (i === pct){ revealCounting = false; render(); }   // the last number is up: betting is back
       if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
-  else num.textContent = words(gain);
+  else { num.textContent = words(gain); revealCounting = false; render(); }
   revealUntil = Date.now() + count + REVEAL_HOLD;
   clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + REVEAL_HOLD);
 }
 function hideReveal(){
-  const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0;
+  const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0; revealCounting = false;
   el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); render(); }, reduced ? 0 : 360);
 }
 // an offer's range in the words the player saw on it: "3% to 12%". An end that would reach the next rank is named as that
@@ -2646,6 +2650,7 @@ async function deal(){
   if (bet < minBet()){ say('The minimum bet here is ' + money(minBet()) + '.'); return; }
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
   if (bet > maxBet()){ say('That is over the table maximum of ' + money(maxBet()) + '.'); return; }
+  hideReveal();   // a purchase's points box still up makes way for the cards (2026-12-23)
   // A shuffle's call would replace a remark you haven't had time to read: give it a beat first (Mike, 2026-11-30)
   if (needShuffle() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
   const spotBox = $('spot').getBoundingClientRect();
