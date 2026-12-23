@@ -85,7 +85,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('couchFree', /A night on a friend’s couch: free/.test(await sheet() || ''), await sheet()); await closeAll();
   await p.evaluate(() => { __bj.S.day = { ok: 0, all: 0, bills: 0 }; __bj.stayBill(2, 1); }); await p.waitForTimeout(200);
   const billed = await p.evaluate(() => __bj.S.day.bills);
-  check('mealBilled', billed === 11, billed); await closeAll();
+  check('mealBilled', billed === 16, billed); await closeAll();
   await p.evaluate(() => { __bj.S.day = { ok: 98, all: 100, bills: 100 }; __bj.sponsorDay(1); }); await p.waitForTimeout(300);
   check('noSponsorBelowShark', (await sheet()) === null, await sheet()); await closeAll();
   // at Shark the sponsor pays 75% for good play, nothing for bad

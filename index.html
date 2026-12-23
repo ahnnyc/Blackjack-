@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="36f627b0c648055d">
+<meta name="vw-build" content="35deec15bfec1b92">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1331,14 +1331,22 @@ function pickDish(place, i){
 // casino expects (level). No one sponsors a gambler below Shark, so the lower ranks live cheaply, and the casino rewards
 // its small regulars instead: the room at half price at Barracuda (roomRate) and comped at Swordfish (roomComp). Nobody is told the level: a day whose average bet falls under it costs the sponsor's pay, any comps
 // and your eye candy and entourage, and the end-of-day message says why. Super Whale prices apply only on such a day.
+// Meal prices are current Las Vegas prices, all in (Mike, 2026-12-23: "the prices for food in restaurants seem too low, including
+// tax for realistic prices on the fast food, and for fine dining also include a 40% tip", then "Any additional service fees"):
+// the menu price, plus 8.375% sales tax; from the diner up also a 4.85% restaurant service fee (taxed) and the tip, 20% at the
+// diner and the café, 40% from fine dining up. Menu prices used, breakfast/lunch/dinner: 10/13.50/14.50, 14/18.50/22, 25/28/40,
+// 40/45/65, 90/130/206, 180/280/525, 500/900/1,400. Where they came from is in README.md.
+// Room rates are current Las Vegas rates, all in (Mike, 2026-12-23: "make the hotel room rate current and include taxes and fees
+// for Vegas"): the nightly rate plus the resort fee, plus 13.38% room tax on both. Rate + fee used: 54+45, 107+45, 217+50,
+// 799+55, 3,500+55, 7,500+55. Where they came from is in README.md.
 const LIFE = [
-  { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[6, 8, 11],   level:25,   sponsor:null },   // 5 until the $25 minimum (2026-12-19)
-  { stay:'a discount room at the casino', eat:'the casino food court', room:22,   meals:[6, 8, 11],   level:25,   sponsor:null },   // 10 until then
-  { stay:'a standard room at the casino', eat:'the casino’s diner', room:60,   meals:[10, 15, 20],  level:25,   sponsor:null, roomRate:0.5 },
-  { stay:'a deluxe room at the casino', eat:'a café',             room:99,   meals:[20, 30, 45],  level:50,   sponsor:null, roomComp:true },
-  { stay:'a tower suite', eat:'fine dining',        room:799,  meals:[100, 150, 250], level:250,  sponsor:'an energy drink', comp:0.75 },
-  { stay:'a villa',       eat:'the chef’s table',   room:1500, meals:[200, 300, 500], level:2500, sponsor:'a watch brand', comp:0.75 },
-  { stay:'the penthouse', eat:'anywhere you like',  room:5000, meals:[500, 750, 1250], level:10000, sponsor:null, comped:true },
+  { stay:'a friend’s couch', on:true, eat:'the fast-food counter', room:0,    meals:[11, 15, 16],   level:25,   sponsor:null },   // 5 until the $25 minimum (2026-12-19)
+  { stay:'a discount room at the casino', eat:'the casino food court', room:112,  meals:[15, 20, 24],   level:25,   sponsor:null },   // 10 until then
+  { stay:'a standard room at the casino', eat:'the casino’s diner', room:172,  meals:[33, 37, 53],  level:25,   sponsor:null, roomRate:0.5 },
+  { stay:'a deluxe room at the casino', eat:'a café',             room:303,  meals:[53, 60, 87],  level:50,   sponsor:null, roomComp:true },
+  { stay:'a tower suite', eat:'fine dining',        room:968,  meals:[138, 200, 316], level:250,  sponsor:'an energy drink', comp:0.75 },
+  { stay:'a villa',       eat:'the chef’s table',   room:4031, meals:[277, 430, 807], level:2500, sponsor:'a watch brand', comp:0.75 },
+  { stay:'the penthouse', eat:'anywhere you like',  room:8566, meals:[768, 1383, 2151], level:10000, sponsor:null, comped:true },
 ];
 // Pictures for each rank's room and food, with a short name (Mike, 2026-11-30). Shown on the Your story ladder.
 // Gender-neutral (🧑‍🍳). Getting around went 2026-12-04 (Mike: "Remove all the references to transportation").
@@ -1534,7 +1542,7 @@ const OFFERS = [
   { id:'akhakiq', retired:true, shop:true, rank:0, kind:'rank', art:'⌚', name:'a Hamilton Khaki Field Quartz watch', title:'A Hamilton field watch', from:'Dillard’s on Las Vegas Boulevard', price:445, blurb:'A tough field watch with a black dial and a canvas strap. Easy to read at any table.' },
   { id:'apanthere', retired:true, shop:true, rank:0, kind:'rank', art:'💳', name:'a Cartier Panthère C card holder', title:'A Cartier card holder', from:'the Cartier boutique on the Wynn Esplanade', price:590, blurb:'Black calfskin with a touch of Cartier gold. Your player’s card never looked so good.' },
   { id:'aneon', rank:0, kind:'treat', art:'🌃', name:'an evening at the Neon Museum', from:'the Neon Museum', price:35, blurb:'Walk the Neon Boneyard after dark, among the old signs of Las Vegas.' },
-  { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:120, covers:'room', days:7, blurb:'The same comfy room for a smaller bill, all week long.' },
+  { id:'extstay',   rank:1, kind:'save',   art:'🏨', name:'a weekly discount-room rate', from:'the casino’s front desk', price:610, covers:'room', days:7, blurb:'The same comfy room for a smaller bill, all week long.' },
   { id:'buspass',   rank:1, kind:'rank',   art:'💵', name:'a big tip for the server', title:'Tip the server big', tip:'the server', price:60, blurb:'Slip the server a big tip and see how fast the casino learns your name.' },   // was a bus pass, then scented candles; a tip since 2026-12-04 (Mike). The id stays so saves keep it
   { id:'suit',      retired:true, shop:true, rank:1, kind:'rank',   art:'🧣', name:'a 1960s Hermès silk scarf', title:'A vintage Hermès scarf', from:'a vintage shop in Paris', price:506, blurb:'A 1961 Hermès silk square called Le Timbalier, printed in Lyon. Rare, vintage, and impossible to wear without feeling fabulous.' },   // was a Suitsupply suit, then AirPods Max (Mike, 2026-12-06: "no to airpods"); a Paris vintage shop (Resee) listed the 1961 Le Timbalier at €452, about $506
   // Casino credit comes with rank, not with a purchase (Mike, 2026-12-12: "I should have casino credit at least when I'm
@@ -5754,7 +5762,7 @@ function lifeLine(i){
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
     : 'eat ' + at(L.eat) + (mOdds >= 0.75 ? ', mostly comped' : mOdds >= 0.4 ? ', about half of it comped' : '');
   const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
-  return 'You ' + stay + (/,/.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all' + (mOdds >= 0.4 ? ' before meal comps.' : '.') : 'nothing to pay each day.');
+  return 'You ' + stay + (/, /.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all' + (mOdds >= 0.4 ? ' before meal comps.' : '.') : 'nothing to pay each day.');
 }
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){

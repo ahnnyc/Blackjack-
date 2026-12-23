@@ -72,7 +72,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await playHand(100);
   const sw = await sheets('low-super');
   const swMsg = sw.find(s => /^Low bets/.test(s)) || '';
-  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino cut today’s comps to match your bets: \$7,425 of the \$7,500 it comped on your room and meals, taken from your chips\.$/.test(swMsg), sw);
+  check('superLosesComps', /under what the casino expects from a Super Whale \(\$10,000\)\. \/ The casino cut today’s comps to match your bets: \$10,955 of the \$11,066 it comped on your room and meals, taken from your chips\.$/.test(swMsg), sw);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); cleanup();
   for (const n of Object.keys(out).filter(n => n !== 'errors' && n !== 'fails')) console.log((fails.includes(n) ? 'FAIL ' : 'PASS ') + n);
   console.log((errs.length ? 'FAIL' : 'PASS') + ' no page errors' + (errs.length ? ' (' + errs.length + ')' : ''));

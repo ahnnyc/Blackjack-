@@ -24,11 +24,11 @@ const cleanup = () => fs.rmSync(dir + '/' + PAGE, { force: true });
   s = await at(30000, 5000, 250); check('sharkCapped', s.room === 1, s);
   // the room bill shows the bigger comp
   await at(30000, 500, 250); await p.evaluate(() => __bj.stayBill(3, 1));
-  let t = await sheet(); check('roomBillDouble', /\$100 \(the casino comps \$699\)/.test(t), t); await p.evaluate(() => __bj.hideSheets());
+  let t = await sheet(); check('roomBillDouble', /\$121 \(the casino comps \$847\)/.test(t), t); await p.evaluate(() => __bj.hideSheets());
   await at(30000, 750, 250); await p.evaluate(() => __bj.stayBill(3, 1));
   t = await sheet(); check('roomBillTriple', /comped by the casino/.test(t), t); await p.evaluate(() => __bj.hideSheets());
   await at(30000, 250, 250); await p.evaluate(() => __bj.stayBill(3, 1));
-  t = await sheet(); check('roomBillUsual', /\$200 \(the casino comps \$599\)/.test(t), t); await p.evaluate(() => __bj.hideSheets());
+  t = await sheet(); check('roomBillUsual', /\$242 \(the casino comps \$726\)/.test(t), t); await p.evaluate(() => __bj.hideSheets());
   // meals: a roll of 0.7 is paid at the Shark's 50%, comped at 2x (75%)
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0.7; });
   await at(30000, 250, 250); await p.evaluate(() => __bj.stayBill(1, 1)); t = await sheet(); check('mealUsualPaid', /taken from your chips/.test(t) && !/Comped/i.test(t), t); await p.evaluate(() => __bj.hideSheets());
