@@ -1,4 +1,4 @@
-// The dealer's story (Mike, 2026-12-23): off until switched on in Settings; then one message about every five hands, in order,
+// The dealer's story (Mike, 2026-12-23): off until switched on in Settings; then one message at a time, in order, as often as the dealer's slider says,
 // up until tapped or played past, never skipped however fast you deal, with Story so far in the menu, your place kept after a
 // reload and after starting over, and all 100 messages fitting the smallest phone. Usage: node tools/tale-test.js [shotsdir]
 const { chromium } = require('playwright'), fs = require('fs'), shots = process.argv[2];
@@ -18,6 +18,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const open = async (w, h, still) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1000); if (still) await p.evaluate(() => { __bj.S.settings.rules.motion = false; }); await p.evaluate(() => { const s = document.getElementById('bankStart'); if (s.offsetParent) s.click(); }); await p.waitForTimeout(600); return p; };
   const chatty = p => p.evaluate(() => { __bj.S.settings.rules.talk = 4; });   // the dealer set to talk every hand
+  const level = (p, v) => p.evaluate(v => { document.getElementById('openMenu').click(); document.getElementById('openSettings').click(); const e = document.getElementById('sl-talk'); e.value = String(v); e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); __bj.hideSheets(); }, v);   // the dealer's slider
   const turnOn = async p => { await p.evaluate(() => { document.getElementById('openMenu').click(); document.getElementById('openSettings').click(); document.getElementById('sw-tale').scrollIntoView({ block: 'center' }); }); await p.tap('#sw-tale');
     if (await p.$('#taleWord')){ await p.fill('#taleWord', CODE); await p.tap('#taleCode button'); await p.waitForFunction(() => __bj.S.settings.rules.tale === true, null, { timeout: 30000 }); } };
   // plays by pressing the game's own buttons; log holds each story message as it showed and for how long
@@ -46,15 +47,15 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       check('offLooksTheSame', await p.evaluate(() => { document.getElementById('openMenu').click(); const h = document.getElementById('openTale').hidden; __bj.hideSheets(); return h && document.getElementById('dealerLabel').textContent.startsWith('Dealer'); }), '');
       await turnOn(p); await p.waitForTimeout(500); if (shots) await p.screenshot({ path: shots + '/settings.png' }); check('switchedOn', await p.evaluate(() => __bj.S.settings.rules.tale === true && document.getElementById('sw-tale').getAttribute('aria-checked') === 'true'), '');
       await p.evaluate(() => __bj.hideSheets());
-      r = await play(p, 13, true, 200000, 1200); check('onlyTheStory', !r.other.length, r.other); check('inOrder', r.log.length >= 3 && r.log.every((x, k) => x.i === k), r);
+      await level(p, 2); r = await play(p, 13, true, 200000, 1200); check('onlyTheStory', !r.other.length, r.other); check('inOrder', r.log.length >= 3 && r.log.every((x, k) => x.i === k), r);
       check('everyFive', r.log.slice(1).every((x, k) => x.n - r.log[k].n === 5), r.log.map(x => x.n));
       const n = r.tale.n; await p.reload(); await p.waitForTimeout(1200); check('placeKeptAfterReload', await p.evaluate(n => __bj.tale.n === n && __bj.S.settings.rules.tale === true, n), n);
       const s = await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openMenu').click(); document.getElementById('openTale').click(); return { ps: document.querySelectorAll('#taleBody p').length, note: document.getElementById('taleNote').textContent }; });
       check('storySoFar', s.ps === n, s); if (shots) await p.screenshot({ path: shots + '/sofar.png' });
       await p.evaluate(() => { __bj.hideSheets(); __bj.newGame(true); }); await p.waitForTimeout(600); check('placeKeptAfterStartingOver', await p.evaluate(n => __bj.tale.n === n, n), '');
     })(),
-    (async () => {   // never stops to read: every message still gets its reading time, none skipped or said twice; the dealer's talk is off
-      const p = await open(375, 667); await turnOn(p); await p.evaluate(() => { __bj.S.settings.rules.talk = 0; __bj.hideSheets(); });
+    (async () => {   // never stops to read: every message still gets its reading time, none skipped or said twice; 
+      const p = await open(375, 667); await turnOn(p); await p.evaluate(() => { __bj.hideSheets(); });
       const r = await play(p, 13, false, 170000); check('fastNoneSkipped', r.log.length >= 3 && r.log.every((x, k) => x.i === k), r); check('fastReadingTime', r.log.every(x => x.ms > 1500), r.log);
     })(),
     (async () => {   // all of them on the smallest phone, the end, and switching off
@@ -63,6 +64,13 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
         const e = document.getElementById('dealerSay'), r = e.getBoundingClientRect(), c = document.getElementById('ctl').getBoundingClientRect(), x = document.getElementById('dealerSayT');
         if (e.hidden || x.textContent !== t || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > c.top + 1 || x.scrollHeight > x.clientHeight + 2 || parseFloat(getComputedStyle(x).fontSize) < 16) bad.push([__bj.TALE_LINES.indexOf(t), r.top, r.bottom, c.top, getComputedStyle(x).fontSize]); } return bad; });
       check('allFit', !bad.length, bad.slice(0, 5)); if (shots) await p.screenshot({ path: shots + '/small.png' });
+    })(),
+    (async () => {   // the slider: every hand, every second hand, every tenth, none; and Off says so on the story page
+      const p = await open(390, 797, true); await turnOn(p); await p.evaluate(() => { __bj.hideSheets(); __bj.tale = { n: 1, hands: 0 }; });
+      const gaps = r => r.log.slice(1).map((x, k) => x.n - r.log[k].n), at = async (v, hands, ms) => { await level(p, v); await p.evaluate(() => { __bj.tale = { n: __bj.tale.n, hands: 0 }; }); return play(p, hands, true, ms, 1200); };
+      let r = await at(4, 6, 60000); check('everyHand', r.log.length >= 5 && gaps(r).every(g => g === 1), r); r = await at(3, 6, 60000); check('oftenEveryTwo', r.log.length >= 2 && gaps(r).every(g => g === 2), r);
+      r = await at(1, 11, 90000); check('rarelyEveryTen', r.log.length === 1 && r.log[0].n === 10, r); r = await at(0, 6, 60000); check('offIsSilent', !r.log.length && !r.other.length, r);
+      check('offSaysSo', await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openMenu').click(); document.getElementById('openTale').click(); return /Off in Settings/.test(document.getElementById('taleNote').textContent); }), '');
     })(),
     (async () => {   // the end, and switching it off again
       const p = await open(390, 797, true); await turnOn(p); await chatty(p); await p.evaluate(() => __bj.hideSheets());
