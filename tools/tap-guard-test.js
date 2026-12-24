@@ -27,8 +27,13 @@ fs.writeFileSync(dir + '/tg-page.html', '<!doctype html><html><head><meta charse
   check('earlyButtonTapIgnored', (await shown()) && (await p.evaluate(() => __bj.S.bankroll)) === 5000, [await shown(), await p.evaluate(() => __bj.S.bankroll)]);
   // after a moment, the dimmed area still doesn't close it, but its button works
   await p.waitForTimeout(900);
-  await p.mouse.click(rebet.x, rebet.y);
-  check('laterRebetTapStillKeepsOffer', await shown(), await shown());
+  // (a spot below the card, checked to be the dimmed area: where Deal sits can be under one of the offer's own buttons, which
+  // depends on the phone; it only ever missed them at this size because it fell in the 10px gap between the two)
+  const dim = await p.evaluate(() => { const c = document.querySelector('#fenceSheet .panel').getBoundingClientRect(), x = innerWidth / 2, y = (c.bottom + innerHeight) / 2, e = document.elementFromPoint(x, y);
+    return { x, y, ok: e === document.getElementById('fenceSheet') && y > c.bottom }; });
+  check('tapIsOnTheDimmedArea', dim.ok, dim);
+  await p.mouse.click(dim.x, dim.y);
+  check('laterOutsideTapStillKeepsOffer', await shown(), await shown());
   await p.mouse.click(btnBox.x, btnBox.y); await p.waitForTimeout(300);
   out.afterBuy = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceH').textContent);
   // the offer is gone (the next message, here Moved up, may follow it) and was paid for
