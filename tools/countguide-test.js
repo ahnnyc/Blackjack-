@@ -4,9 +4,9 @@
 // made on a raised count is left out of your usual bet.
 // Usage: node tools/countguide-test.js [picture.png]
 const { chromium } = require('playwright');
-// the bet under the 0 (Mike, 2026-12-16: MIN, 4×, MAX, 8× on screen; the full sentence only for screen readers) (Mike, 2026-12-15): usual bet $50 ($100 at the 4-deck table, its minimum since 2026-12-19); 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
+// the bet under the 0 (Mike, 2026-12-16: a short code on screen, in plain words since 2026-12-24; the full sentence only for screen readers) (Mike, 2026-12-15): usual bet $50 ($100 at the 4-deck table, its minimum since 2026-12-19); 0 or below the table minimum, +3 four times, beyond +8 capped at the table maximum
 const tipsOk = (zero, high, low, pinned, four) => [zero, high, low, pinned, four].every(x => x.betUnder0 && x.scaleAbove && !x.oldLine) &&
-  zero.bet === 'MIN' && high.bet === '4×' && low.bet === 'MIN' && pinned.bet === 'MAX' && four.bet === '8×' && /^Bet the table minimum \$\d+$/.test(zero.tip) && high.tip === 'Bet 4× your usual $200' &&
+  zero.bet === 'Bet the smallest amount' && high.bet === 'Bet 4 times your usual' && low.bet === 'Bet the smallest amount' && pinned.bet === 'Bet the maximum' && four.bet === 'Bet 8 times your usual' && /^Bet the table minimum \$\d+$/.test(zero.tip) && high.tip === 'Bet 4× your usual $200' &&
   /^Bet the table minimum/.test(low.tip) && pinned.tip === 'Bet the table maximum $250' && four.tip === 'Bet 8× your usual $800'; const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
 fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +

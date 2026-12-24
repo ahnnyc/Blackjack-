@@ -293,7 +293,7 @@ body.still #countBox .cbar-knob{transition:none}
 #countBox .cbar-scale span{position:absolute;bottom:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
 #countBox .cbar-scale i{position:absolute;bottom:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
 /* the bet, written under the 0 and staying there while the marker moves (Mike, 2026-12-16: "get rid of the text telling the player how to bet ...
-   put it directly underneath the 0"): MIN at 0 or below, else the multiple of your usual bet (1x, 2x, 4x, 6x, 8x), MAX or ALL IN when that would
+   put it directly underneath the 0"): the smallest amount at 0 or below, else your usual, double, 4, 6 or 8 times it, the maximum or everything you have when that would
    pass the table maximum or your chips. Words and numbers, never colour alone. Screen readers hear the full sentence from #cbarTip. */
 #countBox .cbar-bet{position:absolute;left:50%;top:17px;transform:translateX(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
 @media (max-height:600px){   /* the smallest phones: a tighter panel, so the bar costs the table as little height as possible */
@@ -5418,15 +5418,15 @@ const countEdge = tc => 0.005 * tc - houseEdge();
 // shoes per table at this game's 75% penetration. Further out, the marker sits at the end.
 const COUNT_END = { 6: 8, 4: 10, 2: 12, 1: 14 };
 const COUNT_STEPS = [1, 2, 4, 6, 8];   // the usual counter's 1-to-8 spread (Mike, 2026-12-03: the Careful/Steady/Bold choice taken out)
-// The bet under the count bar's 0 (Mike, 2026-12-15, then 2026-12-16: written as MIN, 1×...8×, MAX, ALL IN; the sentence is for screen readers): at a count of 0 or below the table
+// The bet under the count bar's 0 (Mike, 2026-12-15, then 2026-12-16: written as MIN, 1×...8×, MAX, ALL IN; since 2026-12-24 in plain words for someone who doesn't count cards): at a count of 0 or below the table
 // minimum (the player is at a disadvantage, and no bet goes lower); otherwise the bet guide's multiple of your usual bet.
 function countTip(tc){
   const t = Math.floor(tc), lo = minBet();
-  if (t <= 0) return { text: 'Bet the table minimum', short: 'MIN', bet: lo };
+  if (t <= 0) return { text: 'Bet the table minimum', short: 'Bet the smallest amount', bet: lo };
   const g = countBetGuide(tc);
-  if (g.capped) return g.capped === 'table max' ? { text: 'Bet the table maximum', short: 'MAX', bet: g.bet } : { text: 'Bet all you have', short: 'ALL IN', bet: g.bet };   // 8× would pass the limit
-  if (g.mult <= 1) return { text: 'Bet your usual', short: '1×', bet: g.bet };
-  return { text: 'Bet ' + g.mult + '× your usual', short: g.mult + '×', bet: g.bet };
+  if (g.capped) return g.capped === 'table max' ? { text: 'Bet the table maximum', short: 'Bet the maximum', bet: g.bet } : { text: 'Bet all you have', short: 'Bet everything you have', bet: g.bet };   // 8× would pass the limit
+  if (g.mult <= 1) return { text: 'Bet your usual', short: 'Bet your usual amount', bet: g.bet };
+  return { text: 'Bet ' + g.mult + '× your usual', short: g.mult === 2 ? 'Bet double your usual' : 'Bet ' + g.mult + ' times your usual', bet: g.bet };
 }
 function countBetGuide(tc){
   const edge = countEdge(tc), lo = minBet(), hi = Math.min(maxBet(), S.bankroll + S.bet), usual = usualBet();
