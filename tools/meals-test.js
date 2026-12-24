@@ -18,6 +18,11 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // every place a rank eats has a menu of more than 20 dishes, no repeats
   const menus = await p.evaluate(() => __bj.LIFE.map(L => { const m = __bj.MENUS[L.eat]; if (!m) return [L.eat, 0]; const all = m.flat(); return [L.eat, all.length, new Set(all.map(x => [].concat(x[0]).join('|'))).size, m.map(x => x.length).join('/'), all.every(x => Array.isArray(x) && x.length === 2 && Array.isArray(x[0]) && x[0].length >= 2 && x[0].every(t => typeof t === 'string' && /^[A-Z0-9]/.test(t)) && x[1])]; }));
   check('menus', menus.every(m => m[1] === 24 && m[2] === 24 && m[3] === '8/8/8' && m[4]), menus);
+  // made-up places only, eight a rank, each with a breakfast, a lunch and a dinner (Mike, 2026-12-23: "these will replace the real places")
+  const places = await p.evaluate(() => Object.values(__bj.MENUS).map(m => m.map(x => x.map(d => d[1]).sort().join('|'))));
+  check('twoToFourLines', await p.evaluate(() => Object.values(__bj.MENUS).flat(2).every(d => d[0].length >= 2 && d[0].length <= 4)), '');
+  const real = await p.evaluate(() => (JSON.stringify(__bj.MENUS).match(/McDonald|Wendy|Taco Bell|In-N-Out|Shake Shack|Chipotle|Denny|IHOP|Peppermill|Bouchon|Nobu|Robuchon|Guy Savoy|Delilah|Mott 32|Ramsay|Wynn|Caesars|Bellagio|Dom P|Krug/g) || []));
+  check('madeUpPlaces', places.length === 7 && places.every(m => new Set(m).size === 1 && new Set(m[0].split('|')).size === 8) && new Set(places.flatMap(m => m[0].split('|'))).size === 56 && !real.length, real);
   check('noMealPlans', await p.evaluate(() => !__bj.availableOffers().some(x => ['mealdeal', 'dinerplan'].includes(x.o.id)) && __bj.OFFERS.find(o => o.id === 'chefhire').retired !== true), '');
   // no meal is for sale (Mike, 2026-12-11: "do not offer meals as purchase items"): every offer that is a meal is retired
   const sold = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.name && o.id !== 'chefhire' && /dinner|lunch|brunch|breakfast|tasting menu|\bmeal\b|feast/i.test(o.name + ' ' + (o.blurb || ''))).map(o => o.id));
