@@ -21,7 +21,8 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
     const bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()); if (bs.length !== 2 || !__bj.catOf(o.id) || bs.some(r => r.bottom > innerHeight || r.top < 0 || !r.height)) bad.push(o.id); } return bad; });
   check('cardsFit', !bad.length, bad);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 5000; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'w12')); }); await p.waitForTimeout(700);
-  const p0 = await p.evaluate(() => __bj.prestige()); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500);
+  const p0 = await p.evaluate(() => __bj.prestige()); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500); await p.click('#fenceBtns button'); await p.waitForTimeout(500);   // the outcome's OK
+  
   const got = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.prestige(), msg: document.getElementById('msg').textContent })), price = await p.evaluate(() => __bj.OFFERS.find(o => o.id === 'w12').price);
   check('bought', got.bank === 5000 - price && got.pres >= p0 && got.msg.startsWith('You bought one perfect comeback for $' + price), got);
   check('noErrors', !errs.length, errs); await b.close();
