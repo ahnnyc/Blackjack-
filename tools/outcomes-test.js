@@ -18,11 +18,11 @@ const url = require('./page')('oc-page.html', { cover: true, rules: { warn: fals
   await ready(); await p.waitForTimeout(500);
   const p0 = (await now()).pres; await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h02'))); await p.waitForTimeout(900);
   await p.click('#fenceBtns button.take'); await p.waitForTimeout(150); const a = await now();
-  check('straightAfterBuy', /^How it went \| A shoeshine in the grand lobby \| .*You could see the chandelier.* \| OK$/.test(a.sheet) && a.bank === 5000 - 28 && a.pres > p0, a);
+  check('straightAfterBuy', /^How it went \| Two dozen peonies in your room \| .*You could smell them from the hallway.* \| OK$/.test(a.sheet) && a.bank === 5000 - 28 && a.pres > p0, a);
   await p.waitForTimeout(6000); const c = await now(); check('staysUntilTapped', c.sheet === a.sheet && !c.roll, c.roll);
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/outcome.png' });
   await p.click('#fenceBtns button'); await p.waitForTimeout(700); const d = await now();
-  check('thenTheRollUp', !d.sheet && d.roll && d.msg.startsWith('You bought a shoeshine in the grand lobby for $28.') && d.bank === a.bank && d.pres === a.pres, d);
+  check('thenTheRollUp', !d.sheet && d.roll && d.msg.startsWith('You bought two dozen peonies in your room for $28.') && d.bank === a.bank && d.pres === a.pres, d);
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/outcome-after.png' });
   await p.waitForTimeout(6000); check('onlyOnce', !(await now()).sheet, '');
   // betting works again once it has played out

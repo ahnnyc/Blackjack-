@@ -60,7 +60,7 @@ const scenes = {
   async offer(b) {
     const { p, ctx } = await fresh(b, base(2, 4, 61200, 92000));
     await p.evaluate(quiet);
-    await p.evaluate(() => { __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h41'), true); });
+    await p.evaluate(() => { __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h45'), true); });
     await p.waitForTimeout(1500);
     await p.screenshot({ path: out + 'offer.png' }); await ctx.close();
   },
