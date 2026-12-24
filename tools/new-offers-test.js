@@ -17,6 +17,10 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   // no food at all: the meals the player gets have their own messages (Mike, 2026-12-23: "Don't do meals since that is confusing with the meals messages")
   const food = words.match(/\b(dinner|lunch|brunch|breakfast|supper|buffet|steak|pizza|slice|pie|pancakes?|meals?|feast|picnic|cookout|dessert|cake|food|eat|chef|tasting)\b/gi);
   check('noFood', !food, food);
+  // right for any player (Mike, 2026-12-24: "Non gender specific")
+  const all72 = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => [o.name, o.blurb, o.out].join(' ')).join(' '));
+  const sexed = all72.match(/\b(he|she|him|her|his|hers|suits?|gowns?|dress|dresses|tuxedos?|lapel|necktie|sir|madam|gentlem[ae]n|lad(y|ies)|king|queen|prince|princess|knighthood)\b/gi);
+  check('anyGender', !sexed, sexed);
   const bad = await p.evaluate(() => { const bad = []; __bj.S.bankroll = 1e6; __bj.render(); for (const o of __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id))){ __bj.hideSheets(); __bj.fenceOffer(o);
     const bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()); if (bs.length !== 2 || !__bj.catOf(o.id) || bs.some(r => r.bottom > innerHeight || r.top < 0 || !r.height)) bad.push(o.id); } return bad; });
   check('cardsFit', !bad.length, bad);
@@ -24,7 +28,7 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   const p0 = await p.evaluate(() => __bj.prestige()); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500); await p.click('#fenceBtns button'); await p.waitForTimeout(500);   // the outcome's OK
   
   const got = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.prestige(), msg: document.getElementById('msg').textContent })), price = await p.evaluate(() => __bj.OFFERS.find(o => o.id === 'h12').price);
-  check('bought', got.bank === 5000 - price && got.pres >= p0 && got.msg.startsWith('You bought a deck of cards with your face on it for $' + price), got);
+  check('bought', got.bank === 5000 - price && got.pres >= p0 && got.msg.startsWith('You bought a black-and-white portrait for $' + price), got);
   check('noErrors', !errs.length, errs); await b.close();
   console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
 })();
