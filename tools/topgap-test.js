@@ -1,5 +1,5 @@
 // The space above the top bar (Mike, 2026-12-24): 20px under the clock when opened from the home screen, 8px in a browser
-// tab; and a dealt hand fits with nothing cut off. Pictures go to the output path.
+// tab; and a dealt hand fits with nothing cut off, the deck at the top right included. Pictures go to the output path.
 // Usage: node tools/topgap-test.js [index.html] [output path without extension]
 const { chromium } = require('playwright'); const fs = require('fs');
 const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[3] || require('os').tmpdir() + '/topgap';
@@ -21,11 +21,11 @@ const CASES = [   // name, width, height, screen height, clock bar, home bar, ho
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     await p.click('.chip.c25'); await p.waitForTimeout(500); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(8000);
     const m = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), T = document.querySelector('#table');
-      return { top: Math.round(r('#top').top), card: Math.round(r('#hands .card').width), tableOver: T.scrollHeight - T.clientHeight, low: Math.round(r('#countBox').bottom), screen: innerHeight, scrolls: document.scrollingElement.scrollHeight > innerHeight }; });
+      return { top: Math.round(r('#top').top), card: Math.round(r('#hands .card').width), tableOver: T.scrollHeight - T.clientHeight, deckRoom: +(r('#shoe').top - r('#table').top).toFixed(1), low: Math.round(r('#countBox').bottom), screen: innerHeight, scrolls: document.scrollingElement.scrollHeight > innerHeight }; });
     await p.screenshot({ path: `${out}-${name}.png` }); await ctx.close();
     const want = top + (mode === 'browser' ? 8 : 20);
-    const ok = really && m.top === want && m.tableOver <= 1 && m.low <= h && !m.scrolls && !errs.length;
-    console.log(name, JSON.stringify(m), ok ? 'ok' : `WRONG (top bar should start at ${want}) ${errs}`);
+    const ok = really && m.top === want && m.tableOver <= 1 && m.deckRoom >= 0 && m.low <= h && !m.scrolls && !errs.length;
+    console.log(name, JSON.stringify(m), ok ? 'ok' : `WRONG (top bar should start at ${want}, deckRoom 0 or more, tableOver 1 or less) ${errs}`);
     return ok ? null : name;
   }))).filter(Boolean);
   await b.close();
