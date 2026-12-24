@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="6932b8b58e42f751">
+<meta name="vw-build" content="b07a66e5bc919ffd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -43,7 +43,7 @@ if (navigator.standalone !== true && !matchMedia('(display-mode: standalone), (d
 }
 :root{--rail-line:#3a6e5d}
 /* each table has its own felt: classic green, blue, black, then red with gold trim */
-:root.t0{--felt:#17654d;--felt-deep:#0a3a2b;--rail-felt:#062a1f;--panel:#122f25;--line:#4a7d6b;--muted:#d8e6de;--gold:#ecdcae;--rail-line:#4f8772}
+:root.t0{--felt:#115240;--felt-deep:#083225;--rail-felt:#062a1f;--panel:#122f25;--line:#4a7d6b;--muted:#d8e6de;--gold:#ecdcae;--rail-line:#4f8772}
 :root.t1{--felt:#174483;--felt-deep:#0b2654;--rail-felt:#061634;--panel:#0e2447;--line:#3f619a;--muted:#cfdaf0;--gold:#ecc979;--rail-line:#4a6fae}
 :root.t2{--felt:#2c2c30;--felt-deep:#0c0c0e;--rail-felt:#050506;--panel:#17171a;--line:#5a5a62;--muted:#d8d8dc;--gold:#e8cb82;--rail-line:#6b6b74}
 :root.t3{--felt:#8f1d26;--felt-deep:#3a080d;--rail-felt:#200508;--panel:#2c0b10;--line:#a8823a;--muted:#f2dfd8;--gold:#f4d070;--rail-line:#c9a347}
@@ -62,7 +62,7 @@ if (navigator.standalone !== true && !matchMedia('(display-mode: standalone), (d
    wear (Mike, 2026-12-24: "Make the layout of the first table less grungy. It should look nice - no holes in the felt") */
 :root.t0 body{background:
   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.1'/></svg>") fixed,
-  radial-gradient(60% 40% at 50% 34%, rgba(255,255,255,.06), transparent 75%) fixed,
+  radial-gradient(60% 40% at 50% 34%, rgba(255,255,255,.04), transparent 75%) fixed,
   radial-gradient(120% 80% at 50% 30%, var(--felt) 0%, var(--felt-deep) 78%) fixed, var(--felt-deep)}
 :root.t0 #print svg{opacity:.9}
 :root.t0 #print text{fill:#ecdcae}
