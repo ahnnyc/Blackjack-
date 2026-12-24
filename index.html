@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="1b9f1a6581231f61">
+<meta name="vw-build" content="eaad5d1d0be2923f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2365,11 +2365,21 @@ const Sound = (() => {
       const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.06);
       const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
       o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.14); },
+    // a purchase's points on their way to the rank bar, and the bar growing as they land (Mike, 2026-12-24: "it should make a noise
+    // or a sound effect when the points go to the bar and the bar grows"): a rush of air that rises for the 0.9 s flight...
+    fly(c, d, t){ const len = FLY_PTS / 1000, src = c.createBufferSource(); src.buffer = noiseBuf(c);
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3800, t + len);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + len * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.05);
+      src.connect(f); f.connect(g); g.connect(d); src.start(t); src.stop(t + len + 0.07); },
+    // ...then a bell as they land and light notes climbing while the bar grows, closing up at first and spreading out as it slows, like the bar
+    grow(c, d, t){ bell(c, d, t, 784, 0.6, 0.16);
+      const notes = [784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093], n = notes.length;
+      notes.forEach((f, i) => bell(c, d, t + BAR_GROW / 1000 * (1 - Math.sqrt(1 - (i + 1) / n)), f, i === n - 1 ? 0.9 : 0.3, i === n - 1 ? 0.16 : 0.1)); },
     // cards slid together off the felt: a soft papery whisper with a few light ticks
     collect(c, d, t){ burst(c, d, t, 0.26, 3200, 0.6, 0.1, 'highpass', 6500); for (let i = 0; i < 4; i++) burst(c, d, t + 0.05 + i * 0.055, 0.01, 7500, 1.2, 0.1, 'highpass'); },
   };
   // how loud each one is, so they sit at about the same level
-  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 9, tick: 1 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
+  const LEVEL = { chip: 1.15, deal: 2.65, flip: 1.85, shuffle: 2.0, collect: 4.3, win: 2.4, bj: 2.4, lose: 9, tick: 1, fly: 1, grow: 1.6 };   // the win bells: 1.6 at first, 8 for "make the win bell louder", then 2.4 for "Make it quieter" (Mike, 2026-12-12), halfway between
   // each sound goes through a limiter, so random parts piling up can never distort it; the thump's sits higher, so it can
   // be louder (Mike, 2026-12-18: "Turn up the volume on the thump"; raising its level alone gained little against -9)
   const LIMIT = { lose: -8 };
@@ -2657,14 +2667,14 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
     const r0 = rankOn(p0), r1 = rankOn(p1), day2 = 'Counts from day 2';
     const pct = r1 > r0 ? 100 - rankPct(p0) : rankPct(p1) - rankPct(p0), to = LEVELS[r1 > r0 ? r0 + 1 : r1 + 1], gain = p1 - p0;
     if (!to) return '';
-    if (range){ const fills = r1 > r0 && !reduced; if (fills) holdBar(l1, p0); showReveal(pct, to.name, day2, gain, fills ? () => growBar(l1, p0) : null); }   // a bar already full has nowhere to grow
+    if (range){ const fills = r1 > r0 && !reduced; if (fills) holdBar(l1, p0); showReveal(pct, to.name, day2, gain, fills ? () => growBar(l1, p0, BAR_GROW, true) : null); }   // a bar already full has nowhere to grow
     return ' +' + ptsW(gain) + ' toward ' + to.name + ', counts from day 2.';
   }
   // One thing at a time (Mike, 2026-12-24: "first show the roll-up of points to rank, and then animate the rank status bar growing
   // after the points fly into the status bar"; from 2026-12-05 the bar had climbed in step with the count): the bar keeps still while
   // the points count up in the box, then they fly up into it, and only when they land does it grow.
   // No "Could have been 21 to 87 pts" under the count (Mike, 2026-12-22: "do not show the could have been line. Get rid of it.")
-  if (range){ if (!reduced) holdBar(l1, p0); showReveal(rankPct(p1) - rankPct(p0), nx.name, '', p1 - p0, reduced ? null : () => growBar(l1, p0)); }
+  if (range){ if (!reduced) holdBar(l1, p0); showReveal(rankPct(p1) - rankPct(p0), nx.name, '', p1 - p0, reduced ? null : () => growBar(l1, p0, BAR_GROW, true)); }
   else if (!reduced) growBar(l1, p0, 1600);
   if (reduced){ shownRank = { li: l1, pc: rankPct(p1) }; riseUntil = Date.now() + 50; }   // Animations off: the bar is simply there, with no flash of its own
   return ' +' + ptsW(p1 - p0) + ' toward ' + nx.name + '.';
@@ -2673,11 +2683,12 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
 function holdBar(li, p0){ barHold.until = riseUntil = Date.now() + 60000; barHold.li = li; barHold.s = S.session; barHold.pts = p0; growPts = null; }
 // The bar slides from p0 to where you stand now, its points counting up with it. No flash or pop as it lands: the only flashes are
 // the count's own (Mike, 2026-12-18: "show flash only with percentage. No additional flashes").
-function growBar(li, p0, dur = BAR_GROW){
+function growBar(li, p0, dur = BAR_GROW, heard = false){   // heard: a purchase's points, with their sound
   const p1 = prestige(), nx = LEVELS[li + 1]; barHold.until = riseUntil = 0;
   if (reduced || !nx || levelOf(p1) !== li || p1 <= p0) return render();   // a new rank or a new game came meanwhile
   const full = heldOn(p1), end = full ? 100 : rankShare(p1), els = [$('rbFill'), $('rbK'), $('rbN')];
   const put = pc => { const at = barAt(pc); $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').style.left = at; };
+  if (heard) Sound.play('grow');
   shownRank = { li, pc: full ? -1 : rankPct(p1) }; riseUntil = Date.now() + dur + 200; growPts = p0;
   render();
   els.forEach(e => { e.style.transition = 'none'; }); put(rankShare(p0)); $('rbN').textContent = barPts(p0, nx); void $('rbFill').offsetWidth;
@@ -2693,7 +2704,7 @@ function flyPoints(then){
   const num = document.querySelector('#revealBig .rv-n'), top = $('rbK').getBoundingClientRect();
   if (reduced || !num || !document.body.animate || !top.width) return then();
   const a = center(num), b = center($('rbK')), c = document.createElement('div'); c.className = 'fly-pts num'; c.textContent = num.textContent; c.style.fontSize = getComputedStyle(num).fontSize; $('fx').append(c);
-  num.style.visibility = 'hidden';
+  num.style.visibility = 'hidden'; Sound.play('fly');
   const small = Math.min(1, 16 / parseFloat(c.style.fontSize)), at = (p, k) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${k})`;
   const anim = c.animate([{ transform: at(a, 1), opacity: 1 }, { transform: at(a, 1.2), opacity: 1, offset: .2 }, { transform: at(b, small), opacity: 1, offset: .92 }, { transform: at(b, small * .6), opacity: 0 }], { duration: FLY_PTS, easing: 'ease-in-out', fill: 'both' });
   anim.onfinish = anim.oncancel = () => { c.remove(); then(); };
@@ -2979,6 +2990,9 @@ async function shuffleAfterHand(){
     await taleWait();
     if (talkOn()){ const r = dealerReadWait(); if (r > 0) await wait(r); }   // and any remark on it
     if (S.round || S.dead || !R || sheetOpen()) return;   // a pop-up opened meanwhile: the deal shuffles instead
+    // the dealer gathers the finished hand first, and only then shuffles (Mike, 2026-12-24: "All cards should be gathered before the
+    // animation shuffle plays"); the line under the table still says how the hand went
+    if (!R.blank){ sweepCards(); R = Object.assign({}, R, { hands: [], dealer: [], ins: 0, blank: true, banOff: true }); seen = new Set(); render(); await cardsGathered(); if (S.round || S.dead || !R || sheetOpen()) return; }
     S.moveShuffle = false; newShoe(); R.shuffling = true; R.shuffled = true; msgOverride = ''; if (R.blank) R.msg = S.settings.decks === 1 ? 'Shuffling the deck…' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks…'; render();   // the shuffle is the news now, not an older line ("Borrowed $500…")
     dealerSay(dealerPick('shuffle'), true, true);   // always, talk or no talk
     await shuffleAnim();
@@ -2998,6 +3012,7 @@ async function deal(){
   hideReveal(true);   // a purchase's points box still up makes way for the cards (2026-12-23)
   // A shuffle's call would replace a remark you haven't had time to read: give it a beat first (Mike, 2026-11-30)
   if (needShuffle() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
+  if (needShuffle()){ clearTableIfDone(); await cardsGathered(); }   // the last hand's cards are off the felt before the riffle (2026-12-24)
   const spotBox = $('spot').getBoundingClientRect();
   R = { uid:1, hands:[newHand(bet)], dealer:[], hole:true, active:0, phase:'deal', ins:0, insRet:0, pendingPeek:false, peekDone:false, offerEM:false, msg:'', ghost:true };
   seen = new Set(); flipped = false;
@@ -5478,12 +5493,15 @@ function flyNewCards(){
   });
 }
 // The dealer sweeps the finished hand's cards off to the discard pile.
+let gatheredAt = 0;   // when the last card swept up has reached the discard pile
+const cardsGathered = () => { const w = gatheredAt - Date.now(); return w > 0 ? wait(w) : Promise.resolve(); };
 function sweepCards(){
   const cards = [...document.querySelectorAll('#table .card')];
   if (cards.length) Sound.play('collect', reduced ? 0 : 165);   // as the cards start sliding away
   if (reduced || !cards.length || !document.body.animate) return;
   const t = $('table').getBoundingClientRect(), fx = $('fx');
   const dest = { x: t.left + 8, y: t.top + 24 };
+  gatheredAt = Date.now() + 780 + 80 * (cards.length - 1) + 100;
   cards.forEach((el, k) => {
     const r = el.getBoundingClientRect(), c = el.cloneNode(true);
     c.classList.remove('new', 'flip'); c.classList.add('fly-card');
@@ -5869,7 +5887,7 @@ function render(){
   $('spotStack').replaceChildren(...stackEl(inRound ? spotAmt : Math.max(0, spotAmt - spotPending), 5).childNodes);
   $('spotH').textContent = '';
   $('spot').disabled = inRound || busy || !S.bet;
-  $('spot').hidden = !!(R && (R.dealer.length || R.phase === 'done' || R.hands.some(h => h.cards.length)));   // gone as your first card lands, so the circle never slides down under it (Mike, 2026-11-30)
+  $('spot').hidden = !!(R && (R.dealer.length || (R.phase === 'done' && !R.blank) || R.hands.some(h => h.cards.length)));   // gone as your first card lands, so the circle never slides down under it (Mike, 2026-11-30)
 
   renderControls();
   renderCount();
