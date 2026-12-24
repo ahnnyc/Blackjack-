@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="79f375fd5c458fc2">
+<meta name="vw-build" content="0b711cacdbc30aed">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -270,7 +270,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 
 /* table */
 /* the table: dealer row at the top, felt print takes the slack in the middle, player area sits at the bottom */
-#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:auto 1fr auto auto auto 1fr;
+#table{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-rows:max-content 1fr auto auto auto 1fr;   /* max-content: on a short screen auto gave the top row less than the deck needs, and its top edge was cut off (2026-12-24) */
   justify-items:center;align-items:center;row-gap:10px;padding:8px 0 12px}
 #topRow{grid-row:1}
 #print{grid-row:4}
@@ -454,6 +454,7 @@ body.still #banner.pop{animation:none}
 #print svg{width:100%;height:auto;display:block}
 #table.compact #print .line2{display:none}
 #table.compact{row-gap:4px;padding:4px 0 6px}
+#table.compact #shoeBox{gap:3px}
 #print .line2{font-family:var(--f-display);color:var(--gold);font-size:16px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 
 #hands{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}
