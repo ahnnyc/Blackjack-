@@ -11,7 +11,7 @@
   --good:#9be3b4; --bad:#ffb8ab;
   --f-display:"Bodoni Moda", Didot, "Bodoni 72", "Times New Roman", serif;
   --f-ui:"IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-  --cw:76px;
+  --cw:76px; --rowh:48px;
   color-scheme:dark;
 }
 :root{--rail-line:#3a6e5d}
@@ -271,7 +271,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #shoe{position:relative;width:27px;height:37px;border-radius:5px;transform:rotate(7deg);
   background:repeating-linear-gradient(45deg,#7a1f24 0 4px,#8e2a2f 4px 8px);border:2px solid var(--card);
   box-shadow:2px 2px 0 #d9d4c6,4px 4px 0 #b9b3a3,0 6px 10px rgba(0,0,0,.45)}
-#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:3px 10px;
+#countBox{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:17px;padding:1px 10px;
   border:1.5px dashed var(--gold);border-radius:10px;background:rgba(0,0,0,.2)}
 #countBox[hidden]{display:none}
 #countBox b{font-size:20px;color:var(--gold)}
@@ -279,7 +279,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 /* the count as a bar (Mike, 2026-12-03: "instead of showing a number, give me a bar across the screen ... the middle of the
    bar would be 0, and to the extreme right would be red, and the extreme left would be black"): the ends are this table's
    COUNT_END, the marker slides with each card; minus and plus signs at the ends, so the colours are never the only clue */
-#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:22px 2px 30px}   /* the count numbers above, the bet below (Mike, 2026-12-16) */   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
+#countBox .cbar{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:18px 2px 25px}   /* the count numbers above, the bet below (Mike, 2026-12-16) */   /* just room for the marker above and the numbers below (Mike, 2026-12-03: "squish down the counting bar") */
 #countBox .cbar-end{flex:0 0 18px;text-align:center;font-size:24px;font-weight:800;line-height:1;color:var(--text)}
 #countBox .cbar-track{position:relative;flex:1;height:7px;border-radius:4px;border:1.5px solid var(--gold);   /* as thin as the rank bar (Mike, 2026-12-03) */
   background:linear-gradient(90deg,#000 0%,#5a5a5a 50%,#d0101a 100%)}
@@ -290,14 +290,14 @@ body.still #countBox .cbar-knob{transition:none}
 /* small count numbers under the bar (Mike, 2026-12-03: "add in small letters plus and minus counts so the player has an idea
    of the count"): the two ends, halfway each side, and 0, with a short tick on the bar at each */
 #countBox .cbar-scale{position:absolute;left:0;right:0;bottom:100%;height:0}   /* above the bar since 2026-12-16, to make room for the bet below */
-#countBox .cbar-scale span{position:absolute;bottom:9px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
+#countBox .cbar-scale span{position:absolute;bottom:6px;transform:translateX(-50%);font-size:16px;line-height:1;color:var(--muted);white-space:nowrap}
 #countBox .cbar-scale i{position:absolute;bottom:-10px;width:1.5px;height:13px;margin-left:-.75px;background:var(--text);opacity:.8}
 /* the bet, written under the 0 and staying there while the marker moves (Mike, 2026-12-16: "get rid of the text telling the player how to bet ...
    put it directly underneath the 0"): the smallest amount at 0 or below, else your usual, double, 4, 6 or 8 times it, the maximum or everything you have when that would
    pass the table maximum or your chips. Words and numbers, never colour alone. Screen readers hear the full sentence from #cbarTip. */
-#countBox .cbar-bet{position:absolute;left:50%;top:17px;transform:translateX(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
+#countBox .cbar-bet{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
 @media (max-height:600px){   /* the smallest phones: a tighter panel, so the bar costs the table as little height as possible */
-  #countBox{padding:1px 10px} #countBox .cbar{padding:17px 2px 20px} #countBox .cbar-scale span{bottom:7px} #countBox .cbar-bet{top:11px;font-size:17px}
+  :root{--rowh:44px} #countBox{padding:0 10px} #countBox .cbar{padding:17px 2px 22px} #countBox .cbar-bet{top:12px;font-size:17px}
 }
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
@@ -424,8 +424,12 @@ body.still #banner.pop{animation:none}
 #print .line2{display:none}
 #print svg{width:100%;height:auto;display:block}
 #table.compact #print .line2{display:none}
-#table.compact{row-gap:4px;padding:4px 0 6px}
-#table.compact #shoeBox{gap:3px}
+#table.compact{row-gap:2px;padding:3px 0 4px}
+#table.compact #shoeBox{gap:3px} #table.compact #shoe{width:22px;height:30px}
+#table.compact #print svg{margin:-5px 0 -6px}   /* the empty strips above and below the curved words */
+#table.compact .hand{padding:3px 6px;gap:2px}
+#table.compact #playerZone{gap:3px;min-height:calc(var(--cw)*1.4 + 50px)}
+#table.noprint #print svg{display:none}   /* the shortest screens: the words on the felt go before anything has to scroll */
 #print .line2{font-family:var(--f-display);color:var(--gold);font-size:16px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 
 #hands{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}
@@ -480,7 +484,7 @@ body.still #banner.pop{animation:none}
 #muteBtn svg{width:26px;height:26px;display:block}
 @media (max-width:340px){ #muteBtn{margin-right:-16px} }   /* the smallest phones: clear of a split hand's cards */
 #muteBtn .m-off, #muteBtn.muted .m-on{display:none} #muteBtn.muted .m-off{display:inline}
-#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:8px;position:relative;
+#ctl{border-top:2px solid transparent;padding:8px 0 calc(4px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:6px;position:relative;
   background:var(--rail-felt);box-shadow:0 0 0 100vmax var(--rail-felt), inset 0 10px 14px -12px rgba(0,0,0,.6);clip-path:inset(0 -100vmax -100vmax -100vmax)}
 #msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 /* Buttons on top, then the chips with your money beside them, then the count bar (Mike, 2026-12-09: "put the buttons below
@@ -492,10 +496,11 @@ body.still #banner.pop{animation:none}
 #actions{display:contents}
 #actions > .row{flex:0 0 100%;order:0}
 #actions > #chips{flex:0 0 auto;order:1}
-#deck > #bank{flex:1 0 auto;order:2;min-height:52px;justify-content:center}
+#deck > #bank{flex:1 0 auto;order:2;min-height:var(--rowh);justify-content:center}
 #deck.moneyTop > #bank{order:-1;flex-basis:100%}   /* no room beside the chips: up above Deal (see fitDeck) */
-#deck.moneyTop > #actions > #chips{height:var(--mh, 52px)}   /* as tall as the chips' row, so the buttons above sit at one height */
+#deck.moneyTop > #actions > #chips{height:var(--mh, var(--rowh))}   /* as tall as the chips' row, so the buttons above sit at one height */
 .row{display:flex;gap:8px;height:52px}
+#ctl .row{height:var(--rowh)}   /* the play buttons' rows, 44px on the shortest phones (Mike, 2026-12-24: "tighten any vertical space in the play area so it can more easily fit on all screens"); fitDeck reads it */
 #fenceBtns.stack{flex-direction:column;align-items:stretch;height:auto} #fenceBtns.stack > button{flex:none;height:52px;width:100%}
 .row > button{flex:1;min-width:0;line-height:1.1;height:100%;min-height:0}
 .btn{min-height:46px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.18);font-size:17px;font-weight:600;padding:0 4px}
@@ -526,7 +531,7 @@ body.still .btn.suggest{animation:none}
 .btn.surr{border-color:#f2f5f8;background:rgba(0,0,0,.42);color:#fff}
 .btn.surr::before{content:'🏳\FE0F' / '';display:block;font-size:15px;line-height:1.1}   /* the flag sits above the word: a third of the row is too narrow for both side by side */
 @media (max-width:374px){.btn.ins::before{content:'🛡\FE0F' / '';display:block;font-size:15px;line-height:1.1} .btn.surr{font-size:16px;padding:0 2px;border-radius:20px}}   /* small phones: the shield above the words too, so nothing wraps or touches an edge */
-#chips{display:flex;justify-content:flex-start;align-items:center;gap:14px;height:52px}   /* grouped from the left, so no chip sits centred over a button (Mike, 2026-11-28) */
+#chips{display:flex;justify-content:flex-start;align-items:center;gap:14px;height:var(--rowh)}   /* grouped from the left, so no chip sits centred over a button (Mike, 2026-11-28) */
 .chip{
   width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);border-radius:50%;flex:none;font-weight:700;font-size:16px;color:#fff;
   border:4px dashed rgba(255,255,255,.85);box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 0 0 3px rgba(0,0,0,.18);
@@ -5873,12 +5878,14 @@ function render(){
 }
 function fit(cw){
   const t = $('table'), root = document.documentElement;
-  t.classList.remove('compact');
+  t.classList.remove('compact', 'noprint');
   let size = Math.max(38, Math.round(cw));
   root.style.setProperty('--cw', size + 'px');
   if (t.scrollHeight <= t.clientHeight + 1) return;
   t.classList.add('compact');
-  while (t.scrollHeight > t.clientHeight + 1 && size > 38){ size -= 3; root.style.setProperty('--cw', size + 'px'); }
+  const full = size, shrink = () => { while (t.scrollHeight > t.clientHeight + 1 && size > 38){ size -= 3; root.style.setProperty('--cw', size + 'px'); } };
+  shrink();
+  if (t.scrollHeight > t.clientHeight + 1){ t.classList.add('noprint'); size = full; root.style.setProperty('--cw', size + 'px'); shrink(); }
 }
 function bold(t){ const b = document.createElement('b'); b.textContent = t; return b; }
 
@@ -8864,9 +8871,9 @@ function fitDeck(){
     top = need > d.clientWidth - ch.getBoundingClientRect().width - 12;
   }
   d.classList.toggle('moneyTop', top);
-  const bh = b.offsetHeight;
+  const bh = b.offsetHeight, rh = parseFloat(getComputedStyle(d).getPropertyValue('--rowh')) || 48;
   d.style.setProperty('--mh', bh + 'px');
-  d.style.minHeight = (bh + Math.max(2 * 52 + 2 * 8, bh + 52 + 2 * 8)) + 'px';
+  d.style.minHeight = (bh + Math.max(2 * rh + 2 * 8, bh + rh + 2 * 8)) + 'px';
 }
 if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => requestAnimationFrame(fitDeck)); ['bank', 'bankAmt'].forEach(id => ro.observe($(id))); document.querySelectorAll('#bank .bank-top, #bank .bank-sub').forEach(e => ro.observe(e)); }
 fitDeck();
