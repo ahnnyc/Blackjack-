@@ -6,10 +6,10 @@
 const { chromium } = require('playwright'); const shots = process.argv[2];
 const url = require('./page')('pf-page.html', { cover: true, rules: { warn: false }, hook: 'window.__bj = { get S(){ return S; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, FIRST_DAY_HOLD, luck: v => { RANK_LUCK.roll = () => v; } };' });
 const CASES = [
-  { n: 'outcome', id: 'w02', pres: 2000, rank: 1, luck: 1, shoot: true }, { n: 'small phone', id: 'w02', pres: 4400, rank: 1, luck: 1, w: 320, h: 568 }, { n: 'sideways', id: 'w02', pres: 2000, rank: 1, luck: 1, w: 667, h: 375 },
-  { n: 'rental', kind: 'save', pres: 2000, rank: 1, luck: .5 }, { n: 'tiny gain', id: 'w02', pres: 60000, rank: 4, luck: 0 },
-  { n: 'a message waiting', id: 'w02', pres: 2000, rank: 1, luck: 1, bank: 1e5, waits: true }, { n: 'tap mid-count', kind: 'save', pres: 1200, rank: 1, luck: 1, act: 'tap' }, { n: 'deal before flight', id: 'w02', pres: 1200, rank: 1, luck: 1, act: 'deal' },
-  { n: 'first day fills', id: 'v07', pres: 985, rank: 0, luck: 1, day1: true }, { n: 'animations off', id: 'w02', pres: 2000, rank: 1, luck: 1, still: true }];
+  { n: 'outcome', id: 'h02', pres: 2000, rank: 1, luck: 1, shoot: true }, { n: 'small phone', id: 'h02', pres: 4400, rank: 1, luck: 1, w: 320, h: 568 }, { n: 'sideways', id: 'h02', pres: 2000, rank: 1, luck: 1, w: 667, h: 375 },
+  { n: 'rental', kind: 'save', pres: 2000, rank: 1, luck: .5 }, { n: 'tiny gain', id: 'h02', pres: 60000, rank: 4, luck: 0 },
+  { n: 'a message waiting', id: 'h02', pres: 2000, rank: 1, luck: 1, bank: 1e5, waits: true }, { n: 'tap mid-count', kind: 'save', pres: 1200, rank: 1, luck: 1, act: 'tap' }, { n: 'deal before flight', id: 'h02', pres: 1200, rank: 1, luck: 1, act: 'deal' },
+  { n: 'first day fills', id: 'v07', pres: 985, rank: 0, luck: 1, day1: true }, { n: 'animations off', id: 'h02', pres: 2000, rank: 1, luck: 1, still: true }];
 (async () => {
   const b = await chromium.launch(), fails = [], errs = [];
   const one = async c => {

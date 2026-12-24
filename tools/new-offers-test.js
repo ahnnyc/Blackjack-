@@ -1,4 +1,4 @@
-// The new offers (Mike, 2026-12-23): a Guppy gets the Las Vegas ones, with no brand names; from Minnow on, the wishes and none of
+// The new offers (Mike, 2026-12-23): a Guppy gets the Las Vegas ones, with no brand names; from Minnow on, the high life (2026-12-24, in place of the wishes) and none of
 // the Las Vegas ones; the old shows, treats and tips never come. Every card's buttons fit a 320 x 568 screen, and one can be bought.
 // Usage: node tools/new-offers-test.js
 const { chromium } = require('playwright');
@@ -11,20 +11,20 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
     return __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).map(x => x.o.id); }));
   const all = k => ids => ids.every(id => new RegExp('^' + k + '\\d\\d$').test(id));
   check('guppyVegas', pools[0].length === 22 && all('v')(pools[0]), pools[0].length);
-  check('wishesFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('w')(x)), pools.map(x => x.length));
-  const words = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vw]\d\d$/.test(o.id)).map(o => o.name + ' ' + o.blurb).join(' '));
+  check('highLifeFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('h')(x)), pools.map(x => x.length));
+  const words = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => o.name + ' ' + o.blurb).join(' '));
   check('noBrands', !/Davidoff|Laugh Factory|Mob Museum|Eiffel|Penn|Cirque|Caesars|Bellagio|Wynn|Sphere|LINQ|Qua\b|High Roller|MGM|Neon Museum/.test(words), '');
   // no food at all: the meals the player gets have their own messages (Mike, 2026-12-23: "Don't do meals since that is confusing with the meals messages")
   const food = words.match(/\b(dinner|lunch|brunch|breakfast|supper|buffet|steak|pizza|slice|pie|pancakes?|meals?|feast|picnic|cookout|dessert|cake|food|eat|chef|tasting)\b/gi);
   check('noFood', !food, food);
-  const bad = await p.evaluate(() => { const bad = []; __bj.S.bankroll = 1e6; __bj.render(); for (const o of __bj.OFFERS.filter(o => /^[vw]\d\d$/.test(o.id))){ __bj.hideSheets(); __bj.fenceOffer(o);
+  const bad = await p.evaluate(() => { const bad = []; __bj.S.bankroll = 1e6; __bj.render(); for (const o of __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id))){ __bj.hideSheets(); __bj.fenceOffer(o);
     const bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()); if (bs.length !== 2 || !__bj.catOf(o.id) || bs.some(r => r.bottom > innerHeight || r.top < 0 || !r.height)) bad.push(o.id); } return bad; });
   check('cardsFit', !bad.length, bad);
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 5000; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'w12')); }); await p.waitForTimeout(700);
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 5000; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h12')); }); await p.waitForTimeout(700);
   const p0 = await p.evaluate(() => __bj.prestige()); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500); await p.click('#fenceBtns button'); await p.waitForTimeout(500);   // the outcome's OK
   
-  const got = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.prestige(), msg: document.getElementById('msg').textContent })), price = await p.evaluate(() => __bj.OFFERS.find(o => o.id === 'w12').price);
-  check('bought', got.bank === 5000 - price && got.pres >= p0 && got.msg.startsWith('You bought one perfect comeback for $' + price), got);
+  const got = await p.evaluate(() => ({ bank: __bj.S.bankroll, pres: __bj.prestige(), msg: document.getElementById('msg').textContent })), price = await p.evaluate(() => __bj.OFFERS.find(o => o.id === 'h12').price);
+  check('bought', got.bank === 5000 - price && got.pres >= p0 && got.msg.startsWith('You bought a deck of cards with your face on it for $' + price), got);
   check('noErrors', !errs.length, errs); await b.close();
   console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
 })();
