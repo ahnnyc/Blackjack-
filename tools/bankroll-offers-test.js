@@ -21,7 +21,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const pace = { broke: at(990), floor: at(1000), mid: at(5000), rich: at(50000), richer: at(500000) };
     S.bankroll = 50000; const rich = __bj.availableOffers().filter(x => x.o.kind === 'treat');
     S.bankroll = 1000; const poor = __bj.availableOffers().filter(x => x.o.kind === 'treat');
-    const villa = __bj.OFFERS.find(o => o.id === 'w44'), comedy = __bj.OFFERS.find(o => o.id === 'comedy');
+    const villa = __bj.OFFERS.find(o => o.id === 'h44'), comedy = __bj.OFFERS.find(o => o.id === 'comedy');
     return { pace, rank: __bj.S && L[2].name, hasCard: typeof hasCard,
       richMax: Math.max(...rich.map(x => x.o.price)), richHigher: rich.some(x => x.o.rank > 2), richTop: rich.sort((a, b) => b.w - a.w)[0].o.price,
       poorMax: Math.max(...poor.map(x => x.o.price)),

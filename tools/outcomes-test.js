@@ -8,7 +8,7 @@ const url = require('./page')('oc-page.html', { cover: true, rules: { warn: fals
   const p = await (await b.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts\./, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-  const list = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vw]\d\d$/.test(o.id)).map(o => [o.id, o.out || '']));
+  const list = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => [o.id, o.out || '']));
   check('allHaveOne', list.length === 72 && list.every(x => x[1].length > 20) && new Set(list.map(x => x[1])).size === 72, list.length);
   const odd = list.map(x => x[1]).join(' ').match(/\b(dinner|lunch|breakfast|supper|meals?|food|ate|eat|he|she|him|her|his)\b/gi);
   check('noFoodNorHeShe', !odd, odd);
@@ -16,19 +16,19 @@ const url = require('./page')('oc-page.html', { cover: true, rules: { warn: fals
   const now = () => p.evaluate(() => { const f = document.getElementById('fenceSheet'), t = i => document.getElementById(i).textContent; return { sheet: f.hidden ? '' : [t('fenceCat'), t('fenceH'), t('fenceText'), [...f.querySelectorAll('#fenceBtns button')].map(x => x.textContent).join('/')].join(' | '),
     roll: !document.getElementById('reveal').hidden, bank: __bj.S.bankroll, pres: __bj.prestige(), msg: t('msg') }; });
   await ready(); await p.waitForTimeout(500);
-  const p0 = (await now()).pres; await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'w02'))); await p.waitForTimeout(900);
+  const p0 = (await now()).pres; await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h02'))); await p.waitForTimeout(900);
   await p.click('#fenceBtns button.take'); await p.waitForTimeout(150); const a = await now();
-  check('straightAfterBuy', /^How it went \| Every sock you ever lost \| .*One hundred and twelve socks\..* \| OK$/.test(a.sheet) && a.bank === 5000 - 28 && a.pres > p0, a);
+  check('straightAfterBuy', /^How it went \| A shoeshine in the grand lobby \| .*You could see the chandelier.* \| OK$/.test(a.sheet) && a.bank === 5000 - 28 && a.pres > p0, a);
   await p.waitForTimeout(6000); const c = await now(); check('staysUntilTapped', c.sheet === a.sheet && !c.roll, c.roll);
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/outcome.png' });
   await p.click('#fenceBtns button'); await p.waitForTimeout(700); const d = await now();
-  check('thenTheRollUp', !d.sheet && d.roll && d.msg.startsWith('You bought every sock you ever lost for $28.') && d.bank === a.bank && d.pres === a.pres, d);
+  check('thenTheRollUp', !d.sheet && d.roll && d.msg.startsWith('You bought a shoeshine in the grand lobby for $28.') && d.bank === a.bank && d.pres === a.pres, d);
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/outcome-after.png' });
   await p.waitForTimeout(6000); check('onlyOnce', !(await now()).sheet, '');
   // betting works again once it has played out
   await p.click('.chip:not([disabled])', { timeout: 15000 }); check('canBet', await p.evaluate(() => __bj.S.bet > 0), '');
   // closed while the card shows: paid once, ranked once, the game carries on
-  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'w05'))); await p.waitForTimeout(900); const e0 = await now(); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500); const e = await now();
+  await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h05'))); await p.waitForTimeout(900); const e0 = await now(); await p.click('#fenceBtns button.take'); await p.waitForTimeout(500); const e = await now();
   await p.reload(); await p.waitForTimeout(1500); const f = await now(); check('safeWhenClosed', Math.abs(e0.bank - 35 - e.bank) < 0.01 && f.pres === e.pres && !/How it went/.test(f.sheet), [e0.bank, e.bank, f.bank]);
   const bad = []; await ready(); for (const [id, text] of list){ const r = await p.evaluate(async id => { __bj.hideSheets(); __bj.showOutcome(__bj.OFFERS.find(o => o.id === id), null); await new Promise(r => requestAnimationFrame(r));
       const pn = document.querySelector('#fenceSheet .panel'), bt = document.querySelector('#fenceBtns button').getBoundingClientRect(), bl = document.querySelector('.o-blurb');
