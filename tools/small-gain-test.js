@@ -14,7 +14,7 @@ const url = require('./page')('small-gain-page.html', { hook: 'window.__bj = { S
     await p.waitForTimeout(600);
     await p.evaluate(() => { window.__t = []; window.__bar = new Set(); window.__p0 = __bj.prestige(); window.__k0 = __bj.Sound.count.tick || 0; window.__bl = 0;
       const look = () => { const n = document.querySelector('#reveal:not([hidden]) .rv-n'); if (n){ if (__t[__t.length - 1] !== n.textContent) __t.push(n.textContent); if (n.classList.contains('blip')) __bl = 1; } __bar.add(document.getElementById('rbN').textContent); requestAnimationFrame(look); }; look(); });
-    await p.click('#fenceBtns button.take'); await p.waitForTimeout(3000);
+    await p.click('#fenceBtns button.take'); await p.waitForTimeout(5500);   // the count, the flight into the bar, then the bar (2026-12-24)
     const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: __bj.prestige() - __p0, t: __t, bar: __bar.size, barEnd: document.getElementById('rbN').textContent, now: __bj.prestige(), ticks: (__bj.Sound.count.tick || 0) - __k0, blip: __bl })); await p.close();
     const num = s => +s.replace(/\D/g, ''), v = r.t.map(num), end = v[v.length - 1] === r.gain && num(r.barEnd.split('/')[0]) === r.now;
     const ok = motion ? r.pct <= 1 && v[0] === 0 && end && v.every((x, i) => !i || x > v[i - 1]) && v.length >= Math.min(r.gain + 1, 8) && r.bar >= Math.min(r.gain + 1, 8) && r.ticks === 1 && r.blip
