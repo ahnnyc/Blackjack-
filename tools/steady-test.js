@@ -13,6 +13,9 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
     await p.goto('file://' + dir + '/steady-page.html');
     await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('cg.state.v2') || 'null'); });
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
+    // nothing may slide the page: bringing a chip "into view" used to push the whole table up, for good (2026-12-24)
+    const slid = await p.evaluate(() => { const c = document.getElementById('ctl'), top = c.getBoundingClientRect().top, o = [];
+      for (const block of ['start', 'center', 'end']){ document.querySelector('.chip').scrollIntoView({ block }); o.push(Math.round(c.getBoundingClientRect().top - top)); } return o; });
     const rail = new Set(), panel = new Set(), slots = {}, phasesSeen = new Set(); let shots = 0;
     const snap = async tag => {
       const m = await p.evaluate(() => {
@@ -52,13 +55,13 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
       await p.waitForTimeout(1200);
     }
     const moving = Object.fromEntries(Object.entries(slots).filter(([, v]) => v.size > 1).map(([k, v]) => [k, [...v]]));
-    out[w + 'x' + h] = { panelPositions: [...panel], railPositions: rail.size, rail: [...rail].slice(0, 4), buttonsThatMoved: moving, buttonsSeen: Object.keys(slots), errors: errs };
+    out[w + 'x' + h] = { panelPositions: [...panel], railPositions: rail.size, rail: [...rail].slice(0, 4), buttonsThatMoved: moving, buttonsSeen: Object.keys(slots), slid, errors: errs };
     await ctx.close();
   }
   console.log(JSON.stringify(out, null, 1)); await b.close();
   // Since 2026-12-09 the rows inside the bottom panel change by design (buttons on top, chips under them, the money
   // beside the chips or on its own line: Mike chose "2"), so what must stay put is the panel itself: same place, same
   // size, every moment, at every size. Buttons that moved are listed above for a person to look at.
-  const bad = Object.entries(out).filter(([, r]) => r.panelPositions.length !== 1 || r.errors.length).map(([k]) => k);
+  const bad = Object.entries(out).filter(([, r]) => r.panelPositions.length !== 1 || r.slid.some(Boolean) || r.errors.length).map(([k]) => k);
   console.log(bad.length ? 'FAIL: ' + bad.join(', ') : 'PASS'); process.exitCode = bad.length ? 1 : 0;
 })();

@@ -164,6 +164,7 @@ body{
   color:var(--text); font-family:var(--f-ui); font-size:17px; line-height:1.35;
   -webkit-tap-highlight-color:transparent; overflow:hidden;
 }
+body{overflow:clip}   /* hidden still lets a tap or a focus slide the page up into the rail's long background, and it stays there; clip doesn't (2026-12-24) */
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #app{
@@ -3799,7 +3800,7 @@ const DEALER_LINES = {
     "Bigger bet now — the cards start fresh.", "Bigger bet this hand — here we go.", "Doubling after a losing run — let’s see.", "Bigger bet after a cold run — fresh cards.",
     "Ah, the comeback bet — good luck with it.", "Big bet after a losing run — here we go.", "Bigger bet — every hand starts fresh.", "Doubling after a bad run takes nerve — good luck.",
     "Upping it after a losing run — let’s see if the luck turns.", "Pressing after a losing run — I’m rooting for you.", "Raising it up, your call — cards coming.",
-    "Whatever you decide, I’m with you.", "Fresh bet, fresh hand — let’s see a winner.", "New hand, clean slate — good luck.", "Big bet — let’s turn this table around.",
+    "Fresh bet, fresh hand — let’s see a winner.", "New hand, clean slate — good luck.", "Big bet — let’s turn this table around.",
     "Go bigger — I’m with you!", "The cards owe you one — let’s hope they pay up!", "Raising it up — I’m rooting for you on this one!", "Whatever you decide, I’m on your side — cards coming!",
     "You’ve raised right after a loss, so I hope this one wins it back.", "A bigger bet to recover, which I understand.", "You’re betting up after a loss, so here’s to a good card.",
     "More on the line to win it back, your call.", "Raising after losing is bold, and I hope it works.", "Raising after a loss is bold — let’s see the card.",
@@ -4199,7 +4200,7 @@ const DEALER_LINES = {
     "Sorry — bold bets deserve better cards.", "Well, you raised and it slipped away.", "Oh well, the big ones come and go.", "Oh well, you gave the raise a try.",
     "Well, that bigger bet got away.", "Never mind, big hands go both ways.", "Sadly, the raise didn’t pay this time.", "The big one slipped by — it happens.", "The raise didn’t come through.",
     "Unlucky timing on the big bet.", "Big bet, no luck — next hand.", "Sorry, the bigger bet missed.", "Tough spot for a big bet.", "The cards didn’t back the raise.",
-    "Sorry about that big one.", "The raise was fair — the cards weren’t.", "Bad luck on a big bet.", "That one stings — next hand’s fresh.", "Big bet, bad card — sorry.",
+    "The raise was fair — the cards weren’t.", "Bad luck on a big bet.", "Big bet, bad card — sorry.",
     "The deck owes you one now.", "That one was the cards — not you.", "Unlucky — the table knows it.", "The cards owe you a great apology.", "That was truly the deck’s fault.",
     "I’m so sorry — you deserved that one.", "Next hand is yours — I can feel it.", "You raised the bet and the card went the wrong way.", "The bigger bet didn’t pay off this time.",
     "That raise cost you, unfortunately.", "More chips out, and the hand slipped away.", "The raise was bold, and the cards didn’t cooperate.", "Raised big and the card went against you.",
@@ -5289,13 +5290,14 @@ function dealerHasOffer(id){
 }
 function dealerUpsell(){
   if (!rules().fence) return '';   // Offers switched off in Rules: the dealer doesn't sell either
-  const m = dealerMem(), seen = m.upSeen || (m.upSeen = []);
+  const m = dealerMem(), at = m.upAt || (m.upAt = {}), now = S.hands || 0; delete m.upSeen;
   // no offers before the players club card (Mike, 2026-12-11), so until then the dealer only mentions the card
   const opts = (hasCard() ? (DEALER_UPSELL[rankNo()] || []).filter(([id]) => { const o = OFFERS.find(x => x.id === id); return !o || o.kind !== 'rank' || isTip(o); }) : DEALER_UPSELL.flat().filter(([id]) => id === 'club')).filter(([id]) => !id || !dealerHasOffer(id)).map(x => x[1]);
   if (!opts.length) return '';
   if (!hasCard()){ const n = handsThisGame(); if (m.clubTip != null && n >= m.clubTip && n - m.clubTip < 25) return ''; m.clubTip = n; }   // one line, so at most once every 25 hands
-  const fresh = opts.filter(t => !seen.includes(t)), t = pickOne(fresh.length ? fresh : opts);
-  seen.push(t); if (seen.length > 12) seen.shift();
+  // a suggestion waits 1,000 hands before it comes back, and with nothing fresh he talks of something else: a rank can have as few as one (2026-12-23)
+  const fresh = hasCard() ? opts.filter(t => { const h = at[dealerMark(t)]; return h == null || now < h || now - h > 1000; }) : opts; if (!fresh.length) return '';
+  const t = pickOne(fresh); at[dealerMark(t)] = now;
   return t;
 }
 function dealerChit(){

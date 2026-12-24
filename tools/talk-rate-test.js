@@ -68,6 +68,12 @@ const MOMENT = { bj: any(h => h.r === 'bj'), dblWin: any(h => h.d && h.r === 'wi
     if (!ok) wrong.push(x.key + ': ' + x.t + ' ' + JSON.stringify([x.hands, x.dealer]));
   }
   check('everyLineTrue', !wrong.length && !missing.size && seen.size > 35, { remarks: said.length, factsMet: seen.size, unknownFacts: [...missing], wrong: wrong.slice(0, 8) });
+  // a shop suggestion waits 1,000 hands too, even at a rank with only one, asked for on every one of 2,500 hands
+  const ups = await t.p.evaluate(rs => rs.map(r => __upsell(r, 2500)), ranks), soon = ups.flatMap((l, r) => { const last = {}; return l.filter(([i, x]) => { const b = last[x] != null && i - last[x] <= 1000; last[x] = i; return b; }).map(x => [r, ...x]); });
+  check('suggestionsSpaced', ups.every(l => l.length) && !soon.length, soon.slice(0, 5));
+  // no remark in two moments' lists, or it could come back early (the bet's own size, up or down, aside)
+  const homes = {}; for (const k in shaped) if (!/^(simple|buy|betDown)/.test(k)) lines[k][0].forEach(l => (homes[l] = homes[l] || []).push(k));
+  check('noLineInTwoLists', !Object.values(homes).some(k => k.length > 1), Object.entries(homes).filter(x => x[1].length > 1));
   // one list for every rank where the remark is about a hand, a move or a bet, and each has short ones to match
   const perRank = Object.keys(basic).concat('insWin', 'charlie', 'rightRun', 'surrenderWin', 'counting').filter(k => lines[k].length !== 1);
   check('oneListForAllRanks', !perRank.length, perRank);

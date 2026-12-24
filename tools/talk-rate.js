@@ -48,6 +48,7 @@ const HOOK = `window.__sim = (rank, hands, level, seed, flat) => {
   } finally { Math.random = dice; dealerSay = oldSay; dealerPick = oldPick; if (basics) dealerBasic = oldBasic; history.length = kept; R = null; S.round = null; }
   return log;
 }; window.__lists = () => ({ lines: DEALER_LINES, needs: DEALER_NEEDS, basic: TALK_BASIC, set: TALK });
+window.__upsell = (rank, n) => { S.talk = null; S.presHigh = 0; S.playPres = [0, 1000, 5000, 10000, 25000, 250000, 5000000][rank]; S.level = rank; const o = [], h = S.hands; for (let i = 0; i < n; i++){ S.hands = (h || 0) + i; const t = dealerUpsell(); if (t) o.push([i, t]); } S.hands = h; return o; };
 window.__pick = (k, v) => dealerPick(k, v);
 window.__talk = t => { if (t){ S.talk = t; S.level = 0; S.playPres = 0; S.presHigh = 0; } return JSON.parse(JSON.stringify(S.talk)); };\n`;
 let pages = 0;
