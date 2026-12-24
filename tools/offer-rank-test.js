@@ -2,7 +2,7 @@
 // paying back offers what buys time, the whole amount, or your own (Mike, 2026-12-03). Run: node tools/offer-rank-test.js
 const fs = require('fs'), dir = __dirname;
 { let g = fs.readFileSync(dir + '/game.html', 'utf8');
-  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { rangeWords, rankRange,  render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
+  g = g.replace('/* ---------- boot ---------- */', "window.__bj = { rolled: () => Date.now() >= rollUntil, rangeWords, rankRange,  render, hideSheets, fenceOffer, OFFERS, debtsAfterHand, brokeAfterHand, openCashier, prestige, rankPct, levelOf, handsThisGame, get history(){ return history; }, get S(){ return S; } };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n/* ---------- boot ---------- */");
   fs.writeFileSync(dir + '/offer-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' + g + '</body></html>'); }
 const { chromium } = require('playwright');
 (async () => {
@@ -40,6 +40,7 @@ const { chromium } = require('playwright');
   check('debtRangeMatches', !!shown && (([a, b]) => dp1 - dp0 >= a - 1 && dp1 - dp0 <= b + 1)(shown.replace(/,/g, '').match(/\d+/g).map(Number)) && !/possible/.test(dmsg), [shown, dmsg]);
   const cleared = await pg.evaluate(()=>{ const S=__bj.S, set = S.debtSpend; S.shark = 0; __bj.prestige(); return [set, S.debtSpend]; });
   check('debtSetAsideClears', cleared[0] > 0 && cleared[1] === 0, cleared);
+  await pg.waitForFunction(() => __bj.rolled(), null, { timeout: 20000 });   // messages wait for the purchase's points to reach the rank bar (2026-12-24); in play a hand comes in between
   // 4. the juice man takes your things when your chips can't cover his cut
   await pg.evaluate(()=>{ __bj.hideSheets(); const S=__bj.S; S.shark = 1000; S.sharkRescues = 0; S.bankroll = 10; S.bet = 0;
     S.stash = [{ id:'a', item:'a silk shirt', paid:600, art:'👔' }, { id:'b', item:'a gold watch', paid:2000, art:'⌚' }, { id:'c', item:'a ring', paid:8000, art:'💍' }];

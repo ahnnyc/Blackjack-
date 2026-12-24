@@ -402,6 +402,8 @@ body.still #dealerSay{transition:none}
 #banner.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 body.still #banner.pop{animation:none}
+/* a purchase's points on their way from the box into the rank bar (2026-12-24) */
+.fly-pts{position:absolute;left:0;top:0;font-weight:800;line-height:1.15;color:var(--gold);white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 .fly-chip{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
   border:2.5px dashed rgba(255,255,255,.88);box-shadow:0 3px 6px rgba(0,0,0,.5);
@@ -2583,9 +2585,15 @@ function rankPct(p = prestige()){
   const i = rankOn(p), nx = LEVELS[i + 1];
   return nx ? Math.max(0, Math.min(99, Math.floor((p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100))) : 100;
 }
+// the same share, not rounded down to a whole percent: where the bar's marker stands, so a small gain moves it too (2026-12-24)
+function rankShare(p = prestige()){
+  const i = rankOn(p), nx = LEVELS[i + 1];
+  return nx ? Math.max(0, Math.min(99, (p - LEVELS[i].at) / (nx.at - LEVELS[i].at) * 100)) : 100;
+}
+const barAt = pc => 'calc(7.5px + (100% - 15px) * ' + (pc / 100).toFixed(4) + ')';   // the marker stays inside the track
 // The rank bar at the top: your rank's name on the left, the next one's on the right, filled as far as you have come.
 // The marker never runs past either end of the track, and the number is centred over it.
-const barHold = { until: 0, pc: 0, pts: 0 };
+const barHold = { until: 0, li: 0, s: null, pts: 0 };   // the bar kept at the points it had before a purchase, until those points fly in
 // the flash when the share goes up (2026-12-12, the styles say more): never on the first draw, a drop or a new rank;
 // after a purchase it fires when the climbing bar lands (riseUntil keeps the redraw from firing it early)
 let shownRank = null, riseUntil = 0, flashTimer = 0;
@@ -2597,13 +2605,13 @@ const barPts = (p, nx) => ptsN(p) + ' / ' + ptsW(nx.at);   // "2,340 / 5,000 pts
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
-  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld ? ' on day 2' : '') : '';
+  const held = !!nx && !reduced && Date.now() < barHold.until && barHold.li === li && barHold.s === S.session;   // still where it was before a purchase
+  $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld && !held ? ' on day 2' : '') : '';
   el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
-  const held = Date.now() < barHold.until, pc = dayHeld ? 100 : held ? barHold.pc : rankPct(); el.dataset.pc = pc;   // held where it was while a reveal waits to start
-  const pts = held ? barHold.pts : prestige(); el.dataset.pts = pts;
-  const at = 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';   // the marker stays inside the track; the points sit under it
-  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = dayHeld ? '' : barPts(pts, nx); $('rbN').style.left = at;
+  const pts = held ? barHold.pts : prestige(), pc = held ? rankPct(pts) : dayHeld ? 100 : rankPct(); el.dataset.pc = pc; el.dataset.pts = pts;
+  const at = barAt(held ? rankShare(pts) : dayHeld ? 100 : rankShare());   // the points sit under the marker
+  $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').textContent = growPts != null && !held && Date.now() < riseUntil ? barPts(growPts, nx) : dayHeld && !held ? '' : barPts(pts, nx); $('rbN').style.left = at;
   if (Date.now() >= riseUntil){
     const was = shownRank; shownRank = { li, pc: dayHeld ? -1 : pc };
     if (was && was.li === li && !dayHeld && pc > was.pc) setTimeout(() => { if (Date.now() >= riseUntil) rankFlash(); }, 0);
@@ -2623,39 +2631,53 @@ function rankRise(p0, range, lv0){   // range: the offer's range in words, worke
     const r0 = rankOn(p0), r1 = rankOn(p1), day2 = 'Counts from day 2';
     const pct = r1 > r0 ? 100 - rankPct(p0) : rankPct(p1) - rankPct(p0), to = LEVELS[r1 > r0 ? r0 + 1 : r1 + 1], gain = p1 - p0;
     if (!to) return '';
-    if (range) showReveal(pct, to.name, day2, gain);
+    if (range){ const fills = r1 > r0 && !reduced; if (fills) holdBar(l1, p0); showReveal(pct, to.name, day2, gain, fills ? () => growBar(l1, p0) : null); }   // a bar already full has nowhere to grow
     return ' +' + ptsW(gain) + ' toward ' + to.name + ', counts from day 2.';
   }
-  const pc0 = rankPct(p0), pc1 = rankPct(p1), at = pc => 'calc(7.5px + (100% - 15px) * ' + pc / 100 + ')';
-  const els = [$('rbFill'), $('rbK'), $('rbN')];
-  // with a reveal, the bar waits for it and climbs with its count, so it doesn't give the answer away first (2026-12-05)
-  const wait = range ? Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now()) : 0, small = range && pc1 - pc0 <= 1, dur = range ? Math.max(1, pc1 - pc0) * REVEAL_STEP : 1600, lead = range && !reduced ? small ? 50 : REVEAL_STEP : 0;   // small: one percent or less, which rolls straight up (startReveal)
-  // bigger gains: the bar waits the reveal's beat at +0%
-  if ((wait || lead) && !reduced){ barHold.until = Date.now() + wait + lead; barHold.pc = pc0; barHold.pts = p0; }
-  // no flash as the bar lands, and no pop: the only flashes are the percent's own, one per step (Mike, 2026-12-18:
-  // "For the rank percentage animation show flash only with percentage. No additional flashes")
-  if (pc1 > pc0){ shownRank = { li: l1, pc: pc1 }; const land = reduced ? 0 : wait + lead + dur; riseUntil = Date.now() + land + 50; }
-  if (!reduced){
-    els.forEach(e => { e.style.transition = 'none'; });
-    $('rbFill').style.width = at(pc0); $('rbK').style.left = at(pc0); $('rbN').style.left = at(pc0); $('rbN').textContent = barPts(p0, nx);
-    void $('rbFill').offsetWidth;
-    setTimeout(() => {
-      const ez = range ? 'linear' : 'ease-out'; els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ' + ez + ', left ' + dur + 'ms ' + ez; });
-      $('rbFill').style.width = at(pc1); $('rbK').style.left = at(pc1); $('rbN').style.left = at(pc1);
-      const t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / dur);
-        const n = pc1 - pc0, f = range && !small ? Math.min(n, 1 + (t - t0) / REVEAL_STEP) / n : k;   // with a reveal, in step with its count
-        $('rbN').textContent = barPts(p0 + (p1 - p0) * f, nx); if (k < 1 || f < 1) requestAnimationFrame(tick); };   // the points count up
-      requestAnimationFrame(tick);
-      setTimeout(() => els.forEach(e => { e.style.transition = ''; }), dur + 200);
-    }, wait + lead);
-  }
-  if (range) showReveal(pc1 - pc0, nx.name, '', p1 - p0);   // no "Could have been 21 to 87 pts" under it (Mike, 2026-12-22: "do not show the could have been line. Get rid of it.")
+  // One thing at a time (Mike, 2026-12-24: "first show the roll-up of points to rank, and then animate the rank status bar growing
+  // after the points fly into the status bar"; from 2026-12-05 the bar had climbed in step with the count): the bar keeps still while
+  // the points count up in the box, then they fly up into it, and only when they land does it grow.
+  // No "Could have been 21 to 87 pts" under the count (Mike, 2026-12-22: "do not show the could have been line. Get rid of it.")
+  if (range){ if (!reduced) holdBar(l1, p0); showReveal(rankPct(p1) - rankPct(p0), nx.name, '', p1 - p0, reduced ? null : () => growBar(l1, p0)); }
+  else if (!reduced) growBar(l1, p0, 1600);
+  if (reduced){ shownRank = { li: l1, pc: rankPct(p1) }; riseUntil = Date.now() + 50; }   // Animations off: the bar is simply there, with no flash of its own
   return ' +' + ptsW(p1 - p0) + ' toward ' + nx.name + '.';
+}
+// The time limit is only a safety net: growBar ends the hold as the points land.
+function holdBar(li, p0){ barHold.until = riseUntil = Date.now() + 60000; barHold.li = li; barHold.s = S.session; barHold.pts = p0; growPts = null; }
+// The bar slides from p0 to where you stand now, its points counting up with it. No flash or pop as it lands: the only flashes are
+// the count's own (Mike, 2026-12-18: "show flash only with percentage. No additional flashes").
+function growBar(li, p0, dur = BAR_GROW){
+  const p1 = prestige(), nx = LEVELS[li + 1]; barHold.until = riseUntil = 0;
+  if (reduced || !nx || levelOf(p1) !== li || p1 <= p0) return render();   // a new rank or a new game came meanwhile
+  const full = heldOn(p1), end = full ? 100 : rankShare(p1), els = [$('rbFill'), $('rbK'), $('rbN')];
+  const put = pc => { const at = barAt(pc); $('rbFill').style.width = at; $('rbK').style.left = at; $('rbN').style.left = at; };
+  shownRank = { li, pc: full ? -1 : rankPct(p1) }; riseUntil = Date.now() + dur + 200; growPts = p0;
+  render();
+  els.forEach(e => { e.style.transition = 'none'; }); put(rankShare(p0)); $('rbN').textContent = barPts(p0, nx); void $('rbFill').offsetWidth;
+  els.forEach(e => { e.style.transition = 'width ' + dur + 'ms ease-out, left ' + dur + 'ms ease-out'; }); put(end);
+  const run = ++growRun, to = full ? nx.at : p1, t0 = performance.now(), tick = t => { if (run !== growRun || Date.now() < barHold.until) return;
+    const k = Math.max(0, Math.min(1, (t - t0) / dur)); if (k >= 1){ growPts = null; els.forEach(e => { e.style.transition = ''; }); return render(); }
+    growPts = p0 + (to - p0) * (1 - Math.pow(1 - k, 2)); $('rbN').textContent = barPts(growPts, nx); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+let growRun = 0, growPts = null;   // growPts: the points the growing bar shows now, so a redraw on the way doesn't jump ahead
+// The points leave the box and fly up into the rank bar, shrinking to the size of the bar's own points; the box fades behind them.
+function flyPoints(then){
+  const num = document.querySelector('#revealBig .rv-n'), top = $('rbK').getBoundingClientRect();
+  if (reduced || !num || !document.body.animate || !top.width) return then();
+  const a = center(num), b = center($('rbK')), c = document.createElement('div'); c.className = 'fly-pts num'; c.textContent = num.textContent; c.style.fontSize = getComputedStyle(num).fontSize; $('fx').append(c);
+  num.style.visibility = 'hidden';
+  const small = Math.min(1, 16 / parseFloat(c.style.fontSize)), at = (p, k) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${k})`;
+  const anim = c.animate([{ transform: at(a, 1), opacity: 1 }, { transform: at(a, 1.2), opacity: 1, offset: .2 }, { transform: at(b, small), opacity: 1, offset: .92 }, { transform: at(b, small * .6), opacity: 0 }], { duration: FLY_PTS, easing: 'ease-in-out', fill: 'both' });
+  anim.onfinish = anim.oncancel = () => { c.remove(); then(); };
 }
 // The percent counts up from 0 so it can be read as it lands, then stays (Mike, 2026-12-05: "too fast to read. Show the
 // percentage and animate the roll up of the percentage"). The number sits in its own span with a fixed width, so nothing shifts as it counts.
 let revealTimer = 0, revealUntil = 0, revealRun = 0, revealAfter = 0;   // revealAfter: the dealer's remark on a purchase is read first
-const REVEAL_STEP = 1000, REVEAL_HOLD = 3500;
+const REVEAL_STEP = 1000, REVEAL_HOLD = 3500, REVEAL_FLY = 1200, FLY_PTS = 900, BAR_GROW = 1300;   // REVEAL_FLY: how long the final number stands before it flies to the bar (2026-12-24)
+let rollUntil = 0;   // a purchase's count, flight and growing bar are over by then; other messages wait for it (pumpSheets), so none covers them
+let revealFly = null;   // what the points do when they reach the bar; none when they have no bar to fill, or with Animations off
 // No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
 // animation, don't allow player to place bet. Take the deal button off"): from the dealer's remark until the "+N% toward"
 // points have finished counting, the chips and the clear square are off and the Deal or Rebet button is hidden (its space kept, so nothing jumps).
@@ -2673,9 +2695,10 @@ function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(reve
 // used to simply appear.
 const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
-function showReveal(pct, toward, sub, gain = 0){
+function showReveal(pct, toward, sub, gain = 0, fly = null){
+  revealFly = fly; const hold = fly ? REVEAL_FLY : REVEAL_HOLD;
   clearTimeout(revealTimer); const run = ++revealRun, wait = Math.max(0, cardFlyUntil - Date.now(), revealAfter - Date.now());
-  revealUntil = Date.now() + wait + revealCount(pct) + REVEAL_HOLD; revealCounting = true;
+  revealUntil = Date.now() + wait + revealCount(pct) + hold; revealCounting = true; rollUntil = fly ? revealUntil + FLY_PTS + BAR_GROW + 300 : 0;
   if (wait){ $('reveal').hidden = true; $('reveal').classList.remove('out'); placeMiddle(); }   // an earlier reveal makes way for the card
   if (wait) revealTimer = setTimeout(() => { if (run === revealRun) startReveal(pct, toward, sub, run, gain); }, wait);
   else startReveal(pct, toward, sub, run, gain);
@@ -2684,7 +2707,7 @@ function showReveal(pct, toward, sub, gain = 0){
 function startReveal(pct, toward, sub, run, gain = 0){
   const el = $('reveal'), big = $('revealBig');
   const words = n => '+' + ptsW(n);
-  big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.textContent = words(gain);   // sized by its last value, so nothing shifts as it counts
+  big.replaceChildren(); const num = document.createElement('span'); num.className = 'rv-n num'; num.textContent = num.dataset.end = words(gain);   // sized by its last value, so nothing shifts as it counts
   big.append(num, ' toward ' + toward); $('revealSub').textContent = sub; $('revealSub').hidden = !sub;
   el.classList.remove('out', 'pop'); el.hidden = false;
   big.style.fontSize = ''; big.classList.add('fit');   // the line in points is longer than it was in percent: shrink it to one line, not below 16px
@@ -2703,11 +2726,15 @@ function startReveal(pct, toward, sub, run, gain = 0){
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
   else { num.textContent = words(gain); revealCounting = false; render(); }
-  revealUntil = Date.now() + count + REVEAL_HOLD;
-  clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + REVEAL_HOLD);
+  const hold = revealFly ? REVEAL_FLY : REVEAL_HOLD; revealUntil = Date.now() + count + hold; rollUntil = revealFly ? revealUntil + FLY_PTS + BAR_GROW + 300 : 0;
+  clearTimeout(revealTimer); revealTimer = setTimeout(hideReveal, count + hold);
 }
-function hideReveal(){
+// The box goes: its points fly into the rank bar first (a tap sends them early). dealing: the cards are coming, so the bar grows with no flight.
+function hideReveal(dealing){
   const el = $('reveal'); if (el.hidden) return; clearTimeout(revealTimer); revealUntil = 0; revealCounting = false;
+  const fly = revealFly; revealFly = null;
+  if (fly){ const n = document.querySelector('#revealBig .rv-n'); if (n && n.dataset.end) n.textContent = n.dataset.end; ++revealRun;   // tapped mid-count: it flies with its full number
+    rollUntil = Date.now() + (dealing === true ? 0 : FLY_PTS) + BAR_GROW + 300; if (dealing === true) fly(); else flyPoints(fly); }
   el.classList.add('out'); revealTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); placeMiddle(); render(); }, reduced ? 0 : 360);
 }
 // an offer's range in the words the player saw on it: "3% to 12%". An end that would reach the next rank is named as that
@@ -2942,7 +2969,7 @@ async function deal(){
   if (bet < minBet()){ say('The minimum bet here is ' + money(minBet()) + '.'); return; }
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
   if (bet > maxBet()){ say('That is over the table maximum of ' + money(maxBet()) + '.'); return; }
-  hideReveal();   // a purchase's points box still up makes way for the cards (2026-12-23)
+  hideReveal(true);   // a purchase's points box still up makes way for the cards (2026-12-23)
   // A shuffle's call would replace a remark you haven't had time to read: give it a beat first (Mike, 2026-11-30)
   if (needShuffle() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
   const spotBox = $('spot').getBoundingClientRect();
@@ -5927,7 +5954,7 @@ function renderControls(){
       // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
-        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
+        ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (sheetQueue.length){ hideReveal(true); rollUntil = 0; } if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet, { cls:'take' })
       ); r2.classList.add('betrow'); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
@@ -8594,6 +8621,7 @@ function pumpSheets(delay){
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
+    if (rollUntil > Date.now() && !reduced) return pumpSheets(rollUntil - Date.now());   // the points and the bar first (2026-12-24)
     // Every message comes to a clear table (Mike, 2026-12-15: "Whenever you bring up a message such as getting a card etc. make
     // sure you clear the table first so you're not interrupting a hand"), as offers already did: the hand's result shows for its
     // usual moment, then the cards and the dealer's remarks go, then the message. Once cleared it shows even if the dealer
@@ -8753,7 +8781,7 @@ $('dealerSay').addEventListener('click', dealerHush);
 // The list of every hand stays folded away behind a button (Mike, 2026-11-28) and folds again each time Record opens.
 function showHist(on){ $('histBox').hidden = !on; $('histBtn').setAttribute('aria-expanded', String(on)); $('histBtn').textContent = on ? 'Hide Hands Played History' : 'Hands Played History'; }
 $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
-$('reveal').addEventListener('click', hideReveal);
+$('reveal').addEventListener('click', () => hideReveal());
 $('muteBtn').addEventListener('click', () => { rules().sound = !rules().sound; settingsChanged(); });
 $('openRecord').addEventListener('click', () => openStuff());
 $('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('menuSheet').hidden = false; });
