@@ -398,7 +398,7 @@ body.still #dealerSay{transition:none}
 #banner .rk[hidden]{display:none}
 #banner.tight .rk{display:none}
 #banner.good{border-color:var(--good)} #banner.good .big,#banner.good .amt{color:var(--good)}
-#banner.bad{border-style:dashed;border-color:var(--bad)} #banner.bad .big,#banner.bad .amt{color:var(--bad)}
+#banner.bad{background:#a3211a;border-style:dashed;border-color:#fff} #banner.bad .big,#banner.bad .amt,#banner.bad .rk{color:#fff}   /* a loss is a red box (Mike, 2026-12-24); the ✕, the word and the dashed edge say it without the colour, and the white edge shows on the red table */
 #banner.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 body.still #banner.pop{animation:none}
