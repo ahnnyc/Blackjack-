@@ -16,7 +16,9 @@ head_part, body_part = src[:split], src[split:]
 
 # The Claude viewer pads the page for the iPhone notch; a home-screen app must do it itself.
 fixes = [
-    ("  padding-block:8px 6px;", "  padding-block:calc(env(safe-area-inset-top, 0px) + 44px) 6px;"),   # well clear of the clock bar and the fade iOS draws under it
+    # From the home screen: clear of the clock bar and the fade iOS draws under it. In a browser tab the browser's own bars
+    # do that, so only the game's normal 8px margin (Mike, 2026-12-24; it was 44px everywhere).
+    ("  padding-block:8px 6px;\n}", "  padding-block:calc(env(safe-area-inset-top, 0px) + 20px) 6px;\n}\nhtml.in-tab #app{padding-top:calc(env(safe-area-inset-top, 0px) + 8px)}"),
     ("#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + env(safe-area-inset-bottom, 0px));",
      "#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + var(--home-bar, env(safe-area-inset-bottom, 0px)));"),
     ("  -webkit-tap-highlight-color:transparent; overflow:hidden;",
@@ -50,6 +52,10 @@ page = f"""<!doctype html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>[hidden]{{display:none!important}}</style>
+<script>
+// Opened in a browser tab, not from the home screen: less space above the top bar (the in-tab rule on #app).
+if (navigator.standalone !== true && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) document.documentElement.classList.add('in-tab');
+</script>
 {head_part.strip()}
 </head>
 <body>
