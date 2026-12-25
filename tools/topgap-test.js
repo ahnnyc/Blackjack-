@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[3] || require('os').tmpdir() + '/topgap';
 const CASES = [   // name, width, height, screen height, clock bar, home bar, how it was opened
   ['17-home', 402, 874, 874, 62, 34, 'standalone'], ['17-home-short', 402, 812, 874, 62, 34, 'standalone'], ['17max-home', 440, 956, 956, 62, 34, 'standalone'],
-  ['13-home', 390, 797, 844, 47, 34, 'standalone'], ['17-safari', 402, 695, 874, 0, 0, 'browser'], ['17max-safari', 440, 777, 956, 0, 0, 'browser'], ['13-safari', 390, 664, 844, 0, 0, 'browser']];
+  ['13-home', 390, 797, 844, 47, 34, 'standalone'], ['17-safari', 402, 695, 874, 0, 0, 'browser'], ['17max-safari', 440, 777, 956, 0, 0, 'browser'], ['13-safari', 390, 664, 844, 0, 0, 'browser'], ['se-safari', 375, 553, 667, 0, 0, 'browser'], ['se-home', 375, 667, 667, 20, 0, 'standalone']];
 (async () => {
   const b = await chromium.launch();
   const bad = (await Promise.all(CASES.map(async ([name, w, h, sh, top, bot, mode]) => {

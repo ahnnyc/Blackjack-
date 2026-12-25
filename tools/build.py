@@ -19,8 +19,8 @@ fixes = [
     # From the home screen: clear of the clock bar and the fade iOS draws under it. In a browser tab the browser's own bars
     # do that, so only the game's normal 8px margin (Mike, 2026-12-24; it was 44px everywhere).
     ("  padding-block:8px 6px;\n}", "  padding-block:calc(env(safe-area-inset-top, 0px) + 20px) 6px;\n}\nhtml.in-tab #app{padding-top:calc(env(safe-area-inset-top, 0px) + 8px)}"),
-    ("#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + env(safe-area-inset-bottom, 0px));",
-     "#ctl{border-top:2px solid transparent;padding:10px 0 calc(4px + var(--home-bar, env(safe-area-inset-bottom, 0px)));"),
+    ("#ctl{border-top:2px solid transparent;padding:8px 0 calc(4px + env(safe-area-inset-bottom, 0px));",
+     "#ctl{border-top:2px solid transparent;padding:8px 0 calc(4px + var(--home-bar, env(safe-area-inset-bottom, 0px)));"),
     ("  -webkit-tap-highlight-color:transparent; overflow:hidden;",
      "  -webkit-tap-highlight-color:transparent; overflow:hidden; margin:0;\n  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; position:fixed; inset:0;"),
 ]
