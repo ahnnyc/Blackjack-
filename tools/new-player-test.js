@@ -2,8 +2,8 @@
 // earlier. let's get them to advance to minnow within an hour of conservative gameplay, show them items to buy, card, etc.").
 // Fresh game on a phone-size screen, the $5 minimum every hand, every hand played the right way (the game's own advice), no to
 // every offer. Checks on which hand each part first shows: the players club card (about hand 200 since 2026-12-15, Mike: "Make the
-// first players card offer at $1,000" of bets; it was hand 40), the first offer 3 hands later (or soon after, when a meal or bill
-// comes first) and it is a collectible, and Minnow by hand 150 (one hour at the game's assumed 150 hands an hour), the hand its points are earned (the day-1 hold was dropped 2026-12-20).
+// first players card offer at $1,000" of bets; it was hand 40), the first offer after it, on a winning run (2026-12-25, Mike: "it should be
+// coming to them when they're feeling good"; it was always 3 to 5 hands later), here within 60 hands, and Minnow by hand 150 (one hour at the game's assumed 150 hands an hour), the hand its points are earned (the day-1 hold was dropped 2026-12-20).
 // Stops once Minnow and the first offer have both come. Usage: node tools/new-player-test.js   (BET=25 for another bet; HANDS= for a longer cap; SHOTS=dir for pictures of the messages)
 const { chromium } = require('playwright');
 const url = require('./page')(process.env.PAGE || 'np-page.html', { hook: 'CARD_HOLD.on = true; COLL_INTRO.on = true; MSG_CLEAR.on = true; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, advise, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf, rankPct, hasCard };', rules: { warn: false } });
@@ -63,8 +63,8 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   console.log(seen.join('\n'));
   const after = seen.findIndex(x => / Collectibles /.test(x)), next = seen[after + 1] || '';
   check('cardByHand220', first.card != null && first.card <= 220, first.card);   // $1,000 of bets: hand 200 at $5, sooner with doubles and splits
-  // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first offer is a Vegas experience, still 3 hands after the card
-  check('firstOfferSoonAfterCard', first.offer != null && first.offer - first.card >= 3 && first.offer - first.card <= 5, first);   // 3 hands after, or the next hand free of another message (a meal, a bill)
+  // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first offer is a Vegas experience
+  check('firstOfferSoonAfterCard', first.offer != null && first.offer > first.card && first.offer - first.card <= 60, first);   // offers wait for a winning run, about one hand in 9: 60 hands without one is about 1 in 1,000
   check('noCollectiblesCard', after < 0 && seen.some(x => /\{(Buy|Tip) [^|]*\|No thanks\}/.test(x)), seen.slice(0, 3));   // a tip is an experience too: some games offer one first (2026-12-18)
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);
   check('minnowAsSoonAsEarned', first.minnow != null && first.minnow === first.minnowEarned, first);   // no day-1 hold since 2026-12-20

@@ -7,7 +7,7 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   const b = await chromium.launch(), fails = [], out = {}; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const p = await (await b.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
-  const pools = await p.evaluate(() => __bj.LEVELS.map((l, i) => { __bj.hideSheets(); const S = __bj.S; S.settings.rules.motion = false; S.fenceLast = 1e9; S.presHigh = 0; S.playPres = l.at; S.bankroll = 2e6; __bj.checkLevel(); __bj.hideSheets();
+  const pools = await p.evaluate(() => __bj.LEVELS.map((l, i) => { __bj.hideSheets(); const S = __bj.S; S.settings.rules.motion = false; S.fenceLast = 1e9; S.presHigh = 0; S.playPres = l.at; S.bankroll = 4e6; __bj.checkLevel(); __bj.hideSheets();
     return __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).map(x => x.o.id); }));
   const all = k => ids => ids.every(id => new RegExp('^' + k + '\\d\\d$').test(id));
   check('guppyVegas', pools[0].length === 22 && all('v')(pools[0]), pools[0].length);

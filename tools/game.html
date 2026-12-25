@@ -1250,7 +1250,10 @@ const maxCash = room => room >= CASH_FEE_MIN / CASH_FEE * (1 + CASH_FEE) ? Math.
 // of play or so. And bills every half hour", then "Let's try with realistic prices": prices stay as they were, a day just comes round twice as often);
 // the room is paid at the end of the day. What you pay follows your rank, not your table.
 const DAY = 75;
-const STAY_STOPS = [ { at:12, i:0 }, { at:37, i:1 }, { at:62, i:2 }, { at:0, i:3 } ];
+// One meal a day since 2026-12-25 (Mike: "Cut meals to one a day"), after hand 37: breakfast on the first day, lunch on the next, then
+// dinner, and round again. A day's meals cost the average of the three (mealsDay), wherever a daily figure is shown.
+const STAY_STOPS = [ { at:37, meal:true }, { at:0, i:3 } ];
+const mealOfDay = day => (day - 1) % 3;
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪', '🍽️'];
 // Every meal is a made-up dish at a made-up restaurant (Mike, 2026-12-23: "make up restaurant names and dishes ... quirky and fun.
 // these will replace the real places"); until then they were real Las Vegas restaurants (2026-12-05). Eight restaurants a rank, each
@@ -2135,7 +2138,6 @@ const markerOK = id => !isMarker(id) || luxCount() > 0;
 const lineCut = () => !!(S.line && isMarker(S.line.id) && luxCount() === 0);
 const tierTerms = (limit, n) => money(Math.floor(limit * LUX_TIERS[n].share));
 const andList = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
-const GUY_GAP = 10, GUY_CHANCE = 1 / 4;   // an offer about every 14 hands
 // Prestige levels, named so the player knows where they stand.
 const LEVELS = [
   { name:'Guppy',       at:0 },          // smallest to biggest; what each rank costs and bets is in LIFE
@@ -2170,9 +2172,9 @@ const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMone
 const RULES = [
   // Daily costs, eye candy and offers are always part of the game (Mike, 2026-12-19), so they are explained, not switched:
   // first on the Rules screen, with the comps table under Daily costs.
-  { g:'How the game works', k:'stay', type:'info', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for breakfast, lunch and dinner and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
+  { g:'How the game works', k:'stay', type:'info', label:FEATURES.sponsors ? 'Daily costs and sponsors' : 'Daily costs', desc:'Every 75 hands (about half an hour) is a day. You pay for one meal, breakfast, lunch or dinner in turn, and a room, and what you pay follows your rank: from a friend’s couch and the fast-food counter up to a villa and the chef’s table. Every meal is a dish from where you eat. What the casino comps is in the tables below; anything cheaper than your rank’s that you choose is full price.' + (FEATURES.sponsors ? ' From Shark up, a sponsor pays 75% of the day’s bills at the end of each day if you made the right move on at least 95% of your hands and lived at your rank (a cheaper room or meals chosen in Your story stops it).' : '') },
   { g:'How the game works', k:'host', type:'info', label:'Eye candy and entourage', desc:'Offered from Shark up: eye candy ($300 a day) and an entourage from Whale up ($2,500 a day). Both raise your rank. Fees are charged at the end of each day. If you can’t pay, they leave.' },
-  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'Between hands you get one offer at a time from the casino, matched to your rank: a Las Vegas show or treat while you’re a Guppy and a taste of the high life after that, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once your line or marker is used up, the casino offers a second marker of the same size on your parents’ house (at most $300,000). A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game. The marker on your parents’ house works the same way, but if it bounces and you still can’t pay, the casino takes your parents’ house and the game is over.' },
+  { g:'How the game works', k:'fence', type:'info', label:'Offers', desc:'When you’re on a winning run, the casino may make you an offer, matched to your rank and never more than a tenth of your chips: a Las Vegas show or treat while you’re a Guppy and a taste of the high life after that, something that saves money over time (a home, a chef, a deal), or a line of credit. There are no things to buy and keep. What raises your rank also opens the bigger tables. Each offer says what it does for you. The casino’s credit is backed by what you have: your $5,000 in savings and your $300,000 house. Each line has its own top, and the Whale’s and Super Whale’s markers lend no more than all of it is worth. Once your line or marker is used up, the casino offers a second marker of the same size on your parents’ house (at most $300,000). A marker has no interest and no fee, but what you borrow is due at the end of the next day, when the casino cashes it from your chips; if you can’t cover it, it bounces, and the casino takes your savings and then your house. Losing your house doesn’t end the game. The marker on your parents’ house works the same way, but if it bounces and you still can’t pay, the casino takes your parents’ house and the game is over.' },
   { g:'Dealer', k:'h17', label:'Dealer hits soft 17', desc:'Off: the dealer stands on every 17.' },
   { g:'Dealer', k:'peek', label:'Dealer checks for blackjack', desc:'Off: no peek. If the dealer has blackjack, you lose doubles and splits too.' },
   { g:'Dealer', k:'push22', label:'Dealer 22 is a push', desc:'When the dealer busts with exactly 22, standing hands tie.' },
@@ -2561,7 +2563,9 @@ const SPEND_RANK = 0.2;
 // with that rank's usual chips is shown (1,000 / 2,500 / 6,000 / 15,000 / 60,000 / 600,000), drawn as the game draws them,
 // give the same boost on average as before: 1% costs about $46 at Guppy, $141 at Minnow, $233 at Barracuda, $654 at
 // Swordfish, $5,400 at Shark and $63,000 at Whale. Eye candy and the entourage keep their own range.
-const SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75], USED_MIN = 0.005;
+// Then 2.5 times that (Mike, 2026-12-25: "Yes, make offers worth 2.5 times the points"): offers now cost a tenth of your chips or
+// less instead of a third, so each has to count for more to keep the climb as fast as it was. The minimum goes up with it, to 1.25%.
+const OFFER_BOOST = 2.5, SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75].map(x => x * OFFER_BOOST), USED_MIN = 0.005 * OFFER_BOOST;
 function rankRange(price, p = prestige(), o = null){
   const ru = rankOn(p);
   if (usedUp(o) && LEVELS[ru + 1]){
@@ -2730,7 +2734,7 @@ function startReveal(pct, toward, sub, run, gain = 0){
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
       if (i === pct){ revealCounting = false; render(); }   // the last number is up: betting is back
-      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / REVEAL_STEP);   // a frame can be stamped just before t0: never count backwards
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
@@ -6355,14 +6359,14 @@ function expenseRows(){
     if (spon) return 'Keeps your sponsor paying.';
     if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
-    if (w === 'meals') return MEAL_TEXT[r] || 'Three meals a day.';
+    if (w === 'meals') return MEAL_TEXT[r] || 'One meal a day.';
     return '';
   };
   // what you have for each daily need: something you own, a rental, a deal, or the rank's own
   const has = (w, place) => { const o = coverOffer(w); if (!o) return ''; const bare = o.name.replace(/^(a|an|your own) /, '');
     return o.keep ? 'The ' + bare + ' you own' : o.anywhere ? cap1(o.name) : cap1(place) + ', on ' + coverName(w); };
   {
-    const mealCost = [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+    const mealCost = mealsDay(L);
     if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for a Super Whale’s room.');
     else add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
@@ -6375,7 +6379,7 @@ function expenseRows(){
   if (canBringBack('candy')) rows.push({ what: 'Eye candy', note: 'sent home', amt: '$0', tap: 'candy', off: true, why: 'Brought back, they raise your rank.' });
   if (canBringBack('crew')) rows.push({ what: 'Entourage', note: 'sent home', amt: '$0', tap: 'crew', off: true, why: 'Brought back, they raise your rank.' });
   if (S.card > 0 && cardRate() > 0) add('Interest', pct(cardRate()) + ' a day on the ' + money(S.card) + ' you owe on ' + lineName(), money(cardInterest()), '', 'The price of borrowing. Paying back what you owe ends it.');
-  const total = cents((covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0))
+  const total = cents((covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : mealsDay(L))
     + (p.candy ? PEOPLE.candy.fee : 0) + (p.crew ? PEOPLE.crew.fee : 0) + (S.card > 0 && cardRate() > 0 ? cardInterest() : 0));
   rows.push({ what: 'A day in all', note: spon ? 'your sponsor, ' + Lr.sponsor + (livingBelow().length ? ', pays nothing while you live below your rank' : ', pays back 75% on days you play well') : '', amt: money(total), total: true });
   if (S.shark > 0) rows.push({ what: 'The juice man’s interest', note: pct(sharkHandRate()) + ' of what you owe, each hand', amt: money(cents(S.shark * sharkHandRate())) + ' a hand', why: 'His price for the loan.' });   // a formula, not his collection schedule (Mike, 2026-11-28)
@@ -7186,7 +7190,7 @@ function lifeLine(i){
     : mo && mo.anywhere ? 'have ' + (mo.thing || mo.name) + ' cook for you' + left(mo)
     : mo ? 'eat ' + at(L.eat) + ' on ' + coverName('meals') + left(mo)
     : 'eat ' + at(L.eat) + (mOdds >= 0.75 ? ', mostly comped' : mOdds >= 0.4 ? ', about half of it comped' : '');
-  const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0));
+  const cost = (covered('room') ? 0 : roomPrice(L)) + (covered('meals') ? 0 : mealsDay(L));
   return 'You ' + stay + (/, /.test(stay) ? ', and ' : ' and ') + eat + ': ' + (cost > 0 ? money(cost) + ' a day in all' + (mOdds >= 0.4 ? ' before meal comps.' : '.') : 'nothing to pay each day.');
 }
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
@@ -7368,7 +7372,7 @@ function stayAfterHand(){
   if (n - S.staySeen > 1) S.staySeen = n - 1;
   for (let m = S.staySeen + 1; m <= n; m++){
     const stop = STAY_STOPS.find(x => m % DAY === x.at);
-    if (stop && rules().stay) queueSheet(() => stayBill(stop.i, Math.ceil(m / DAY)));
+    if (stop && rules().stay) queueSheet(() => stayBill(stop.meal ? mealOfDay(Math.ceil(m / DAY)) : stop.i, Math.ceil(m / DAY)));
     if (m % DAY === 0){
       const day = m / DAY;
       moveValues();   // what your things are worth (2026-12-12). No message (Mike, 2026-12-12: "We turn off the updates in item purchase values. Keep the values either going up or going down that the player can see when they go to their items list, but don't show updates in real time."): Your stuff shows each worth, Up ▲ / Down ▼ and the reason
@@ -7582,7 +7586,8 @@ const compCut = (v, L, what) => Math.round(v * (1 - compOf(L, what)));
 const roomFull = L => L.comped || L.roomComp ? 0 : L.roomRate ? Math.round(L.room * L.roomRate) : L.room;
 const roomPrice = L => compCut(roomFull(L), L, 'room');
 const mealPrice = (L, i) => L.comped ? 0 : L.meals[i];   // a Super Whale's meals are comped by the casino, like the penthouse (Mike, 2026-12-08)
-const dayCost = L => roomPrice(L) + [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+const mealsDay = L => Math.round([0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0) / 3);   // one a day, so a day's meals are the average of the three
+const dayCost = L => roomPrice(L) + mealsDay(L);
 // Living below your rank: S.choice can set your room or meals to what a lower rank has, at that rank's
 // full price (a lower rank's perks don't come with it), never to something free. Your rank doesn't change; your sponsor
 // pays back 75% of smaller bills, so on good days you keep about a quarter of the saving. Comped Super Whales can't choose.
@@ -7603,15 +7608,15 @@ function choicesFor(what){   // [{k, text, price}] from the cheapest up to your 
   const r = rankNo(), out = [], seen = {};
   for (let k = r; k >= 0; k--){
     const L = LIFE[k], text = what === 'room' ? L.stay : L.eat;
-    const price = k === r ? dailyCost(what, LIFE[r]) : what === 'room' ? Math.round(L.room * (1 - (L.comp || 0))) : L.meals.reduce((a, b) => a + b, 0);
+    const price = k === r ? dailyCost(what, LIFE[r]) : what === 'room' ? Math.round(L.room * (1 - (L.comp || 0))) : Math.round(L.meals.reduce((a, b) => a + b, 0) / 3);
     if (seen[text] || (k < r && price <= 0)) continue;
     seen[text] = 1; out.push({ k, text, price, on: L.on });
   }
   return out.sort((a, b) => a.price - b.price);
 }
 // what each rank's meals cost in comps, said the same way on the Expenses screen and the meal choices
-const MEAL_TEXT = ['Three meals a day. The casino never comps fast food.', 'Three meals a day. The casino never comps the food court.',
-  'Three meals a day. Your casino host comps one only now and then.', 'Three meals a day. Your casino host comps one only now and then.',
+const MEAL_TEXT = ['One meal a day. The casino never comps fast food.', 'One meal a day. The casino never comps the food court.',
+  'One meal a day. Your casino host comps one only now and then.', 'One meal a day. Your casino host comps one only now and then.',
   'The casino comps about half your meals.', 'The casino comps most of your meals.', 'The casino pays for every meal.'];
 const PERK_NOTE = ['', '', 'The casino gives you its room rate: half price.', 'Your room is comped from now on.'];
 // one bill: a meal, or the room at the end of the day
@@ -7793,7 +7798,7 @@ function creditPerk(o){
   return [thing + ' tells the casino you’re a big player, so it may offer you more credit, with no interest.'];
 }
 function saveLines(o){
-  const L = life(), per = o.covers === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0);
+  const L = life(), per = o.covers === 'room' ? roomPrice(L) : mealsDay(L);
   const what = o.covers === 'room' ? 'your room' : 'your meals';
   const out = prestigeLines(rankRange(o.price, prestige(), o), false, o.price);   // what it does for your rank comes first: every paid offer counts (2026-12-03)
   const cl = creditPerk(o);
@@ -7848,7 +7853,7 @@ function creditCard(o){
 // A rental skipped at its own rank comes back at higher ranks, re-priced for the rank you're at: it costs about two
 // thirds of what it covers there (a saving of a third), so a cheap low-rank rental is never a shortcut at the top.
 const RERENT_SHARE = 0.65;
-function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : [0, 1, 2].reduce((a, i) => a + mealPrice(L, i), 0); }
+function dailyCost(what, L = livingL()){ return what === 'room' ? roomPrice(L) : mealsDay(L); }
 const niceRound = v => v >= 10000 ? Math.round(v / 500) * 500 : v >= 1000 ? Math.round(v / 50) * 50 : Math.round(v / 10) * 10;
 // Every offer of something for sale shows the chips you have (Mike, 2026-12-07: "show the current amount of money the player has").
 const cashLine = () => 'Your cash: <b>' + money(spendable()) + '</b>.';
@@ -7870,13 +7875,15 @@ function offerAtRank(o, r){
 // A third of your chips until you have $500,000, then up to half (Mike, 2026-12-21: "You're still offering me opportunities that
 // would take half of my chips ... The price should be a third of what I have or less", then "Make it a third. Make it 500,000
 // before you would spend up to a half"). Before this it was half at every bankroll.
-const SPEND_RICH = 500000;
-const spendShare = () => spendable() >= SPEND_RICH ? 0.5 : 1 / 3;
+// Since 2026-12-25 a tenth, at every bankroll (Mike: "The offer shouldn't be more than around 10% of their earnings"). Counted on the
+// chips you hold, not on what you're ahead: most winning runs would then bring no offer at all, as the cheapest thing costs $27.
+const SPEND_SHARE = 0.1, RENEW_SHARE = 1 / 3;   // a luxury rental that just ran out keeps the old third, since your marker depends on it
+const spendShare = () => SPEND_SHARE;
 // Collectibles cost at most a third of your chips (Mike, 2026-12-15: "Their collectible items you're offering seem to be too
 // expensive for the player to buy. It's usually half of their current cash. It should be more like a quarter of their current cash",
 // then "Make it up to 1/3 of cash with the potential for progression matching the costs": the dearer one still moves the rank
 // further, as rankValue already does). Everything else follows spendShare.
-const COLL_SHARE = 1 / 3;
+const COLL_SHARE = SPEND_SHARE;
 // The players club card is earned, never bought (Mike, 2026-12-11: "we never charge for the club card - it's earned", "Set the
 // card to whenever the player has reached $2k in bets. The card can be loaded with $500 in credit", and of that credit: "Chips to
 // gamble with"). Once you've bet CARD.need in all this game it is yours after that hand, with CARD.free of free play on it and
@@ -7934,31 +7941,29 @@ function availableOffers(){
     return false;
   }).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? (o.vegas ? 3 : HIGH_WEIGHT) * Math.sqrt(o.price / Math.max(1, spendable() * spendShare())) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
 }
-// Offers follow your bankroll (Mike, 2026-12-18: "He should get offered more with having more money and less to none when he's
-// close to broke"): with your own chips under OFFER_BROKE minimum bets at your table, nothing is offered; from there to
-// OFFER_RICH maximum bets the wait between offers shrinks from GUY_GAP hands at a GUY_CHANCE draw (about one in 14 hands)
-// to 4 hands at an even draw (about one in 5), on a log scale. null = no offers.
-const OFFER_BROKE = 10, OFFER_RICH = 10;
-function offerPace(){
-  const t = tbl(), c = spendable(), lo = OFFER_BROKE * t.min, hi = OFFER_RICH * t.max;
-  if (c < lo) return null;
-  const x = hi > lo ? Math.min(1, Math.log(c / lo) / Math.log(hi / lo)) : 1;
-  return { gap: Math.round(GUY_GAP - 6 * x), chance: GUY_CHANCE + (0.5 - GUY_CHANCE) * x };
+// An offer comes when you're on a roll (Mike, 2026-12-25: "make that offer only after they've won three hands in a row it should be
+// coming to them when they're feeling good", then "If the gameplay changes too much ... make it so the offer comes after the player has
+// won two hands in a row. But not every single time"). Three made the climb to Super Whale about 65% longer, so it is two: after a win
+// that makes two or more in a row, ROLL_CHANCE of the time, about one offer in 9 hands, as often as before. A tie neither counts nor
+// breaks the run; a loss does. Each offer needs a fresh run. If nothing costs a tenth of your chips or less, none comes.
+// (Before, 2026-12-18: at random, sooner with more chips.)
+const ROLL_WINS = 2, ROLL_CHANCE = 0.7;
+function winRun(){
+  let k = 0;
+  for (let i = history.length - 1; i >= Math.max(0, S.fenceLast || 0); i--){
+    const x = history[i]; if (x.s !== S.session || !(x.n >= 0)) break;
+    if (x.n > 0) k++;
+  }
+  return k;
 }
 function fenceAfterHand(){
   if (!rules().fence || !fenceFree() || sheetQueue.length) return;
   const n = history.length;
   if (n === S.fenceSeen) return;
   S.fenceSeen = n;
-  // The first offer comes 3 hands after the card, and it's a collectible when one fits your chips (2026-12-14: show a new player
-  // what there is to buy early), instead of waiting for the usual draw (about 14 hands).
-  const firstUp = S.clubCard && S.clubCard.offerAt != null;
-  const pace = offerPace();
-  if (!pace) return;   // nearly broke: nothing is offered
-  if (firstUp ? n < S.clubCard.offerAt : n - (S.fenceLast || 0) < pace.gap || Math.random() >= pace.chance) return;
+  if (!(history[n - 1].n > 0) || winRun() < ROLL_WINS || Math.random() >= ROLL_CHANCE) return;
   const list = availableOffers(); if (!list.length) return;
-  if (firstUp) S.clubCard.offerAt = null;
-  const o = drawOffer(list, firstUp);
+  const o = drawOffer(list);
   S.fenceLast = n;
   queueSheet(() => fenceOffer(o));
 }
@@ -7966,10 +7971,9 @@ function fenceAfterHand(){
 // what you were offered in the last OFFER_FRESH offers sits out the draw. When that leaves nothing, the window shrinks, so the
 // most recent ones are still the last to come back and the same thing never comes twice in a row while anything else can come.
 const OFFER_FRESH = 6;
-function drawOffer(list, collOnly){
+function drawOffer(list){
   const recent = S.offerSeen || [];
   for (let k = recent.length; k > 0; k--){ const f = list.filter(x => !recent.slice(0, k).includes(x.o.id)); if (f.length){ list = f; break; } }
-  if (collOnly && list.some(x => x.o.coll)) list = list.filter(x => x.o.coll);
   const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
   for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
   S.offerSeen = [o.id].concat(recent.filter(id => id !== o.id)).slice(0, OFFER_FRESH);
@@ -7995,7 +7999,7 @@ function creditWatch(){
       'Rent or buy luxuries again (a condo or a chef) and the casino raises it.']), [ok()]); });
     // a luxury rental that just ran out: offer it again right away
     const r = rankNo(), o = LUX_RENT.map(id => OFFERS.find(x => x.id === id)).find(x => S.deals[x.id] != null && !dealOn(x.id) && !(S.renewSeen || {})[x.id + S.deals[x.id]]);
-    if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (canOffer(oo.price) && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
+    if (o){ (S.renewSeen = S.renewSeen || {})[o.id + S.deals[o.id]] = 1; const oo = offerAtRank(o, r); if (canOffer(oo.price, RENEW_SHARE) && !covered(oo.covers)) queueSheet(() => fenceOffer(oo)); }
   } else if (n > was){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'lineback', what: m.name });
     queueSheet(() => { guyOffer = false; fenceSheet('Your credit went up', '📜', 'The casino sees ' + esc(andList(now)) + '. Your marker is now ' + money(cardLimit()) + '.' + allLine, [ok()]); });
@@ -8124,7 +8128,7 @@ function guyDecline(){ guyOffer = false; hideSheets(); }
 // The players club card arrives after the hand that takes your bets this game to CARD.need (2026-12-11)
 function cardAfterHand(){
   if (!CARD_HOLD.on || hasCard() || cardBet() < CARD.need) return;
-  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()), offerAt: history.length + 3 };   // upgrades come with the ranks after this
+  S.clubCard = { t: Date.now(), fp: CARD.free, hand: handsThisGame(), up: Math.max(S.gifted || 0, rankNo()) };   // upgrades come with the ranks after this
   const before = moneyMove(CARD.free, 'freeplay', { what: 'free play' });
   touch(); saveLocal(); saveCloudState(); render(); showMove(before, $('openMenu'), $('bankAmt'));
   queueSheet(() => {

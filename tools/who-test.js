@@ -16,8 +16,8 @@ fs.writeFileSync(dir + '/who-page.html', '<!doctype html><html><head><meta chars
   const show = async (name, set) => { await p.evaluate(set); await p.evaluate(() => { __bj.hideSheets(); __bj.render(); __bj.welcomeBack(); }); await p.waitForTimeout(300);
     if (shots) await p.screenshot({ path: shots + '/who-' + name + '.png' });
     return (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); };
-  check('guppy', /^Welcome back \| You’re a Guppy, 0 of 1,000 pts toward Minnow\. \/ You sleep on a friend’s couch for free and eat at the fast-food counter: \$42 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
-  check('barracuda', /You’re a Swordfish, 10,000 of 25,000 pts toward Shark.*You live in the apartment you own and eat at a café: \$200 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
+  check('guppy', /^Welcome back \| You’re a Guppy, 0 of 1,000 pts toward Minnow\. \/ You sleep on a friend’s couch for free and eat at the fast-food counter: \$14 a day in all\. \/ Chips: \$1,000$/, await show('guppy', () => {}));
+  check('barracuda', /You’re a Swordfish, 10,000 of 25,000 pts toward Shark.*You live in the apartment you own and eat at a café: \$67 a day in all\. \/ Chips: \$1,000\. You owe \$3,000\./,
     await show('barracuda', () => { const S = __bj.S; S.presHigh = 0, S.playPres = 2000; S.bankroll = 1000; S.card = 3000;   // chips below what's owed, so the debt still holds the rank back (2026-11-30)
       S.line = { id:'card2', name:'a gold card', limit:25000, rate:0.05 };
       S.stash = [{ item:'an apartment', paid:2500, oid:'apartment' }, { item:'a used car', paid:4000, oid:'usedcar' }, { item:'a gold watch', paid:2500, oid:'watch' }]; }));

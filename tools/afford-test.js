@@ -18,10 +18,10 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
     return __bj.availableOffers().map(x => ({ id: x.o.id, kind: x.o.kind, excl: !!x.o.excl, coll: !!x.o.coll, price: x.o.kind === 'people' ? __bj.PEOPLE[x.o.id].fee : x.o.price || 0 })); }, [pres, chips]);
   const RANKS = [0, 1000, 5000, 10000, 25000, 250000, 5000000];
   for (const [ri, pres] of RANKS.entries()) for (const chips of [40, 300, 1000, 5000, 30000, 250000, 499999, 500000, 3000000, 30000000]){
-    const share = chips >= 500000 ? 1 / 2 : 1 / 3, list = await at(pres, chips), over = list.filter(x => x.kind !== 'credit' && !x.excl && x.price > chips * share);
-    check('rank' + ri + '@$' + chips + ' nothing over ' + (share === 0.5 ? 'half' : 'a third') + ' (' + list.length + ' offers)', !over.length, over);
-    const collOver = list.filter(x => x.coll && x.price > chips / 3);   // collectibles: a third (Mike, 2026-12-15)
-    check('rank' + ri + '@$' + chips + ' no collectible over a third', !collOver.length, collOver);
+    const share = 0.1, list = await at(pres, chips), over = list.filter(x => x.kind !== 'credit' && !x.excl && x.price > chips * share);
+    check('rank' + ri + '@$' + chips + ' nothing over ' + 'a tenth' + ' (' + list.length + ' offers)', !over.length, over);
+    const collOver = list.filter(x => x.coll && x.price > chips / 10);
+    check('rank' + ri + '@$' + chips + ' no collectible over a tenth', !collOver.length, collOver);
   }
   // treasures are exempt: at Super Whale with $8,000,000 every treasure up to the chips shows, even above half
   const sw = await at(5000000, 8000000), tre = sw.filter(x => x.excl);
@@ -36,11 +36,11 @@ const url = require('./page')('af-page.html', { hook: 'window.__bj = { get S(){ 
   // few chips, fewer offers; the timer runs with nothing to offer and shows no empty card
   const few = (await at(0, 50)).length, many = (await at(0, 1000)).length;
   check('fewerWithLess', few < many, { few, many });
-  const shown = await p.evaluate(() => { const S = __bj.S; S.bankroll = 0.5; for (let i = 0; i < 200; i++){ S.fenceSeen = -1; S.fenceLast = -100; __bj.history.push({}); __bj.fenceAfterHand(); } return !document.getElementById('fenceSheet').hidden; });
+  const shown = await p.evaluate(() => { const S = __bj.S; S.bankroll = 0.5; for (let i = 0; i < 200; i++){ S.fenceSeen = -1; S.fenceLast = -100; __bj.history.push({ s: S.session, n: 25 }); __bj.fenceAfterHand(); } return !document.getElementById('fenceSheet').hidden; });
   check('noEmptyCard', !shown, shown);
-  // the line itself: a $150,000 price is too dear at $499,999 (over a third) but fine at $500,000 (under half)
-  const edge = await p.evaluate(() => { const S = __bj.S, f = (c, pr) => { S.bankroll = c; return __bj.canOffer(pr); }; return [f(499999, 150000), f(499999, 170000), f(500000, 166667), f(500000, 250000), f(500000, 250001), f(1000, 334), f(1000, 333)]; });
-  check('thirdThenHalf', JSON.stringify(edge) === JSON.stringify([true, false, true, true, false, false, true]), edge);
+  // the line itself: a tenth of your chips, at every bankroll (Mike, 2026-12-25)
+  const edge = await p.evaluate(() => { const S = __bj.S, f = (c, pr) => { S.bankroll = c; return __bj.canOffer(pr); }; return [f(499999, 49999), f(499999, 50001), f(500000, 50000), f(500000, 60000), f(1000, 101), f(1000, 100)]; });
+  check('aTenth', JSON.stringify(edge) === JSON.stringify([true, false, true, false, false, true]), edge);
   check('noErrors', !errs.length, errs);
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); await b.close(); process.exit(fails.length ? 1 : 0);
 })();
