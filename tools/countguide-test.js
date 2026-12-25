@@ -31,6 +31,7 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   const zero = await at([]), high = await at(Array(12).fill(1)), low = await at(Array(16).fill(9)), pinned = await at(Array(60).fill(1)), four = await at(Array(12).fill(1), 1), against = await at(Array(4).fill(9));
   await p.waitForTimeout(500);
   await at(Array(12).fill(1));
+  const bar = await p.evaluate(() => getComputedStyle(document.querySelector('.cbar-track')).backgroundImage.match(/rgb\([^)]*\)/g).join());   // the bar matches the words
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
   await p.evaluate(() => { __bj.S.bet = 200; __bj.S.bankroll = 9800; __bj.render(); document.querySelector('#actions .btn.primary').click(); });
   await p.waitForTimeout(2500);
@@ -54,6 +55,6 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
   console.log(JSON.stringify(out, null, 1));
   await b.close(); fs.unlinkSync(dir + '/cg2-page.html');
   const ok = zero.knob === '50%' && zero.label === 'Count 0' && high.knob === '68.75%' && high.label === 'Count +3' && low.knob === '25%' &&
-    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four, against) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && usualKept === '50,50,50' && minLeftOut === '50,50,50' && ownKept === '50,50,50,100' && !errs.length;
+    pinned.knob === '100%' && four.knob === '80%' && tipsOk(zero, high, low, pinned, four, against) && zero.scale === '−8 −4 0 +4 +8' && four.scale === '−10 −5 0 +5 +10' && bar === 'rgb(208, 48, 42),rgb(240, 145, 44),rgb(63, 174, 90)' && usualKept === '50,50,50' && minLeftOut === '50,50,50' && ownKept === '50,50,50,100' && !errs.length;
   console.log(ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();
