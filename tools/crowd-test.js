@@ -1,5 +1,6 @@
-// A small crowd cheers when you win a long shot and says "aww" when you lose to one: 1 chance in 10 or less (Mike, 2026-12-25).
-// Plays real hands from a set shoe: a long shot makes its one sound, just after the bell or the thump; everything likelier makes
+// A small crowd cheers when you win a long shot and says "aww" when you lose to one (1 chance in 10 or less), or when
+// five or more cards win, five or more still get beaten, or the dealer draws five or more to beat 18 or better (Mike, 2026-12-25).
+// Plays real hands from a set shoe: each of those makes its one sound, just after the bell or the thump; everything likelier makes
 // none; both recordings load, last 2 seconds at most and stay well under the bell and the thump; with Sounds off nothing plays.
 // Usage: node tools/crowd-test.js
 const { chromium } = require('playwright');
@@ -7,8 +8,9 @@ const url = require('./page')('crowd-page.html', { hook: 'window.__bj = { get S(
 // cards: 0 ace, 1 to 8 are 2 to 9, 9 ten. Dealt you, dealer (face up), you, dealer; then as drawn
 const PLAYS = [
   ['12, 15, 18 beats a 10', [9, 9, 1, 6, 2, 2], 'HHS', ''], ['12 to 17 in four hits beats a 10', [9, 9, 1, 5, 0, 0, 1, 0, 9], 'HHHHS', 'cheer'], ['14, 16, 18 beats a 10', [9, 9, 3, 6, 1, 1], 'HHS', 'cheer'],
+  ['five cards win', [1, 9, 2, 6, 3, 4, 5], 'HHHS', 'cheer'], ['five cards still beaten', [1, 9, 2, 9, 3, 4, 3], 'HHHS', 'aww'], ['five cards bust', [1, 9, 2, 6, 3, 4, 9], 'HHH', ''], ['four cards beaten', [1, 9, 2, 9, 3, 8], 'HHS', ''], ['17 loses to five cards', [9, 1, 6, 2, 3, 3, 5], 'S', ''],
   ['20 loses to a 9', [9, 8, 9, 1, 9], 'S', 'aww'], ['20 loses to a 10', [9, 9, 9, 5, 4], 'S', 'aww'], ['20 loses to a dealer blackjack', [9, 9, 9, 0], '', ''],
-  ['hit 16 and win', [9, 9, 5, 6, 3], 'HS', ''], ['13 wins as a dealer 10 busts', [9, 9, 2, 5, 9], 'S', ''], ['hit 16 and bust', [9, 9, 5, 6, 9], 'H', ''], ['18 loses to five cards', [9, 1, 7, 2, 3, 3, 5], 'S', ''],
+  ['hit 16 and win', [9, 9, 5, 6, 3], 'HS', ''], ['13 wins as a dealer 10 busts', [9, 9, 2, 5, 9], 'S', ''], ['hit 16 and bust', [9, 9, 5, 6, 9], 'H', ''], ['18 loses to five cards', [9, 1, 7, 2, 3, 3, 5], 'S', 'aww'],
   ['plain win', [9, 9, 8, 7], 'S', ''], ['plain loss', [9, 9, 6, 8], 'S', ''], ['20 pushes', [9, 9, 9, 9], 'S', ''], ['blackjack', [0, 6, 9, 9], '', ''],
 ];
 (async () => {

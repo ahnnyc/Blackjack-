@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="b5369f88af374ec4">
+<meta name="vw-build" content="5100ad9880a161d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -3100,11 +3100,14 @@ function lossThump(delay){
 }
 
 // The crowd (Mike, 2026-12-25): a small group cheers when you win a real long shot, and says "aww" when you lose to one. "It should
-// only happen when there's an extreme low odds play, either for or against the player": 1 chance in 10 or less, for both.
+// only happen when there's an extreme low odds play, either for or against the player", then "when the player has something extraordinary
+// happen, such as taking lots of cards but still getting beat by the dealer". Either one of these, or a long shot (1 chance in 10 or less):
+// you win with five or more cards; you draw to five or more without busting and the dealer still beats you; the dealer draws to five or
+// more cards and beats your 18 or better. The long shots:
 // Cheer: the chance of every card you drew not busting you, times the chance your final hand then beats the dealer's face-up card.
 // Aww: the chance of the dealer beating the hand you stood on, seen from the face-up card. Never a bust, a natural or a dealer blackjack.
-// With every move right, about one hand in 450 and one in 180. A split that both wins and loses gets neither.
-const LONG_SHOT = 0.1, DEALER_ENDS = {};
+// With every move right, a cheer about one hand in 135 and an aww one in 92. A split that both wins and loses gets neither.
+const LONG_SHOT = 0.1, MANY_CARDS = 5, DEALER_ENDS = {};
 function dealerEnds(up){   // how often the dealer ends on 17 to 21 or busts (22), from this face-up card once a blackjack is ruled out
   const h17 = !!rules().h17, key = up + (h17 ? 'h' : 's'); if (DEALER_ENDS[key]) return DEALER_ENDS[key];
   const out = {}, go = (cards, p) => { const v = val(cards);
@@ -3124,7 +3127,8 @@ function crowdMood(){
   const out = R.hands.map(outcomeOf), won = r => r === 'win' || r === 'bj' || r === 'charlie', lost = r => r === 'lose' || r === 'bust';
   const W = out.some(won), L = out.some(lost), d = R.dealer; if (W === L) return '';
   if (L && d.length === 2 && val(d).t === 21) return '';
-  const hit = R.hands.some((h, i) => (W ? out[i] === 'win' || out[i] === 'charlie' : out[i] === 'lose') && longShot(h.cards, W) <= LONG_SHOT);
+  const hit = R.hands.some((h, i) => (W ? out[i] === 'win' || out[i] === 'charlie' : out[i] === 'lose')
+    && (h.cards.length >= MANY_CARDS || (L && d.length >= MANY_CARDS && val(h.cards).t >= 18) || longShot(h.cards, W) <= LONG_SHOT));
   return hit ? (W ? 'cheer' : 'aww') : '';
 }
 function crowd(delay = 0){   // once a round, just after the bell or the thump
