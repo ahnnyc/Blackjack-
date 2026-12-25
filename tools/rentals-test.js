@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+[\d,]+ pts toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3255,   /* $3,100 at Shark counts 3,255 points: $1.05 per dollar (2.5 times, 2026-12-25) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 5859,   /* $3,100 at Shark counts 5,859 points: $1.89 per dollar (4.5 times, 2026-12-25) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ Your cash: /.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Hire for $10,833 for 30 days', await sheet()); await p.evaluate(() => __bj.hideSheets());

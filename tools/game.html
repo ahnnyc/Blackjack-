@@ -495,6 +495,8 @@ body.still #banner.pop{animation:none}
 /* Insurance, even money and surrender look nothing like Hit and Stand (Mike, 2026-12-05: "color code the buttons so I don't
    get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
    and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
+.btn.nobet,.btn.nobet:disabled{background:#a32a2a;color:#fff;border-color:#ffb3a8;opacity:1} .btn.nobet:disabled{border-style:dashed}
+.btn.nobet small{display:block;font-size:16px;font-weight:600;line-height:1.1;white-space:nowrap}
 .btn.offer{border-radius:26px;border-width:2px}
 /* The dealer's suggested move (Mike, 2026-12-11: "highlight suggested button"): a thick white ring and a star badge in the
    corner, so it reads by shape, not by colour; the ring breathes unless Animations is off. */
@@ -2563,9 +2565,9 @@ const SPEND_RANK = 0.2;
 // with that rank's usual chips is shown (1,000 / 2,500 / 6,000 / 15,000 / 60,000 / 600,000), drawn as the game draws them,
 // give the same boost on average as before: 1% costs about $46 at Guppy, $141 at Minnow, $233 at Barracuda, $654 at
 // Swordfish, $5,400 at Shark and $63,000 at Whale. Eye candy and the entourage keep their own range.
-// Then 2.5 times that (Mike, 2026-12-25: "Yes, make offers worth 2.5 times the points"): offers now cost a tenth of your chips or
-// less instead of a third, so each has to count for more to keep the climb as fast as it was. The minimum goes up with it, to 1.25%.
-const OFFER_BOOST = 2.5, SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75].map(x => x * OFFER_BOOST), USED_MIN = 0.005 * OFFER_BOOST;
+// Then 4.5 times that (2.5 earlier on 2026-12-25, Mike: "Yes, make offers worth 2.5 times the points"): offers now cost a tenth of your
+// chips or less and come about once in 15 hands, never sooner than 8 after the last, so this keeps the climb to Super Whale as long as before.
+const OFFER_BOOST = 4.5, SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75].map(x => x * OFFER_BOOST), USED_MIN = 0.005 * OFFER_BOOST;
 function rankRange(price, p = prestige(), o = null){
   const ru = rankOn(p);
   if (usedUp(o) && LEVELS[ru + 1]){
@@ -5998,12 +6000,17 @@ function renderControls(){
       });
       a.append(chips);
       const canRe = S.lastBet >= minBet() && !S.bet && Math.min(S.lastBet, maxBet()) <= S.bankroll;
-      // one button, centred, as wide as Stand: Rebet until a bet is down, then Deal with the amount
+      // one button, centred, as wide as Stand: red until a bet is down, then green with the amount
       // (Mike, 2026-12-03: "Keep rebet on right. if player taps rebet replace it with deal and bet amount")
       const r2 = row(S.bet || !canRe
         ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (sheetQueue.length){ hideReveal(true); rollUntil = 0; } if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
-        : btn('Rebet ' + money(Math.min(S.lastBet, maxBet())), rebet, { cls:'take' })
-      ); r2.classList.add('betrow'); a.append(r2);
+        : btn('Deal', rebet, {})
+      );
+      // No bet down: the same button in red, with what to do under the word; it turns green once a bet is down (Mike, 2026-12-25: "change the
+      // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
+      // the red one puts your last bet down. The words change too, so it never rests on colour alone.
+      if (!S.bet || S.bet < minBet()){ const d = r2.firstChild, tip = document.createElement('small'); d.classList.add('nobet'); d.classList.remove('primary', 'take');
+        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Tap to bet ' + money(Math.min(S.lastBet, maxBet())) : 'Place your bet'; d.append(' ', tip); } r2.classList.add('betrow'); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }
@@ -7947,7 +7954,9 @@ function availableOffers(){
 // that makes two or more in a row, ROLL_CHANCE of the time, about one offer in 9 hands, as often as before. A tie neither counts nor
 // breaks the run; a loss does. Each offer needs a fresh run. If nothing costs a tenth of your chips or less, none comes.
 // (Before, 2026-12-18: at random, sooner with more chips.)
-const ROLL_WINS = 2, ROLL_CHANCE = 0.7;
+// At least OFFER_GAP hands between two offers since 2026-12-25 (Mike: "The same offers seem to repeat and come up often"): about one in
+// 15 hands instead of 9, when 4 in 10 came within 5 hands of the last one.
+const ROLL_WINS = 2, ROLL_CHANCE = 0.7, OFFER_GAP = 8;
 function winRun(){
   let k = 0;
   for (let i = history.length - 1; i >= Math.max(0, S.fenceLast || 0); i--){
@@ -7961,6 +7970,7 @@ function fenceAfterHand(){
   const n = history.length;
   if (n === S.fenceSeen) return;
   S.fenceSeen = n;
+  if (S.fenceLast && S.fenceLast <= n && n - S.fenceLast < OFFER_GAP) return;
   if (!(history[n - 1].n > 0) || winRun() < ROLL_WINS || Math.random() >= ROLL_CHANCE) return;
   const list = availableOffers(); if (!list.length) return;
   const o = drawOffer(list);
@@ -7968,15 +7978,19 @@ function fenceAfterHand(){
   queueSheet(() => fenceOffer(o));
 }
 // No repeats (Mike, 2026-12-15: "fix the repeated Rembrandt etching offers"; a new player was offered the same etching 3 times in 4):
-// what you were offered in the last OFFER_FRESH offers sits out the draw. When that leaves nothing, the window shrinks, so the
-// most recent ones are still the last to come back and the same thing never comes twice in a row while anything else can come.
+// nothing comes back until you have been offered everything else your chips cover (2026-12-25, Mike: "The same offers seem to repeat";
+// before, only the last 6 sat out). When all have been shown a new round starts, and the last 6 still wait their turn,
+// so the same thing never comes twice in a row while anything else can come.
 const OFFER_FRESH = 6;
-function drawOffer(list){
-  const recent = S.offerSeen || [];
-  for (let k = recent.length; k > 0; k--){ const f = list.filter(x => !recent.slice(0, k).includes(x.o.id)); if (f.length){ list = f; break; } }
+function drawOffer(list){   // S.offerSeen: every offer shown, newest first; S.offerRound: how many of them belong to this round
+  const seen = S.offerSeen || [], not = (l, n) => l.filter(x => !seen.slice(0, n).includes(x.o.id));
+  let round = S.offerRound == null ? seen.length : S.offerRound, left = not(list, round);
+  if (!left.length){ round = 0; left = list; }
+  for (let k = Math.min(OFFER_FRESH, list.length - 1); k > 0; k--){ const f = not(left, k); if (f.length){ left = f; break; } }
+  list = left;
   const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
   for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
-  S.offerSeen = [o.id].concat(recent.filter(id => id !== o.id)).slice(0, OFFER_FRESH);
+  S.offerSeen = [o.id].concat(seen.filter(id => id !== o.id)); S.offerRound = round + 1;
   return o;
 }
 // The casino reacts when you give up (or get back) what keeps your marker open

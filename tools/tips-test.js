@@ -22,7 +22,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const pres0 = await p.evaluate(() => __bj.prestige());
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400);
   check('said', /^You tipped the server \$60\./.test(await p.textContent('#msg')), await p.textContent('#msg'));
-  check('countsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 50,   /* $60 at Minnow: 70 cents per dollar is $42, under the 1.25% minimum of 50 points (2.5 times, 2026-12-25) */   // $60 at Minnow counts $64.30: half of $128.61, as a tip is used up (2026-12-12)
+  check('countsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 90,   /* $60 at Minnow: $1.26 per dollar is $75.60, under the 2.25% minimum of 90 points (4.5 times, 2026-12-25) */   // $60 at Minnow counts $64.30: half of $128.61, as a tip is used up (2026-12-12)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('notOwned', (await p.evaluate(() => __bj.stashList().length)) === 0, await p.evaluate(() => __bj.stashList().map(x => x.item)));
   check('notOfferedAgain', !(await p.evaluate(() => __bj.availableOffers().some(x => x.o.id === 'buspass'))), '');

@@ -1,7 +1,7 @@
 // However small the gain, the points roll up after a purchase (Mike, 2026-12-22: "It should always animate a little bit").
 // Buys a cheap offer at every rank below the top and checks the number starts at +0, passes through what lies between, lands
 // on the gain with one flash and one uptick, and that the points under the rank bar count up too. With Animations off it
-// simply appears. An offer gives at least 1.25% of the way since 2026-12-25 (2.5 times the points), so a gain under one percent is
+// simply appears. An offer gives at least 2.25% of the way since 2026-12-25 (4.5 times the points), so a gain under one percent is
 // made for the test (tiny: 0.4% of the way). Usage: node tools/small-gain-test.js
 const { chromium } = require('playwright');
 const url = require('./page')('small-gain-page.html', { hook: 'window.__bj = { Sound, get S(){ return S; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige };\nconst _sr = startReveal; startReveal = function (...a){ window.__rv = a; return _sr.apply(this, a); };\nconst _rr = rankRange; rankRange = function (...a){ if (!window.__tiny) return _rr.apply(this, a); const r = rankNo(), v = Math.round((LEVELS[r + 1].at - LEVELS[r].at) * 0.004); return { base: v, lo: v, hi: v }; };' });

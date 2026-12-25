@@ -3,7 +3,7 @@
 // Cases: the hand that reaches the cut card; a fast Rebet and Deal with Shuffle after every hand on; Animations off.
 // Usage: node tools/gather-shuffle-test.js [folder for pictures]
 const { chromium } = require('playwright'); const shots = process.argv[2];
-const url = require('./page')('gs-page.html', { cover: true, rules: { warn: false, fence: false, stay: false, host: false }, hook: 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, Sound, render, applyMotion, hideSheets }; window.TABLES = TABLES;' });
+const url = require('./page')('gs-page.html', { cover: true, rules: { warn: false, fence: false, stay: false, host: false }, hook: 'fenceAfterHand = () => {};   /* no offers here: a test page has no players club card to wait for, so one could cover Deal (2026-12-25) */\nwindow.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, Sound, render, applyMotion, hideSheets }; window.TABLES = TABLES;' });
 const CASES = [{ n: 'cut card' }, { n: 'cut card, small phone', w: 320, h: 568 }, { n: 'every hand, fast', csm: true }, { n: 'animations off', still: true }];
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), fails = [];
@@ -12,7 +12,7 @@ const CASES = [{ n: 'cut card' }, { n: 'cut card, small phone', w: 320, h: 568 }
     p.on('pageerror', e => bad.push(e.message)); await p.route(/fonts\./, r => r.abort()); await p.goto(url); await p.waitForTimeout(1000);
     if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     const play = async () => { await p.waitForFunction(() => !__bj.busy && !__bj.S.round, null, { timeout: 20000 });
-      const re = p.locator('#actions button', { hasText: /^Rebet/ }); if (await re.count()) await re.click(); else { await p.evaluate(() => { __bj.S.bet = TABLES[__bj.S.table || 0].min; __bj.render(); }); }
+      const re = p.locator('#actions button', { hasText: /bet \$/ }); if (await re.count()) await re.click(); else { await p.evaluate(() => { __bj.S.bet = TABLES[__bj.S.table || 0].min; __bj.render(); }); }
       await p.locator('#actions button', { hasText: /^Deal/ }).click(); await p.waitForFunction(() => __bj.S.round, null, { timeout: 15000 });
       for (let i = 0; i < 400 && await p.evaluate(() => !!__bj.S.round); i++) await p.evaluate(() => { const x = [...document.querySelectorAll('#actions button:not([disabled])')].find(b => /^(Stand|No )/.test(b.textContent)); if (x) x.click(); return new Promise(r => setTimeout(r, 40)); }); };
     await p.evaluate(c => { const S = __bj.S; S.settings.rules.motion = !c.still; __bj.applyMotion(); __bj.hideSheets(); S.bankroll = 5000; __bj.render(); }, c);
