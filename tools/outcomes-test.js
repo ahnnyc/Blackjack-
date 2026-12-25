@@ -1,5 +1,5 @@
 // How each offer turned out (Mike, 2026-12-23: "I'd like an outcome for each offer", "Show the outcome right after player our purchases"):
-// all 72 have one; it comes straight after Buy, stays until OK is tapped, and only then the money counts down and the rank rolls up;
+// all 86 (72 until 2026-12-25) have one; it comes straight after Buy, stays until OK is tapped, and only then the money counts down and the rank rolls up;
 // the purchase is safe if the game is closed while it shows; every card fits a 320 x 568 screen. Usage: node tools/outcomes-test.js [folder for pictures]
 const { chromium } = require('playwright');
 const url = require('./page')('oc-page.html', { cover: true, rules: { warn: false }, hook: 'window.__bj = { get S(){ return S; }, OFFERS, fenceOffer, showOutcome, hideSheets, render, prestige };' });
@@ -9,7 +9,7 @@ const url = require('./page')('oc-page.html', { cover: true, rules: { warn: fals
   const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts\./, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   const list = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => [o.id, o.out || '']));
-  check('allHaveOne', list.length === 72 && list.every(x => x[1].length > 20) && new Set(list.map(x => x[1])).size === 72, list.length);
+  check('allHaveOne', list.length === 86 && list.every(x => x[1].length > 20) && new Set(list.map(x => x[1])).size === 86, list.length);
   const odd = list.map(x => x[1]).join(' ').match(/\b(dinner|lunch|breakfast|supper|meals?|food|ate|eat|he|she|him|her|his)\b/gi);
   check('noFoodNorHeShe', !odd, odd);
   const ready = () => p.evaluate(() => { const S = __bj.S; S.settings.rules.stay = false; S.clubCard = { t: 1, fp: 0, up: 6 }; S.bankroll = 5000; __bj.hideSheets(); __bj.render(); });
