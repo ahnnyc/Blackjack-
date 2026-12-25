@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="70765391b2b537b3">
+<meta name="vw-build" content="bbab0f280224bde6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -181,6 +181,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   padding-block:calc(env(safe-area-inset-top, 0px) + 20px) 6px;
 }
 html.in-tab #app{padding-top:calc(env(safe-area-inset-top, 0px) + 8px)}
+@supports (height:100svh){ html.in-tab #app{height:100svh} @media (orientation:portrait){ html.in-tab #ctl{padding-bottom:4px} } }
 .num{font-variant-numeric:tabular-nums}
 
 /* top bar */
@@ -306,9 +307,9 @@ body.still #countBox .cbar-knob{transition:none}
 #countBox .cbar-bet{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:clamp(16px,4.7vw,20px);font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
 /* red to orange to green as the odds improve (Mike, 2026-12-25). The words say the same, so colour is never the only sign; each is at least 4.5:1 on every table's panel. */
 #cbarBet[data-odds=worst]{color:#ff8577} #cbarBet[data-odds=bad]{color:#ff9d5c} #cbarBet[data-odds=even]{color:#ffc14d} #cbarBet[data-odds=good]{color:#b5dc62} #cbarBet[data-odds=best]{color:#6fe08a}
-@media (max-height:600px){   /* the smallest phones: a tighter panel, so the bar costs the table as little height as possible */
-  :root{--rowh:44px} #countBox{padding:0 10px} #countBox .cbar{padding:17px 2px 22px} #countBox .cbar-bet{top:12px;font-size:16px}
-}
+/* the smallest phones (600px tall or less): a tighter panel, so the bar costs the table as little height as possible. Set by shortScreen from
+   the game's own height, not the window's, so a browser bar shrinking doesn't switch it mid-game (2026-12-25) */
+html.short{--rowh:44px} html.short #countBox{padding:0 10px} html.short #countBox .cbar{padding:17px 2px 22px} html.short #countBox .cbar-bet{top:12px;font-size:16px}
 .card.side{width:calc(var(--cw)*1.4);height:var(--cw);align-self:center;margin-left:calc(var(--cw)*-.2)}
 .fly-card{position:fixed;left:0;top:0;margin:0;pointer-events:none}
 .fly-back{position:absolute;left:0;top:0;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;
@@ -338,9 +339,9 @@ body.still #countBox .cbar-knob{transition:none}
 .ledger .er.total{border-top:2px solid var(--gold);border-bottom:1px solid var(--line)}   /* the statement's balance line */
 .exp .er.total .what{font-weight:700}
 .exp .er.total .what small{font-weight:400}
-#oweV{font-size:16px;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe */
-#fpV{font-size:16px;font-weight:700;white-space:nowrap}   /* free play left on the players club card (2026-12-11) */
-#netV{font-size:16px;font-weight:700;white-space:nowrap}   /* chips minus debt, shown after it while you owe (Mike, 2026-11-28) */
+#oweV{font-size:inherit;font-weight:700;white-space:nowrap;color:var(--gold)}   /* what you owe */
+#fpV{font-size:inherit;font-weight:700;white-space:nowrap}   /* free play left on the players club card (2026-12-11) */
+#netV{font-size:inherit;font-weight:700;white-space:nowrap}   /* chips minus debt, shown after it while you owe (Mike, 2026-11-28) */
 #netV.neg{color:#ff6b5e}   /* below zero: red, and the word "minus" says it too, since a minus sign reads as a dash (Mike, 2026-11-28) */
 #shoeLabel{white-space:nowrap;text-align:center;font-size:16px;font-weight:600;color:var(--gold);line-height:1.1}
 #banner{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);pointer-events:none;
@@ -506,7 +507,11 @@ body.still #banner.pop{animation:none}
 #actions{display:contents}
 #actions > .row{flex:0 0 100%;order:0}
 #actions > #chips{flex:0 0 auto;order:1}
-#deck > #bank{flex:1 0 auto;order:2;min-height:var(--rowh);justify-content:center}
+#deck > #bank{flex:1 0 auto;order:2;height:var(--rowh);padding-top:0;gap:1px;justify-content:center}
+/* The money's box is one row tall whatever it holds, so the buttons never move (Mike, 2026-12-25: "the buttons are moving up and down on the
+   screen they should remain stationary"): with a line under it (what you owe, net worth, free play) the money is a little smaller to make room. */
+#deck > #bank:has(.bank-sub > :not([hidden])) .amt{font-size:23px}
+#deck > #bank .bank-sub{flex-wrap:nowrap;white-space:nowrap;line-height:1.2} #deck > #bank .bank-top{flex-wrap:nowrap} .bank-sub.tight .nw{display:none} #deck > #bank .bank-sub.tight{gap:8px}
 #deck.moneyTop > #bank{order:-1;flex-basis:100%}   /* no room beside the chips: up above Deal (see fitDeck) */
 #deck.moneyTop > #actions > #chips{height:var(--mh, var(--rowh))}   /* as tall as the chips' row, so the buttons above sit at one height */
 .row{display:flex;gap:8px;height:52px}
@@ -2449,6 +2454,8 @@ const rules = () => S.settings.rules;
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
+function shortScreen(){ document.documentElement.classList.toggle('short', $('app').offsetHeight <= 600); }
+shortScreen(); addEventListener('resize', shortScreen);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const cents = x => Math.round(x * 100) / 100;
 function shortMoney(v){
@@ -5591,8 +5598,9 @@ function paintMoney(chips, owe){
   $('bankAmt').textContent = money(chips);
   const hide = !owe && !oweNow(), net = cents(chips - owe), n = (net < 0 ? 'minus ' : '') + money(Math.abs(net));
   $('oweV').hidden = $('netV').hidden = hide;
-  $('oweV').textContent = 'Owe ' + money(owe); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
-  $('netV').textContent = 'Net worth ' + n; $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + n);
+  const cts = t => t.replace(/(\.\d\d)$/, '<span class="nw">$1</span>');   // the cents go when the line is tight
+  $('oweV').innerHTML = 'Owe ' + cts(money(owe)); $('oweV').setAttribute('aria-label', 'You owe ' + money(owe));
+  $('netV').innerHTML = 'Net<span class="nw"> worth</span> ' + cts(n); $('netV').classList.toggle('neg', net < 0); $('netV').setAttribute('aria-label', 'Net worth, chips minus what you owe: ' + n);
 }
 // called on every draw: a roll under way keeps its place, and a debt that changed on its own starts one
 function renderMoney(){
@@ -8915,11 +8923,15 @@ function fitDeck(){
     top = need > d.clientWidth - ch.getBoundingClientRect().width - 12;
   }
   d.classList.toggle('moneyTop', top);
+  { const sub = b.querySelector('.bank-sub'), room = d.clientWidth, wide = () => [...sub.children].filter(x => !x.hidden).reduce((a, x) => a + x.getBoundingClientRect().width + (sub.classList.contains('tight') ? 8 : 14), 0) - 8;
+    sub.style.fontSize = ''; sub.classList.remove('tight');   // the line under the money stays one line: a very long one says "Net" for "Net worth", then gets smaller
+    if (wide() > room) sub.classList.add('tight');
+    for (let f = 15.5; f >= 11 && wide() > room; f -= .5) sub.style.fontSize = f + 'px'; }
   const bh = b.offsetHeight, rh = parseFloat(getComputedStyle(d).getPropertyValue('--rowh')) || 48;
   d.style.setProperty('--mh', bh + 'px');
   d.style.minHeight = (bh + Math.max(2 * rh + 2 * 8, bh + rh + 2 * 8)) + 'px';
 }
-if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => requestAnimationFrame(fitDeck)); ['bank', 'bankAmt'].forEach(id => ro.observe($(id))); document.querySelectorAll('#bank .bank-top, #bank .bank-sub').forEach(e => ro.observe(e)); }
+if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => requestAnimationFrame(fitDeck)); ['bank', 'bankAmt', 'fpV', 'oweV', 'netV'].forEach(id => ro.observe($(id))); document.querySelectorAll('#bank .bank-top, #bank .bank-sub').forEach(e => ro.observe(e)); }
 fitDeck();
 
 /* ---------- boot ---------- */
