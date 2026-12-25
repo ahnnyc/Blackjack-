@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
   check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+[\d,]+ pts toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
-  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 1302,   /* $3,100 at Shark counts $1,302: 42 cents per dollar (2026-12-19) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
+  check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 3255,   /* $3,100 at Shark counts 3,255 points: $1.05 per dollar (2.5 times, 2026-12-25) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
       // every paid offer counts (Mike, 2026-12-03)
     [pres0, await p.evaluate(() => __bj.prestige())]);
   check('chefHire', /^Hire a personal chef for a month \| ◆ \/ [^/]+ \/ Your cash: /.test(await offer('chefhire') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Hire for $10,833 for 30 days', await sheet()); await p.evaluate(() => __bj.hideSheets());
@@ -46,7 +46,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   // a rental skipped at Shark comes back at Whale, re-priced for a Whale's villa (meals are no longer comped since 2026-12-05)
   await p.evaluate(() => { __bj.S.deals = {}; __bj.S.stash = []; });
   const back = await p.evaluate(() => __bj.availableOffers().filter(x => x.o.kind === 'save').map(x => x.o.id + ':' + x.o.price));
-  check('rentalsBackRepriced', back.includes('condorent:19500') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:29500') && !back.some(x => /^carrental/.test(x)), back);
+  check('rentalsBackRepriced', back.includes('condorent:19500') && !back.some(x => /^carlease/.test(x)) && back.includes('chefhire:9850') && !back.some(x => /^carrental/.test(x)), back);
   const cond = await p.evaluate(() => { const x = __bj.availableOffers().find(x => x.o.id === 'condorent'); __bj.fenceOffer(x.o); return 1; }); await p.waitForTimeout(300);
   check('repricedOfferText', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ Your cash: \$[\d,]+$/.test(await sheet() || ''), await sheet());
   await p.evaluate(() => __bj.hideSheets());
