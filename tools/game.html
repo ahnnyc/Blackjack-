@@ -2734,7 +2734,7 @@ function startReveal(pct, toward, sub, run, gain = 0){
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
       if (i === pct){ revealCounting = false; render(); }   // the last number is up: betting is back
-      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, (t - t0) / REVEAL_STEP);
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / REVEAL_STEP);   // a frame can be stamped just before t0: never count backwards
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
       setTimeout(() => step(i + 1), REVEAL_STEP); };
     step(0); }
