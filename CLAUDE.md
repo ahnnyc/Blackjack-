@@ -6,3 +6,6 @@
   several screens. Say which you ran.
 - The game is `tools/game.html`; `python3 tools/build.py` makes `index.html`. Bump `VERSION` in `sw.js` on every
   game change. README.md records every decision Mike made, newest first.
+- **Crowd sounds (Mike, 2026-12-25: "Make it a rule that you play the sound effects when many cards are played"):** a hand of
+  yours with five or more cards always gets the crowd: a cheer if it wins, an "aww" if it loses or busts. Otherwise only for
+  something extraordinary, and quietly.
