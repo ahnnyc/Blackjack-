@@ -6,7 +6,9 @@
 const { chromium } = require('playwright');
 // the advice under the 0 (Mike, 2026-12-24: direct, but never exactly what to bet): how good the odds are, no amounts or multiples
 const tipsOk = (...all) => all.every(x => x.betUnder0 && x.scaleAbove && !x.oldLine && x.tip === x.bet && !/\d|\$|×|usual|double|maximum|minimum/.test(x.bet)) &&
-  all.map(x => x.bet).join('|') === ['Even odds. Bet as you normally would.', 'Odds are with you. Raise your bet.', 'Very bad odds. Bet low.', 'Very good odds. Bet big.', 'Very good odds. Bet big.', 'Odds are against you. Keep bets small.'].join('|'); const fs = require('fs'); const dir = __dirname;
+  all.map(x => x.bet).join('|') === ['Even odds. Bet as you normally would.', 'Odds are with you. Raise your bet.', 'Very bad odds. Bet low.', 'Very good odds. Bet big.', 'Very good odds. Bet big.', 'Odds are against you. Keep bets small.'].join('|') &&
+  all.map(x => x.odds).join() === 'even,good,worst,best,best,bad' && new Set(all.map(x => x.color)).size === 5;   // red to orange to green (Mike, 2026-12-25)
+const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render };\n";
 fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
@@ -21,7 +23,7 @@ fs.writeFileSync(dir + '/cg2-page.html', '<!doctype html><html><head><meta chars
     const d = [6, 4][table]; S.table = table; S.settings.decks = d; S.bankroll = 10000; S.bet = 0; S.recent = [50, 50, 50];
     S.shoe = pre.concat(Array(d * 52 - pre.length).fill(7)); S.pos = 104; S.shoeDecks = d; __bj.render();
     return { knob: document.getElementById('cbarKnob').style.left, label: document.getElementById('cbar').getAttribute('aria-label'), scale: [...document.querySelectorAll('#cbarScale span')].map(x => x.textContent).join(' '),
-      tip: document.getElementById('cbarTip').textContent, bet: document.getElementById('cbarBet').textContent,
+      tip: document.getElementById('cbarTip').textContent, bet: document.getElementById('cbarBet').textContent, odds: document.getElementById('cbarBet').dataset.odds, color: getComputedStyle(document.getElementById('cbarBet')).color,
       betUnder0: (() => { const r = document.getElementById('cbarBet').getBoundingClientRect(), m = document.querySelector('#cbar .cbar-mid').getBoundingClientRect(), k = document.getElementById('cbarKnob').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - (m.left + m.right) / 2) < 1.5 && r.top > k.bottom; })(),
       scaleAbove: [...document.querySelectorAll('#cbarScale span')].every(x => x.getBoundingClientRect().bottom <= document.getElementById('cbarKnob').getBoundingClientRect().top + 1),
       oldLine: !!document.querySelector('.cbar-tip') }; }, [pre, table]);
