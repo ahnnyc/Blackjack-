@@ -44,7 +44,7 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   await p.evaluate(() => { __bj.S.bet = 0; __bj.S.lastBet = 50; __bj.render(); __bj.fenceOffer(__bj.offer('cigar')); }); await p.waitForTimeout(900);
   await p.click('#fenceBtns button.primary');
   await p.waitForFunction(() => !document.getElementById('reveal').hidden, null, { timeout: 5000 });
-  const re = p.locator('#actions button', { hasText: /^Rebet/ }); check('rebetHiddenCounting', !(await re.isVisible()), 'seen');
+  const re = p.locator('#actions button', { hasText: /bet \$/ }); check('rebetHiddenCounting', !(await re.isVisible()), 'seen');
   await re.waitFor({ state: 'visible', timeout: 30000 }); await re.click(); await p.waitForTimeout(150);
   const rb = await state(); check('rebetWorksBoxUp', rb.reveal && rb.bet === 50, rb);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });

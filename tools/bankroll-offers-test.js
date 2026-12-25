@@ -30,7 +30,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const runs = await p.evaluate(async () => { const S = __bj.S, H = __bj.history, out = {};
     S.settings.rules.motion = false; S.settings.rules.fence = true; S.settings.rules.dealerTalk = false; S.bankroll = 50000;
     __bj.noSheets();   // count the offers without showing each card
-    for (const [name, seq] of Object.entries({ one: 'lw', two: 'lww', tie: 'lwtw', broken: 'wwl', afterTie: 'lwwt', loses: 'lll' })){ let came = 0;
+    for (const [name, tail] of Object.entries({ one: 'lw', two: 'lww', tie: 'lwtw', broken: 'wwl', afterTie: 'lwwt', loses: 'lll' })){ let came = 0;
+      const seq = 'llllllll' + tail;   // 8 hands since the last offer first (OFFER_GAP, 2026-12-25)
       for (let i = 0; i < 400; i++){ S.fenceLast = H.length;
         for (const [k, c] of [...seq].entries()){ H.push({ t: 1, s: S.session, b: S.bankroll, d: [], h: [], w: 25, n: c === 'w' ? 25 : c === 'l' ? -25 : 0, tb: 0 }); S.fenceSeen = k < seq.length - 1 ? H.length : -1; }
         const was = S.fenceLast; __bj.fenceAfterHand(); if (S.fenceLast !== was) came++; }
@@ -41,8 +42,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('richSeesHigherRanks', r.richHigher && r.richMax <= 5000 && r.richMax >= 2500, { max: r.richMax });
   check('richWeightsDear', r.richTop >= 2500, r.richTop);
   check('poorCappedAtTenth', r.poorMax <= 3000 / 10, r.poorMax);
-  check('villaScales', Math.abs(r.villa.base - 25000 * 0.525) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.525) < 0.01, r.villa);   // even per dollar since 2026-12-19
-  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.0125) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.0125) < 0.01, r.comedy);   // 1.25% minimum: 2.5 times (2026-12-25)
+  check('villaScales', Math.abs(r.villa.base - 25000 * 0.945) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.945) < 0.01, r.villa);   // even per dollar since 2026-12-19
+  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.0225) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.0225) < 0.01, r.comedy);   // 2.25% minimum: 4.5 times (2026-12-25)
   check('noErrors', !errors.length, errors);
   await b.close(); fs.unlinkSync(dir + '/bo-page.html');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
