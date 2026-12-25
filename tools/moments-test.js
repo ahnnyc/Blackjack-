@@ -23,6 +23,8 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
       await p.evaluate(() => { __bj.hideSheets(); __bj.resetEvt(); document.getElementById('dealerSayT').textContent = ''; const m = __bj.dealerMem(); m.streak = 0; m.restarted = true; });
       await p.evaluate(setup);
       await p.waitForTimeout(150);
+      // a queued message opens 150 ms after it is asked for, so on a slow machine the bubble could still be empty here: give it a little longer
+      await p.waitForFunction(() => document.getElementById('dealerSayT').textContent, null, { timeout: 600 }).catch(() => {});
       await p.evaluate(() => __bj.hideSheets());
       got = await p.textContent('#dealerSayT');
       ok = await p.evaluate(([t, k]) => __bj.suits(t, k), [got, key]);
