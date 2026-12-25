@@ -7,10 +7,13 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   const b = await chromium.launch(), fails = [], out = {}; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   const p = await (await b.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
+  // a tenth of your chips: $300 covers 9 things and $500 covers 18, where it was 1 and 4 (Mike, 2026-12-25: "Write more offers under $50 for new players")
+  const few = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0; S.playPres = 0; return [300, 500].map(c => { S.bankroll = c; return __bj.availableOffers().length; }); });
+  check('cheapOnesForFewChips', few[0] === 9 && few[1] === 18, few);
   const pools = await p.evaluate(() => __bj.LEVELS.map((l, i) => { __bj.hideSheets(); const S = __bj.S; S.settings.rules.motion = false; S.fenceLast = 1e9; S.presHigh = 0; S.playPres = l.at; S.bankroll = 4e6; __bj.checkLevel(); __bj.hideSheets();
     return __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).map(x => x.o.id); }));
   const all = k => ids => ids.every(id => new RegExp('^' + k + '\\d\\d$').test(id));
-  check('guppyVegas', pools[0].length === 22 && all('v')(pools[0]), pools[0].length);
+  check('guppyVegas', pools[0].length === 36 && all('v')(pools[0]), pools[0].length);
   check('highLifeFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('h')(x)), pools.map(x => x.length));
   const words = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => o.name + ' ' + o.blurb).join(' '));
   check('noBrands', !/Davidoff|Laugh Factory|Mob Museum|Eiffel|Penn|Cirque|Caesars|Bellagio|Wynn|Sphere|LINQ|Qua\b|High Roller|MGM|Neon Museum/.test(words), '');
