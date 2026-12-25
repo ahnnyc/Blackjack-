@@ -1,4 +1,5 @@
-// A small crowd cheers when you win a long shot and says "aww" when you lose to one (1 chance in 10 or less), or when
+// A small crowd cheers when you win a long shot and says "aww" when you lose to one (0.15 or less), when a blackjack wins,
+// when a round wins three times your usual bet or more (a big loss alone gets nothing), or when
 // five or more cards win, five or more lose or bust, or the dealer draws five or more to beat 18 or better (Mike, 2026-12-25).
 // Plays real hands from a set shoe: each of those makes its one sound, just after the bell or the thump; everything likelier makes
 // none; both recordings load, last 2 seconds at most and stay well under the bell and the thump; with Sounds off nothing plays.
@@ -7,27 +8,29 @@ const { chromium } = require('playwright');
 const url = require('./page')('crowd-page.html', { hook: 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set R(v){ R = v; }, Sound, render, hideSheets, crowdMood, dealerEnds };', rules: { fence: false, warn: false, dealerTalk: false }, autoClose: true });
 // cards: 0 ace, 1 to 8 are 2 to 9, 9 ten. Dealt you, dealer (face up), you, dealer; then as drawn
 const PLAYS = [
-  ['12, 15, 18 beats a 10', [9, 9, 1, 6, 2, 2], 'HHS', ''], ['12 to 17 in four hits beats a 10', [9, 9, 1, 5, 0, 0, 1, 0, 9], 'HHHHS', 'cheer'], ['14, 16, 18 beats a 10', [9, 9, 3, 6, 1, 1], 'HHS', 'cheer'],
+  ['12, 15, 18 beats a 10', [9, 9, 1, 6, 2, 2], 'HHS', 'cheer'], ['12 to 17 in four hits beats a 10', [9, 9, 1, 5, 0, 0, 1, 0, 9], 'HHHHS', 'cheer'], ['14, 16, 18 beats a 10', [9, 9, 3, 6, 1, 1], 'HHS', 'cheer'],
   ['five cards win', [1, 9, 2, 6, 3, 4, 5], 'HHHS', 'cheer'], ['five cards still beaten', [1, 9, 2, 9, 3, 4, 3], 'HHHS', 'aww'], ['five cards bust', [1, 9, 2, 6, 3, 4, 9], 'HHH', 'aww'], ['five cards push', [1, 9, 2, 9, 3, 4, 5], 'HHHS', ''], ['four cards beaten', [1, 9, 2, 9, 3, 8], 'HHS', ''], ['17 loses to five cards', [9, 1, 6, 2, 3, 3, 5], 'S', ''],
   ['20 loses to a 9', [9, 8, 9, 1, 9], 'S', 'aww'], ['20 loses to a 10', [9, 9, 9, 5, 4], 'S', 'aww'], ['20 loses to a dealer blackjack', [9, 9, 9, 0], '', ''],
   ['hit 16 and win', [9, 9, 5, 6, 3], 'HS', ''], ['13 wins as a dealer 10 busts', [9, 9, 2, 5, 9], 'S', ''], ['hit 16 and bust', [9, 9, 5, 6, 9], 'H', ''], ['18 loses to five cards', [9, 1, 7, 2, 3, 3, 5], 'S', 'aww'],
-  ['plain win', [9, 9, 8, 7], 'S', ''], ['plain loss', [9, 9, 6, 8], 'S', ''], ['20 pushes', [9, 9, 9, 9], 'S', ''], ['blackjack', [0, 6, 9, 9], '', ''],
+  ['plain win', [9, 9, 8, 7], 'S', ''], ['plain loss', [9, 9, 6, 8], 'S', ''], ['20 pushes', [9, 9, 9, 9], 'S', ''], ['blackjack', [0, 6, 9, 9], '', 'cheer'], ['blackjack pushes', [0, 9, 9, 0], '', ''],
+  ['20 loses to a 4', [9, 3, 9, 9, 6], 'S', 'aww'], ['four times the usual bet wins', [9, 9, 8, 7], 'S', 'cheer', 100], ['four times the usual bet loses', [9, 9, 6, 8], 'S', '', 100],
+  ['twice the usual bet wins', [9, 9, 8, 7], 'S', '', 50], ['a double wins twice the usual bet', [5, 5, 4, 9, 9, 9], 'D', ''], ['a double on twice the usual bet wins', [5, 5, 4, 9, 9, 9], 'D', 'cheer', 50],
 ];
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), fails = [], errs = [];
   const open = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
     await p.route(/fonts/, r => r.abort()); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(1200);
     if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.evaluate(() => { window.__soundLog = []; }); return p; };
-  const one = async ([name, cards, acts, want], off) => {
+  const one = async ([name, cards, acts, want, bet = 25], off) => {
     const p = await open();
-    await p.evaluate(([cards, off]) => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { sound: !off, dealerTalk: false, warn: false, warnHit: false, warnStand: false }); /* the dealer's advice would ask for a second tap */ __bj.Sound.level(); S.round = null; S.table = 0; S.settings.decks = 6; S.shoeDecks = 6; S.shoe = Array(50).fill(7).concat(cards, Array(262 - cards.length).fill(7)); S.pos = 50; S.bankroll = 5000; S.bet = 25; __bj.render(); }, [cards, off]);
+    await p.evaluate(([cards, off, bet]) => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { sound: !off, dealerTalk: false, warn: false, warnHit: false, warnStand: false }); /* the dealer's advice would ask for a second tap */ __bj.Sound.level(); S.round = null; S.table = 0; S.settings.decks = 6; S.shoeDecks = 6; S.shoe = Array(50).fill(7).concat(cards, Array(262 - cards.length).fill(7)); S.pos = 50; S.bankroll = 5000; S.bet = bet; S.recent = Array(9).fill(25); __bj.render(); }, [cards, off, bet]);
     await p.waitForTimeout(300); await p.click('#actions .btn.primary');
-    for (const a of acts){ await p.click(`#actions button:not([disabled]):text-is("${a === 'H' ? 'Hit' : 'Stand'}")`, { timeout: 15000 }); }
+    for (const a of acts){ await p.click(`#actions button:not([disabled]):text-is("${{ H: 'Hit', S: 'Stand', D: 'Double' }[a]}")`, { timeout: 15000 }); }
     await p.waitForFunction(() => __bj.R && __bj.R.phase === 'done' && !__bj.R.blank, null, { timeout: 12000 }).catch(async () => { fails.push(name + ' stuck'); console.log(name, await p.evaluate(() => JSON.stringify([__bj.R && __bj.R.phase, __bj.R && __bj.R.hands.map(h => h.cards.map(x => x.c)), [...document.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.textContent.slice(0, 20))]))); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => ({ n: { ...__bj.Sound.count }, log: __soundLog, out: __bj.R.hands.map(h => h.r + ' ' + h.cards.map(x => x.c)).join() + ' v ' + __bj.R.dealer.map(x => x.c) })); await p.context().close();
     const got = ['cheer', 'aww'].filter(k => r.n[k]).join(), log = r.log.filter(x => x.name === 'cheer' || x.name === 'aww');
     let bad = got !== want ? `wanted ${want || 'nothing'}, got ${got || 'nothing'}` : (r.n[want] || 1) !== 1 ? 'more than once' : log.length !== (want && !off ? 1 : 0) ? 'heard ' + log.length : '';
-    if (!bad && want && !off){ const first = r.log.filter(x => x.name === (want === 'cheer' ? 'win' : 'lose'))[0], gap = first && Math.round(log[0].at - first.at); if (!(gap > 100 && gap < 400)) bad = 'gap after the bell or thump ' + gap + 'ms'; }
+    if (!bad && want && !off){ const first = r.log.filter(x => (want === 'cheer' ? ['win', 'bj'] : ['lose']).includes(x.name))[0], gap = first && Math.round(log[0].at - first.at); if (!(gap > 100 && gap < 400)) bad = 'gap after the bell or thump ' + gap + 'ms'; }
     if (bad) fails.push(name); console.log((bad ? 'FAIL ' : 'PASS ') + name + (off ? ', sounds off' : '') + ' (' + r.out + ')' + (bad ? ': ' + bad : '')); };
   const q = PLAYS.map(x => [x, false]).concat([[PLAYS[1], true]]);
   await Promise.all([1, 2, 3, 4].map(async () => { while (q.length){ const [x, off] = q.shift(); await one(x, off); } }));
