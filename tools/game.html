@@ -7979,14 +7979,14 @@ function fenceAfterHand(){
 }
 // No repeats (Mike, 2026-12-15: "fix the repeated Rembrandt etching offers"; a new player was offered the same etching 3 times in 4):
 // nothing comes back until you have been offered everything else your chips cover (2026-12-25, Mike: "The same offers seem to repeat";
-// before, only the last 6 sat out). When all have been shown a new round starts, in a new order, without the last few of the old one,
+// before, only the last 6 sat out). When all have been shown a new round starts, and the last 6 still wait their turn,
 // so the same thing never comes twice in a row while anything else can come.
 const OFFER_FRESH = 6;
 function drawOffer(list){   // S.offerSeen: every offer shown, newest first; S.offerRound: how many of them belong to this round
   const seen = S.offerSeen || [], not = (l, n) => l.filter(x => !seen.slice(0, n).includes(x.o.id));
   let round = S.offerRound == null ? seen.length : S.offerRound, left = not(list, round);
   if (!left.length){ round = 0; left = list; }
-  for (let k = Math.min(OFFER_FRESH, Math.floor(list.length / 2)); k > 0; k--){ const f = not(left, k); if (f.length){ left = f; break; } }
+  for (let k = Math.min(OFFER_FRESH, list.length - 1); k > 0; k--){ const f = not(left, k); if (f.length){ left = f; break; } }
   list = left;
   const total = list.reduce((a, x) => a + x.w, 0); let pick = Math.random() * total, o = list[0].o;
   for (const x of list){ pick -= x.w; if (pick <= 0){ o = x.o; break; } }
