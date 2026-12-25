@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="19ed2c68ef24ea18">
+<meta name="vw-build" content="b0dbd28f26bd8487">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2591,7 +2591,9 @@ const SPEND_RANK = 0.2;
 // with that rank's usual chips is shown (1,000 / 2,500 / 6,000 / 15,000 / 60,000 / 600,000), drawn as the game draws them,
 // give the same boost on average as before: 1% costs about $46 at Guppy, $141 at Minnow, $233 at Barracuda, $654 at
 // Swordfish, $5,400 at Shark and $63,000 at Whale. Eye candy and the entourage keep their own range.
-const SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75], USED_MIN = 0.005;
+// Then 2.5 times that (Mike, 2026-12-25: "Yes, make offers worth 2.5 times the points"): offers now cost a tenth of your chips or
+// less instead of a third, so each has to count for more to keep the climb as fast as it was. The minimum goes up with it, to 1.25%.
+const OFFER_BOOST = 2.5, SPEND_RATE = [0.22, 0.28, 0.21, 0.23, 0.42, 0.75].map(x => x * OFFER_BOOST), USED_MIN = 0.005 * OFFER_BOOST;
 function rankRange(price, p = prestige(), o = null){
   const ru = rankOn(p);
   if (usedUp(o) && LEVELS[ru + 1]){

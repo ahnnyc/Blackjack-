@@ -41,8 +41,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('richSeesHigherRanks', r.richHigher && r.richMax <= 5000 && r.richMax >= 2500, { max: r.richMax });
   check('richWeightsDear', r.richTop >= 2500, r.richTop);
   check('poorCappedAtTenth', r.poorMax <= 3000 / 10, r.poorMax);
-  check('villaScales', Math.abs(r.villa.base - 25000 * 0.21) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.21) < 0.01, r.villa);   // even per dollar since 2026-12-19
-  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.005) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.005) < 0.01, r.comedy);   // 0.5% minimum (2026-12-19)
+  check('villaScales', Math.abs(r.villa.base - 25000 * 0.525) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.525) < 0.01, r.villa);   // even per dollar since 2026-12-19
+  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.0125) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.0125) < 0.01, r.comedy);   // 1.25% minimum: 2.5 times (2026-12-25)
   check('noErrors', !errors.length, errors);
   await b.close(); fs.unlinkSync(dir + '/bo-page.html');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
