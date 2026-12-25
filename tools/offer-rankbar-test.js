@@ -19,7 +19,11 @@ const SIZES = [[320, 568], [320, 480], [360, 560], [360, 640], [375, 548], [375,
     if (pn.classList.contains('deal')){ const T = document.querySelector('#fenceBtns .take'), N = document.querySelector('#fenceBtns .pass'), t = r(T), q = r(N);
       if (!/^(Buy for|Rent for|Hire for|Tip) \$[\d,]+/.test(T.textContent)) bad.push('words ' + T.textContent); if (document.querySelector('#fenceText .o-price')) bad.push('price still listed');
       if (q.top < t.bottom || Math.abs(q.left + q.right - t.left - t.right) > 2) bad.push('No thanks not centred under'); if (getComputedStyle(N).backgroundColor !== 'rgb(163, 35, 27)') bad.push('No thanks not red');
-      if (T.scrollWidth > T.clientWidth + 1) bad.push('button words spill'); }
+      if (T.scrollWidth > T.clientWidth + 1) bad.push('button words spill');
+      // why buy, in words right above the button, and never how many points (Mike, 2026-12-25 and 2026-12-22)
+      const U = document.querySelector('#fenceBtns .o-up'), nx = __bj.LEVELS[__bj.S.level + 1].name;
+      if (!U || !new RegExp('^▲ (Buying this|Renting this|Hiring them|Tipping) gets you to ' + nx + ' faster$').test(U.textContent)) bad.push('no reason to buy: ' + (U && U.textContent));
+      else if (r(U).bottom > t.top || r(U).top < P.top || parseFloat(getComputedStyle(U).fontSize) < 16) bad.push('reason misplaced'); }
     else if (document.querySelector('#fenceText .o-price') === null) bad.push('no price button');
     for (const id of ['openCredit', 'openMenu', 'levelBtn']){ const x = r(document.getElementById(id)), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); if (e && e.closest('#top')) bad.push('tappable ' + id); }
     return bad; };
