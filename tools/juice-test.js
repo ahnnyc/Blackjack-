@@ -30,10 +30,11 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   };
   if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.fence = false; S.settings.rules.stay = false; __bj.hideSheets(); });
+  const START = await p.evaluate(() => __bj.S.bankroll);   // what a new game gives (it was written in as $1,000, and went wrong when that became $3,000)
   // borrow $1,000 from the juice man (no credit yet, so he lends)
   await p.evaluate(() => { __bj.openCashier(); document.getElementById('sharkInput').value = 1000; __bj.borrow('shark'); });
   const b0 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owe: __bj.S.shark, next: __bj.S.sharkNext, n: __bj.handsThisGame() }));
-  check('borrowed', b0.bank === 2000 && b0.owe === 1000 && b0.next === b0.n + 5, b0);
+  check('borrowed', b0.bank === START + 1000 && b0.owe === 1000 && b0.next === b0.n + 5, b0);
   // two hands later, pay it all back: his cut for 2 of 5 hands is 20% x 2/5 = 8% of $1,000 = $80
   await playHand(25); await playHand(25);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier(); __bj.S.bankroll = 2000; document.getElementById('sharkPayIn').value = 1000; document.getElementById('sharkPayIn').dispatchEvent(new Event('input', { bubbles: true })); });
@@ -86,5 +87,5 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
   });
   if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/review.png' });
   check('gameOverStats', rev.rows.join('|') === 'Hands played|Time played|Total bet|Biggest bet|Biggest win|Net result|Blackjacks|Highest rank' && !/right move|mistake|quarter|How you played|best play/.test(rev.text), rev);
-  console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
+  console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close(); process.exit(fails.length || errs.length ? 1 : 0);   // it used to pass whatever it found (2026-12-26)
 })();
