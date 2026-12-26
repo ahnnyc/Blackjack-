@@ -1,6 +1,6 @@
 // Both charts must show winnings/losses (not bankroll), ignore the cashier, and agree with the hands.
 const { chromium, devices } = require('playwright');
-const dir = __dirname; require('./page')('chart-page.html', { rules: { fence: false, warn: false }, cover: true, autoClose: true });
+const dir = __dirname; require('./page')('chart-page.html', { hook: 'window.__bj = { get S(){ return S; } };', rules: { fence: false, warn: false }, cover: true, autoClose: true });
 const isChip = l => /^(5|25|100|500|1K)$/.test(l);
 (async () => {
   const b = await chromium.launch();
@@ -25,7 +25,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
       await p.waitForTimeout(2200);
     }
   };
-  const nets = () => p.evaluate(() => { const S = JSON.parse(localStorage.getItem('cg.state.v2')); const H = JSON.parse(localStorage.getItem('cg.history.v2') || '[]');
+  const nets = () => p.evaluate(() => { const S = __bj.S; const H = JSON.parse(localStorage.getItem('cg.history.v2') || '[]');
     const r2 = v => Math.round(v * 100) / 100;
     return { session: r2(H.filter(r => r.s === S.session).reduce((a, r) => a + r.n, 0)), all: r2(H.reduce((a, r) => a + r.n, 0)), hands: H.length }; });
   const words = v => v > 0 ? 'up $' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : v < 0 ? 'down $' + (-v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : 'even';

@@ -11,7 +11,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + dir + '/steady-page.html');
-    await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('cg.state.v2') || 'null'); });
+    await p.evaluate(() => { const r = localStorage.getItem('cg.state.v3'); });
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     // nothing may slide the page: bringing a chip "into view" used to push the whole table up, for good (2026-12-24)
     const slid = await p.evaluate(() => { const c = document.getElementById('ctl'), top = c.getBoundingClientRect().top, o = [];

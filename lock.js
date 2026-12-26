@@ -10,7 +10,7 @@
   var OK = 'vw-unlocked';
   if (!KEY || location.hostname === 'localhost') return;
   try {
-    if (localStorage.getItem(OK) === KEY || localStorage.getItem('cg.state.v2')) return;
+    if (localStorage.getItem(OK) === KEY || localStorage.getItem('cg.state.v2') || localStorage.getItem('cg.state.v3')) return;
   } catch (e) { return; }
   if (!(window.crypto && crypto.subtle && window.TextEncoder)) return;   // can't check the word: let them in
 
