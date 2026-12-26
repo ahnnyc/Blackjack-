@@ -1,11 +1,12 @@
 // Part 2 of the feature video: puts the captions, the circle and the taps over the recorded scenes, opens with the whale and
 // title from tools/opening, adds the game's own sounds, and joins it all. Waits between captions play half as fast again.
 // Usage: node tools/tour/record.js <work>; node tools/tour/make.js <work> pictures <0..n> (any number at once); node tools/tour/make.js <work> join
+//        add the word short at the end of each for the short version (scenes s_...), in its own work folder
 //        node tools/tour/make.js <work> check   one picture per caption, for looking over
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const work = path.resolve(process.argv[2]), mode = process.argv[3], part = +process.argv[4] || 0, PARTS = 4, FPS = 30, FAST = 1.5;
-const ORDER = ['bet', 'advice', 'insurance', 'count', 'rank', 'tables', 'card', 'offer', 'day', 'people', 'credit', 'broke', 'menu'];
-const LOW = ['Rules', 'Record', 'Your history', 'Settings', 'Five tables', 'Casino credit', 'Seven ranks', 'Game over'];   // these captions sit at the bottom, clear of what they explain
+const work = path.resolve(process.argv[2]), SHORT = process.argv.includes('short'), mode = process.argv[3], part = +process.argv[4] || 0, PARTS = 4, FPS = 30, FAST = 1.5;
+const ORDER = SHORT ? ['s_goal', 's_bar', 's_count', 's_whale'] : ['bet', 'advice', 'insurance', 'count', 'rank', 'tables', 'card', 'offer', 'day', 'people', 'credit', 'broke', 'menu'];
+const LOW = ['Rules', 'Record', 'Your history', 'Settings', 'Five tables', 'Casino credit', 'Seven ranks', 'Seven prestige levels', 'Your goal: become a Whale', 'Game over'];   // these captions sit at the bottom, clear of what they explain
 const INTRO = { from: 6.1, len: 5.1, still: 3.3 }, OUT = 3.4;
 const SC = ORDER.map(n => JSON.parse(fs.readFileSync(work + '/' + n + '.json')));
 // each scene's clock: real time inside a caption or a tap, faster in between
@@ -30,25 +31,26 @@ window.draw = async o => { if (o.src !== src){ src = o.src; $('im').src = src; a
 </script>`;
 const r2 = x => Math.round(x * 100) / 100, cl = x => Math.max(0, Math.min(1, x));
 function at_(v){   // what is on screen at second v of the finished video
-  if (v < INTRO.len) return { src: 'file://' + work + '/intro/' + String(Math.min(Math.floor(v * FPS) + 1, Math.round(INTRO.still * FPS))).padStart(3, '0') + '.jpg', say: 'How to play', sayO: r2(cl((v - 2.2) / .4)), dark: r2(Math.max(cl(1 - v / .3), cl((v - INTRO.len + .25) / .25))) };
-  if (v >= at) return { src: 'file://' + work + '/intro/' + String(Math.round(INTRO.still * FPS)).padStart(3, '0') + '.jpg', say: 'Start as a Guppy.<br>Become a Super Whale.', dark: r2(Math.max(cl(1 - (v - at) / .25), cl((v - TOTAL + .4) / .4))) };
+  if (v < INTRO.len) return { src: 'file://' + work + '/intro/' + String(Math.min(Math.floor(v * FPS) + 1, Math.round(INTRO.still * FPS))).padStart(3, '0') + '.jpg', say: SHORT ? 'Can you become a Whale?' : 'How to play', sayO: r2(cl((v - 2.2) / .4)), dark: r2(Math.max(cl(1 - v / .3), cl((v - INTRO.len + .25) / .25))) };
+  if (v >= at) return { src: 'file://' + work + '/intro/' + String(Math.round(INTRO.still * FPS)).padStart(3, '0') + '.jpg', say: 'Start as a Guppy.<br>Become a ' + (SHORT ? '' : 'Super ') + 'Whale.', dark: r2(Math.max(cl(1 - (v - at) / .25), cl((v - TOTAL + .4) / .4))) };
   const s = SC.filter(x => x.at <= v).pop(), x = v - s.at, t = s.toT(x), o = { dark: r2(Math.max(cl(1 - x / .2), cl((x - s.dur + .2) / .2))) };
   const f = s.frames.filter(q => q[0] <= t).pop() || s.frames[0]; o.src = 'file://' + work + '/' + s.name + '/' + f[1];
   const c = s.cues.find(q => t >= q.a && t <= q.b); if (c){ const k = r2(cl(Math.min((t - c.a) / .2, (c.b - t) / .15))); o.cap = { title: c.title, text: c.text, r: c.r, low: LOW.includes(c.title), o: k }; if (c.r) o.ring = { r: c.r, o: k }; }
   const p = s.taps.find(q => t > q.t - .35 && t < q.t + .25); if (p) o.tap = { x: p.x, y: p.y, s: r2(t < p.t ? 1.5 - .7 * cl((t - p.t + .35) / .35) : .8 + (t - p.t) * 1.6), o: r2(t < p.t ? cl((t - p.t + .35) / .12) : 1 - (t - p.t) / .25) };
   return o;
 }
-async function open(b){ const p = await b.newPage({ viewport: { width: 780, height: 1688 } }); fs.writeFileSync(work + '/compose.html', page); await p.goto('file://' + work + '/compose.html'); await p.evaluate(() => Promise.all(['600 40px "IBM Plex Sans Condensed"', '700 40px "IBM Plex Sans Condensed"'].map(f => document.fonts.load(f)))); return p; }
+async function open(b){ const p = await b.newPage({ viewport: { width: 780, height: 1688 } }); fs.writeFileSync(work + '/compose-' + mode + part + '.html', page); await p.goto('file://' + work + '/compose-' + mode + part + '.html'); await p.evaluate(() => Promise.all(['600 40px "IBM Plex Sans Condensed"', '700 40px "IBM Plex Sans Condensed"'].map(f => document.fonts.load(f)))); return p; }
 (async () => {
   fs.mkdirSync(work + '/intro', { recursive: true }); fs.mkdirSync(work + '/out', { recursive: true });
   if (mode === 'intro') return execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', INTRO.from, '-i', __dirname + '/../opening/opening.mp4', '-r', FPS, '-t', INTRO.still + .1, '-q:v', 2, work + '/intro/%03d.jpg'], { stdio: 'inherit' });
   if (mode === 'join'){
+    for (let i = 0; i < N; i++) if (!fs.existsSync(work + '/out/' + String(i).padStart(5, '0') + '.jpg')) throw new Error('picture ' + i + ' of ' + N + ' is missing');
     const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), g = await b.newPage(); await g.goto('file://' + work + '/tour-game.html'); await g.waitForTimeout(1000); await g.mouse.click(200, 300); await g.evaluate('window.__snd = __bj.Sound'); await g.waitForFunction(() => ['cheer', 'aww', 'deal', 'flip', 'collect', 'shuffle'].every(k => (__snd.buffers[k] || []).length));
     const cues = [['fly', .1], ['win', .8], ...[.9, 1.02, 1.15, 1.3, 1.48, 1.7].map(t => ['chip', t]), ['grow', 1.3], ...SC.flatMap(s => s.sounds.filter(q => q[1] < s.len).map(([n, t]) => [n, s.at + s.toV(t)])), ['win', at + .2]];
     const b64 = await g.evaluate(async ([cues, len]) => { const c = new OfflineAudioContext(1, Math.ceil(len * 48000), 48000), v = c.createGain(); v.gain.value = .8; v.connect(c.destination); for (const [n, t] of cues) __snd.sound(c, v, n, t); const u = new Uint8Array((await c.startRendering()).getChannelData(0).buffer); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, [cues, TOTAL]);
     fs.writeFileSync(work + '/sound.f32', Buffer.from(b64, 'base64')); await b.close();
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', FPS, '-i', work + '/out/%05d.jpg', '-f', 'f32le', '-ar', '48000', '-ac', '1', '-i', work + '/sound.f32', '-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', __dirname + '/how-to-play.mp4'], { stdio: 'inherit' });
-    return console.log('made how-to-play.mp4,', Math.floor(TOTAL / 60) + ':' + String(Math.round(TOTAL % 60)).padStart(2, '0'), cues.length, 'sounds');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', FPS, '-i', work + '/out/%05d.jpg', '-f', 'f32le', '-ar', '48000', '-ac', '1', '-i', work + '/sound.f32', '-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', __dirname + (SHORT ? '/key-features.mp4' : '/how-to-play.mp4')], { stdio: 'inherit' });
+    return console.log('made', SHORT ? 'key-features.mp4,' : 'how-to-play.mp4,', Math.floor(TOTAL / 60) + ':' + String(Math.round(TOTAL % 60)).padStart(2, '0'), cues.length, 'sounds');
   }
   const b = await chromium.launch(), p = await open(b);
   if (mode === 'check'){ fs.mkdirSync(work + '/check', { recursive: true }); let i = 0; for (const v of [3.5, ...SC.flatMap(s => s.cues.map(c => s.at + s.toV((c.a + c.b) / 2))), at + 1.5]){ await p.evaluate(o => draw(o), at_(v)); await p.screenshot({ path: work + '/check/' + String(i++).padStart(2, '0') + '.jpg', type: 'jpeg', quality: 85 }); } console.log(i, 'pictures, video is', TOTAL.toFixed(0), 'seconds'); }

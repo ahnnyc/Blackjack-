@@ -13,7 +13,25 @@ const state = o => `(() => { const S = __bj.S, o = ${JSON.stringify(o)}; S.fence
   __bj.hideSheets(); __bj.moveTo(o.table || 0, true); __bj.hideSheets(); S.settings.rules.talk = 0;
   const low = o.low || 0; S.shoe = Array.from({ length: low }, (_, i) => [1, 2, 3, 4, 5][i % 5] + 13 * (i % 4)).concat(o.cards || [], Array.from({ length: 220 }, (_, i) => (i * 7) % 52)); S.pos = low; S.shoeDecks = S.settings.decks; __bj.render(); })()`;
 
+// The short version (Mike, 2026-12-26: "highlights the key features - the counting bar, the betting hints, the ranking bar (prestige bar)
+// the levels, and the goal to become a whale. Rename ranking to prestige."). The game itself still says "rank", so these scenes swap
+// the words on the screen being filmed; nothing in the game changes.
+const PRESTIGE = `(() => { const W = [[/\\bNew rank\\b/g, 'New prestige level'], [/\\bNext rank\\b/g, 'Next prestige level'], [/\\brank\\b/g, 'prestige level'], [/\\branks\\b/g, 'prestige levels'], [/\\bRank\\b/g, 'Prestige']];
+  const fix = n => { if (n.nodeType === 3){ let t = n.data; for (const [a, b] of W) t = t.replace(a, b); if (t !== n.data) n.data = t; } else n.childNodes.forEach(fix); };
+  fix(document.body); new MutationObserver(l => l.forEach(m => { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); })).observe(document.body, { childList: true, subtree: true, characterData: true }); })()`;
+const tc = (hi, lo) => `(() => { const S = __bj.S; for (let i = 0; i < 60; i++) S.shoe[i] = i < ${hi} ? 9 : i < ${hi + lo} ? 3 : 7; __bj.render(); })()`;
 const SCENES = {
+  async s_goal(k){ await k.js(PRESTIGE); await k.set({}); await k.js('__bj.welcomeBack()'); await k.wait(900); await k.start(); await k.wait(300);
+    await k.cue('Seven prestige levels', 'You start at the bottom, as a Guppy.', '.rankmap', 3.4); await k.cue('Your goal: become a Whale', 'It takes 250,000 prestige points. Super Whale is the very top.', '.rankmap [role=listitem] >> nth=1', 4); },
+  async s_bar(k){ await k.js(PRESTIGE); await k.set({ pts: 400, cards: [c(10), c(6, 1), c(10, 1), c(10, 3), c('K', 2)] }); await k.start();
+    await k.cue('The prestige bar', 'It shows your level and how close you are to the next one.', '#levelPct', 3.6); await k.tap('#chips .chip >> text="100"'); await k.wait(900); await k.tap('#actions button:has-text("Deal")'); await k.wait(3500); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
+    await k.cue('Play well to climb', 'Every win earns prestige points. A wrong move earns none.', '#banner', 3.6); },
+  async s_count(k){ await k.js(PRESTIGE); await k.set({ low: 60 }); await k.js(tc(0, 0)); await k.wait(400); await k.start();
+    await k.cue('The count bar', 'It tracks the cards already played and shows your odds.', '#countBox', 3.6); await k.js(tc(0, 16)); await k.wait(900);
+    await k.cue('To the right', 'The marker moves toward the plus. The odds are with you.', '#countBox', 3.2); await k.cue('The betting hint', 'These words tell you what to do. Here: raise your bet.', '#cbarBet', 3.4); await k.tap('#chips .chip >> text="100"'); await k.wait(350); await k.tap('#chips .chip >> text="100"'); await k.wait(900);
+    await k.tap('#clearChip'); await k.wait(700); await k.js(tc(24, 0)); await k.wait(900); await k.cue('To the left', 'The marker moves toward the minus. Now the hint says to bet low.', '#countBox', 3.6); },
+  async s_whale(k){ await k.js(PRESTIGE); await k.set({ rank: 4, pts: 249990, chips: 184000, table: 2 }); await k.start(); await k.cue('Almost there', 'Fill the bar and you move up.', '#levelPct', 2.4); await k.js('__bj.S.playPres = 250100; __bj.checkLevel(); __bj.render();'); await k.wait(2200);
+    await k.cue('You’re a Whale', 'Each new level brings a better life and bigger bets.', null, 4); },
   async bet(k){ await k.set({ cards: [c(8), c(6, 1), c(8, 1), c(10, 2), c(3, 2), c(10, 3), c(9, 3)] });
     await k.start(); await k.cue('Place a bet', 'Tap a chip to add it to your bet. Tap more to bet more.', '#chips'); await k.tap('#chips .chip >> text="25"'); await k.wait(400); await k.tap('#chips .chip >> text="25"'); await k.wait(700);
     await k.cue('Changed your mind?', 'Tap the ✕ to take your bet back.', '#clearChip'); await k.cue('Deal', 'Tap Deal to get your cards.', '#actions button:has-text("Deal")', 1.6); await k.tap('#actions button:has-text("Deal")'); await k.wait(3300);
@@ -82,5 +100,5 @@ async function film(b, name){
   console.log(name, rel(t1).toFixed(1) + 's', frames.length, 'pictures', cues.length, 'captions'); await ctx.close();
 }
 module.exports = Object.keys(SCENES);
-if (require.main === module) (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), todo = only.length ? only : Object.keys(SCENES);
+if (require.main === module) (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), todo = only.length ? only : Object.keys(SCENES).filter(n => !n.startsWith('s_'));   // name the s_ scenes to film the short version
   await Promise.all([0, 1, 2].map(async () => { while (todo.length){ const n = todo.shift(); await film(b, n).catch(e => { console.error('FAILED', n, e.message.split('\n')[0]); process.exitCode = 1; }); } })); await b.close(); })();
