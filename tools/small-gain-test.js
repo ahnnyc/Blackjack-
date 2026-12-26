@@ -18,7 +18,7 @@ const url = require('./page')('small-gain-page.html', { hook: 'window.__bj = { S
     await p.click('#fenceBtns button.take'); await p.waitForTimeout(5500 + 1000 * await p.evaluate(() => Math.max(0, (window.__rv ? __rv[0] : 0) - 1)));   // the count, the flight into the bar, then the bar (2026-12-24)
     const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: __bj.prestige() - __p0, t: __t, bar: __bar.size, barEnd: document.getElementById('rbN').textContent, now: __bj.prestige(), ticks: (__bj.Sound.count.tick || 0) - __k0, blip: __bl })); await p.close();
     const num = s => +s.replace(/\D/g, ''), v = r.t.map(num), end = v[v.length - 1] === r.gain && num(r.barEnd.split('/')[0]) === r.now;
-    const ok = motion ? (!tiny || r.pct === 0) && v[0] === 0 && end && v.every((x, i) => !i || x > v[i - 1]) && v.length >= Math.min(r.gain + 1, 8) && r.bar >= Math.min(r.gain + 1, 8) && r.ticks === Math.max(1, r.pct) && r.blip
+    const ok = motion ? (!tiny || r.pct === 0) && v[0] === 0 && end && v.every((x, i) => !i || x > v[i - 1]) && v.length >= Math.min(r.gain + 1, 8) && r.bar >= Math.min(r.gain + 1, 8) && r.ticks === Math.min(8, Math.max(1, r.pct)) && r.blip
       : v.length === 1 && end && r.ticks === 0;
     if (motion) seenPct.add(r.pct);
     console.log((ok ? 'PASS ' : 'FAIL ') + `rank ${rank} ${id} motion ${motion}: ${r.pct}% of the way, +${r.gain} pts, ${v.length} numbers shown, bar ${r.bar}, upticks ${r.ticks}` + (ok ? '' : ' ' + JSON.stringify(r))); if (!ok) fails.push(rank + id);
