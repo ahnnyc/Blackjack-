@@ -147,5 +147,5 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   else check('movedDownShown', false, s12);
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); await b.close();
-  fs.unlinkSync(dir + '/st-page.html');
+  fs.unlinkSync(dir + '/st-page.html'); process.exit(fails.length ? 1 : 0);   // it used to pass whatever it found (2026-12-26)
 })();
