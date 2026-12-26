@@ -1,7 +1,7 @@
 // Every offer says in words what it gives (Mike, 2026-12-26): the clue in the description, one of four lines above the button, never a
 // number, and the line is always true. Usage: node tools/points-line-test.js
 const { chromium } = require('playwright');
-const url = require('./page')('pl-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, PEOPLE, LEVELS, LOT, POINTS_SAY, RANK_LUCK, pointsKind, rankRange, rollRank, availableOffers, fenceOffer, hostOffer, hideSheets, render };' });
+const url = require('./page')('pl-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, PEOPLE, LEVELS, LOT, POINTS_SAY, RANK_LUCK, pointsKind, rankRange, rollRank, availableOffers, fenceOffer, fenceBuy, prestige, hostOffer, hideSheets, render };' });
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForTimeout(1000);
@@ -24,6 +24,11 @@ const url = require('./page')('pl-page.html', { hook: 'window.__bj = { get S(){ 
           if (/\d ?pts|faster/.test(document.querySelector('#fenceSheet .panel').innerText)) bad.push(o.id + ' shows points');
           saw[r + k] = (saw[r + k] || 0) + 1; G.hideSheets(); } } }
     for (let r = 0; r < 6; r++) for (const k of Object.keys(G.POINTS_SAY)) if (!saw[r + k]) bad.push('no ' + k + ' at rank ' + r);
+    // a gamble's ending matches what it gave, on a bought card
+    S.settings.rules.motion = false;
+    for (const o of G.OFFERS.filter(o => o.flop)) for (const u of [0.2, 0.8]){ set(o.vegas ? 0 : 4, o.price * 20); G.RANK_LUCK.roll = () => u; const p0 = G.prestige(); G.hideSheets(); G.fenceBuy(o);
+      const t = document.querySelector('#fenceSheet .o-blurb'), r = o.vegas ? 0 : 4, much = G.prestige() - p0 >= (G.LEVELS[r + 1].at - G.LEVELS[r].at) * G.LOT[r] - 1;
+      if (!t || t.textContent.trim() !== (u > 0.5 ? o.out : o.flop) || much !== u > 0.5) bad.push(o.id + ' ending: ' + (t && t.textContent) + ' ' + much); G.hideSheets(); }
     return { bad, saw };
   });
   await b.close(); const ok = !r.bad.length && !errs.length;
