@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="e26f75246f094883">
+<meta name="vw-build" content="2162790076185e55">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -376,12 +376,12 @@ html.short{--rowh:44px} html.short #countBox{padding:0 10px} html.short #countBo
    second (no fast flashing); with Animations off or Reduce Motion the number shows at once and neither runs. */
 /* One flash per percent (Mike, 2026-12-18: "do one flash for 1%, 2 for 2%, and 3 for 3%"): the number steps +1%, +2%... up to
    the share, flashing once on each step. One second a step (Mike, 2026-12-18: "time the pulse ... to the number going up. It
-   should take 1 second per number"): each flash starts as the number steps and fades over its whole second (REVEAL_STEP). */
+   should take 1 second per number"): each flash starts as the number steps and fades over its whole step (a second, or less on a big gain since 2026-12-26: revealStep). */
 #reveal .rv-n.rolling{opacity:.55}
-#reveal .rv-n.rolling.blip{animation:rvBlip 1s ease-out}
+#reveal .rv-n.rolling.blip{animation:rvBlip var(--step, 1s) ease-out}
 @keyframes rvBlip{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:.55;text-shadow:none}}
 /* the last percent's flash fades to full strength, so the number lands with no further flash (2026-12-18) */
-#reveal .rv-n.rolling.blip.last{animation:rvBlipLast 1s ease-out;opacity:1}
+#reveal .rv-n.rolling.blip.last{animation:rvBlipLast var(--step, 1s) ease-out;opacity:1}
 @keyframes rvBlipLast{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:1;text-shadow:none}}
 #reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
@@ -2780,7 +2780,11 @@ function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(reve
 // A gain of one percent or less rolls from +0 to its number over that first second, then lands with one flash and one uptick
 // (Mike, 2026-12-22: "It should always animate a little bit, even a little bit if the number is small"); under one percent it
 // used to simply appear.
-const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
+// Never longer than 8 seconds from the first number to the bar standing still (Mike, 2026-12-26: "it could go as short as 2 seconds, but
+// it shouldn't go longer than 8 seconds"): the count gets 4.4 s at most (the flight and the bar take 3.4 more), so a bigger gain counts
+// quicker, in 8 flashes at most, never more than about two a second.
+const COUNT_MAX = 4400, revealSteps = pct => Math.min(8, Math.max(1, pct)), revealStep = pct => Math.min(REVEAL_STEP, COUNT_MAX / (revealSteps(pct) + 1));
+const revealCount = pct => !reduced ? (revealSteps(pct) + 1) * revealStep(pct) : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub, gain = 0, fly = null){
   revealFly = fly; const hold = fly ? REVEAL_FLY : REVEAL_HOLD;
@@ -2802,15 +2806,15 @@ function startReveal(pct, toward, sub, run, gain = 0){
   if (big.scrollWidth > big.clientWidth + 1) big.classList.remove('fit');   // still too long: let it wrap
   num.style.minWidth = Math.ceil(num.offsetWidth) + 'px';   // its real width: counted in characters it was too wide and pushed the line off centre (2026-12-22)
   placeMiddle(); void el.offsetWidth; el.classList.add('pop');
-  const count = revealCount(pct); pct = Math.max(1, pct);
+  const count = revealCount(pct), stepMs = revealStep(pct); pct = revealSteps(pct); num.style.setProperty('--step', stepMs + 'ms');
   if (count){ num.classList.add('rolling'); let at = -1;   // the step showing: a late frame of the one before must not write over it (it landed on 114, then slipped back to 113, 2026-12-22)
     const step = i => { if (run !== revealRun) return; at = i;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
       if (i === pct){ revealCounting = false; render(); }   // the last number is up: betting is back
-      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / REVEAL_STEP);   // a frame can be stamped just before t0: never count backwards
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / stepMs);   // a frame can be stamped just before t0: never count backwards
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
-      setTimeout(() => step(i + 1), REVEAL_STEP); };
+      setTimeout(() => step(i + 1), stepMs); };
     step(0); }
   else { num.textContent = words(gain); revealCounting = false; render(); }
   const hold = revealFly ? REVEAL_FLY : REVEAL_HOLD; revealUntil = Date.now() + count + hold; rollUntil = revealFly ? revealUntil + FLY_PTS + BAR_GROW + 300 : 0;
