@@ -29,11 +29,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const credText = await p.evaluate(() => document.getElementById('cardSum').innerText + ' | ' + document.getElementById('cardNote').innerText);
   ok(/Your savings/.test(credText) && /Your house/.test(credText) && !/parents/.test(credText), 'credit screen lists savings and house: ' + credText.replace(/\n/g, ' ').slice(0, 200));
   if (shots) await p.screenshot({ path: shots + '/credit-screen.png' });
-  // use it all up, out of chips: "Borrow more against your savings" (2026-12-20; see borrow-more-test.js for the whole run)
+  // use it all up, out of chips: your parents' house (2026-12-25; see borrow-more-test.js for the whole run)
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 305000; __bj.render(); });
   ok(!(await p.evaluate(() => __bj.moreFrom())), 'credit used up with chips left: nothing offered');
   await p.evaluate(() => { __bj.S.bankroll = 0; __bj.render(); __bj.openCashier('cardH'); }); await p.waitForTimeout(200);
-  ok(await p.isVisible('#folksBtn') && (await p.innerText('#folksBtn')) === 'Borrow more against your savings', 'out of chips: the Credit screen shows "Borrow more against your savings"');
+  ok(/Borrow against your parents’ house/.test(await p.innerText('#moreOpts')), 'all of your own used: the Credit screen offers your parents’ house (2026-12-25)');
   if (shots) await p.screenshot({ path: shots + '/credit-borrow-more.png' });
   // a fresh game: bounced marker of $50,000, $1,000 in chips -> savings then $44,000 of the house; game goes on
   const c1 = await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.folks = undefined; S.savings = undefined; S.home = undefined; S.bankroll = 1000; S.card = 50000; S.mStop = true; S.stash = [];
