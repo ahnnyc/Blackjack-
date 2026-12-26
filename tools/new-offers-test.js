@@ -15,7 +15,7 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
     return [...ids]; }));
   const all = k => ids => ids.every(id => new RegExp('^' + k + '\\d\\d$').test(id));
   check('guppyVegas', pools[0].length === 36 && all('v')(pools[0]), pools[0].length);
-  check('highLifeFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('h')(x)), pools.map(x => x.length));
+  check('highLifeFromMinnow', pools.slice(1, 6).every(x => x.length === 74 && all('h')(x)), pools.map(x => x.length));
   const words = await p.evaluate(() => __bj.OFFERS.filter(o => /^[vh]\d\d$/.test(o.id)).map(o => o.name + ' ' + o.blurb).join(' '));
   check('noBrands', !/Davidoff|Laugh Factory|Mob Museum|Eiffel|Penn|Cirque|Caesars|Bellagio|Wynn|Sphere|LINQ|Qua\b|High Roller|MGM|Neon Museum/.test(words), '');
   // no food at all: the meals the player gets have their own messages (Mike, 2026-12-23: "Don't do meals since that is confusing with the meals messages")

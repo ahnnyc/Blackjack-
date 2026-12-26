@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="c36cdb0d57b36ad9">
+<meta name="vw-build" content="6ff8707bfa3e3f51">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1766,7 +1766,7 @@ const CAT_OF = {"v01": "ent", "v02": "ent", "v03": "ent", "v04": "ent", "v05": "
 let catN = 0;   // each copy on the page gets its own ids, so a hidden copy can't take another's colours away
 const catSvg = k => CAT_ICONS[k].replaceAll('c' + k + '-', 'c' + k + (++catN) + '-');
 const CAT_NAMES = { high:'The high life', ent:'Entertainment', food:'Food and drink', lux:'Luxury', bell:'Concierge' };
-const catOf = id => CAT_OF[id] || (/^h\d\d$/.test(id) ? 'high' : null);   // the fifty high-life offers share one icon, a crown
+const catOf = id => CAT_OF[id] || (/^h\d\d$/.test(id) ? 'high' : null);   // the high-life offers share one icon, a crown
 const picOf = (id, art) => COLL_PICS[id] ? { svg: '<img class="cpic" alt="" src="' + COLL_PICS[id] + '">', cat: 'Collectible' } : catOf(id) ? { svg: catSvg(catOf(id)), cat: CAT_NAMES[catOf(id)] } : art;
 const OFFERS = [
   // A Guppy's offers: things anyone wants on a Las Vegas trip, no brand names (Mike, 2026-12-23: "Don't use brands for the vegas ones ... more
@@ -1865,6 +1865,32 @@ const OFFERS = [
   { id:'h48', rank:6, kind:'treat', art:'👑', name:'a climb up Mount Everest', title:'A climb up Mount Everest', price:88000, blurb:'Two months in Nepal, with a Sherpa guide beside you.', out:'You had eleven minutes at the top, at 29,032 feet.' },
   { id:'h49', rank:6, kind:'treat', art:'👑', name:'a week on a superyacht', title:'A week on a superyacht', price:100000, blurb:'Naples to Capri to Sicily, with a crew of fourteen.', out:'You swam at dawn, in water like glass.' },
   { id:'h50', rank:6, kind:'treat', art:'👑', name:'a rocket to the edge of space', title:'A rocket to the edge of space', price:250000, blurb:'Sixty-two miles up, in a window seat.', out:'You saw the curve of the Earth. You still go quiet about it.' },
+  // twenty-four dearer ones (Mike, 2026-12-26: yes to more offers from $10,000 to $250,000), so a rich player sees fewer repeats now that
+  // nothing under 1% of your chips comes
+  { id:'h51', rank:5, kind:'treat', art:'👑', name:'a week under the northern lights', title:'A week under the northern lights', price:11000, blurb:'A glass-roofed cabin in Arctic Norway, in February.', out:'The sky went green on the second night, and again on the third.' },
+  { id:'h52', rank:5, kind:'treat', art:'👑', name:'a sleeper train to Venice', title:'A sleeper train to Venice', price:12500, blurb:'A restored 1920s carriage from Paris, with a wood-paneled cabin.', out:'You woke up with the Alps in your window.' },
+  { id:'h53', rank:5, kind:'treat', art:'👑', name:'a gorilla trek in Rwanda', title:'A gorilla trek in Rwanda', price:14000, blurb:'Four days in Volcanoes National Park, with a tracker.', out:'A silverback sat down ten feet away and ignored you.' },
+  { id:'h54', rank:5, kind:'treat', art:'👑', name:'a week with the polar bears', title:'A week with the polar bears', price:15000, blurb:'Churchill, Canada, in November, from a heated truck on giant tires.', out:'A mother and two cubs walked right under your window.' },
+  { id:'h55', rank:5, kind:'treat', art:'👑', name:'a grand prix from the pit lane', title:'A grand prix from the pit lane', price:16000, blurb:'Monaco, with a headset tuned to the team’s radio.', out:'You felt the cars in your ribs before you saw them.' },
+  { id:'h56', rank:5, kind:'treat', art:'👑', name:'a courtside seat at a tennis final', title:'A courtside seat at a tennis final', price:17000, blurb:'Grass courts in London, in July.', out:'Five sets. Nobody sat down for the last one.' },
+  { id:'h57', rank:5, kind:'treat', art:'👑', name:'a season box at the symphony', title:'A season box at the symphony', price:22000, blurb:'Twenty concerts, with your name on a brass plate.', out:'The conductor nods to you now.' },
+  { id:'h58', rank:5, kind:'treat', art:'👑', name:'a place in an ocean yacht race', title:'A place in an ocean yacht race', price:23000, blurb:'Four days from Sydney to Tasmania, as one of the crew.', out:'You were soaked, sleepless and eleventh. You’d do it again.' },
+  { id:'h59', rank:5, kind:'treat', art:'👑', name:'a dinosaur dig in Montana', title:'A dinosaur dig in Montana', price:26000, blurb:'Two weeks in the badlands with a museum’s own team.', out:'You found a tooth. The museum put your name beside it.' },
+  { id:'h60', rank:5, kind:'treat', art:'👑', name:'a night at a great observatory', title:'A night at a great observatory', price:28000, blurb:'A mountaintop in Chile’s Atacama Desert, with an astronomer.', out:'You saw the rings of Saturn with your own eyes.' },
+  { id:'h61', rank:5, kind:'treat', art:'👑', name:'your favorite song with an orchestra', title:'Your favorite song with an orchestra', price:30000, blurb:'Sixty players in a London studio, and you hold the baton.', out:'They followed every wave of your hand, or were kind enough to pretend.' },
+  { id:'h62', rank:5, kind:'treat', art:'👑', name:'a big-league ballpark for a day', title:'A big-league ballpark for a day', price:36500, blurb:'Nine innings with your friends, an organist and the giant scoreboard.', out:'You hit one off the outfield wall. The scoreboard went wild.' },
+  { id:'h63', rank:5, kind:'treat', art:'👑', name:'a classic car rally in Italy', title:'A classic car rally in Italy', price:38000, blurb:'A thousand miles in a 1955 open-top roadster, Brescia to Rome and back.', out:'Whole villages came out to wave you through.' },
+  { id:'h64', rank:5, kind:'treat', art:'👑', name:'a fireworks show of your own', title:'A fireworks show of your own', price:42000, blurb:'Twenty minutes over Lake Tahoe, set to music you picked.', out:'Strangers on the far shore cheered at the end.' },
+  { id:'h65', rank:5, kind:'treat', art:'👑', name:'a deep dive in a submarine', title:'A deep dive in a submarine', price:45000, blurb:'Three seats and a glass dome, 1,000 feet down off Curaçao.', out:'Outside the glass, the fish made their own light.' },
+  { id:'h66', rank:5, kind:'treat', art:'👑', name:'a month in a Paris apartment', title:'A month in a Paris apartment', price:48000, blurb:'The top floor on the Île Saint-Louis, right above the Seine.', out:'The bookseller downstairs waves to you now.' },
+  { id:'h67', rank:5, kind:'treat', art:'👑', name:'a ski trek to the North Pole', title:'A ski trek to the North Pole', price:57000, blurb:'The last 69 miles, from a camp on the sea ice.', out:'You stood where every direction is south.' },
+  { id:'h68', rank:6, kind:'treat', art:'👑', name:'a month on the Amalfi Coast', title:'A month on the Amalfi Coast', price:72000, blurb:'A villa in Positano, with lemon trees and steps down to the sea.', out:'By the second week, you’d stopped checking the time.' },
+  { id:'h69', rank:6, kind:'treat', art:'👑', name:'a scholarship in your name', title:'A scholarship in your name', price:80000, blurb:'Four years of college for a Las Vegas student.', out:'The thank-you letter came in May. You’ve read it many times.' },
+  { id:'h70', rank:6, kind:'treat', art:'👑', name:'a trip around the world by private jet', title:'A trip around the world by private jet', price:120000, blurb:'Twenty-four days and nine countries, from Peru to Jordan.', out:'You saw Petra by candlelight and forgot what day it was.' },
+  { id:'h71', rank:6, kind:'treat', art:'👑', name:'a new home for an elephant family', title:'A new home for an elephant family', price:135000, blurb:'Nine elephants moved to a safe reserve in Kenya, with you along.', out:'The smallest one looked back once, then ran to catch up.' },
+  { id:'h72', rank:6, kind:'treat', art:'👑', name:'a star singer at your party', title:'A star singer at your party', price:150000, blurb:'Two hundred guests, and nobody told them who was coming.', out:'The curtain opened, and the whole room screamed.' },
+  { id:'h73', rank:6, kind:'treat', art:'👑', name:'a producer’s credit on a musical', title:'A producer’s credit on a musical', price:175000, blurb:'A new show in New York, with your name on the poster.', out:'It won two awards. You were on stage for one of them.' },
+  { id:'h74', rank:6, kind:'treat', art:'👑', name:'your name on a race car', title:'Your name on a race car', price:225000, blurb:'The 24-hour race at Le Mans, France, from the team’s garage.', out:'Third place, at four in the afternoon. You hadn’t slept.' },
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
   { id:'shirt',     rank:0, clubOnly:true, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it. Never sold: the welcome gift with the players club card.
   { id:'storecard', rank:0, retired:true, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },   // no longer offered (2026-12-11, the players club took its place); a game that has it keeps it
