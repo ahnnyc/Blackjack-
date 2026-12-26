@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="6ff8707bfa3e3f51">
+<meta name="vw-build" content="2607bf760350f72b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1891,6 +1891,21 @@ const OFFERS = [
   { id:'h72', rank:6, kind:'treat', art:'👑', name:'a star singer at your party', title:'A star singer at your party', price:150000, blurb:'Two hundred guests, and nobody told them who was coming.', out:'The curtain opened, and the whole room screamed.' },
   { id:'h73', rank:6, kind:'treat', art:'👑', name:'a producer’s credit on a musical', title:'A producer’s credit on a musical', price:175000, blurb:'A new show in New York, with your name on the poster.', out:'It won two awards. You were on stage for one of them.' },
   { id:'h74', rank:6, kind:'treat', art:'👑', name:'your name on a race car', title:'Your name on a race car', price:225000, blurb:'The 24-hour race at Le Mans, France, from the team’s garage.', out:'Third place, at four in the afternoon. You hadn’t slept.' },
+  // fourteen for a Shark's chips (Mike, 2026-12-26: "Yes, write the Shark offers"), so a Shark sees fewer repeats too
+  { id:'h75', rank:4, kind:'treat', art:'👑', name:'a day on a cattle ranch', title:'A day on a cattle ranch', price:700, blurb:'Six hours on horseback, below Nevada’s Ruby Mountains.', out:'By noon, the horse was taking your word for it.' },
+  { id:'h76', rank:4, kind:'treat', art:'👑', name:'a day with a master glassblower', title:'A day with a master glassblower', price:800, blurb:'A hot furnace, a long pipe and a vase of your own.', out:'It leans a little. It’s on your best shelf.' },
+  { id:'h77', rank:4, kind:'treat', art:'👑', name:'a glider flight over the Sierra', title:'A glider flight over the Sierra', price:950, blurb:'No engine, and two miles up on the wind.', out:'The only sound was the air going by.' },
+  { id:'h78', rank:4, kind:'treat', art:'👑', name:'a river trip through the canyon', title:'A river trip through the canyon', price:1100, blurb:'Two days on the Colorado River, in a wooden boat.', out:'You fell in once, and came up laughing.' },
+  { id:'h79', rank:4, kind:'treat', art:'👑', name:'your hands cast in bronze', title:'Your hands cast in bronze', price:1500, blurb:'At a foundry in Arizona, the way it was done in ancient Greece.', out:'They’re holding two cards. Blackjack, of course.' },
+  { id:'h80', rank:4, kind:'treat', art:'👑', name:'a weekend of dog sledding', title:'A weekend of dog sledding', price:1900, blurb:'Fairbanks, Alaska, with a team of ten huskies.', out:'The lead dog fell asleep on your boots.' },
+  { id:'h81', rank:4, kind:'treat', art:'👑', name:'a dive on a coral wall', title:'A dive on a coral wall', price:2200, blurb:'Three days in the Cayman Islands, with a guide.', out:'A sea turtle swam beside you for ten minutes.' },
+  { id:'h82', rank:4, kind:'treat', art:'👑', name:'a weekend in a lighthouse', title:'A weekend in a lighthouse', price:2400, blurb:'On an island off the coast of Maine, with the lamp still working.', out:'The fog came in, and you hoped the boat would be late.' },
+  { id:'h83', rank:4, kind:'treat', art:'👑', name:'a weekend at a jazz festival', title:'A weekend at a jazz festival', price:2600, blurb:'Montreal in July, with a table by the stage.', out:'The last encore went on for forty minutes.' },
+  { id:'h84', rank:4, kind:'treat', art:'👑', name:'a week of surfing lessons', title:'A week of surfing lessons', price:3300, blurb:'Oahu’s North Shore in summer, when the waves are gentle.', out:'On the fourth day, you rode one all the way to the sand.' },
+  { id:'h85', rank:4, kind:'treat', art:'👑', name:'a weekend at an ice hotel', title:'A weekend at an ice hotel', price:3700, blurb:'Swedish Lapland, on a bed carved from river ice.', out:'You slept better than you have in years.' },
+  { id:'h86', rank:4, kind:'treat', art:'👑', name:'a week of fly-fishing in Montana', title:'A week of fly-fishing in Montana', price:4200, blurb:'A log lodge on the Madison River, and a patient guide.', out:'You let the big one go. There’s a photo.' },
+  { id:'h87', rank:4, kind:'treat', art:'👑', name:'a balloon ride over Cappadocia', title:'A balloon ride over Cappadocia', price:5400, blurb:'Sunrise in Turkey, with a hundred other balloons in the sky.', out:'You floated so low you could hear the roosters.' },
+  { id:'h88', rank:4, kind:'treat', art:'👑', name:'a trek to Machu Picchu', title:'A trek to Machu Picchu', price:5800, blurb:'Four days on the Inca Trail in Peru, with a guide.', out:'The clouds opened just as you reached the gate.' },
   { id:'mealdeal',  rank:0, retired:true, kind:'save',   art:'🍔', name:'a weekly food court pass', from:'the casino food court', price:120, covers:'meals', days:7 },
   { id:'shirt',     rank:0, clubOnly:true, kind:'rank',   art:'🕶️', name:'a pair of Ray-Ban Wayfarers', title:'Ray-Ban Wayfarers', from:'the Ray-Ban store at the Forum Shops at Caesars', price:191, blurb:'The frames movie stars have hidden behind since 1956. Put them on and the whole floor looks cooler.' },   // was a sharp shirt; gender neutral (Mike, 2026-11-29). The id stays so saves keep it. Never sold: the welcome gift with the players club card.
   { id:'storecard', rank:0, retired:true, kind:'credit', art:'💳', name:'a players club card', from:'the casino’s players club', limit:2000, rate:0.015, needs:'shirt' },   // no longer offered (2026-12-11, the players club took its place); a game that has it keeps it
