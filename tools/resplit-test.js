@@ -24,8 +24,10 @@ const { chromium } = require('playwright'); const dir = __dirname;
   await p.screenshot({ path: dir + '/resplit.png' });
   out.splitStillOfferedAtFour = !!(await p.$('#actions button:not([disabled]):text-is("Split")'));
   // an older saved game, from before this change, with the switch off
-  await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('cg.state.v2')); st.settings.rules.resplitAces = false; delete st.settings.fix; st.round = null; st.updatedAt = Date.now() + 99999; localStorage.setItem('cg.state.v2', JSON.stringify(st)); });
-  const p2 = await ctx.newPage(); await p2.goto('file://' + dir + '/cg-page.html'); await p2.waitForTimeout(2200);
+  const st0 = await p.evaluate(() => { const st = JSON.parse(JSON.stringify(__bj.S)); st.settings.rules.resplitAces = false; delete st.settings.fix; st.round = null; st.updatedAt = Date.now() + 99999; return JSON.stringify(st); });
+  const ctx2 = await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true }); await ctx2.route(/fonts/, r => r.abort());
+  await ctx2.addInitScript(s => localStorage.setItem('cg.state.v2', s), st0);   // a phone with only the plain save from before
+  const p2 = await ctx2.newPage(); await p2.goto('file://' + dir + '/cg-page.html'); await p2.waitForTimeout(2200);
   out.oldGameSwitchTurnedOn = await p2.evaluate(() => [__bj.S.settings.rules.resplitAces, __bj.S.settings.fix]);
   out.errors = errs;
   console.log(JSON.stringify(out, null, 1)); await b.close(); })();

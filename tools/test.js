@@ -29,15 +29,16 @@ require('./page')('page.html', { rules: { fence: false, warn: false }, cover: tr
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
   }
   await p.waitForTimeout(1500);
-  const check = await p.evaluate(() => {
-    const S = JSON.parse(localStorage.getItem('cg.state.v2')); const H = JSON.parse(localStorage.getItem('cg.history.v2'));
+  const saved = await p.evaluate(require('./open-save').READ);
+  const check = await p.evaluate(S => {
+    const H = JSON.parse(localStorage.getItem('cg.history.v2'));
     const sess = S.sessions.find(x => x.s === S.session);
     const sum = H.filter(r => r.s === S.session).reduce((a, r) => a + r.n, 0);
     const kinds = {}; H.forEach(r => r.h.forEach(h => kinds[h.r] = (kinds[h.r] || 0) + 1));
     let chainOk = true; for (let i = 1; i < H.length; i++) { if (H[i].s === H[i - 1].s && Math.abs(H[i - 1].b + H[i].n - H[i].b) > 0.001) chainOk = false; }
     return { rounds: H.length, bankroll: S.bankroll, expected: Math.round((sess.start + sum) * 100) / 100, inRound: !!S.round, onTable: S.round ? S.round.hands.reduce((a, h) => a + h.bet, 0) + (S.round.ins || 0) : 0,
       kinds, splits: H.filter(r => r.h.length > 1).length, maxHands: Math.max(...H.map(r => r.h.length)), ins: H.filter(r => r.ins).length, doubles: H.filter(r=>r.h.some(h=>h.dbl)).length, chainOk, sessions: S.sessions.length };
-  });
+  }, saved);
   console.log(JSON.stringify(check));
   await p.screenshot({ path: dir + '/shot-done.png' });
   await p.setViewportSize({ width: 375, height: 1330 }); await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(200); await p.screenshot({ path: dir + '/shot-record.png' }); const bx = await p.$eval('#chart2 svg', e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await p.mouse.click(bx[0] + bx[2]*0.4, bx[1] + bx[3]/2); await p.screenshot({ path: dir + '/shot-record-tap.png' }); console.log('readouts', await p.textContent('#chartRead1'), '|', await p.textContent('#chartRead2'));

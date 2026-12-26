@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright');
   await p.goto(url);
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.waitForTimeout(300);
-  const oldState = await p.evaluate(() => localStorage.getItem('cg.state.v2'));   // what the iPhone kept
+  const oldState = await p.evaluate(() => localStorage.getItem('cg.state.v3'));   // what the iPhone kept
   let played = 0;
   for (let i = 0; i < 600 && played < 5; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
@@ -42,7 +42,7 @@ const { chromium, devices } = require('playwright');
   // the fault: normal save rolls back to just after choosing the bankroll
   await p.close();
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message));
-  await p2.addInitScript(s => { localStorage.setItem('cg.state.v2', s); localStorage.removeItem('cg.history.v2'); }, oldState);
+  await p2.addInitScript(s => { localStorage.setItem('cg.state.v3', s); localStorage.removeItem('cg.history.v2'); }, oldState);
   await p2.goto(url); await p2.waitForTimeout(1500); await settle(p2);
   const rolledBack = oldState;
   const after = await p2.evaluate(() => ({ bank: document.querySelector('#bankAmt').textContent, hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length, bankSheetOpen: !document.querySelector('#bankSheet').hidden }));
