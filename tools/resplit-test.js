@@ -1,9 +1,11 @@
 // Resplitting aces up to four hands with a stacked shoe; an older saved game gets the switch turned on;
 // (Guy's visit odds were removed with the rank offers.)
 const { chromium } = require('playwright'); const dir = __dirname;
+// its own page, made fresh from the game: it borrowed cg-test's, which could be missing or out of date (2026-12-26)
+const URL = require('./page')('resplit-page.html', { hook: 'window.__bj = { get S(){ return S; }, applyMotion, render };', rules: { fence: false }, cover: true });
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 797 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route(/fonts/, r => r.abort()); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + dir + '/cg-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
+  await p.goto(URL); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   const out = {};
   out.switchOnInNewGame = await p.evaluate(() => __bj.S.settings.rules.resplitAces);
   // aces everywhere: player A A, dealer 5 9, then more aces
@@ -27,7 +29,11 @@ const { chromium } = require('playwright'); const dir = __dirname;
   const st0 = await p.evaluate(() => { const st = JSON.parse(JSON.stringify(__bj.S)); st.settings.rules.resplitAces = false; delete st.settings.fix; st.round = null; st.updatedAt = Date.now() + 99999; return JSON.stringify(st); });
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true }); await ctx2.route(/fonts/, r => r.abort());
   await ctx2.addInitScript(s => localStorage.setItem('cg.state.v2', s), st0);   // a phone with only the plain save from before
-  const p2 = await ctx2.newPage(); await p2.goto('file://' + dir + '/cg-page.html'); await p2.waitForTimeout(2200);
+  const p2 = await ctx2.newPage(); p2.on('pageerror', e => errs.push(e.message)); await p2.goto(URL); await p2.waitForTimeout(2200);
   out.oldGameSwitchTurnedOn = await p2.evaluate(() => [__bj.S.settings.rules.resplitAces, __bj.S.settings.fix]);
   out.errors = errs;
-  console.log(JSON.stringify(out, null, 1)); await b.close(); })();
+  // it used to print these and pass whatever they were (2026-12-26)
+  const fails = Object.entries({ switchOnInNewGame: out.switchOnInNewGame === true, handsAfterEachSplit: splits.join() === '2,3,4', splitStillOfferedAtFour: out.splitStillOfferedAtFour === false,
+    oldGameSwitchTurnedOn: out.oldGameSwitchTurnedOn[0] === true, errors: !errs.length }).filter(([, ok]) => !ok).map(([n]) => n);
+  out.fails = fails;
+  console.log(JSON.stringify(out, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0); })();

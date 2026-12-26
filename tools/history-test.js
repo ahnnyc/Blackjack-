@@ -50,5 +50,5 @@ fs.writeFileSync(dir + '/hist-page.html', '<!doctype html><html><head><meta char
   await p.evaluate(() => { __bj.S.card = 0; __bj.render(); }); await p.waitForTimeout(1600);
   nw = await p.evaluate(() => ({ shown: !document.getElementById('netV').hidden }));
   check('netWorthHiddenNoDebt', !nw.shown, nw);
-  console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close();
+  console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close(); process.exit(fails.length || errs.length ? 1 : 0);   // it used to pass whatever it found (2026-12-26)
 })();
