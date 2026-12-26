@@ -11,7 +11,8 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   const few = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0; S.playPres = 0; return [300, 500].map(c => { S.bankroll = c; return __bj.availableOffers().length; }); });
   check('cheapOnesForFewChips', few[0] === 9 && few[1] === 18, few);
   const pools = await p.evaluate(() => __bj.LEVELS.map((l, i) => { __bj.hideSheets(); const S = __bj.S; S.settings.rules.motion = false; S.fenceLast = 1e9; S.presHigh = 0; S.playPres = l.at; S.bankroll = 4e6; __bj.checkLevel(); __bj.hideSheets();
-    return __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).map(x => x.o.id); }));
+    const ids = new Set(); for (let c = 150; c <= 4e6; c *= 1.5){ S.bankroll = c; __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).forEach(x => ids.add(x.o.id)); }   // over every size of bankroll: nothing under 1% of your chips comes (2026-12-26)
+    return [...ids]; }));
   const all = k => ids => ids.every(id => new RegExp('^' + k + '\\d\\d$').test(id));
   check('guppyVegas', pools[0].length === 36 && all('v')(pools[0]), pools[0].length);
   check('highLifeFromMinnow', pools.slice(1, 6).every(x => x.length === 50 && all('h')(x)), pools.map(x => x.length));

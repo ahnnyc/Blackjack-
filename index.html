@@ -5,7 +5,7 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="2162790076185e55">
+<meta name="vw-build" content="da1a2efbfd909286">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -8020,11 +8020,20 @@ const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.ki
 // Las Vegas events. We should add more collectibles for the player to see", then "show collectibles more often"): each counts
 // this many times in the draw. Only ones you can afford are offered, so with few chips the cheaper Vegas events still show.
 const COLL_WEIGHT = 2;   // about twice as often as the Vegas events, at the chips most players hold
+// Shows and treats cost at least 1% of your chips, so offers keep up with your bankroll (Mike, 2026-12-26: "Set a minimum so offers
+// scale with the player's bankroll", then "1% is right, leave out tips, rentals and hired people"). When fewer than keep of them cost
+// that much, the dearest cheaper ones fill in, so offers never dry up and the last 6 can still sit out (OFFER_FRESH).
+const OFFER_FLOOR = { share: 0.01, keep: 7 };
+function dearEnough(list){
+  const least = spendable() * OFFER_FLOOR.share, shows = list.filter(o => o.kind === 'treat').sort((a, b) => b.price - a.price);
+  const out = new Set(shows.slice(OFFER_FLOOR.keep).filter(o => o.price < least));
+  return list.filter(o => !out.has(o));
+}
 const HIGH_WEIGHT = 1.8;   // was 3 for the 30 shows and treats; 50 at 1.8 weigh the same together
 function availableOffers(){
   if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
-  return OFFERS.filter(o => {
+  return dearEnough(OFFERS.filter(o => {
     if ((o.rank > r && o.kind !== 'treat') || o.retired || o.clubOnly) return false;
     if (o.kind === 'treat' && !!o.vegas !== (r === 0)) return false;   // a Guppy gets the Las Vegas ones, everyone after that the high life (2026-12-24)   // experiences from any rank, if your chips cover them (2026-12-18)   // the Ray-Bans come only with the players club card (2026-12-11)
     if (o.coll || o.excl) return false;   // nothing to buy and keep (Mike, 2026-12-16: "turn off purchasing items"): no collectibles, no Super Whale treasures
@@ -8046,7 +8055,7 @@ function availableOffers(){
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
     if (o.kind === 'treat') return canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
-  }).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? (o.vegas ? 3 : HIGH_WEIGHT) * Math.sqrt(o.price / Math.max(1, spendable() * spendShare())) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
+  })).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? (o.vegas ? 3 : HIGH_WEIGHT) * Math.sqrt(o.price / Math.max(1, spendable() * spendShare())) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
 }
 // An offer comes when you're on a roll (Mike, 2026-12-25: "make that offer only after they've won three hands in a row it should be
 // coming to them when they're feeling good", then "If the gameplay changes too much ... make it so the offer comes after the player has
