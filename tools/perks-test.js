@@ -2,7 +2,7 @@
 // once per game, and the new-rank message never contradicts itself about the price; breakfast comped at Minnow; the room at half price at Barracuda and comped at Swordfish.
 // Usage: node tools/perks-test.js [shotsdir]   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, prestige, rankNo, hideSheets, render, applyMotion, stayBill, whoYouAre, welcomeBack };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, prestige, rankNo, hideSheets, render, applyMotion, stayBill, lifeLine, welcomeBack };\n";
 fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -32,7 +32,7 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   b0 = await bank();
   const bc = await rankTo(5000, 'rank-barracuda');
   check('barracudaNoChips', /You are now a Barracuda\. \/ The casino gives you its room rate: half price\. The casino opens more casino credit for you: \$25,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$86 a night for a standard room at the casino \(half price\) and eat at the casino’s diner: \$127 a day in all\./.test(bc || '') && !/free chips|Welcome gift/.test(bc || '') && (await bank()) === b0, [bc, await bank() - b0]);
-  check('hostelDealNotAtCasino', /A night in a standard room at the casino \(half price\): \$86/.test(await bill(3) || '') && !/hostel rate/.test(await p.evaluate(() => __bj.whoYouAre())), [await bill(3), await p.evaluate(() => __bj.whoYouAre())]);
+  check('hostelDealNotAtCasino', /A night in a standard room at the casino \(half price\): \$86/.test(await bill(3) || '') && !/hostel rate/.test(await p.evaluate(() => __bj.lifeLine(__bj.rankNo()))), [await bill(3), await p.evaluate(() => __bj.lifeLine(__bj.rankNo()))]);
   await p.evaluate(() => { __bj.S.deals = {}; });
   check('roomHalf', /A night in a standard room at the casino \(half price\): \$86/.test(await bill(3) || ''), await bill(3));
   // Swordfish: $1,000, room comped
@@ -40,13 +40,13 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
   const sw = await rankTo(10000, 'rank-swordfish');
   check('swordfishNoChips', /You are now a Swordfish\. \/ Your room is comped from now on\. The casino opens VIP casino credit for you: \$50,000 to borrow, no interest, due tomorrow\.[^/]* \/ You stay in a deluxe room at the casino, comped, and eat at a café: \$67 a day in all\./.test(sw || '') && !/free chips|Welcome gift/.test(sw || '') && (await bank()) === b0, [sw, await bank() - b0]);
   check('roomComped', /^End of day 1: your room \| A night in a deluxe room at the casino: comped by the casino$/.test(await bill(3) || ''), await bill(3));
-  check('whoSwordfish', /You stay in a deluxe room at the casino, comped, and eat at a café: \$67 a day in all\./.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
-  // the rank's name in words (the fish badges were removed 2026-12-03) on the new-rank message and on Welcome back
+  check('whoSwordfish', /You stay in a deluxe room at the casino, comped, and eat at a café: \$67 a day in all\./.test(await p.evaluate(() => __bj.lifeLine(__bj.rankNo()))), await p.evaluate(() => __bj.lifeLine(__bj.rankNo())));
+  // the rank's name in words (the fish badges were removed 2026-12-03) on the new-rank message; Welcome back marks it in the list of ranks (2026-12-26)
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 30000; __bj.render(); }); await p.waitForTimeout(700);
   check('badgeOnNewRank', (await p.$eval('#fenceArt', e => e.querySelector('.rankword') ? 'rankword ' + e.textContent : e.innerHTML)) === 'rankword Shark', await p.$eval('#fenceArt', e => e.innerHTML));
   if (shots) await p.screenshot({ path: shots + '/badge-marlin.png' });
   await p.evaluate(() => { __bj.hideSheets(); __bj.welcomeBack(); }); await p.waitForTimeout(300);
-  check('badgeOnWelcome', (await p.$eval('#fenceArt', e => e.textContent)) === 'Shark' && !!(await p.$('#fenceArt .rankword')), await p.$eval('#fenceArt', e => e.innerHTML));
+  check('badgeOnWelcome', (await p.$eval('#fenceText .rankmap .here .rn', e => e.textContent)) === 'Shark', await p.$eval('#fenceText', e => e.innerText));
   if (shots) await p.screenshot({ path: shots + '/badge-welcome.png' });
   await p.evaluate(() => __bj.hideSheets());
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 10000; __bj.render(); }); await p.waitForTimeout(700); await p.evaluate(() => __bj.hideSheets());

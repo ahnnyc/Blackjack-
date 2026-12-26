@@ -3,7 +3,7 @@
 // (the old cheap apartment, condo, cars and chef) are never offered again but keep working for anyone who has them.
 // Usage: node tools/rentals-test.js [shotsdir]   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, OFFERS, fenceOffer, fenceBuy, availableOffers, hideSheets, render, applyMotion, whoYouAre, prestige, stayBill };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
+const HOOK = "window.__bj = { get S(){ return S; }, OFFERS, fenceOffer, fenceBuy, availableOffers, hideSheets, render, applyMotion, lifeLine, rankNo, prestige, stayBill };\nRANK_LUCK.roll = () => 2 / 3;   // the rank roll fixed at what offers gave before the range (2026-12-05); tools/rank-range-test.js tests the roll\n";
 fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -36,7 +36,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   check('carLease', /^A T\. rex tooth \| ◆ \/ A real T\. rex tooth, almost five inches long and about 66 million years old\.[^/]* \/ Your cash: \$[\d,]+$/.test(await offer('carlease') || '') && (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Buy for $27,500', await sheet()); await p.evaluate(() => __bj.hideSheets());
   // up to Whale: the rented condo still covers the room, and life says so
   await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 300000; __bj.render(); __bj.hideSheets(); });
-  check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.whoYouAre())), await p.evaluate(() => __bj.whoYouAre()));
+  check('condoStillCovers', /You rent a Veer Towers condo and /.test(await p.evaluate(() => __bj.lifeLine(__bj.rankNo()))), await p.evaluate(() => __bj.lifeLine(__bj.rankNo())));
   // Whale: buy a penthouse at a real price, which counts toward rank
   await p.evaluate(() => { __bj.S.deals = {}; });   // the condo rental ended
   const pent = await offer('penthouse', 'offer-penthouse');
