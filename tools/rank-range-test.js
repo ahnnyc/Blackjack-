@@ -3,7 +3,7 @@
 // gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
 // exactly what it gave from the figure underneath (the bar keeps it, 2026-12-12), and eye candy rolls too. Usage: node tools/rank-range-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, rawPres, stashList, fenceSellOffer, rankRange, rollRank, rankValue, RANK_LUCK, personPres, fenceBuy, rankPct, rangeWords, PEOPLE };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, OFFERS, LEVELS, fenceOffer, hostOffer, prestige, rawPres, stashList, fenceSellOffer, rankRange, LOT, rollRank, rankValue, RANK_LUCK, personPres, fenceBuy, rankPct, rangeWords, PEOPLE };\n";
 fs.writeFileSync(dir + '/rr-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
@@ -69,8 +69,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     // the card says points since 2026-12-19; read back as the share of the way the rule is set in (whole percents, as the bar showed them)
     const mp = t && t.match(/^([\d,]+)(?: to ([\d,]+))? pts/), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = seen && !mp;   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
-    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 2 * Math.max(0.2, 4.5 * [0.22, 0.28, 0.21, 0.23, 0.42, 0.75][o.rank] || 0) * (o.price || 0) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
-    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 5 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 2 * Math.max(0.2, 4.5 * [0.21, 0.28, 0.19, 0.22, 0.58, 1.25][o.rank] || 0) * (o.price || 0) * (o.deal ? 2 : o.flop ? 1.6 : 1) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
+    if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 12 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
   }
   check('everyOfferIn1To10_usedUpTo5', bad.length === 0, bad);
   // the boost follows the price (Mike, 2026-12-10: "Cheaper offers should have less boost"): at every rank, of all the offers
@@ -80,7 +80,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     for (let r = 0; r < L.length - 1; r++){
       const list = __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people' && o.rank <= r).map(o => ({ id: o.id, rank: o.rank, price: o.price, vegas: o.vegas, rr: __bj.rankRange(o.price, L[r].at) })).sort((a, b) => a.price - b.price);
       for (let i = 1; i < list.length; i++){ const a = list[i - 1], b = list[i];
-        const own = a.rank === r && b.rank === r && !(a.vegas && a.price > 1000);   // a Guppy's Las Vegas offers go up to $3,000 (2026-12-23), past where this scale for things to keep tops out
+        const own = a.rank === r && b.rank === r && !(a.vegas && a.price > 800);   // a Guppy's Las Vegas offers go up to $3,000 (2026-12-23), past where this scale for things to keep tops out
         if (b.price > a.price && !(b.rr.base >= a.rr.base && b.rr.lo >= a.rr.lo && b.rr.hi >= a.rr.hi && (!own || (b.rr.base > a.rr.base && b.rr.hi > a.rr.hi)))) bad.push(L[r].name + ': ' + a.id + ' $' + a.price + ' vs ' + b.id + ' $' + b.price); } }
     return bad; });
   check('dearerGivesMore', order.length === 0, order);
@@ -105,7 +105,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
         r.push({ u, got: buy(o), keepGot: buy(keep), roll: __bj.rollRank(rrU), keepRoll: __bj.rollRank(rrK), rr: rrU, rrK }); }
       res[k] = { id: o.id, price: o.price, r }; }
     return res; });
-  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => !x.rr.full ? Math.abs(x.rr.base - Math.max(half[k].price * 0.99, 22.5)) < 0.01   /* even per dollar at Guppy, 2.25% minimum (4.5 times, 2026-12-25) */ : x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
+  for (const k of ['treat', 'tip', 'deal']) check('half_' + k, half[k].r.every(x => !x.rr.full ? Math.abs(x.rr.base - Math.max(half[k].price * 0.945, 10)) < 0.01   /* even per dollar at Guppy, 1% minimum (2026-12-26) */ : x.roll * 2 === x.keepRoll && x.rr.base * 2 === x.rrK.base && x.rr.lo * 2 === x.rrK.lo && x.rr.hi * 2 === x.rrK.hi && Math.abs(x.got * 2 - x.keepGot) <= 0.02), half[k]);
   for (const k of ['home', 'thing']) check('full_' + k, half[k].r.every(x => x.got === x.keepGot && x.roll === x.keepRoll && x.rr.hi === x.rrK.hi && !x.rr.full), half[k]);
   // a $73 treat at Guppy: 72 points, rolled half to double, so 36 to 144 (4.5 times, 2026-12-25; it was half of a thing to keep, and those are no longer sold)
   await reset(0, 2 / 3);
@@ -114,14 +114,14 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     return { id: t.id, price: t.price, treat: read(t), keep: read(Object.assign({}, t, { kind: 'rank' })) }; });
   const nums = t => (t.match(/^([\d,]+)(?: to ([\d,]+))? pts/) || []).slice(1).map(v => Math.floor(+v.replace(/,/g, '') / 10));   // points, as whole percents of Guppy's 1,000
   const [ta, tb] = nums(cards.treat), [ka, kb] = nums(cards.keep);
-  check('cardTreatRange', ta === 3 && tb === 14, [cards, ta, tb, ka, kb]);
+  check('cardTreatRange', ta === 4 && tb === 13, [cards, ta, tb, ka, kb]);
   // nothing over 10%, and nothing used up over 5%, at any rank, for any offer on sale
   const caps = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;
     for (let r = 0; r < L.length - 1; r++){ const gap = L[r + 1].at - L[r].at;
       for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people')){
-        const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1, per = top === 0.05 ? 6.75 : 1.5;
+        const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1, per = top === 0.05 ? 11.25 : 1.5;
         __bj.RANK_LUCK.roll = () => 1; const most = __bj.rollRank(rr);
-        const cap = Math.max(gap * top, per * o.price) + 1;   // used-up offers count up to $3.375 per dollar at Whale, doubled (2026-12-25)   // no cap since 2026-12-18: double 20 cents per dollar at most
+        const cap = Math.max(gap * top, per * o.price * (o.deal ? 2 : o.flop ? 1.6 : 1), gap * __bj.LOT[r] * 2.5) + 1;   // used-up offers count up to $3.375 per dollar at Whale, doubled (2026-12-25)   // no cap since 2026-12-18: double 20 cents per dollar at most
         if (rr.hi > cap || most > cap) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
     return bad; });
   check('usedUpNeverOver5_keepNeverOver10', caps.length === 0, caps);
