@@ -44,7 +44,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   await p.click('#recordSheet [data-close]');
   // a second bankroll
   await p.click('#openMenu'); await p.click('#openRecord'); await p.click('#newBankBtn'); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(800);
-  if (await p.isVisible('#bankSheet')) await p.click('#bankStart');   // starting over then shows the opening card: sit down with $1,000
+  if (await p.isVisible('#bankSheet')) await p.click('#bankStart');   // starting over then shows the opening card: sit down with $3,000
   await playHands(3);
   n = await nets();
   await p.click('#openMenu'); await p.click('#openRecord'); await p.waitForTimeout(400);

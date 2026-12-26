@@ -50,11 +50,17 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
   check('tablesNote', /Bigger tables open as your rank climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale\. Once open, a table stays open if your rank falls\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // reaching Minnow opens the 4-deck table, with a message
-  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 1000; __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.S.level = 1; __bj.S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
+  // the 4-deck table waits for $2,000 (2026-12-26; it was $1,000): $1,999 opens it without moving you, $2,000 moves you
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1999; S.presHigh = 0; S.playPres = 1000; S.level = 1; S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
+  const wait2 = await sheet();
+  check('waitsFor2000', /^A new table is open \| .*You’ll be moved there when you have \$2,000, enough for 20 bets\.$/.test(wait2 || '') && (await p.evaluate(() => __bj.tableNo())) === 0, wait2);
+  if (shots && wait2) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-waits.png' });
+  await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.openSeen = 1; });
+  await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 2000; __bj.S.presHigh = 0, __bj.S.playPres = 1000; __bj.S.level = 1; __bj.S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
   const opened = await sheet();
   if (shots && opened) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-2-opened.png' });
   // with chips for it, you're moved straight there (Mike, 2026-12-02: "Always push to the biggest tables")
-  check('openedMessage', /^Moved up \| You’re a Minnow now, so the 4-deck table is open\. You have \$[\d,]+, enough for 10 bets at the 4-deck table, so you’re there now: bets \$100 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
+  check('openedMessage', /^Moved up \| You’re a Minnow now, so the 4-deck table is open\. You have \$[\d,]+, enough for 20 bets at the 4-deck table, so you’re there now: bets \$100 to \$5,000\./.test(opened || '') && (await p.evaluate(() => __bj.tableNo())) === 1, opened);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-3-tables-open.png' });
   check('moveRow', /Move to this table/.test((await rows())[0]) && /YOU’RE HERE/i.test((await rows())[1]), await rows());
@@ -93,7 +99,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);
-  const r4 = await rows();   // $494 left is under 10 bets at the 4-deck table's $100 (since 2026-12-19), so it opens without moving you
+  const r4 = await rows();   // $494 left is under the $2,000 that moves you to the 4-deck table (since 2026-12-26), so it opens without moving you
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-5-bought.png' });
   check('boughtOpens', /(YOU’RE HERE|Move to this table)/i.test(r4[1]) && !/Opens at/.test(r4[1]), r4);
   await p.evaluate(() => __bj.hideSheets());

@@ -5,14 +5,14 @@
 <script src="lock.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="e5e86bb6bde28fae">
+<meta name="vw-build" content="c329e0d8d9eb011f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Vegas Whale">
 <!-- Link preview when the game's address is shared (Mike, 2026-12-20): the home-screen icon, as on the install page. -->
 <meta property="og:title" content="Vegas Whale">
-<meta property="og:description" content="Casino blackjack on your phone. Walk in with $1,000 and climb from Guppy to Super Whale.">
+<meta property="og:description" content="Casino blackjack on your phone. Walk in with $3,000 and climb from Guppy to Super Whale.">
 <meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png?v=j4">
 <meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/">
 <meta name="twitter:card" content="summary">
@@ -1027,7 +1027,7 @@ body.still .card.flip{animation:none}
   <button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path class="m-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="m-off" d="M16 9.2l5.6 5.6M21.6 9.2L16 14.8"/></svg></button>
   <footer id="ctl">
     <div id="deck">
-      <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$1,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
+      <div id="bank"><span class="bank-top"><span class="amt num" id="bankAmt" aria-label="Bankroll">$3,000</span></span><span class="bank-sub"><span class="num" id="fpV" hidden></span><span class="num" id="oweV" hidden></span><span class="num" id="netV" hidden></span></span></div>
       <div id="actions"></div>
     </div>
     <div id="countBox" hidden><span class="cbar" id="cbar" role="img" aria-label="Count 0"><span class="cbar-end" aria-hidden="true">−</span><span class="cbar-track" aria-hidden="true"><span class="cbar-mid"></span><span class="cbar-scale" id="cbarScale"></span><span class="cbar-knob" id="cbarKnob"></span><span class="cbar-bet" id="cbarBet"></span></span><span class="cbar-end" aria-hidden="true">+</span></span><span class="sr" id="tcV">0</span><span class="sr" id="cbarTip" aria-live="polite"></span></div>
@@ -1233,7 +1233,7 @@ body.still .card.flip{animation:none}
     <p class="fence-say" id="deadText"></p>
     <p class="dead-lost" id="deadLost" hidden></p>
     <div class="exp" id="deadStats"></div>
-    <button class="btn primary" type="button" id="deadStart">Start over with $1,000</button>
+    <button class="btn primary" type="button" id="deadStart">Start over with $3,000</button>
   </div>
 </div>
 
@@ -1242,7 +1242,7 @@ body.still .card.flip{animation:none}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bankH">
     <div class="phead"><h2 id="bankH">Choose your bankroll</h2><button class="topbtn" type="button" id="bankCancel">Cancel</button></div>
     <div class="fence-say" id="bankNote"></div>
-    <button class="btn primary" type="button" id="bankStart">Sit down with $1,000</button>
+    <button class="btn primary" type="button" id="bankStart">Sit down with $3,000</button>
   </div>
 </div>
 
@@ -1254,10 +1254,11 @@ body.still .card.flip{animation:none}
 // below it moves you down after the hand.
 // Higher minimums (Mike, 2026-12-19: "Raise the table minimums to force the player to bet higher"): 6 decks $5 to $25,
 // 4 decks $25 to $100, 2 decks $500 to $1,000, 1 deck $2,500 to $5,000, Super Whale $25,000 to $50,000; maximums unchanged.
+// up: the chips that move you up to it, when that isn't UP_BETS minimum bets (Mike, 2026-12-26: $2,000 at the 4-deck table, was $1,000).
 // Every chip on a table is at least its minimum, so each one is a bet on its own (the Super Whale table got a $50K chip).
 const TABLES = [
   { d: 6, min: 25,   max: 250,    chips: [25, 100] },
-  { d: 4, min: 100,  max: 5000,   chips: [100, 500, 1000, 5000] },
+  { d: 4, min: 100,  max: 5000,   up: 2000, chips: [100, 500, 1000, 5000] },
   { d: 2, min: 1000, max: 25000,  chips: [1000, 5000, 25000] },
   { d: 1, min: 5000, max: 100000, chips: [5000, 25000, 100000] },
   { d: 1, min: 50000, max: 250000, open: true, chips: [50000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
@@ -1269,9 +1270,11 @@ const deckTable = t => typeof t === 'object' ? (t.name || t.d + '-deck table') :
 const betterWhy = i => i > 0 && TABLES[i].d < TABLES[i - 1].d ? 'Fewer decks, better odds.' : 'Bigger bets.';
 const tableShort = t => t.short || t.d + '-deck';
 const goToTable = t => 'Go to the ' + deckTable(t).replace('-', '\u2011');   // the button that closes a table-change message names where you're going (Mike, 2026-12-05)
-// Money: you walk in with $1,000. Credit only comes as one of Offers (a line with interest once a day);
+// Money: you walk in with $3,000. Credit only comes as one of Offers (a line with interest once a day);
 // when there is no room left on it, the juice man.
-const START = 1000;
+// $3,000 since 2026-12-26 (it was $1,000): Mike, 2026-12-25: "the game should be easier and more forgiving at the beginning".
+const START = 3000;
+const BILLS_FREE_UNDER = 1000;   // a Guppy or Minnow with less than this of their own has meals and rooms comped (it was START, when that was $1,000)
 const SHARK_RATE = 0.20, SHARK_EVERY = 5, SHARK_MAX = 250000;     // he takes 20% of what you owe every 5 hands
 const pct = r => (Math.round(r * 1000) / 10) + '%';   // 3% or 3.5%
 // Borrowing cash on a credit line costs a cash-advance fee, added to what you owe, so moving money in and out isn't free.
@@ -4180,8 +4183,8 @@ const DEALER_LINES = {
     ["You’ve sent them home, so your daily costs go down.", "They’ve left for the day, so it’s quieter now.", "One less person on the payroll.", "They’re off, and your bills will be lighter.", "Dismissed with thanks, and the savings start tomorrow.", "They’ve gone home, which saves you money.", "They’re headed home — fewer mouths to feed.", "Dismissed — your daily costs just dropped.", "Sent home with thanks.", "One fewer on the payroll.", "They packed up and left — quieter now.", "Gone home — your bill will be smaller tomorrow."],
   ],
   firstHand: [
-    ["A thousand in chips — have a seat.", "New game, $1,000 — I hope it goes well.", "New face — I’ll deal.", "First hand — bets on the felt.", "A thousand to start — cards coming.", "Welcome, the house has been expecting you.", "Good to see you — cards are coming."],
-    ["Fresh start — good luck to you.", "Take a seat, and make yourself comfortable.", "A thousand in chips — good place to start.", "Welcome, settle in.", "New in town — the table’s right here.", "First hand — here we go.", "Pull up a chair — any one you like."],
+    ["Three thousand in chips — have a seat.", "New game, $3,000 — I hope it goes well.", "New face — I’ll deal.", "First hand — bets on the felt.", "Three thousand to start — cards coming.", "Welcome, the house has been expecting you.", "Good to see you — cards are coming."],
+    ["Fresh start — good luck to you.", "Take a seat, and make yourself comfortable.", "Three thousand in chips — good place to start.", "Welcome, settle in.", "New in town — the table’s right here.", "First hand — here we go.", "Pull up a chair — any one you like."],
     ["First hand — I’m looking forward to this.", "Fresh bankroll — I hope it grows.", "Welcome, let’s make this entertaining.", "Fresh shoe — your move.", "First hand of many, I hope.", "Sit back, and I’ll do the dealing.", "A new player — my shift just got interesting.", "Let’s begin — best of luck."],
     ["Welcome to the table — good luck out there.", "First hand — let’s make it a good one.", "Fresh start — I like the confidence.", "Pull up a seat — the cards are fresh.", "Here we go — I think you’ll do fine.", "New game, clean slate — let’s deal.", "Welcome in — I’ve got a feeling about you.", "First cards coming — good luck."],
     ["Welcome — the table is honored.", "First hand — let’s start strong.", "Fresh deck just for you.", "Good to have you here.", "Your seat is ready — shall we?", "The pit says take care of you; happily.", "You’re here — cards coming up.", "Let’s make tonight a lively one."],
@@ -4207,12 +4210,12 @@ const DEALER_LINES = {
     ["That’s {n} hands in this session.", "You’ve played {n} hands, so stretch if you need to.", "{n} hands so far, and you’re still going strong.", "We’re at {n} hands, which is a long session.", "{n} hands in, so maybe take a break soon.", "You’ve been here for {n} hands, impressive focus.", "{n} hands so far — take a break if you need one.", "That’s {n} hands in this sitting.", "{n} hands — your stamina is impressive.", "{n} hands down — stretch your legs?", "We’ve played {n} hands together now.", "{n} hands — time flies at this table."],
   ],
   startOver: [
-    ["Back with $1,000 — good luck with it.", "Starting over — fresh stack.", "Back from nothing — that takes heart.", "Back again with a fresh stack — good."],
-    ["Starting over: fresh deck, fresh stack.", "From zero again — I’m rooting for you.", "New start — here we go.", "Back with a thousand — glad to see you.", "Clean slate — let’s see how it goes.", "Rebooted: same table, new chips."],
+    ["Back with $3,000 — good luck with it.", "Starting over — fresh stack.", "Back from nothing — that takes heart.", "Back again with a fresh stack — good."],
+    ["Starting over: fresh deck, fresh stack.", "From zero again — I’m rooting for you.", "New start — here we go.", "Back with three thousand — glad to see you.", "Clean slate — let’s see how it goes.", "Rebooted: same table, new chips."],
     ["Starting over — fresh chips.", "Back to square one — fresh start.", "A fresh thousand — make it count.", "A clean slate — let’s make it a good one.", "Back from scratch — I respect that.", "New run, same table — good luck."],
-    ["Fresh start — everyone needs one sometimes.", "Back from zero takes courage — I respect that.", "Clean slate — let’s build it back up together.", "Starting over isn’t losing — it’s round two.", "A thousand and a plan — I like those odds.", "New run, old skills — you’ll be fine."],
-    ["Back to the top from scratch — you’ll do it.", "A comeback story — my favorite kind.", "Starting fresh — the pit believes in you.", "Every great run has a restart.", "From $1,000 back to the top — watch this, everyone.", "Fresh start — same respect from me."],
-    ["Even starting over, you sparkle like a jackpot.", "A fresh start — what a glorious beginning!", "From the ashes rises the most splendid player.", "A fresh start suits you — majestic as always.", "A thousand dollars has never looked so elegant.", "The comeback of the century starts right now."],
+    ["Fresh start — everyone needs one sometimes.", "Back from zero takes courage — I respect that.", "Clean slate — let’s build it back up together.", "Starting over isn’t losing — it’s round two.", "Three thousand and a plan — I like those odds.", "New run, old skills — you’ll be fine."],
+    ["Back to the top from scratch — you’ll do it.", "A comeback story — my favorite kind.", "Starting fresh — the pit believes in you.", "Every great run has a restart.", "From $3,000 back to the top — watch this, everyone.", "Fresh start — same respect from me."],
+    ["Even starting over, you sparkle like a jackpot.", "A fresh start — what a glorious beginning!", "From the ashes rises the most splendid player.", "A fresh start suits you — majestic as always.", "Three thousand dollars has never looked so elegant.", "The comeback of the century starts right now."],
     ["Back at the start, and still the finest player alive.", "I’ll stake my career on your glorious return.", "A fresh start — I shall chronicle every step!", "Your thousand dollars outshines any fortune.", "The casino bows to your bravery — I bow twice.", "Begin again — we are not worthy of you."],
   ],
   // comebacks (Mike, 2026-11-30: "Have the dealer comment on any come from behind win, where I have a bad hand and he draws lots
@@ -6945,7 +6948,7 @@ function showDead(){
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
   $('deadH').textContent = d.won ? 'You win' : 'Game over';
-  $('deadStart').textContent = d.won ? 'Start a new game with $1,000' : 'Start over with $1,000';
+  $('deadStart').textContent = d.won ? 'Start a new game with ' + money(START) : 'Start over with ' + money(START);
   if (d.won) $('deadText').innerHTML = 'You bought all ' + EXCL().length + ' Super Whale treasures, everything Vegas had to sell. Nothing is left to buy.';
   else if (d.house && d.all) $('deadText').innerHTML = 'Your savings, your house and your parents’ house are all used up, and you still couldn’t pay the casino. It took everything.';
   else if (d.house && d.pm) $('deadText').innerHTML = 'Your marker on your parents’ house for <b>' + money(d.marker) + '</b> bounced, and you didn’t pay it. The casino took '
@@ -7055,8 +7058,10 @@ function bestAbove(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (ca
 // You're moved up only with chips for UP_BETS of the bigger table's minimum bets, and moved down only when you can't cover
 // one, so a single win or loss no longer bounces you between two tables (Mike, 2026-12-04: "it's annoying when the player
 // is between tables and he's bouncing back and forth", then "go with 10"). The Tables screen still lets you move up sooner.
+// The 4-deck table waits for $2,000 (TABLES up, 2026-12-26): at $1,000 a new Minnow landed there with about 13 bets and mostly went broke.
 const UP_BETS = 10;
-const upAt = i => UP_BETS * TABLES[i].min;
+const upAt = i => TABLES[i].up || UP_BETS * TABLES[i].min;
+const upBets = i => Math.floor(upAt(i) / TABLES[i].min);   // how many minimum bets that is, for the messages
 const upReady = i => canSit(i) && S.bankroll + S.bet >= upAt(i);
 function bestUp(){ for (let i = TABLES.length - 1; i > tableNo(); i--) if (upReady(i)) return i; return -1; }
 // Short for this table (Mike, 2026-12-02: "If I'm down and I borrow money I should be able to move to the table I was
@@ -7079,8 +7084,8 @@ function tablesAfterHand(){
   let opened = -1;
   if (nOpen > S.openSeen){
     const k = nOpen - 1, t = TABLES[k]; S.openSeen = nOpen;
-    if (upReady(k)) opened = k;   // chips for 10 bets there: you're moved there below, and that message says it opened
-    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t) + '</b> is open to you: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)) + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + UP_BETS + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
+    if (upReady(k)) opened = k;   // chips enough to move up (upAt): you're moved there below, and that message says it opened
+    else queueSheet(() => { guyOffer = false; fenceSheet('A new table is open', '🎉', 'You’re ' + aRank(TABLE_RANK[k]) + ' now, so the <b>' + deckTable(t) + '</b> is open to you: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)) + (canSit(k) ? ' You’ll be moved there when you have ' + money(upAt(k)) + ', enough for ' + upBets(k) + ' bets.' : ' You need ' + money(t.min) + ' in chips to sit there.'), [btn('Not now', () => hideSheets()), btn('See tables', () => openTables(), { primary:true })]); });
   }
   const here = tableNo(), chips = S.bankroll + S.bet;
   if (here > 0 && !tableOpen(here)){   // a table this game never opened (an old save): moved to the best open one
@@ -7118,7 +7123,7 @@ function tablesAfterHand(){
     else moveTo(best);
     S.moveShuffle = true; render();
     queueSheet(() => { guyOffer = false;
-      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + UP_BETS + ' bets at the <b>' + deckTable(t) + '</b>, so you’re there now: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)),
+      fenceSheet('Moved up', '🎉', (opened === best ? 'You’re ' + aRank(TABLE_RANK[best]) + ' now, so the ' + deckTable(t) + ' is open. ' : '') + 'You have ' + money(S.bankroll + S.bet) + ', enough for ' + upBets(best) + ' bets at the <b>' + deckTable(t) + '</b>, so you’re there now: bets ' + betRange(t) + '. ' + betterWhy(TABLES.indexOf(t)),
         [btn('Stay on the ' + deckTable(TABLES[from]).replace('-', '\u2011'), () => { hideSheets(); moveTo(from, true); render(); }), btn(goToTable(t), () => hideSheets(), { primary:true })]); });
     return true;
   }
@@ -7274,9 +7279,9 @@ const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leavi
 function openBank(first, leave){
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
   $('bankNote').innerHTML = first ? introCard()
-    : leave ? 'Everything is wiped: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.'
-    : 'You lose everything: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with $1,000. Your record is kept.';
-  $('bankStart').textContent = first ? 'Sit down with $1,000' : leave ? 'Leave town' : 'Start over with $1,000';
+    : leave ? 'Everything is wiped: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. Your record is kept.'
+    : 'You lose everything: chips, debts, stuff, people, rank and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. Your record is kept.';
+  $('bankStart').textContent = first ? 'Sit down with ' + money(START) : leave ? 'Leave town' : 'Start over with ' + money(START);
   $('bankCancel').hidden = !!first;
   $('bankSheet').classList.toggle('intro', !!first);
   hideSheets(); $('bankSheet').hidden = false;
@@ -7290,7 +7295,7 @@ function introCard(){
   const r = rankNo(), top = LEVELS.length - 1;
   const step = (ic, b, t) => '<li><span class="ic-ic" aria-hidden="true">' + ic + '</span><span><b>' + b + '</b> ' + t + '</span></li>';
   return '<span class="ic-line">Every high roller starts small.</span>'
-    + '<span class="ic-say">You sit down with <b>$1,000</b> (with a <b>$300,000</b> house and <b>$5,000</b> in savings back home), and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
+    + '<span class="ic-say">You sit down with <b>' + money(START) + '</b> (with a <b>$300,000</b> house and <b>$5,000</b> in savings back home), and to the casino you’re ' + aRank(r).replace(/^(an?) /, '$1 <b>') + '</b>. Your goal: climb all the way to <b>' + LEVELS[top].name + '</b>.</span>'
     + '<span class="ic-how" id="icHow">How to climb</span>'
     + '<ul class="ic-steps" aria-labelledby="icHow">'
     + step('♠', 'Win hands.', 'A win moves you up twice as far as any other hand.')
@@ -7703,11 +7708,11 @@ function stayBill(i, day){
   if (compd > 0) d.comped = cents((d.comped || 0) + compd);   // a low-bet day takes comps back
   const lines = parts.map(x => x[0] + ': ' + (x[3] ? '<b>comped</b> by ' + esc(x[3]) : x[2] ? '<b>free</b> (' + esc(x[2]) + ')' : x[1] ? '<b>' + money(x[1]) + '</b>' + (x[4] ? ' (the casino comps ' + money(x[4]) + ')' : '') : '<b>free</b>'));
   if (!due){ fenceSheet(title, art, lines.join('<br>'), [btn('OK', () => hideSheets(), { primary:true })]); return; }
-  if (rankNo() <= 1 && ownChips() < START){   // new players who are struggling get their bills comped
+  if (rankNo() <= 1 && ownChips() < BILLS_FREE_UNDER){   // new players who are struggling get their bills comped
     d.comped = cents((d.comped || 0) + due);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: room ? 'the room' : MEAL_NAMES[i], amt: due });
     touch(); saveLocal(); saveCloudState();
-    fenceSheet(title, art, lines.join('<br>') + '<br><br><b>Comped</b> (' + money(due) + '), because your own chips are under ' + money(START) + '.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet(title, art, lines.join('<br>') + '<br><br><b>Comped</b> (' + money(due) + '), because your own chips are under ' + money(BILLS_FREE_UNDER) + '.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   d.bills = cents((d.bills || 0) + due);
