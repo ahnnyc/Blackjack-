@@ -1,4 +1,4 @@
-// The money side, after the rank rework: the $1,000 start, prestige from play, Guy's rank offers (a thing, a deal,
+// The money side, after the rank rework: the $3,000 start, prestige from play, Guy's rank offers (a thing, a deal,
 // a home, a credit line), borrowing on a line, interest once a day, the daily bills and the sponsor, the juice man
 // (cut, taking stuff, the grave), out of chips, leaving town, the Stuff cards, and the books adding up.
 // Usage: node tools/cg-test.js   (reads tools/game.html)
@@ -33,7 +33,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     await p.waitForTimeout(900);
   };
   // 1) the start
-  check('welcome', await p.evaluate(() => __bj.S.bankroll === 1000), await p.evaluate(() => __bj.S.bankroll));   // no opening card since 2026-12-21: straight to the table with $1,000
+  check('welcome', await p.evaluate(() => __bj.S.bankroll === 3000), await p.evaluate(() => __bj.S.bankroll));   // no opening card since 2026-12-21: straight to the table with $3,000
   if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.S.fenceLast = 1e9; });
   await playHand(); await closeAll();
@@ -127,7 +127,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 9) start over from game over: the opening message, everything wiped
   await p.click('#deadStart'); await p.waitForTimeout(400); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const s9 = await p.evaluate(() => ({ bank: __bj.S.bankroll, owed: __bj.S.card + __bj.S.shark, line: __bj.S.line, stash: __bj.S.stash.length, pres: __bj.prestige(), session: __bj.S.session }));
-  check('freshGame', s9.bank === 1000 && s9.owed === 0 && !s9.line && s9.stash === 0 && s9.pres === 0 && s9.session === 2, s9);
+  check('freshGame', s9.bank === 3000 && s9.owed === 0 && !s9.line && s9.stash === 0 && s9.pres === 0 && s9.session === 2, s9);
   // 10) out of chips with no credit: leave town or borrow from the shark
   await p.evaluate(() => { __bj.S.settings.rules.motion = false; __bj.applyMotion(); __bj.S.fenceLast = 1e9; });
   for (let k = 0; k < 30; k++) { await p.evaluate(() => { __bj.S.bankroll = 25; __bj.render(); }); await playHand(); if (await p.isVisible('#fenceSheet')) break; }

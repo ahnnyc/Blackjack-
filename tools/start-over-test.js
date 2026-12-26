@@ -1,7 +1,7 @@
 // Start over always starts a fresh game, even owing the juice man (Mike, 2026-12-13: "when I start over from the game from
 // the settings or from the record, just let me start over the game from scratch"). He owed the juice man, was told to pay
 // him back first, and couldn't start over. A Shark who owes the juice man $112,000 and the casino $50,000, owns a thing and
-// has eye candy taps Start over on the Record page, confirms, and gets a new game: $1,000, nothing owed, nothing owned,
+// has eye candy taps Start over on the Record page, confirms, and gets a new game: $3,000, nothing owed, nothing owned,
 // Guppy at 0%. Cancel first keeps everything. Usage: node tools/start-over-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const url = require('./page')('so-page.html', { hook: 'window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, openStuff, prestige, rankNo };' });
@@ -25,7 +25,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await tapStartOver();
   const sheet = await p.evaluate(() => ({ shown: !document.getElementById('bankSheet').hidden, h: document.getElementById('bankH').textContent, btn: document.getElementById('bankStart').textContent,
     juice: [...document.querySelectorAll('.sheet:not([hidden])')].some(s => /Pay him back first/.test(s.innerText)) }));
-  check('confirmShown', sheet.shown && sheet.h === 'Start over?' && sheet.btn === 'Start over with $1,000' && !sheet.juice, sheet);
+  check('confirmShown', sheet.shown && sheet.h === 'Start over?' && sheet.btn === 'Start over with $3,000' && !sheet.juice, sheet);
   // Cancel keeps the game exactly as it was
   await p.click('#bankCancel'); await p.waitForTimeout(300);
   const kept = await state(); check('cancelKeeps', JSON.stringify(kept) === JSON.stringify(before), kept);
@@ -34,7 +34,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   if (await p.isVisible('#bankStart')) { await p.click('#bankStart'); await p.waitForTimeout(500); }   // the opening message of the new game
   await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(300);
   const fresh = await state(); out.fresh = fresh;
-  check('freshGame', fresh.chips === 1000 && fresh.juice === 0 && fresh.casino === 0 && fresh.stuff === 0 && fresh.people === 0 && fresh.game === before.game + 1, fresh);
+  check('freshGame', fresh.chips === 3000 && fresh.juice === 0 && fresh.casino === 0 && fresh.stuff === 0 && fresh.people === 0 && fresh.game === before.game + 1, fresh);
   check('freshRank', fresh.rank === 'Guppy' && fresh.pct === '0 / 1,000 pts', fresh);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/so-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);

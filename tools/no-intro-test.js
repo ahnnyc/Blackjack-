@@ -1,5 +1,5 @@
 // No opening card (Mike, 2026-12-21: "Remove the thumb swipe feature and the instructions that appear at the start of the game",
-// then "Yes" to the welcome card going too). A first visit opens straight at the table with $1,000 and a Deal button; so does
+// then "Yes" to the welcome card going too). A first visit opens straight at the table with $3,000 and a Deal button; so does
 // starting over (after its "Start over?" question) and Start over on the game-over screen. Fails on the old game.
 // Usage: node tools/no-intro-test.js
 const { chromium } = require('playwright'); const fs = require('fs');
@@ -14,17 +14,17 @@ const fails = [], out = {}; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.goto(url); await p.waitForTimeout(2200);
     const look = () => p.evaluate(() => ({ cards: [...document.querySelectorAll('.sheet')].filter(s => !s.hidden).map(s => s.id), intro: /Every high roller|How to climb/.test(document.body.innerText),
       chips: __bj.S.bankroll, deal: !!document.querySelector('#actions button') && [...document.querySelectorAll('#actions button')].some(x => /^Deal/.test(x.textContent)) || !!document.querySelector('#chips button') }));
-    const first = await look(); check('firstVisit-' + w, !first.cards.length && !first.intro && first.chips === 1000 && first.deal, first);
+    const first = await look(); check('firstVisit-' + w, !first.cards.length && !first.intro && first.chips === 3000 && first.deal, first);
     // Start over from the record: its question still asks, then the table, no opening card
     await p.evaluate(() => __bj.openStuff()); await p.waitForTimeout(300);
     await p.locator('#newBankBtn').scrollIntoViewIfNeeded(); await p.click('#newBankBtn'); await p.waitForTimeout(400);
     check('startOverAsks-' + w, await p.isVisible('#bankSheet') && (await p.textContent('#bankH')) === 'Start over?', await p.textContent('#bankH'));
     await p.click('#bankStart'); await p.waitForTimeout(600);
-    const again = await look(); check('afterStartOver-' + w, !again.cards.length && !again.intro && again.chips === 1000, again);
+    const again = await look(); check('afterStartOver-' + w, !again.cards.length && !again.intro && again.chips === 3000, again);
     // Start over on the game-over screen
     await p.evaluate(() => { const S = __bj.S; S.shark = 500; S.bankroll = 0; __bj.sharkSeize(100, __bj.handsThisGame()); __bj.showDead(); }); await p.waitForTimeout(400);
     await p.click('#deadStart', { timeout: 5000 }).catch(async () => { await p.waitForTimeout(2200); await p.click('#deadStart'); }); await p.waitForTimeout(600);
-    const dead = await look(); check('afterGameOver-' + w, !dead.cards.length && !dead.intro && dead.chips === 1000, dead);
+    const dead = await look(); check('afterGameOver-' + w, !dead.cards.length && !dead.intro && dead.chips === 3000, dead);
     await ctx.close();
   }
   check('noErrors', !errs.length, errs);
