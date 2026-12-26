@@ -44,15 +44,15 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
       new MutationObserver(() => { const lp = document.getElementById('levelPct'); if (lp.classList.contains('flash') || lp.classList.contains('rise')) window.__extra = (window.__extra || 0) + 1; })
         .observe(document.getElementById('levelPct'), { attributes: true, attributeFilter: ['class'] }); });
     await p.click('#fenceBtns button.take, #fenceBtns button:last-child');
-    await p.waitForTimeout(15500);   // up to 10% at 1 s a step (2026-12-18)
+    await p.waitForTimeout(15500);   // 8 seconds at most since 2026-12-26
     const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: window.__rv && __rv[4], texts: __texts.size, ticks: (__bj.Sound.count.tick || 0) - __tick0, blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
       last: document.querySelector('#reveal .rv-n') && document.querySelector('#reveal .rv-n').textContent }));
     if (motion){
-      const n = r.pct, vals = r.blips.map(x => x.t), w = v => '+' + Math.max(0, Math.round(v)).toLocaleString('en-US') + ' pts';
+      const n = Math.min(8, Math.max(1, r.pct)), stepMs = Math.min(1000, 4400 / (n + 1)), vals = r.blips.map(x => x.t), w = v => '+' + Math.max(0, Math.round(v)).toLocaleString('en-US') + ' pts';
       check('oneFlashPerPercent', n > 0 && vals.length === n && r.blips.every(x => x.blip) && vals.every((v, i) => v === w(r.gain * (i + 1) / n)) && r.last === w(r.gain), { n, gain: r.gain, vals, last: r.last });
       check('pointsCountUp', r.texts > n + 2, r.texts);   // the points run on between the flashes, not only at them
       const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));
-      check('flashEverySecond', gaps.every(g => g >= 950 && g <= 1100), gaps);
+      check('flashesEvenly', gaps.every(g => g >= stepMs - 50 && g <= stepMs + 100), gaps);   // a second each, quicker on a big gain so it all fits in 8 seconds (2026-12-26)
       // only the percent's own flashes (Mike, 2026-12-18: "show flash only with percentage. No additional flashes"):
       // no landing glow or bounce on the number, no flash or pop on the rank bar at the top
       check('noSettleGlow', !r.settle && !r.anims.includes('rvSettle'), r);

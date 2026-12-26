@@ -214,6 +214,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #levelBtn{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:700;white-space:nowrap}
 /* ranks are written as words everywhere; the fish badges were removed (Mike, 2026-12-03: "Remove them everywhere") */
+/* every rank on the Welcome back screen, an arrow at yours, never a box (Mike, 2026-12-26: "the box is confusing") */
+.rankmap{display:flex;flex-direction:column;gap:2px}
+.panel:has(.rankmap) .fence-art{display:none}   /* no picture, so no gap for one */
+.rankmap > span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px;white-space:nowrap;padding:4px 4px 4px 28px;font-size:17px;line-height:1.3;color:var(--muted)}
+.rankmap .here{position:relative;font-weight:700;color:var(--gold)}
+.rankmap .here .rn{font-size:20px}
+.rankmap .ra{position:absolute;left:2px;font-size:18px;line-height:26px}
+.rankmap .rt{flex:0 0 100%;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin:3px 0 4px}
+.rankmap .rt i{display:block;height:100%;border-radius:4px;background:var(--gold)}
+.rankmoney{display:block;margin-top:12px;font-size:18px;text-align:center}
+@media (max-height:620px){ .rankmap{gap:0} .rankmap > span{padding-block:2px} .rankmoney{margin-top:6px} }
+@media (max-height:500px) and (min-width:560px){ .rankmap{display:block;columns:2;column-gap:20px} .rankmap > span{break-inside:avoid;padding-block:0} .rankmoney{margin-top:0} }   /* a phone on its side */
 .rankword{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.15;color:var(--gold);text-align:center}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 #bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
@@ -334,12 +346,12 @@ html.short{--rowh:44px} html.short #countBox{padding:0 10px} html.short #countBo
    second (no fast flashing); with Animations off or Reduce Motion the number shows at once and neither runs. */
 /* One flash per percent (Mike, 2026-12-18: "do one flash for 1%, 2 for 2%, and 3 for 3%"): the number steps +1%, +2%... up to
    the share, flashing once on each step. One second a step (Mike, 2026-12-18: "time the pulse ... to the number going up. It
-   should take 1 second per number"): each flash starts as the number steps and fades over its whole second (REVEAL_STEP). */
+   should take 1 second per number"): each flash starts as the number steps and fades over its whole step (a second, or less on a big gain since 2026-12-26: revealStep). */
 #reveal .rv-n.rolling{opacity:.55}
-#reveal .rv-n.rolling.blip{animation:rvBlip 1s ease-out}
+#reveal .rv-n.rolling.blip{animation:rvBlip var(--step, 1s) ease-out}
 @keyframes rvBlip{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:.55;text-shadow:none}}
 /* the last percent's flash fades to full strength, so the number lands with no further flash (2026-12-18) */
-#reveal .rv-n.rolling.blip.last{animation:rvBlipLast 1s ease-out;opacity:1}
+#reveal .rv-n.rolling.blip.last{animation:rvBlipLast var(--step, 1s) ease-out;opacity:1}
 @keyframes rvBlipLast{0%{opacity:1;text-shadow:0 0 6px #fff4cc, 0 0 16px rgba(246,206,110,.95)}100%{opacity:1;text-shadow:none}}
 #reveal .rv-n.settle{animation:rvSettle .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes rvSettle{0%{transform:scale(1.45);text-shadow:0 0 6px #fff4cc, 0 0 18px rgba(246,206,110,.95)}
@@ -2737,7 +2749,11 @@ function buyLockRender(){ clearTimeout(buyLockTimer); const left = Math.max(reve
 // A gain of one percent or less rolls from +0 to its number over that first second, then lands with one flash and one uptick
 // (Mike, 2026-12-22: "It should always animate a little bit, even a little bit if the number is small"); under one percent it
 // used to simply appear.
-const revealCount = pct => !reduced ? (Math.max(1, pct) + 1) * REVEAL_STEP : 0;
+// Never longer than 8 seconds from the first number to the bar standing still (Mike, 2026-12-26: "it could go as short as 2 seconds, but
+// it shouldn't go longer than 8 seconds"): the count gets 4.4 s at most (the flight and the bar take 3.4 more), so a bigger gain counts
+// quicker, in 8 flashes at most, never more than about two a second.
+const COUNT_MAX = 4400, revealSteps = pct => Math.min(8, Math.max(1, pct)), revealStep = pct => Math.min(REVEAL_STEP, COUNT_MAX / (revealSteps(pct) + 1));
+const revealCount = pct => !reduced ? (revealSteps(pct) + 1) * revealStep(pct) : 0;
 // a thing you keep flies to your stuff as a card over the same spot; the reveal waits until it has left (cardFlyUntil)
 function showReveal(pct, toward, sub, gain = 0, fly = null){
   revealFly = fly; const hold = fly ? REVEAL_FLY : REVEAL_HOLD;
@@ -2759,15 +2775,15 @@ function startReveal(pct, toward, sub, run, gain = 0){
   if (big.scrollWidth > big.clientWidth + 1) big.classList.remove('fit');   // still too long: let it wrap
   num.style.minWidth = Math.ceil(num.offsetWidth) + 'px';   // its real width: counted in characters it was too wide and pushed the line off centre (2026-12-22)
   placeMiddle(); void el.offsetWidth; el.classList.add('pop');
-  const count = revealCount(pct); pct = Math.max(1, pct);
+  const count = revealCount(pct), stepMs = revealStep(pct); pct = revealSteps(pct); num.style.setProperty('--step', stepMs + 'ms');
   if (count){ num.classList.add('rolling'); let at = -1;   // the step showing: a late frame of the one before must not write over it (it landed on 114, then slipped back to 113, 2026-12-22)
     const step = i => { if (run !== revealRun) return; at = i;
       if (i > pct){ num.classList.remove('rolling', 'blip'); return; }   // it simply stays: no landing glow (2026-12-18)
       num.textContent = words(gain * i / pct); num.classList.remove('blip', 'last'); if (i){ void num.offsetWidth; num.classList.add('blip'); if (i === pct) num.classList.add('last'); Sound.tickStep = i; Sound.play('tick'); }
       if (i === pct){ revealCounting = false; render(); }   // the last number is up: betting is back
-      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / REVEAL_STEP);   // a frame can be stamped just before t0: never count backwards
+      if ((i >= 1 || pct === 1) && i < pct){ const t0 = performance.now(), roll = t => { if (run !== revealRun || at !== i || !num.isConnected) return; const k = Math.min(1, Math.max(0, t - t0) / stepMs);   // a frame can be stamped just before t0: never count backwards
         if (k < 1){ num.textContent = words(gain * (i + k) / pct); requestAnimationFrame(roll); } }; requestAnimationFrame(roll); }   // the points run on between steps
-      setTimeout(() => step(i + 1), REVEAL_STEP); };
+      setTimeout(() => step(i + 1), stepMs); };
     step(0); }
   else { num.textContent = words(gain); revealCounting = false; render(); }
   const hold = revealFly ? REVEAL_FLY : REVEAL_HOLD; revealUntil = Date.now() + count + hold; rollUntil = revealFly ? revealUntil + FLY_PTS + BAR_GROW + 300 : 0;
@@ -7199,16 +7215,19 @@ function fireworks(rank){
   sheet.addEventListener('pointerdown', fwShow);   // a tap shows the message at once
 }
 
-/* ---------- welcome back: where you stand, each time the app is opened again ---------- */
-// Who you are: your rank and the life you're living at it, with whatever you own or have paid ahead counted in.
-function whoYouAre(){
-  const i = rankNo(), L = LIFE[i], nx = LEVELS[i + 1], pres = prestige();
-  let t = 'You’re a <b>' + LEVELS[i].name + '</b>' + (nx ? ', ' + rankStand(pres) : '') + '.';
-  let life_ = lifeLine(i);
-  if (sponsorOf(L)) life_ += ' Your sponsor is ' + L.sponsor + '.';
-  const pp = people(), with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
-  if (with_) life_ += ' With you: ' + with_ + '.';
-  return t + '<br><br>' + life_;
+/* ---------- welcome back: all the ranks and where you stand, each time the app is opened again ---------- */
+// Every rank from the top, with an arrow at yours and how far to the next, so a player sees the whole game at a glance (Mike,
+// 2026-12-26: "include the list of all the ranks and show them where they're at ... The less text, the better"). Ranks behind
+// you have a tick, ranks ahead show the points they open at. How you live is on Your story, not here.
+function rankMap(){
+  const i = rankNo(), p = prestige(), nx = LEVELS[i + 1];
+  const row = (L, r) => {
+    const here = r === i, name = '<span class="rn">' + L.name + '</span>';
+    if (!here) return '<span role="listitem" class="' + (r < i ? 'done' : 'ahead') + '">' + name + (r < i ? '<span aria-label="Reached">✓</span>' : '<span>' + ptsW(L.at) + '</span>') + '</span>';
+    return '<span role="listitem" class="here" aria-current="true"><span class="ra" aria-hidden="true">➤</span>' + name
+      + (nx ? '<span class="rp">' + (heldOn(p) ? nx.name + ' on day 2' : ptsW(p)) + '</span><span class="rt" aria-hidden="true"><i style="width:' + (heldOn(p) ? 100 : rankShare(p)).toFixed(1) + '%"></i></span>' : '') + '</span>';
+  };
+  return '<span class="rankmap num" role="list" aria-label="The ranks, from the top">' + LEVELS.map(row).reverse().join('') + '</span>';
 }
 // The life at a rank in one sentence, with that rank's perks and whatever you own or have paid ahead counted in, and what
 // it actually costs a day after all of that. The same sentence everywhere, so no two messages disagree about a price.
@@ -7238,11 +7257,11 @@ function lifeLine(i){
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
   if (firstVisit || S.dead) return;
-  const lines = [whoYouAre()];
-  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed());
-  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : '') + (onMarker() && S.card > 0 && S.mDue ? ' Your marker is due ' + markerDueText() + '.' : '') + (pmOwed() > 0 && S.pmDue ? ' Your marker on ' + HOUSE + ' is due ' + pmDueText() + '.' : ''));
+  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed()), lines = ['Chips <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? ' · <span style="white-space:nowrap">You owe <b>' + money(owed) + '</b></span>' : '')];
+  if (onMarker() && S.card > 0 && S.mDue) lines.push('Marker due ' + markerDueText());
+  if (pmOwed() > 0 && S.pmDue) lines.push('Marker on ' + HOUSE + ' due ' + pmDueText());
   guyOffer = false;
-  fenceSheet('Welcome back', { rank: rankNo() }, lines.join('<br><br>'), [btn('Play', () => hideSheets(), { primary:true })]);
+  fenceSheet('Welcome back', '', rankMap() + '<span class="rankmoney num">' + lines.join('<br>') + '</span>', [btn('Play', () => hideSheets(), { primary:true })]);
 }
 let hiddenAt = 0;
 addEventListener('visibilitychange', () => {
@@ -7970,11 +7989,20 @@ const creditLineAhead = () => { const r = rankNo(); return OFFERS.some(o => o.ki
 // Las Vegas events. We should add more collectibles for the player to see", then "show collectibles more often"): each counts
 // this many times in the draw. Only ones you can afford are offered, so with few chips the cheaper Vegas events still show.
 const COLL_WEIGHT = 2;   // about twice as often as the Vegas events, at the chips most players hold
+// Shows and treats cost at least 1% of your chips, so offers keep up with your bankroll (Mike, 2026-12-26: "Set a minimum so offers
+// scale with the player's bankroll", then "1% is right, leave out tips, rentals and hired people"). When fewer than keep of them cost
+// that much, the dearest cheaper ones fill in, so offers never dry up and the last 6 can still sit out (OFFER_FRESH).
+const OFFER_FLOOR = { share: 0.01, keep: 7 };
+function dearEnough(list){
+  const least = spendable() * OFFER_FLOOR.share, shows = list.filter(o => o.kind === 'treat').sort((a, b) => b.price - a.price);
+  const out = new Set(shows.slice(OFFER_FLOOR.keep).filter(o => o.price < least));
+  return list.filter(o => !out.has(o));
+}
 const HIGH_WEIGHT = 1.8;   // was 3 for the 30 shows and treats; 50 at 1.8 weigh the same together
 function availableOffers(){
   if (!hasCard()) return [];   // nothing before the players club card (Mike, 2026-12-11)
   const r = rankNo(), top = !LEVELS[r + 1];
-  return OFFERS.filter(o => {
+  return dearEnough(OFFERS.filter(o => {
     if ((o.rank > r && o.kind !== 'treat') || o.retired || o.clubOnly) return false;
     if (o.kind === 'treat' && !!o.vegas !== (r === 0)) return false;   // a Guppy gets the Las Vegas ones, everyone after that the high life (2026-12-24)   // experiences from any rank, if your chips cover them (2026-12-18)   // the Ray-Bans come only with the players club card (2026-12-11)
     if (o.coll || o.excl) return false;   // nothing to buy and keep (Mike, 2026-12-16: "turn off purchasing items"): no collectibles, no Super Whale treasures
@@ -7996,7 +8024,7 @@ function availableOffers(){
     if (o.kind === 'save' || o.kind === 'rank') return !owns(o.id) && !tipped(o.id) && (o.excl ? exclPrice(o) <= spendable() : canOffer(o.price, o.coll ? COLL_SHARE : 0));
     if (o.kind === 'treat') return canOffer(o.price) && TABLES.some((t, i) => !tableOpen(i));
     return false;
-  }).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? (o.vegas ? 3 : HIGH_WEIGHT) * Math.sqrt(o.price / Math.max(1, spendable() * spendShare())) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
+  })).map(o => ({ o: offerAtRank(o, r), w: o.kind === 'treat' ? (o.vegas ? 3 : HIGH_WEIGHT) * Math.sqrt(o.price / Math.max(1, spendable() * spendShare())) : (o.rank === r ? 3 : 1) * (o.coll ? COLL_WEIGHT : 1) }));   // experiences: the dearer the more often, against what your chips cover (2026-12-18)
 }
 // An offer comes when you're on a roll (Mike, 2026-12-25: "make that offer only after they've won three hands in a row it should be
 // coming to them when they're feeling good", then "If the gameplay changes too much ... make it so the offer comes after the player has

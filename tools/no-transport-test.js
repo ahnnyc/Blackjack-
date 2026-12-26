@@ -4,7 +4,7 @@
 // luxury; and that an old save holding a limo, a rented car and a getting-around choice loads with the new names.
 // Usage: node tools/no-transport-test.js
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, migrate, OFFERS, LIFE, LIFE_ART, luxuryKinds, stashList, cashList, whoYouAre, queueSheet, stayBill, expenseRows };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, migrate, OFFERS, LIFE, LIFE_ART, luxuryKinds, stashList, cashList, lifeLine, rankNo, queueSheet, stayBill, expenseRows };\n";
 const src = fs.readFileSync(dir + '/game.html', 'utf8');
 fs.writeFileSync(dir + '/nt-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   src.replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;").replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
@@ -42,7 +42,7 @@ check('noTransportWords', shown.length === 0, shown);
   check('billIsTheRoom', /^End of day 1: your room \| A night in a deluxe room at the casino: comped by the casino$/.test(bill), bill);
   const rows = await p.evaluate(() => __bj.expenseRows().map(r => r.what));
   check('expensesRoomAndMeals', rows.join('|') === 'Room|Meals|A day in all', rows);
-  const who = await p.evaluate(() => __bj.whoYouAre());
+  const who = await p.evaluate(() => __bj.lifeLine(__bj.rankNo()));
   check('whoNoTravel', !/get around|walk|ride|taxi|car\b/i.test(who) && /You stay in a deluxe room at the casino, comped, and eat at a café: \$67 a day in all/.test(who), who);
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/nt-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
