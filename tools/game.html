@@ -214,6 +214,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 #levelBtn{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:700;white-space:nowrap}
 /* ranks are written as words everywhere; the fish badges were removed (Mike, 2026-12-03: "Remove them everywhere") */
+/* every rank on the Welcome back screen, an arrow at yours, never a box (Mike, 2026-12-26: "the box is confusing") */
+.rankmap{display:flex;flex-direction:column;gap:2px}
+.panel:has(.rankmap) .fence-art{display:none}   /* no picture, so no gap for one */
+.rankmap > span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px;white-space:nowrap;padding:4px 4px 4px 28px;font-size:17px;line-height:1.3;color:var(--muted)}
+.rankmap .here{position:relative;font-weight:700;color:var(--gold)}
+.rankmap .here .rn{font-size:20px}
+.rankmap .ra{position:absolute;left:2px;font-size:18px;line-height:26px}
+.rankmap .rt{flex:0 0 100%;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin:3px 0 4px}
+.rankmap .rt i{display:block;height:100%;border-radius:4px;background:var(--gold)}
+.rankmoney{display:block;margin-top:12px;font-size:18px;text-align:center}
+@media (max-height:620px){ .rankmap{gap:0} .rankmap > span{padding-block:2px} .rankmoney{margin-top:6px} }
+@media (max-height:500px) and (min-width:560px){ .rankmap{display:block;columns:2;column-gap:20px} .rankmap > span{break-inside:avoid;padding-block:0} .rankmoney{margin-top:0} }   /* a phone on its side */
 .rankword{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.15;color:var(--gold);text-align:center}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 #bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
@@ -7199,16 +7211,19 @@ function fireworks(rank){
   sheet.addEventListener('pointerdown', fwShow);   // a tap shows the message at once
 }
 
-/* ---------- welcome back: where you stand, each time the app is opened again ---------- */
-// Who you are: your rank and the life you're living at it, with whatever you own or have paid ahead counted in.
-function whoYouAre(){
-  const i = rankNo(), L = LIFE[i], nx = LEVELS[i + 1], pres = prestige();
-  let t = 'You’re a <b>' + LEVELS[i].name + '</b>' + (nx ? ', ' + rankStand(pres) : '') + '.';
-  let life_ = lifeLine(i);
-  if (sponsorOf(L)) life_ += ' Your sponsor is ' + L.sponsor + '.';
-  const pp = people(), with_ = [pp.candy ? 'eye candy' : '', pp.crew ? 'an entourage' : ''].filter(Boolean).join(' and ');
-  if (with_) life_ += ' With you: ' + with_ + '.';
-  return t + '<br><br>' + life_;
+/* ---------- welcome back: all the ranks and where you stand, each time the app is opened again ---------- */
+// Every rank from the top, with an arrow at yours and how far to the next, so a player sees the whole game at a glance (Mike,
+// 2026-12-26: "include the list of all the ranks and show them where they're at ... The less text, the better"). Ranks behind
+// you have a tick, ranks ahead show the points they open at. How you live is on Your story, not here.
+function rankMap(){
+  const i = rankNo(), p = prestige(), nx = LEVELS[i + 1];
+  const row = (L, r) => {
+    const here = r === i, name = '<span class="rn">' + L.name + '</span>';
+    if (!here) return '<span role="listitem" class="' + (r < i ? 'done' : 'ahead') + '">' + name + (r < i ? '<span aria-label="Reached">✓</span>' : '<span>' + ptsW(L.at) + '</span>') + '</span>';
+    return '<span role="listitem" class="here" aria-current="true"><span class="ra" aria-hidden="true">➤</span>' + name
+      + (nx ? '<span class="rp">' + (heldOn(p) ? nx.name + ' on day 2' : ptsW(p)) + '</span><span class="rt" aria-hidden="true"><i style="width:' + (heldOn(p) ? 100 : rankShare(p)).toFixed(1) + '%"></i></span>' : '') + '</span>';
+  };
+  return '<span class="rankmap num" role="list" aria-label="The ranks, from the top">' + LEVELS.map(row).reverse().join('') + '</span>';
 }
 // The life at a rank in one sentence, with that rank's perks and whatever you own or have paid ahead counted in, and what
 // it actually costs a day after all of that. The same sentence everywhere, so no two messages disagree about a price.
@@ -7238,11 +7253,11 @@ function lifeLine(i){
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
   if (firstVisit || S.dead) return;
-  const lines = [whoYouAre()];
-  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed());
-  lines.push('Chips: <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? '. You owe ' + money(owed) + '.' : '') + (onMarker() && S.card > 0 && S.mDue ? ' Your marker is due ' + markerDueText() + '.' : '') + (pmOwed() > 0 && S.pmDue ? ' Your marker on ' + HOUSE + ' is due ' + pmDueText() + '.' : ''));
+  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed()), lines = ['Chips <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? ' · <span style="white-space:nowrap">You owe <b>' + money(owed) + '</b></span>' : '')];
+  if (onMarker() && S.card > 0 && S.mDue) lines.push('Marker due ' + markerDueText());
+  if (pmOwed() > 0 && S.pmDue) lines.push('Marker on ' + HOUSE + ' due ' + pmDueText());
   guyOffer = false;
-  fenceSheet('Welcome back', { rank: rankNo() }, lines.join('<br><br>'), [btn('Play', () => hideSheets(), { primary:true })]);
+  fenceSheet('Welcome back', '', rankMap() + '<span class="rankmoney num">' + lines.join('<br>') + '</span>', [btn('Play', () => hideSheets(), { primary:true })]);
 }
 let hiddenAt = 0;
 addEventListener('visibilitychange', () => {
