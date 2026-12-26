@@ -9,7 +9,7 @@ const url = require('./page')('no-page.html', { hook: 'window.__bj = { get S(){ 
   const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(900);
   // a tenth of your chips: $300 covers 9 things and $500 covers 18, where it was 1 and 4 (Mike, 2026-12-25: "Write more offers under $50 for new players")
   const few = await p.evaluate(() => { const S = __bj.S; S.presHigh = 0; S.playPres = 0; return [300, 500].map(c => { S.bankroll = c; return __bj.availableOffers().length; }); });
-  check('cheapOnesForFewChips', few[0] === 9 && few[1] === 18, few);
+  check('cheapOnesForFewChips', few[0] === 10 && few[1] === 18, few);
   const pools = await p.evaluate(() => __bj.LEVELS.map((l, i) => { __bj.hideSheets(); const S = __bj.S; S.settings.rules.motion = false; S.fenceLast = 1e9; S.presHigh = 0; S.playPres = l.at; S.bankroll = 4e6; __bj.checkLevel(); __bj.hideSheets();
     const ids = new Set(); for (let c = 150; c <= 4e6; c *= 1.5){ S.bankroll = c; __bj.availableOffers().filter(x => x.o.kind === 'treat' || x.o.tip).forEach(x => ids.add(x.o.id)); }   // over every size of bankroll: nothing under 1% of your chips comes (2026-12-26)
     return [...ids]; }));

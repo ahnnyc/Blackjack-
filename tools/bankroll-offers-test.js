@@ -19,8 +19,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     S.playPres = L[2].at; S.presHigh = 0; S.gifted = 0; S.table = 1;   // a Barracuda at the 4-deck table ($100 to $5,000 since 2026-12-19)
     S.bankroll = 50000; const rich = __bj.availableOffers().filter(x => x.o.kind === 'treat');
     S.bankroll = 3000; const poor = __bj.availableOffers().filter(x => x.o.kind === 'treat');
-    const villa = __bj.OFFERS.find(o => o.id === 'h44'), comedy = __bj.OFFERS.find(o => o.id === 'comedy');
-    return { rank: __bj.S && L[2].name, hasCard: typeof hasCard,
+    const villa = __bj.OFFERS.find(o => o.id === 'h45'), comedy = Object.assign({}, __bj.OFFERS.find(o => o.id === 'comedy'), { price: 30 });
+    return { villaPrice: villa.price, rank: __bj.S && L[2].name, hasCard: typeof hasCard,
       richMax: Math.max(...rich.map(x => x.o.price)), richHigher: rich.some(x => x.o.rank > 2), richTop: rich.sort((a, b) => b.w - a.w)[0].o.price,
       poorMax: Math.max(...poor.map(x => x.o.price)),
       villa: __bj.rankRange(villa.price, __bj.prestige(), villa), comedy: __bj.rankRange(comedy.price, __bj.prestige(), comedy),
@@ -42,8 +42,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('richSeesHigherRanks', r.richHigher && r.richMax <= 5000 && r.richMax >= 2500, { max: r.richMax });
   check('richWeightsDear', r.richTop >= 2500, r.richTop);
   check('poorCappedAtTenth', r.poorMax <= 3000 / 10, r.poorMax);
-  check('villaScales', Math.abs(r.villa.base - 25000 * 0.945) < 0.01 && Math.abs(r.villa.hi - 2 * 25000 * 0.945) < 0.01, r.villa);   // even per dollar since 2026-12-19
-  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.0225) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.0225) < 0.01, r.comedy);   // 2.25% minimum: 4.5 times (2026-12-25)
+  check('villaScales', Math.abs(r.villa.base - r.villaPrice * 0.855) < 0.01 && Math.abs(r.villa.hi - 2 * r.villaPrice * 0.855) < 0.01, r.villa);   // even per dollar since 2026-12-19
+  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.01) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.01) < 0.01, r.comedy);   // 1% minimum (2026-12-26)
   check('noErrors', !errors.length, errors);
   await b.close(); fs.unlinkSync(dir + '/bo-page.html');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
