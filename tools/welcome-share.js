@@ -21,7 +21,7 @@ h1{font:400 98px/1 Lobster,cursive;margin:26px 0 0;color:#fff;text-shadow:0 0 5p
 <div class=left><img class=icon src="${w}../icon-512.png"><h1>Vegas Whale</h1><p class=tag>Casino blackjack on your phone.<br>Climb from Guppy to Whale.</p>
 <div class=row><span class=pill>Early test version</span><span class=note>Free · No real money</span></div></div>
 <img class=ph src="${w}shots/3-best-move.webp" style="left:676px;top:96px;transform:rotate(-7deg)">
-<img class=ph src="${w}shots/5-new-rank.webp" style="left:930px;top:96px;transform:rotate(7deg)">
+<img class=ph src="${w}shots/5-new-level.webp" style="left:930px;top:96px;transform:rotate(7deg)">
 <img class=ph src="${w}shots/1-blackjack.webp" style="left:800px;top:52px;z-index:2">
 </body></html>`;
 (async () => {
