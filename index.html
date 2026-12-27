@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="e8980b6eacce532d">
+<meta name="vw-build" content="d5fec6ecf3779232">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2313,7 +2313,7 @@ const RULES = [
   // with it off starts with all of these off (fixRules).
   // One switch for every "Are you sure?" (Mike, 2026-12-19: "I don't want to list everything as an option to turn on and off",
   // then yes to one warning switch in place of eight). It turns all eight kinds (WARN_KEYS) on or off together.
-  { g:'Help', k:'warnAll', type:'multi', keys:() => WARN_KEYS, label:'Warn me before a wrong move', desc:'Tap a move that goes against basic strategy for these rules (or the count, while it shows) and the dealer names the best move first. Turning down insurance or even money is warned only while the card count shows and says to take it.' },
+  { g:'Help', k:'warnAll', type:'multi', keys:() => WARN_KEYS, label:'Suggest the best move', desc:'The dealer names the best move as each hand starts, and marks its button. Later in the hand, tap a move that goes against basic strategy for these rules (or the count, while it shows) and the dealer names the best one first. Turning down insurance or even money is warned only while the card count shows and says to take it.' },
   { g:'Display', k:'sound', label:'Sounds', desc:'Chips click, cards snap as they’re dealt and flipped, the shoe riffles, cards swish as they’re collected, and a bell rings when you win a hand. Your iPhone’s silent switch mutes them.' },
   { g:'Display', k:'motion', label:'Animations', desc:'Cards fly from the shoe and flip, and chips move on and off the table. Works even with the iPhone’s Reduce Motion turned on.' },
   { g:'Display', k:'talk', type:'slider', label:'How often the dealer talks', desc:'Rarely and Sometimes: unusual hands only. Often and Every hand: ordinary hands too.' },
@@ -3068,11 +3068,35 @@ function fixRules(saved){
 // ring and a star, and your next tap plays whatever you choose, with no second word from the dealer (warnSkip).
 // Still as short as it can be (Mike, 2026-12-10): your hand against the dealer's card, then "Best move: ...".
 let warnSkip = null;
+let adviceUp = '';
 function warnAbout(best, kind, again, suggest){
   warnSkip = again;
   if (R) R.suggest = { kind: suggest, at: again };
-  dealerSay(handWords(R && R.hands[R.active || 0]) + ' ' + best, true);   // shown even with the dealer's talk switched off
+  adviceUp = handWords(R && R.hands[R.active || 0]) + ' ' + best;
+  dealerSay(adviceUp, true);   // shown even with the dealer's talk switched off
   render();
+}
+// Every hand opens with the dealer's advice (Mike, 2026-12-27: "For every hand at the beginning, suggest to the player what
+// they should do, just as you do later, and use the same effects"): the same bubble, ring and star, before the first choice,
+// insurance included. The next tap plays, whatever it is. Later choices in the hand are still warned about only when wrong.
+const openAdvice = () => rules().warn !== false && WARN_KEYS.every(k => rules()[k] !== false);   // the Settings switch reads On
+function adviseOpen(){
+  if (!R || !openAdvice()) return;
+  if (R.phase === 'insurance'){
+    const em = R.offerEM, yes = countOn() && countInsure() && (em || S.bankroll >= cents(R.hands[0].bet / 2));
+    const pick = !yes ? 'no' : em ? 'em' : 'take';
+    warnAbout('Best move' + (yes ? ' with this count' : '') + ': ' + { no: em ? 'turn down even money' : 'no insurance', em:'take even money', take:'take insurance' }[pick] + '.', pick, warnAt(), pick);
+  } else if (R.phase === 'player'){
+    const h = cur(), best = h && bestMove(h); if (!best) return;
+    warnAbout('Best move' + (best !== advise(h) ? ' with this count' : '') + ': ' + WORD[best].toLowerCase() + '.', best, warnAt(), best);
+  }
+}
+// once you've chosen, the advice leaves the table: it names a hand you no longer hold
+function adviceDone(){
+  if (!adviceUp) return;
+  dealerQ = dealerQ.filter(x => x.text !== adviceUp);
+  if (dealerCur && dealerCur.text === adviceUp && dealerShowing()) dealerHush('timer');
+  adviceUp = '';
 }
 // any move on the same hand, right after the dealer's advice: played without asking again
 const warnAgain = (kind, at) => { const w = warnSkip; warnSkip = null; return w !== null && w === at; };
@@ -3157,7 +3181,7 @@ async function deal(){
   }
   await chipsIn;
   R.first = R.hands[0].cards.map(x => x.c);
-  if (rk(R.first[0]) === 0 && rk(R.first[1]) === 0){ R.moveSaid = false; dealerNow('aces'); }   // a pair of aces, as they land
+  if (rk(R.first[0]) === 0 && rk(R.first[1]) === 0){ R.moveSaid = false; if (!openAdvice()) dealerNow('aces'); }   // a pair of aces, as they land
   touch(); saveCloudState();
   await afterDeal();
 }
@@ -3165,17 +3189,18 @@ async function deal(){
 async function afterDeal(){
   const h = R.hands[0], up = R.dealer[0].c, upA = rk(up) === 0, pbj = isBJ(h);
   R.offerEM = pbj && upA && rules().evenMoney;
-  if (upA && (rules().insurance || R.offerEM)){ R.phase = 'insurance'; R.msg = ''; if (talkOn() && rules().insurance && !R.spoke && Math.random() < TALK.ordinary[talkLevel()]){ dealerSay(dealerPick('insOpen')); R.spoke = true; } return; }
+  if (upA && (rules().insurance || R.offerEM)){ R.phase = 'insurance'; R.msg = ''; adviseOpen(); if (!openAdvice() && talkOn() && rules().insurance && !R.spoke && Math.random() < TALK.ordinary[talkLevel()]){ dealerSay(dealerPick('insOpen')); R.spoke = true; } return; }
   await postInsurance();
 }
 
 async function postInsurance(){
   const h = R.hands[0], up = R.dealer[0].c, upA = rk(up) === 0, upT = cv(up) === 10, pbj = isBJ(h);
   const needPeek = rules().peek && (upA || upT);
-  if (needPeek && rules().earlySurrender && !pbj){ R.pendingPeek = true; R.phase = 'player'; R.msg = ''; return; }
+  if (needPeek && rules().earlySurrender && !pbj){ R.pendingPeek = true; R.phase = 'player'; R.msg = ''; adviseOpen(); return; }
   if (needPeek){ if (await peek()) return; }
   if (pbj){ await reveal(); h.r = dealerBJ() ? 'push' : 'bj'; h.done = true; settle(); return; }
   R.phase = 'player'; R.active = 0; R.msg = '';
+  adviseOpen();
 }
 
 async function peek(){
@@ -3291,6 +3316,7 @@ function action(kind, sure){
     }
   }
   if (R) R.suggest = null;
+  if (!busy) adviceDone();
   if (!busy && R && R.phase === 'player' && cur()){ const bst = bestMove(cur()); noteMove(bst, kind, cur()); dealerMove(kind, bst, cur()); }
   run(async () => {
     if (!R || R.phase !== 'player') return;
@@ -3364,6 +3390,7 @@ function insuranceChoice(kind, sure){
     return;
   }
   if (R) R.suggest = null;
+  if (!busy) adviceDone();
   if (!busy && R && R.phase === 'insurance') noteMove(insure ? (bjHand ? 'em' : 'take') : 'no', kind === 'no' ? 'no' : kind);
   run(async () => {
     if (!R || R.phase !== 'insurance') return;

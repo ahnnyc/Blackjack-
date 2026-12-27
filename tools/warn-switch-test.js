@@ -26,7 +26,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
     return [l && l.textContent, sw && sw.textContent.trim(), sw && sw.getAttribute('aria-checked'), keys.filter(k => document.getElementById('sw-' + k)).length, keys.map(k => __bj.S.settings.rules[k])]; }, KEYS);
   await p.evaluate(() => { __bj.hideSheets(); }); await p.evaluate(() => document.getElementById('openSettings').click()); await p.waitForTimeout(300);
   const s0 = await readSw();
-  check('oneSwitchOn', s0[0] === 'Warn me before a wrong move' && s0[1] === 'On' && s0[2] === 'true' && s0[3] === 0 && !(await p.$('#sw-warn')), s0);
+  check('oneSwitchOn', s0[0] === 'Suggest the best move' && s0[1] === 'On' && s0[2] === 'true' && s0[3] === 0 && !(await p.$('#sw-warn')), s0);
   if (shots){ await p.screenshot({ path: shots + '/warn-switches.png' }); }
   await p.click('#sw-warnAll'); await p.waitForTimeout(200);
   const s1 = await readSw();
@@ -63,10 +63,10 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   { const a = await advice(p); check('hitNowQuiet', !a, a); }
   await finish();
-  // switched back on in Settings: a hard 16 against a 10, doubling, warns again, and an unticked box changes nothing
+  // switched back on in Settings: a hard 16 against a 10 is advised again, and an unticked box changes nothing
   await p.evaluate(keys => { for (const k of keys) __bj.S.settings.rules[k] = true; }, KEYS);
   await deal([9, 9, 5, 6]);
-  await p.click('#actions button:text-is("Double")').catch(() => {}); await p.waitForTimeout(300);
+  await p.waitForTimeout(500);   // advised as the hand opens, before any tap (2026-12-27)
   const dw = !!(await advice(p));
   if (dw) await p.click('#actions button:text-is("Stand")');
   await finish();

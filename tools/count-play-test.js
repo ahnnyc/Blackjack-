@@ -37,7 +37,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   const p1 = await panel();
   check('twelveVsTwoHigh', Number(p1.tc) >= 3 && !/stand|hit|insur|double|split|surrender/i.test(p1.text), p1);
   if (shots) await p.screenshot({ path: shots + '/count-play.png' });
-  await tapAct('Hit'); const w1 = await warn();
+  const w1 = await warn();   // advised as the hand opens, before any tap (2026-12-27); so are the hands below
   check('warnSaysCount', /Best move with this count: stand\. \[Stand\]/.test(w1 || ''), w1);
   if (w1){ await tapAct('Stand'); } await p.waitForTimeout(1800);   // close, then play what it advised (2026-12-10)
   // 2) 12 v 10, hit a 4: the count moves with the card
@@ -53,20 +53,20 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
   // 3) 12 v 2 at a low count: plain basic strategy
   await deal(tens(10), [9, 1, 1, 6]);
   const p3 = await panel();
-  await tapAct('Hit'); const w3 = await warn();
-  check('lowCountBasic', !/stand|hit|insur|double|split|surrender/i.test(p3.text) && !w3, { p3, w3 });
+  const w3 = await warn(); await tapAct('Hit');
+  check('lowCountBasic', !/stand|hit|insur|double|split|surrender/i.test(p3.text) && /Best move: hit\. \[Hit\]/.test(w3 || ''), { p3, w3 });
   await p.waitForTimeout(1800);
   // 4) insurance by the count
   await deal(twos(20), [9, 0, 6, 9]);
   const p4 = await panel();
   check('insureHigh', !/stand|hit|insur|double|split|surrender/i.test(p4.text) && Number(p4.tc) >= 3, p4);
-  await p.click('#actions button:text-is("No insurance")'); await p.waitForTimeout(600); const w4 = await warn();
+  const w4 = await warn();
   check('warnNoInsurance', /Best move with this count: take insurance\. \[Insure/.test(w4 || ''), w4);
   if (w4){ await p.click('#actions button:has-text("Insure")').catch(() => {}); }
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(2500);
   await deal([], [9, 0, 6, 9]);
   const p5 = await panel();
-  await p.click('#actions button:has-text("Insure")'); await p.waitForTimeout(600); const w5 = await warn();
+  const w5 = await warn();
   check('lowCountInsuranceWarns', !/stand|hit|insur|double|split|surrender/i.test(p5.text) && /Best move: no insurance\. \[No insurance\]/.test(w5 || ''), { p5, w5 });
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
