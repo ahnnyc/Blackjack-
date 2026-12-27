@@ -28,7 +28,7 @@ const fails = []; const check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'F
 
     await set(3000, 2000); await p.waitForTimeout(1700);
     await p.click('.chip.c100:not([disabled])'); await p.waitForTimeout(150); await clear();
-    await p.click('#actions button:has-text("Deal"):not([disabled])');
+    await p.click('#actions .betrow button:first-child:not([disabled])');
     await p.waitForSelector('#actions button:text-is("Stand"):not([disabled])', { timeout: 20000 }); await p.click('#actions button:text-is("Stand")');
     await p.waitForFunction(() => __bj.R && __bj.R.paid, null, { timeout: 30000 }); await p.waitForTimeout(500);
     let l = await log(), last = l[l.length - 1];
@@ -55,8 +55,8 @@ const fails = []; const check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'F
     check(tag + 'paid off: rolls to nothing, then goes', !together(l).length && mids(l, 'o', 0, 500) > 5 && last.hid && last.c === 2300, last);
 
     // a debt that grows as you deal: the bet still comes off, and nothing is left on an old number
-    await p.click('.chip.c100:not([disabled])', { timeout: 15000 }); await p.waitForSelector('#actions button:has-text("Deal"):not([disabled])');
-    await p.evaluate(() => { __bj.S.card = 700; __bj.render(); [...document.querySelectorAll('#actions button:not([disabled])')].find(x => /^Deal/.test(x.textContent)).click(); });
+    await p.click('.chip.c100:not([disabled])', { timeout: 15000 }); await p.waitForSelector('#actions .betrow button:first-child:not([disabled])');
+    await p.evaluate(() => { __bj.S.card = 700; __bj.render(); [...document.querySelectorAll('#actions button:not([disabled])')].find(x => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(x.textContent)).click(); });
     await p.waitForSelector('#actions button:text-is("Stand"):not([disabled])', { timeout: 20000 }); await p.waitForTimeout(1500);
     l = await log(); last = l[l.length - 1];
     check(tag + 'dealing mid-roll ends on the right numbers', last.c === 2200 && last.o === 700 && last.n === 1500, last);

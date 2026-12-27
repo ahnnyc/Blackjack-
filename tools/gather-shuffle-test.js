@@ -13,7 +13,7 @@ const CASES = [{ n: 'cut card' }, { n: 'cut card, small phone', w: 320, h: 568 }
     if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
     const play = async () => { await p.waitForFunction(() => !__bj.busy && !__bj.S.round, null, { timeout: 20000 });
       const re = p.locator('#actions button', { hasText: /bet \$/ }); if (await re.count()) await re.click(); else { await p.evaluate(() => { __bj.S.bet = TABLES[__bj.S.table || 0].min; __bj.render(); }); }
-      await p.locator('#actions button', { hasText: /^Deal/ }).click(); await p.waitForFunction(() => __bj.S.round, null, { timeout: 15000 });
+      await p.locator('#actions button', { hasText: /^(Deal|Repeat last bet|Place your bet|Bet at least)/ }).click(); await p.waitForFunction(() => __bj.S.round, null, { timeout: 15000 });
       for (let i = 0; i < 400 && await p.evaluate(() => !!__bj.S.round); i++) await p.evaluate(() => { const x = [...document.querySelectorAll('#actions button:not([disabled])')].find(b => /^(Stand|No )/.test(b.textContent)); if (x) x.click(); return new Promise(r => setTimeout(r, 40)); }); };
     await p.evaluate(c => { const S = __bj.S; S.settings.rules.motion = !c.still; __bj.applyMotion(); __bj.hideSheets(); S.bankroll = 5000; __bj.render(); }, c);
     await play(); await p.waitForFunction(() => !__bj.busy, null, { timeout: 15000 });

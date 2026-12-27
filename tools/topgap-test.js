@@ -19,7 +19,7 @@ const CASES = [   // name, width, height, screen height, clock bar, home bar, ho
     await p.goto('file://' + f);
     const really = await p.evaluate(m => document.documentElement.classList.contains('in-tab') === (m === 'browser'), mode);
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-    await p.click('.chip.c25'); await p.waitForTimeout(500); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(8000);
+    await p.click('.chip.c25'); await p.waitForTimeout(500); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(8000);
     const m = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), T = document.querySelector('#table');
       return { top: Math.round(r('#top').top), card: Math.round(r('#hands .card').width), tableOver: T.scrollHeight - T.clientHeight, deckRoom: +(r('#shoe').top - r('#table').top).toFixed(1), low: Math.round(r('#countBox').bottom), screen: innerHeight, scrolls: document.scrollingElement.scrollHeight > innerHeight }; });
     await p.screenshot({ path: `${out}-${name}.png` }); await ctx.close();

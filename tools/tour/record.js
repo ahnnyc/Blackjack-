@@ -20,7 +20,7 @@ const SCENES = {
   async s_goal(k){ await k.set({}); await k.js('__bj.welcomeBack()'); await k.wait(900); await k.start(); await k.wait(300);
     await k.cue('Seven prestige levels', 'You start at the bottom, as a Guppy.', '.rankmap', 3.4); await k.cue('Your goal: become a Whale', 'It takes 250,000 prestige points. Super Whale is the very top.', '.rankmap [role=listitem] >> nth=1', 4); },
   async s_bar(k){ await k.set({ pts: 400, cards: [c(10), c(6, 1), c(10, 1), c(10, 3), c('K', 2)] }); await k.start();
-    await k.cue('The prestige bar', 'It shows your level and how close you are to the next one.', '#levelPct', 3.6); await k.tap('#chips .chip >> text="100"'); await k.wait(900); await k.tap('#actions button:has-text("Deal")'); await k.wait(3500); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
+    await k.cue('The prestige bar', 'It shows your level and how close you are to the next one.', '#levelPct', 3.6); await k.tap('#chips .chip >> text="100"'); await k.wait(900); await k.tap('#actions .betrow button:first-child'); await k.wait(3500); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
     await k.cue('Play well to climb', 'Every win earns prestige points. A wrong move earns none.', '#banner', 3.6); },
   async s_count(k){ await k.set({ low: 60 }); await k.js(tc(0, 0)); await k.wait(400); await k.start();
     await k.cue('The count bar', 'It tracks the cards already played and shows your odds.', '#countBox', 3.6); await k.js(tc(0, 16)); await k.wait(900);
@@ -30,7 +30,7 @@ const SCENES = {
     await k.cue('You’re a Whale', 'Each new level brings a better life and bigger bets.', null, 4); },
   async bet(k){ await k.set({ cards: [c(8), c(6, 1), c(8, 1), c(10, 2), c(3, 2), c(10, 3), c(9, 3)] });
     await k.start(); await k.cue('Place a bet', 'Tap a chip to add it to your bet. Tap more to bet more.', '#chips'); await k.tap('#chips .chip >> text="25"'); await k.wait(400); await k.tap('#chips .chip >> text="25"'); await k.wait(700);
-    await k.cue('Changed your mind?', 'Tap the ✕ to take your bet back.', '#clearChip'); await k.cue('Deal', 'Tap Deal to get your cards.', '#actions button:has-text("Deal")', 1.6); await k.tap('#actions button:has-text("Deal")'); await k.wait(3300);
+    await k.cue('Changed your mind?', 'Tap the ✕ to take your bet back.', '#clearChip'); await k.cue('Deal', 'Tap Deal to get your cards.', '#actions .betrow button:first-child', 1.6); await k.tap('#actions .betrow button:first-child'); await k.wait(3300);
     await k.cue('Hit', 'Take another card. Get close to 21, but not over.', '#actions button:text-is("Hit")'); await k.cue('Stand', 'Keep the cards you have.', '#actions button:text-is("Stand")', 2.2);
     await k.cue('Double', 'Double your bet and take just one more card.', '#actions button:has-text("Double")'); await k.cue('Surrender', 'Give up the hand and get half your bet back.', '#actions button:has-text("Surrender")');
     await k.cue('Split', 'With a pair, play two hands, with a second bet.', '#actions button:has-text("Split")'); await k.tap('#actions button:has-text("Split")'); await k.wait(2600); },
@@ -84,7 +84,7 @@ async function film(b, name){
     async cue(title, text, sel, hold = 2.8){ const r = sel ? await rect(sel) : null, a = now(); if (r && title.includes('star')){ r[1] -= 14; r[2] += 8; r[3] += 14; }   // the star sits on the button's corner
       await p.waitForTimeout(hold * 1000); cues.push({ a, b: now(), title, text, r }); await p.waitForTimeout(120); },
     async tap(sel, which){ let l = which === 'last' ? f.locator(sel.split(' >>')[0]).last() : await one(sel); await l.scrollIntoViewIfNeeded(); const q = await l.boundingBox(); taps.push({ t: now() + .35, x: (q.x + q.width / 2) / 2, y: (q.y + q.height / 2) / 2 }); await p.waitForTimeout(350); await l.click(); },
-    async bet(chips){ for (const x of chips){ await (await one('#chips .chip >> text="' + x + '"')).click(); await p.waitForTimeout(250); } await p.waitForTimeout(900); await (await one('#actions button:has-text("Deal")')).click(); await p.waitForTimeout(3600); },
+    async bet(chips){ for (const x of chips){ await (await one('#chips .chip >> text="' + x + '"')).click(); await p.waitForTimeout(250); } await p.waitForTimeout(900); await (await one('#actions .betrow button:first-child')).click(); await p.waitForTimeout(3600); },
     async hand(cards){ await f.evaluate('__bj.S.shoe = ' + JSON.stringify(cards) + '.concat(__bj.S.shoe.slice(' + cards.length + ')); __bj.S.pos = 0'); await k.bet(['100']); if (await f.evaluate('!!__bj.R && __bj.R.phase === "player"')) await k.play(); else await k.wait(1500); for (let i = 0; i < 20 && await f.evaluate('__bj.busy'); i++) await k.wait(300); await k.js('__bj.hideSheets()'); await k.wait(500); },
     async play(){ for (let i = 0; i < 2; i++) await (await one('#actions button:text-is("Stand")')).click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(4500); },
     async clubCard(){ await f.evaluate('__bj.betAtList().push(1000); __bj.cardAfterHand()'); await f.waitForSelector('#fenceSheet:not([hidden])', { timeout: 9000 }); await p.waitForTimeout(3500); },

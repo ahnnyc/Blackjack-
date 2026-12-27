@@ -32,11 +32,12 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
     results[key] = ok ? 'ok' : 'FAILED (' + got + ')';
   }
   const hand = (hands, dealer, net, extra = {}) => `__bj.setR(Object.assign({ hands: ${JSON.stringify(hands)}, dealer: ${JSON.stringify(dealer)}.map(c => ({ c })), phase: 'done', net: ${net} }, ${JSON.stringify(extra)})); __bj.dealerAfterHand();`;
-  // your play
-  await check('rightRun', `__bj.dealerMem().right = 19; __bj.setR({ hands: [], dealer: [], phase: 'player' }); __bj.dealerMove('stand', 'stand', { cards: [{ c: 9 }, { c: 7 }] }); const r = __bj.R; r.hands = [${JSON.stringify(H([9, 7], 'win'))}].map(h => ({ ...h, cards: h.cards })); r.dealer = [{ c: 9 }, { c: 6 }]; r.phase = 'done'; r.net = 10; __bj.dealerAfterHand();`);
-  await check('splitTens', `__bj.setR({ hands: [], dealer: [], phase: 'player' }); __bj.dealerMove('split', 'stand', { cards: [{ c: 9 }, { c: 12 }] }); const r = __bj.R; r.hands = [${JSON.stringify(H([9, 4], 'lose'))}, ${JSON.stringify(H([12, 7], 'win'))}]; r.dealer = [{ c: 9 }, { c: 8 }]; r.phase = 'done'; r.net = 0; __bj.dealerAfterHand();`);
-  await check('surrenderWin', `const S = __bj.S; S.shoe = [9, 9, 9]; S.pos = 0; ` + hand([H([9, 7], 'sur')], [9, 5], -5));   // you 18; the dealer's 16 would have drawn a 10 and busted
-  await check('insWin', hand([H([9, 8], 'lose')], [0, 12], 0, { ins: 5, insRet: 15 }));
+  // your play: never a word about it (Mike, 2026-12-27: "after they play, don't comment")
+  async function never(key, setup){ await check(key, setup, 10); results[key] = results[key] === 'ok' ? 'FAILED (still said)' : 'ok'; }
+  await never('rightRun', `__bj.dealerMem().right = 19; __bj.setR({ hands: [], dealer: [], phase: 'player' }); __bj.dealerMove('stand', 'stand', { cards: [{ c: 9 }, { c: 7 }] }); const r = __bj.R; r.hands = [${JSON.stringify(H([9, 7], 'win'))}].map(h => ({ ...h, cards: h.cards })); r.dealer = [{ c: 9 }, { c: 6 }]; r.phase = 'done'; r.net = 10; __bj.dealerAfterHand();`);
+  await never('splitTens', `__bj.setR({ hands: [], dealer: [], phase: 'player' }); __bj.dealerMove('split', 'stand', { cards: [{ c: 9 }, { c: 12 }] }); const r = __bj.R; r.hands = [${JSON.stringify(H([9, 4], 'lose'))}, ${JSON.stringify(H([12, 7], 'win'))}]; r.dealer = [{ c: 9 }, { c: 8 }]; r.phase = 'done'; r.net = 0; __bj.dealerAfterHand();`);
+  await never('surrenderWin', `const S = __bj.S; S.shoe = [9, 9, 9]; S.pos = 0; ` + hand([H([9, 7], 'sur')], [9, 5], -5));   // you 18; the dealer's 16 would have drawn a 10 and busted
+  await never('insWin', hand([H([9, 8], 'lose')], [0, 12], 0, { ins: 5, insRet: 15 }));
   await check('both21', hand([H([0, 11], 'push')], [0, 9], 0));
   await check('dealerBustBig', `__bj.S.recent = [10]; ` + hand([H([9, 7], 'win')], [9, 5, 9], 10));   // a usual $10 bet, so winning $10 isn't also a big win, whose line comes first (it got through 14 tries in 200, so about 1 run in 9 failed; now 96 in 200: 2026-12-15)
   await check('chase', `__bj.dealerMem().streak = -3; __bj.dealerMem().maxBet = 1000; __bj.dealerMem().restarted = true; __bj.setR({ hands: [], dealer: [], phase: 'deal' }); __bj.S.shoe = null; __bj.dealerAtDeal(20, 10, 900);`);

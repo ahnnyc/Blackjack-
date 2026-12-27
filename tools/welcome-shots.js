@@ -30,7 +30,7 @@ const scenes = {
     const { p, ctx } = await fresh(b, base(1, 3, 17850, 14650));
     await p.evaluate(quiet); await p.evaluate(shoe([5, 18, 4+13, 9+26]));
     await bet(p, ['500', '1K', '1K']);
-    await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(3200);
+    await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(3200);
     console.log(await btns(p));
     await p.screenshot({ path: out + 'hand.png' }); await ctx.close();
   },
@@ -38,7 +38,7 @@ const scenes = {
     const { p, ctx } = await fresh(b, base(3, 5, 412400, 236000));
     await p.evaluate(quiet); await p.evaluate(shoe([0+39, 8+13, 12+26, 6]));
     await bet(p, ['25K', '25K']);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     await p.waitForTimeout(3600); await p.screenshot({ path: out + 'win.png' });   // the sparkle on the cards
     await ctx.close();
   },
@@ -46,7 +46,7 @@ const scenes = {
     const { p, ctx } = await fresh(b, base(0, 1, 2300, 1640));
     await p.evaluate(quiet); await p.evaluate(shoe([9, 5+13, 5+26, 9+39, 3]));
     await bet(p, ['25', '25']);
-    await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(3000);
+    await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(3000);
     await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(1200);
     await p.screenshot({ path: out + 'advice.png' }); await ctx.close();
   },

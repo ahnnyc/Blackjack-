@@ -27,7 +27,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   // one hand: bet, play it out, close any message; returns what happened
   const hand = async bet => {
     const before = await p.evaluate(bet => { __bj.hideSheets(); const S = __bj.S; S.bet = bet; __bj.render(); return { b: S.bankroll, fp: __bj.freePlay() }; }, bet);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let j = 0; j < 300; j++){
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;

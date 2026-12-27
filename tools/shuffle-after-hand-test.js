@@ -29,7 +29,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
     await p.waitForFunction(() => !__bj.S.round && !__bj.busy, null, { timeout: 15000 });
     await p.evaluate(setup || (() => {}));
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = Math.max(S.bankroll, 5000); S.bet = TABLES[S.table || 0].min; window.__log = []; __bj.render(); });
-    await p.click('#actions button:has-text("Deal")', { timeout: 3000 });
+    await p.click('#actions .betrow button:first-child', { timeout: 3000 });
     await p.waitForFunction(() => __bj.S.round, null, { timeout: 8000 }).catch(() => {});   // the very first deal riffles a shoe before the round starts
     if (during) await p.evaluate(during);
     for (let i = 0; i < 300; i++){

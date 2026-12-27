@@ -36,7 +36,7 @@ const WATCH = () => new Promise(res => {
   };
   for (const v of ['lift-and-sparkle']) for (const deal of ['win', 'bj']) for (const mode of ['motion', 'still']) {
     const { ctx, p, errs } = await open(`?deal=${deal}`, mode);
-    await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")');
+    await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child');
     await p.evaluate('window.__fxGiveUp = performance.now() + 25000; window.__fxRun = (' + WATCH.toString() + ')(); 0');
     if (deal === 'win') { await p.waitForSelector('#actions button:text-is("Stand"):not([disabled])', { timeout: 8000 }); await p.click('#actions button:text-is("Stand")'); }
     const r = await p.evaluate(() => window.__fxRun);
@@ -46,7 +46,7 @@ const WATCH = () => new Promise(res => {
     const r5 = await p.evaluate('window.__fxGiveUp = performance.now() + 3000; (() => { const w = (' + WATCH.toString() + ')(); const h = __fx.R.hands[0]; for (let k = 0; k < 3; k++) h.cards.push({ c: 1 + k, id: 900 + k }); __fx.startWinFx(); __fx.render(); return w; })()');
     await p.waitForTimeout(300);
     const after = await p.evaluate(() => ({ fx: !!document.querySelector('.wfx, .wfx-spk, .wfx-flare'), light: false,
-      bet: [...document.querySelectorAll('#actions button')].some(x => /Rebet|Deal/.test(x.textContent)) }));
+      bet: [...document.querySelectorAll('#actions button')].some(x => /Deal|Repeat last bet|Place your bet|Bet at least/.test(x.textContent)) }));
     const row = { v, deal, mode, ms: r.ms, cleared: r.cleared, fiveCards: r5.ms, fiveCleared: r5.cleared, cards, after, errs };
     out.push(row);
     const ok = r.ms !== null && r.ms < 1000 && r.cleared !== null && r.cleared < 1000 && r5.ms !== null && r5.ms < 1000 && r5.cleared < 1000
@@ -58,7 +58,7 @@ const WATCH = () => new Promise(res => {
   // without the link the deals are not the rigged ones
   { const { ctx, p } = await open('', 'motion'); const hands = [];
     for (let k = 0; k < 3; k++) {
-      await p.click('.chip.c25').catch(() => {}); await p.click('#actions button:has-text("Deal")').catch(() => {}); await p.waitForTimeout(2500);
+      await p.click('.chip.c25').catch(() => {}); await p.click('#actions .betrow button:first-child').catch(() => {}); await p.waitForTimeout(2500);
       hands.push(await p.$$eval('#hands .card', cs => cs.slice(0, 2).map(c => c.getAttribute('aria-label')).join(', ')));
       for (let i = 0; i < 30 && await p.evaluate(() => !!__fx.R && __fx.R.phase !== 'done'); i++) { for (const l of ['Stand', 'No insurance', 'No thanks']) await p.click(`#actions button:text-is("${l}")`, { timeout: 200 }).catch(() => {}); await p.waitForTimeout(200); }
       await p.waitForTimeout(2500);

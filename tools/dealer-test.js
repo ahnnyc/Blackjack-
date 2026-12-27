@@ -36,12 +36,12 @@ const shots = process.argv[2];
         let b = r < 0.15 ? last * 2 : r < 0.3 ? last / 2 : r < 0.35 ? S.bankroll * 0.5 : last;
         S.bet = Math.max(t.min, Math.min(t.max, Math.round(b / 5) * 5)); window.__hand++; __bj.render();
       });
-      await require('./page').waitBuy(p); await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
+      await require('./page').waitBuy(p); await p.click('#actions .betrow button:first-child', { timeout: 3000 }).catch(() => {});
       await p.waitForTimeout(700);   // let the deal start before looking for moves
       for (let i = 0; i < 400; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-        if (labels.some(isChip) || labels.some(l => l.startsWith('Deal')) || labels.some(l => l.startsWith('Rebet'))) break;
+        if (labels.some(isChip) || labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l)) || labels.some(l => l.startsWith('Rebet'))) break;
         if (!labels.length){ await p.waitForTimeout(30); continue; }
         const pick = labels[Math.floor(Math.random() * labels.length)];
         await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});

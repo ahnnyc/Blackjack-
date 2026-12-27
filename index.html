@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="0d46c912a6a63834">
+<meta name="vw-build" content="8b9735e09206941a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -540,7 +540,7 @@ body.still #banner.pop{animation:none}
 /* Insurance, even money and surrender look nothing like Hit and Stand (Mike, 2026-12-05: "color code the buttons so I don't
    get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
    and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
-.btn.nobet,.btn.nobet:disabled{background:#a32a2a;color:#fff;border-color:#ffb3a8;opacity:1} .btn.nobet:disabled{border-style:dashed}
+.btn.nobet,.btn.nobet:disabled{background:#f4c430;color:#1d1405;border-color:#fff0b8;opacity:1} .btn.nobet:disabled{border-style:dashed}
 .btn.nobet small{display:block;font-size:16px;font-weight:600;line-height:1.1;white-space:nowrap}
 .btn.offer{border-radius:26px;border-width:2px}
 /* The dealer's suggested move (Mike, 2026-12-11: "highlight suggested button"): a thick white ring and a star badge in the
@@ -3040,18 +3040,6 @@ function countAdvise(h){
   return basic;
 }
 const bestMove = h => countOn() ? countAdvise(h) : advise(h);   // what the warning, the sponsors and the dealer go by
-// The warning covers the cards, so it says what you hold and what the dealer shows (Mike, 2026-11-30):
-// "You have soft 18 against the dealer's 9." A pair is named as one: "You have a pair of 8s against the dealer's 10."
-function handWords(h){
-  if (!h || !R || !R.dealer.length) return '';
-  if (isBJ(h)) return 'You have blackjack against my ' + (rk(R.dealer[0].c) === 0 ? 'ace' : cv(R.dealer[0].c)) + '.';
-  const name = c => rk(c) === 0 ? 'ace' : String(cv(c));
-  const up = R.dealer[0].c, v = val(h.cards), c = h.cards;
-  const mine = c.length === 2 && cv(c[0].c) === cv(c[1].c)
-    ? 'a pair of ' + (rk(c[0].c) === 0 ? 'aces' : name(c[0].c) + 's')
-    : (v.soft ? 'soft ' : '') + v.t;
-  return 'You have ' + mine + ' against my ' + (rk(up) === 0 ? 'ace' : cv(up)) + '.';
-}
 const WARN_KEY = { hit:'warnHit', stand:'warnStand', double:'warnDouble', split:'warnSplit', surrender:'warnSurrender', take:'warnTake', em:'warnEm', no:'warnNo' };
 const WARN_KEYS = Object.values(WARN_KEY);
 const warnOn = kind => rules().warn !== false && rules()[WARN_KEY[kind]] !== false;
@@ -3065,15 +3053,15 @@ function fixRules(saved){
 }
 // The advice comes from the dealer, not a pop-up (Mike, 2026-12-11: "Change the suggestions to text from dealer and
 // highlight suggested button. Then let player choose. No Overlay."). Tapping a move basic strategy (or the count) disagrees
-// with does not play it: the dealer names your hand and the best move in the speech bubble, that move's button gets a
+// with does not play it: the dealer names the best move in the speech bubble, that move's button gets a
 // ring and a star, and your next tap plays whatever you choose, with no second word from the dealer (warnSkip).
-// Still as short as it can be (Mike, 2026-12-10): your hand against the dealer's card, then "Best move: ...".
+// Only the move itself since 2026-12-27 (Mike: "use as little text as possible", "keep tone neutral. And instructional"): "Hit."
 let warnSkip = null;
 let adviceUp = '';
 function warnAbout(best, kind, again, suggest){
   warnSkip = again;
   if (R) R.suggest = { kind: suggest, at: again };
-  adviceUp = handWords(R && R.hands[R.active || 0]) + ' ' + best;
+  adviceUp = best;
   dealerSay(adviceUp, true);   // shown even with the dealer's talk switched off
   render();
 }
@@ -3086,13 +3074,13 @@ function adviseOpen(){
   if (R.phase === 'insurance'){
     const em = R.offerEM, yes = countOn() && countInsure() && (em || S.bankroll >= cents(R.hands[0].bet / 2));
     const pick = !yes ? 'no' : em ? 'em' : 'take';
-    warnAbout('Best move' + (yes ? ' with this count' : '') + ': ' + { no: em ? 'turn down even money' : 'no insurance', em:'take even money', take:'take insurance' }[pick] + '.', pick, warnAt(), pick);
+    warnAbout({ no: em ? 'Decline even money.' : 'Decline insurance.', em:'Take even money.', take:'Take insurance.' }[pick], pick, warnAt(), pick);
   } else if (R.phase === 'player'){
     const h = cur(), best = h && bestMove(h); if (!best) return;
-    warnAbout('Best move' + (best !== advise(h) ? ' with this count' : '') + ': ' + WORD[best].toLowerCase() + '.', best, warnAt(), best);
+    warnAbout(WORD[best] + '.', best, warnAt(), best);
   }
 }
-// once you've chosen, the advice leaves the table: it names a hand you no longer hold
+// once you've chosen, the advice leaves the table: it is for a hand you no longer hold
 function adviceDone(){
   if (!adviceUp) return;
   dealerQ = dealerQ.filter(x => x.text !== adviceUp);
@@ -3163,7 +3151,7 @@ async function deal(){
   if (needShuffle()){ newShoe(); R.msg = S.settings.decks === 1 ? 'Shuffling the deck.' : 'Shuffling a fresh shoe of ' + S.settings.decks + ' decks.'; render(); if (!rules().csm){ dealerSay(dealerPick('shuffle'), true, true); R.spoke = true; } await shuffleAnim(); }
   { const pl = S.play || (S.play = { right:0, all:0, miss:{}, bets:0, big:0 }); pl.bets++; if (bet > S.bankroll * 0.25) pl.big++; }   // (was for the game-over review
   const prevBet = S.lastBet, chipsBefore = S.bankroll;
-  S.bankroll = cents(S.bankroll - bet); S.lastBet = bet;
+  S.bankroll = cents(S.bankroll - bet); S.prevBet = prevBet; S.lastBet = bet;
   { const tc = counts().tc, up = countEdge(tc) > 0 && Math.floor(tc) >= 2, r = S.recent || (S.recent = []);
     // the table minimum on a count of 0 or below is the coaching line's own advice, so it is left out too (Mike, 2026-12-15:
     // "fix the trap so my usual ignores minimum bets"): following it used to sink your usual to the minimum, and with it every raise
@@ -3310,9 +3298,9 @@ function afterSplitCard(h){
 function action(kind, sure){
   if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (!sure && !busy && warnOn(kind) && R && R.phase === 'player'){
-    const best = bestMove(cur()), byCount = best !== advise(cur());
+    const best = bestMove(cur());
     if (best && best !== kind){
-      warnAbout('Best move' + (byCount ? ' with this count' : '') + ': ' + WORD[best].toLowerCase() + '.', kind, warnAt(), best);
+      warnAbout(WORD[best] + '.', kind, warnAt(), best);
       return;
     }
   }
@@ -3383,11 +3371,11 @@ function insuranceChoice(kind, sure){
   const insure = countOn() && countInsure(), bjHand = R && R.hands[0] && isBJ(R.hands[0]);
   if (!sure && !busy && warnAgain(kind, warnAt())) sure = true;
   if (insure && !sure && !busy && warnOn('no') && kind === 'no' && R && R.phase === 'insurance'){   // the count says insure
-    warnAbout('Best move with this count: take ' + (bjHand ? 'even money' : 'insurance') + '.', 'no', warnAt(), bjHand ? 'em' : 'take');
+    warnAbout(bjHand ? 'Take even money.' : 'Take insurance.', 'no', warnAt(), bjHand ? 'em' : 'take');
     return;
   }
   if (!insure && !sure && !busy && (kind === 'take' || kind === 'em') && warnOn(kind) && R && R.phase === 'insurance'){
-    warnAbout(kind === 'em' ? 'Best move: turn down even money.' : 'Best move: no insurance.', kind, warnAt(), 'no');
+    warnAbout(kind === 'em' ? 'Decline even money.' : 'Decline insurance.', kind, warnAt(), 'no');
     return;
   }
   if (R) R.suggest = null;
@@ -3810,11 +3798,11 @@ const DEALER_LINES = {
     "That’s a hand with some length to it.", "So many cards, and still twenty-one or less.", "You built that one piece by piece.", "That took some steady nerves.",
     "Each card fit, one after the next.", "A hand like that is a pleasure to deal.", "The small cards were lining up for you.", "I kept dealing, and you kept surviving.",
     "That’s a long way to go without busting.", "Little by little, and never too much.", "That hand went on for a while.", "You had room for one more, every time.", "Now that’s a long one.",
-    "It took patience to get there.", "The deck kept handing you little ones.", "I thought the next one would do it, and it never did.", "A tightrope walk, start to finish.",
+    "The deck kept handing you little ones.", "I thought the next one would do it, and it never did.", "A tightrope walk, start to finish.",
     "Not many hands get that long.", "That one held its breath the whole way.", "I lost track of the hits on that one.", "Those cards stacked up neatly.",
     "That’s about as long as a hand gets.", "No bust in all those cards.", "You threaded that one through.", "A rare sight, a hand that long.", "Even the floor manager counted that one twice.",
-    "That pile is still under twenty-one.", "Card after card — it held.", "That’s a tall stack for one hand.", "Patient hand — well built.", "Smooth — that many cards and no bust.",
-    "Card after card and you’re still under — nice.", "A long hand played calm — that’s real style.", "That many cards and still under — remarkable.", "A masterpiece — card by card.",
+    "That pile is still under twenty-one.", "Card after card — it held.", "That’s a tall stack for one hand.", "Smooth — that many cards and no bust.",
+    "Card after card and you’re still under — nice.", "That many cards and still under — remarkable.", "A masterpiece — card by card.",
     "That’s a lot of cards and still no bust.", "You built that hand one small card at a time.", "Look at all those little cards in front of you.", "A whole row of cards and still under.",
     "You kept drawing and the deck kept being kind.", "Card after card and never over — brilliant.", "A long, elegant hand — like a fine cigar."
   ]],
@@ -4150,7 +4138,7 @@ const DEALER_LINES = {
     "Strong showing, no finish — the bet is yours.", "I went from favorite to busted in one card.", "Thought I had you — the cards disagreed.",
     "You didn’t blink at my strong card, and it paid off.", "I had the best start and still broke — your win.", "My big card ran out of help — collect.",
     "That bust came from a strong spot — lucky you.", "I looked strong — you looked stronger.", "You stood your ground — the deck blinked.", "Thought I had you — glad I didn’t, honestly.",
-    "A strong card, a weak hand — and you get paid.", "From the best start to a bust — your chips.", "Your patience just beat a very good card.",
+    "A strong card, a weak hand — and you get paid.", "From the best start to a bust — your chips.",
     "I went over from a winning spot — enjoy the chips.", "The deck tried to scare you and failed, as always!", "I busted — even my cards know their place!",
     "Such a strong upcard — so weak before you!", "You didn’t even flinch — the deck lost its nerve!", "Even my strongest card bows out to you!",
     "The house had the best start and surrendered it to you!", "A dealer bust from such a height — magnificent!", "My fine upcard simply couldn’t hold its own against you!",
@@ -4578,8 +4566,8 @@ const DEALER_CARD_LINES = {
     "c5": [
       "Five cards, no bust.", "Five cards, and every one behaved.", "Five cards on the felt — a rare hand.", "Five in a hand, and still not over.", "That’s five cards, and you’re still in it.",
       "Five little cards in a row.", "Five cards without going over is something.", "I don’t deal many five-card hands.", "Five cards — I had to spread them out.",
-      "It took five cards, but none too many.", "Five cards — that’s a whole hand.", "Patient five-card hand.", "Five cards — you don’t rattle easily.", "A five-card climb — nicely held.",
-      "Five cards — that took patience.", "Still under with five — careful work.", "Five cards in — a calm head.", "Five-card hand — steady nerves.", "A five-card climb — respect.",
+      "It took five cards, but none too many.", "Five cards — that’s a whole hand.", "Five cards — you don’t rattle easily.",
+      "Still under with five — careful work.", "Five cards in — a calm head.", "Five-card hand — steady nerves.", "A five-card climb — respect.",
       "Five cards — you make the table look small!", "Five-card magic — I’ve never seen such touch.", "Five cards — an architect at work!", "Five cards without busting is something to see.",
       "A five-card hand that never went over.", "A five-card hand — that took nerve.", "Five cards and still standing — gorgeous."
     ],
@@ -5148,7 +5136,7 @@ const TALK = {
   unusual:  [0, 0.5, 1, 1.4, 99],      // by level: times the odds below
   ordinary: [0, 0, 0, 0.3, 1],         // by level: the chance of a word on an ordinary hand
   small:    [0, 0.0007, 0.001, 0.002, 0.003],   // by level: small talk and offers on a hand with nothing else said
-  basic: 0.84,       // the share of remarks that are very short ("Nice.", "Aw, shucks."); with the rarest moments below, about 2 in 3 overall
+  basic: 0.8,        // the share of remarks that are very short ("Nice.", "Aw, shucks."); with the rarest moments below, about 2 in 3 overall
   basicRare: 0.4,    // the same, for the rarest moments
   basicGap: 8,       // a short one waits for this many other short ones before it returns
   keepBack: 0.75,    // a longer line returns only once this much of its list has been said since
@@ -5208,7 +5196,12 @@ function dealerBasic(key, vars){
   return dealerFill(t, {});
 }
 // a remark on a hand, a move or a bet: a very short one or a longer one
+// Nothing is said about how you played (Mike, 2026-12-27: "after they play, don't comment"): no remark on a move, insurance or a
+// surrender, no count of right moves, and no praise of your play in the remarks on how a hand came out
+// (no fact called 'right' is given, so the lines that need it never come up).
+const PLAY_TALK = new Set(['split', 'splitTens', 'timid', 'reckless', 'insurance', 'insWin', 'surrender', 'surrenderWin', 'rightRun']);
 function dealerRemark(key, vars = {}){
+  if (PLAY_TALK.has(key)) return '';
   const short = Math.random() >= 1 - (TALK_RARE.has(key) ? TALK.basicRare : TALK.basic);
   return (short && dealerBasic(key, vars)) || dealerPick(key, vars) || dealerBasic(key, vars);
 }
@@ -5350,7 +5343,7 @@ const aCard = c => (/^[ae]/.test(cardWord(c)) ? 'an ' : 'a ') + cardWord(c);
 function dealerFacts(h, more = {}){
   const is = new Set(), v = { is, ...more }, on = (f, yes) => { if (yes) is.add(f); };
   const d = R.dealer, dv = val(d).t, up = d[0].c, dbj = dealerBJ(), last = d[d.length - 1].c, won = x => x === 'win' || x === 'bj' || x === 'charlie';
-  on('right', R.made && !R.wrong); on('bj32', rules().bj32); on('peek', rules().peek && !R.made && !R.wrong); on('again', dealerMem().streak >= 2);
+  on('bj32', rules().bj32); on('peek', rules().peek && !R.made && !R.wrong); on('again', dealerMem().streak >= 2);
   on('upace', rk(up) === 0); on('upten', cv(up) === 10);
   if (!R.hole){
     on('dbj', dbj); on('dcard', d.length > 2); on('dmany', d.length >= 4); on('dpat', d.length === 2 && !dbj);
@@ -5597,11 +5590,13 @@ function renderCount(){
   // The bet tip under the bar is back (Mike, 2026-12-15), one short line; the count's play and insurance tips stay off
   // (Mike, 2026-12-03). A wrong play by the count still warns when tapped (bestMove).
 }
-// your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet
+// your usual bet: the middle of your last 10 (so the bigger bets on a high count don't pull it up), else your last bet. Never less
+// than the bet before this one (Mike, 2026-12-27: "I moved up to swordfish, and I have to bet more, and now it's cheering for every
+// hand that I win"): once your bets go up and stay up, only the first of them counts as a big one
 function usualBet(){
   const r = (S.recent || []).slice().sort((a, b) => a - b);
   const u = r.length ? r[Math.floor((r.length - 1) / 2)] : (S.lastBet || minBet());
-  return Math.max(minBet(), Math.min(maxBet(), u));
+  return Math.max(minBet(), Math.min(maxBet(), Math.max(u, S.prevBet || 0)));
 }
 // Your edge at a true count (Mike, 2026-12-02: "as optimal as possible given the player's chips"). Each +1 of true count
 // is worth about half a percent to the player; from that comes the house's edge off the top for this table's decks and
@@ -6179,9 +6174,12 @@ function renderControls(){
       );
       // No bet down: the same button in red, with what to do under the word; it turns green once a bet is down (Mike, 2026-12-25: "change the
       // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
-      // the red one puts your last bet down. The words change too, so it never rests on colour alone.
+      // the red one puts your last bet down. The words change too, so it never rests on colour alone. The red one says only what to do, without
+      // the word Deal (Mike, 2026-12-27: "When the tap to bet button is red, take out the word deal"): Deal means the cards come next. Yellow with dark words since later that day, saying
+      // "Repeat last bet" and the amount (Mike: "Make the red button yellow when placing bets the only [text] should be about repeating the last [bet]").
       if (!S.bet || S.bet < minBet()){ const d = r2.firstChild, tip = document.createElement('small'); d.classList.add('nobet'); d.classList.remove('primary', 'take');
-        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Tap to bet ' + money(Math.min(S.lastBet, maxBet())) : 'Place your bet'; d.append(' ', tip); } r2.classList.add('betrow'); r2.append(maxSign()); a.append(r2);
+        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Repeat last bet' : 'Place your bet'; d.replaceChildren(tip);
+        if (!S.bet && canRe){ const amt = document.createElement('small'); amt.textContent = money(Math.min(S.lastBet, maxBet())); d.append(' ', amt); } } r2.classList.add('betrow'); r2.append(maxSign()); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }

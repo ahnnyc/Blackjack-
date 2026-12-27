@@ -13,7 +13,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
   const playHands = async n => {
     for (let k = 0; k < n; k++) {
       await p.click('.chip.c25'); await p.waitForTimeout(300);
-      await p.click('#actions button:has-text("Deal")');
+      await p.click('#actions .betrow button:first-child');
       for (let i = 0; i < 300; i++) {
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
         if (labels.some(isChip)) break;

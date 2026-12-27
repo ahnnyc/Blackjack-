@@ -35,13 +35,13 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     await p.evaluate(b => { __bj.hideSheets(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); const v = l => /K$/.test(l) ? parseFloat(l) * 1000 : Number(l);   // the table's smallest chip, once a new prestige level moves you to a bigger table (Minnow: the $25 table)
       const low = [...document.querySelectorAll('#actions button:not([disabled])')].map(x => v(x.textContent)).filter(x => x > 0).sort((x, y) => x - y)[0];
       __bj.S.bet = Math.max(b, low || b); __bj.render(); }, BET);
-    if (!(await p.isVisible('#actions button:not([disabled]):has-text("Deal")'))){   // another message is up (the day's bill, a meal): answer it
+    if (!(await p.isVisible('#actions .betrow button:first-child:not([disabled])'))){   // another message is up (the day's bill, a meal): answer it
       const open = await p.evaluate(() => [...document.querySelectorAll('.sheet')].filter(s => !s.hidden && s.offsetParent !== null).map(s => s.id));
       for (const id of open){ const bs = await p.$$('#' + id + ' button:not([disabled])'); if (bs.length) await bs[bs.length - 1].click().catch(() => {}); }
       stuck++; if (stuck % 20 === 19) console.log('waiting to deal; open: ' + open.join(', '));
       await p.waitForTimeout(250); continue; }
     stuck = 0;
-    await p.click('#actions button:not([disabled]):has-text("Deal")');
+    await p.click('#actions .betrow button:first-child:not([disabled])');
     for (let j = 0; j < 300; j++){
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;

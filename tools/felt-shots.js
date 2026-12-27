@@ -8,7 +8,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   for (let t = 0; t < 4; t++) {
     await p.evaluate(t => { __bj.moveTo(t); __bj.render(); }, t);
     const first = await p.$('#actions .chip:not([disabled])'); await first.click(); await p.waitForTimeout(80);
-    await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(1500);
+    await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(1500);
     for (const l of ['No insurance', 'No thanks']) { const x = await p.$(`#actions button:not([disabled]):text-is("${l}")`); if (x) { await x.click(); await p.waitForTimeout(600); } }
     await p.screenshot({ path: `${dir}/felt-${t}.png` });
     for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
@@ -19,7 +19,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // the invitation, for the 4-deck table and for the high-roller table
   for (const [t, name] of [[1, 'inv-4'], [3, 'inv-1']]) {
     await p.evaluate(t => { const S = __bj.S; __bj.moveTo(t - 1); S.open = [true, t > 1, t > 2, false]; S.open[t] = false; S.bankroll = [0, 30000, 150000, 600000][t]; S.card = 0; S.shark = 0; __bj.render(); }, t);
-    const first = await p.$('#actions .chip:not([disabled])'); await first.click(); await p.click('#actions button:has-text("Deal")');
+    const first = await p.$('#actions .chip:not([disabled])'); await first.click(); await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip)) break; if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]); await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk'); }

@@ -17,7 +17,7 @@ const url = require('./page')('rn-page.html', { rules: { fence: false, warn: fal
     await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; if (S.bankroll < 100) S.bankroll = 1000; S.bet = 25; __bj.render(); });
     await require('./page').waitBuy(p);
     const p0 = await p.evaluate(() => { window.__R0 = __bj.R; return __bj.prestige(); });
-    await p.click('#actions button:has-text("Deal")', { timeout: 5000 }).catch(() => {});
+    await p.click('#actions .betrow button:first-child', { timeout: 5000 }).catch(() => {});
     let wrong = false;
     for (let i = 0; i < 200; i++){
       const st = await p.evaluate(() => ({ round: !!__bj.S.round, labels: [...document.querySelectorAll('#actions button:not([disabled])')].map(x => x.textContent), tot: __bj.R && __bj.R.hands && __bj.R.hands[__bj.R.active] ? __bj.R.hands[__bj.R.active].cards.map(c => Math.min(10, (c.c % 13) + 1)).reduce((a, x) => a + x, 0) : 0 }));

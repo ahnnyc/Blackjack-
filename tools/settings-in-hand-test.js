@@ -11,8 +11,8 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1000); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     const act = re => p.evaluate(re => { const vis = e => !e.disabled && e.offsetParent && getComputedStyle(e).visibility !== 'hidden', a = [...document.querySelectorAll('#actions button')].filter(vis).find(x => new RegExp(re).test(x.textContent.trim())); if (a && !__bj.busy) a.click(); else if (!__bj.S.round && !__bj.busy){ const c = document.querySelector('.chip:not([disabled])'); if (c) c.click(); } }, re);
     const inHand = () => p.evaluate(() => !!__bj.S.round && !__bj.busy && __bj.R.phase === 'player');
-    for (let i = 0; i < 120 && !(await inHand()); i++){ await act('^(Deal|Rebet|No insurance)'); await p.waitForTimeout(250); }
-    const k = w + ' ', snap = () => p.evaluate(() => JSON.stringify([__bj.S.bankroll, __bj.R.hands.map(x => [x.bet, x.cards.map(c => c.c)]), __bj.R.dealer.map(c => c.c)])), before = await snap(); check(k + 'inAHand', await inHand(), '');
+    for (let i = 0; i < 120 && !(await inHand()); i++){ await act('^(Deal|Repeat last bet|Place your bet|Bet at least|No insurance|No thanks)'); await p.waitForTimeout(250); }
+    const k = w + ' ', snap = () => p.evaluate(() => JSON.stringify([__bj.S.bankroll, __bj.R.hands.map(x => [x.bet, x.cards.map(c => c.c)]), __bj.R.dealer.map(c => c.c)])), before = await snap(); check(k + 'inAHand', await inHand(), await p.evaluate(() => [document.getElementById('actions').innerText, __bj.busy, __bj.R && __bj.R.phase].join(' | ')));
     await p.tap('#openMenu'); await p.tap('#openSettings');
     const drag = async (from, to) => { await p.evaluate(() => document.getElementById('sl-talk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
       const r = await p.locator('#sl-talk').boundingBox(), y = r.y + r.height / 2, x = f => r.x + 10 + (r.width - 20) * f, at = X => [{ x: X, y }];
@@ -25,7 +25,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     check(k + 'everySwitchWorks', ids.length >= 5 && !bad.length, { ids, bad }); check(k + 'handUntouched', await snap() === before, '');
     await p.evaluate(() => { __bj.hideSheets(); document.getElementById('openMenu').click(); document.getElementById('openRules').click(); });
     check(k + 'rulesStillLocked', await p.$$eval('#ruleList .sw', a => a.length > 0 && a.every(x => x.disabled)), ''); await p.evaluate(() => __bj.hideSheets());
-    for (let i = 0; i < 80 && await p.evaluate(() => !!__bj.S.round); i++){ await act('^(Stand|No insurance)'); await p.waitForTimeout(200); } check(k + 'handFinishes', await p.evaluate(() => !__bj.S.round), '');
+    for (let i = 0; i < 80 && await p.evaluate(() => !!__bj.S.round); i++){ await act('^(Stand|No insurance|No thanks)'); await p.waitForTimeout(200); } check(k + 'handFinishes', await p.evaluate(() => !__bj.S.round), '');
     await c.close(); }
   await b.close(); require('fs').rmSync(__dirname + '/settings-in-hand-page.html', { force: true }); check('noErrors', !errs.length, errs);
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);

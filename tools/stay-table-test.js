@@ -29,7 +29,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   for (let i = 0; i < 40; i++){
     await at(3, 6000);
     await p.evaluate(() => { __bj.S.bet = 5000; __bj.render(); });
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let k = 0; k < 300; k++){
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (!labels.some(l => ['Stand', 'Hit', 'No insurance', 'No thanks', 'Insurance'].includes(l)) && labels.length && !labels.includes('Dealing…')) break;

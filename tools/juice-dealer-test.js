@@ -23,7 +23,7 @@ fs.writeFileSync(dir + '/jd-page.html', '<!doctype html><html><head><meta charse
   // 2. his cut, after a hand
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); __bj.resetJuice(); document.getElementById('dealerSayT').textContent = '';
     S.shark = 500; S.sharkNext = __bj.handsThisGame() + 1; S.bet = 25; __bj.render(); });
-  await p.click('#actions button:has-text("Deal")');
+  await p.click('#actions .betrow button:first-child');
   for (let i = 0; i < 60; i++){
     if (await p.isVisible('#fenceSheet')) break;
     const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

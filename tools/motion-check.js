@@ -19,7 +19,7 @@ const dir = __dirname;
       if (await count('#fx .fly-card')) { if (!seen.sweep) await p.screenshot({ path: dir + '/m-sweep.png' }); seen.sweep = true; }
       await p.waitForTimeout(600);
     }
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     await p.waitForTimeout(300);
     if (await count('#fx .fly-back')) { if (!seen.shuffle) await p.screenshot({ path: dir + '/m-shuffle.png' }); seen.shuffle = true; }
     for (let i = 0; i < 300; i++) {

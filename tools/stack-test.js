@@ -25,7 +25,7 @@ const shots = process.argv[2];
     // back on once the hand is over, before the test's own remarks.
     await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, talk: 1, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
       S.talk = Object.assign(S.talk || {}, { restarted: true }); S.shoe = [2, 9, 3, 6, 9].concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); });
-    await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
+    await p.click('#actions .betrow button:first-child'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     await p.click('#actions button:text-is("Stand")');
     await p.waitForFunction(() => !document.getElementById('banner').hidden && !__bj.busy, null, { timeout: 8000 });
     await p.waitForTimeout(1700);
@@ -56,7 +56,7 @@ const shots = process.argv[2];
     // 3. the advice can't wait; the remark it pushed aside comes back after it
     await p.evaluate(() => __bj.dealerSay('Chatter about the hand.'));
     await p.waitForTimeout(300);
-    await p.evaluate(() => __bj.dealerSay('You have 16 against my 10. Best move: hit.', true));
+    await p.evaluate(() => __bj.dealerSay('Hit.', true));
     await p.waitForTimeout(100); const a1 = await say();
     await p.waitForTimeout(3600); const a2 = await say();
     // 4. a tap shows the next in line at once (the chatter is up, two wait behind it: a tap brings the first of them)
@@ -64,7 +64,7 @@ const shots = process.argv[2];
     await p.waitForTimeout(200); await p.click('#dealerSay'); await p.waitForTimeout(600); const t1 = await say();
     out[tag] = { quiet, clash: all.clash, inside: all.inside, shown: all.rs.filter(r => r.shown).map(r => r.id).join(' '), back, q: [q1, q2], advice: [a1, a2], tap: t1 };
     out[tag].ok = quiet && !all.clash.length && all.inside && back && (tag !== 'tall' || all.rs.every(r => r.shown || r.id === 'banner')) && !all.rs.find(r => r.id === 'banner').shown && all.rs.find(r => r.id === 'reveal').shown && q1 === 'First remark.' && q2 === 'Second remark.' &&
-      a1.startsWith('You have 16') && a2 === 'Chatter about the hand.' && t1 === 'Third remark.';
+      a1 === 'Hit.' && a2 === 'Chatter about the hand.' && t1 === 'Third remark.';
     await p.context().close();
   }
   out.errors = errs; console.log(JSON.stringify(out));

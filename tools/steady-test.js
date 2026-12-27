@@ -38,7 +38,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K|250K|1M)$/.test(l);
       if (round >= 24) { for (const c of ['100', '25', '5']) { for (let k = 0; k < 8; k++) { const el = await p.$(`.chip:not([disabled]):text-is("${c}")`); if (!el) break; await el.click(); await p.waitForTimeout(60); } } }
       else { await p.waitForSelector('.chip.c100:not([disabled])', { timeout: 15000 }).catch(() => {}); await p.click('.chip.c100', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(200); }   // chips lock while the dealer shuffles
       await snap('bet placed');
-      await p.click('#actions button:has-text("Deal"):not([disabled])', { timeout: 15000 }).catch(() => {});
+      await p.click('#actions .betrow button:first-child:not([disabled])', { timeout: 15000 }).catch(() => {});
       for (let i = 0; i < 400; i++) {
         await snap(await p.evaluate(() => document.querySelector('#actions button:not([disabled])') ? 'live' : 'waiting'));
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
