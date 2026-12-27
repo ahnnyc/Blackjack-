@@ -9183,7 +9183,8 @@ function checkForUpdate(){
       if (m && m[1] !== BUILD){ updateWaiting = true; updateCalm = 0; clearInterval(updateTimer); updateTimer = setInterval(reloadWhenCalm, 500); }
     }).catch(() => {});
 }
-const calmTable = () => !busy && !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
+const calmTable = () => !document.getElementById('vw-opening') && !busy &&   // not while the opening video plays (2026-12-27)
+  !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
 function reloadWhenCalm(){
   if (document.visibilityState !== 'visible' || !calmTable()){ updateCalm = 0; return; }
   if ((updateCalm += 500) < 2000) return;

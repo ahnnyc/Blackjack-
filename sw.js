@@ -2,8 +2,8 @@
 // The game page itself is fetched fresh whenever the phone is online, so an update shows
 // on the very next open; the saved copy is used only when offline or the network is slow.
 // Change VERSION whenever index.html changes.
-const VERSION = 'bj-2026-12-27.1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'lock.js'];
+const VERSION = 'bj-2026-12-27.2';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'lock.js', 'opening.js'];
 const PAGE_WAIT_MS = 3000;   // how long to wait for the network before using the saved copy
 // The dealer's voice is gone (Mike, 2026-12-12: "I'm not going to use audio for the voices"): the clips kept on a phone
 // (the old bj-voice store) are deleted with the other old stores below.
@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
   // The public listing page (welcome/) and its pictures are left to the browser: always the site's newest, never kept in the
   // game's offline store, and a visit there can't touch the offline game (2026-12-20).
   if (url.origin === location.origin && url.pathname.startsWith(home + 'welcome/')) return;
+  // The opening video plays once, straight from the site: phones ask for it in pieces, which the store can't keep (2026-12-27).
+  if (url.pathname.endsWith('.mp4')) return;
   if (req.mode === 'navigate' && url.pathname !== home && url.pathname !== home + 'index.html') {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script src="lock.js"></script>
+<script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="9d68af6c2dd5a237">
+<meta name="vw-build" content="6d7e904c2db9930d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -9214,7 +9215,8 @@ function checkForUpdate(){
       if (m && m[1] !== BUILD){ updateWaiting = true; updateCalm = 0; clearInterval(updateTimer); updateTimer = setInterval(reloadWhenCalm, 500); }
     }).catch(() => {});
 }
-const calmTable = () => !busy && !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
+const calmTable = () => !document.getElementById('vw-opening') && !busy &&   // not while the opening video plays (2026-12-27)
+  !S.round && !firstVisit && !sheetOpen() && !sheetQueue.length && !fxLive() && $('dealerSay').hidden;
 function reloadWhenCalm(){
   if (document.visibilityState !== 'visible' || !calmTable()){ updateCalm = 0; return; }
   if ((updateCalm += 500) < 2000) return;
