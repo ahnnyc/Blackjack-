@@ -35,21 +35,20 @@ const SCENES = {
     await k.cue('Double', 'Double your bet and take just one more card.', '#actions button:has-text("Double")'); await k.cue('Surrender', 'Give up the hand and get half your bet back.', '#actions button:has-text("Surrender")');
     await k.cue('Split', 'With a pair, play two hands, with a second bet.', '#actions button:has-text("Split")'); await k.tap('#actions button:has-text("Split")'); await k.wait(2600); },
   async advice(k){ await k.set({ cards: [c(10), c(6, 1), c(6, 2), c(10, 3), c('K', 2), c(5, 1)] }); await k.bet(['25', '25']);
-    await k.start(); await k.wait(300); await k.tap('#actions button:text-is("Hit")'); await k.wait(900);
-    await k.cue('The dealer helps you', 'Pick a weak move and you hear the best one first.', '#dealerSay', 3.2); await k.cue('Follow the star', 'The best move’s button gets a star. The choice is still yours.', '#actions button:text-is("Stand")', 3); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
+    await k.start(); await k.wait(300);
+    await k.cue('The dealer helps you', 'After each deal, the dealer names the best move.', '#dealerSay', 3.2); await k.cue('Follow the star', 'The best move’s button gets a star. The choice is still yours.', '#actions button:text-is("Stand")', 3); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
     await k.cue('See what you won', 'Each hand shows your winnings and your points toward the next prestige level.', '#banner', 3.2); },
   async insurance(k){ await k.set({ cards: [c(10), c('A', 1), c(9, 2), c(7, 3)] }); await k.bet(['100']);
     await k.start(); await k.cue('Insurance', 'When the dealer shows an ace, you can bet that it’s a blackjack. It pays 2 to 1.', '#actions button:has-text("Insure")', 4); },
   async count(k){ await k.set({ low: 60 }); await k.start();
-    await k.cue('The count bar', 'It tracks the cards already played, so you know your odds.', '#countBox', 3.2);
-    await k.cue('Right: bet more', 'The marker is on the plus side. The cards left favor you.', '#countBox', 2.8);
+    await k.cue('Plus side: bet more', 'The odds are with you.', '#countBox', 2.8);   // when to bet more and when to bet low, nothing else (Mike, 2026-12-27)
     await k.js("(() => { const S = __bj.S; for (let i = 0; i < 60; i++) S.shoe[i] = [9, 10, 11, 12, 0][i % 5] + 13 * (i % 4); __bj.render(); })()"); await k.wait(300);
-    await k.cue('Left: bet less', 'The marker is on the minus side. The dealer has the edge.', '#countBox', 2.8); },
+    await k.cue('Minus side: bet low', 'The odds are against you.', '#countBox', 2.8); },
   async rank(k){ await k.set({ rank: 1, pts: 4990, chips: 6200, table: 0 }); await k.start();
     await k.cue('Your goal: move up', 'This prestige bar shows your level and how close the next one is.', '#levelPct', 3); await k.js('__bj.welcomeBack()'); await k.wait(700);
     await k.cue('Seven prestige levels', 'Start as a Guppy. Climb to Super Whale.', '.rankmap', 3.2); await k.js('__bj.hideSheets()'); await k.wait(500);
     await k.js('__bj.S.playPres = 5010; __bj.checkLevel(); __bj.render();'); await k.wait(2000); await k.cue('How to climb', 'Win hands, play them right, and take the casino’s offers.', null, 3.4); },
-  async tables(k){ await k.set({ rank: 3, pts: 12000, chips: 46000, table: 1 }); await k.start(); await k.cue('Change tables', 'Tap the Limits sign.', '#limits', 2); await k.tap('#limits'); await k.wait(700);
+  async tables(k){ await k.set({ rank: 3, pts: 12000, chips: 46000, table: 1 }); await k.start(); await k.cue('Change tables', 'Tap the Max bet sign beside Deal.', '#limits', 2); await k.tap('#limits'); await k.wait(700);
     await k.cue('Five tables', 'Fewer decks mean better odds and bigger bets. More tables open as your prestige climbs.', '#tablesSheet .sheetbody, #tablesList', 4.2); await k.tap('button:has-text("Move to this table") >> nth=0', 'last'); await k.wait(1500); },
   async card(k){ await k.set({ chips: 3400, card: 0 }); await k.js("(() => { const S = __bj.S; __bj.CARD_HOLD.on = true; S.clubCard = null; })()"); await k.clubCard(); await k.start(); await k.wait(300);
     await k.cue('Players club card', 'Bet $1,000 in all and it’s yours: $500 of free play, and the casino’s offers start.', null, 4); },
