@@ -3223,7 +3223,7 @@ function lossThump(delay){
 // a blackjack that wins; a round that wins three times your usual bet or more (a big loss alone gets nothing);
 // your hand has four or more cards (five until 2026-12-27; "Make it a rule that you play the sound effects when many cards are played": always a cheer if it wins
 // and an aww if it loses, bust included; a push gets neither); the dealer draws to five or
-// more cards and beats your 18 or better. The long shots:
+// more cards and beats you, whatever you had (18 or better only until 2026-12-27). The long shots:
 // Cheer: the chance of every card you drew not busting you, times the chance your final hand then beats the dealer's face-up card.
 // Aww: the chance of the dealer beating the hand you stood on, seen from the face-up card. Never a shorter bust, a natural or a dealer blackjack.
 // With every move right and the same bet each time, a cheer about one hand in 10 and an aww one in 10 (simulated without splits). A split that both wins and loses gets neither.
@@ -3250,7 +3250,7 @@ function crowdMood(){
   if (L && d.length === 2 && val(d).t === 21) return '';
   if (W && (out.includes('bj') || roundNet() >= BIG_WIN * usualBet())) return 'cheer';
   const hit = R.hands.some((h, i) => ((W ? won : lost)(out[i]) && h.cards.length >= MANY_CARDS) || ((W ? out[i] === 'win' : out[i] === 'lose')
-    && ((L && d.length >= DEALER_MANY && val(h.cards).t >= 18) || longShot(h.cards, W) <= LONG_SHOT)));
+    && ((L && d.length >= DEALER_MANY) || longShot(h.cards, W) <= LONG_SHOT)));
   return hit ? (W ? 'cheer' : 'aww') : '';
 }
 function crowd(delay = 0){   // once a round, just after the bell or the thump
