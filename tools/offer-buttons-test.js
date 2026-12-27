@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
     await p.goto('file://' + dir + '/ob-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
     await p.evaluate(() => { const r = __bj.S.settings.rules; r.motion = false; r.dealerTalk = false; r.fence = false; r.stay = false; r.warn = false; r.lateSurrender = true; r.insurance = true; __bj.S.fenceLast = 1e9; });
     const look = () => p.$$eval('#actions button', bs => bs.map(x => { const cs = getComputedStyle(x), bf = getComputedStyle(x, '::before'), r = x.getBoundingClientRect();
-      return { t: x.textContent, cls: x.className, rad: parseFloat(cs.borderTopLeftRadius), icon: bf.content, bg: cs.backgroundColor, dis: x.disabled, fits: x.scrollWidth <= x.clientWidth + 1 }; }));
+      return { t: x.textContent, cls: x.className, rad: parseFloat(cs.borderTopLeftRadius), icon: bf.content, bg: cs.backgroundColor, dis: x.disabled, fits: (on => { x.classList.remove('suggest'); const f = x.scrollWidth <= x.clientWidth + 1; x.classList.toggle('suggest', on); return f; })(x.classList.contains('suggest')) }; }));
     for (const tb of [0, 1, 2, 3]){
       const deal = async hand => {
         await p.evaluate(([hand, tb]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = tb; S.settings.decks = 6; S.bankroll = 1000000; S.bet = [25, 100, 1000, 5000][tb];
