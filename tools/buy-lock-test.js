@@ -16,7 +16,7 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   await p.goto(url); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.bankroll = 20000; __bj.render(); });
   await p.click('.chip.c25'); await p.waitForTimeout(900);
-  const state = () => p.evaluate(() => { const deal = [...document.querySelectorAll('#actions button')].find(x => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(x.textContent));
+  const state = () => p.evaluate(() => { const deal = [...document.querySelectorAll('#actions button')].find(x => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(x.textContent));
     const chips = [...document.querySelectorAll('#actions .chip')];
     return { bet: __bj.S.bet, dealSeen: !!deal && getComputedStyle(deal.closest('.row')).visibility !== 'hidden', dealOn: !!deal && !deal.disabled,
       chipsOn: chips.filter(c => !c.disabled).length, clearOn: !document.getElementById('clearChip').disabled,
@@ -48,7 +48,7 @@ const url = require('./page')('bl-page.html', { hook: 'window.__bj = { get S(){ 
   await re.waitFor({ state: 'visible', timeout: 30000 }); await re.click(); await p.waitForTimeout(150);
   const rb = await state(); check('rebetWorksBoxUp', rb.reveal && rb.bet === 50, rb);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-  await p.locator('#actions button', { hasText: /^(Deal|Tap to bet|Place your bet|Bet at least)/ }).click(); await p.waitForTimeout(600);
+  await p.locator('#actions button', { hasText: /^(Deal|Repeat last bet|Place your bet|Bet at least)/ }).click(); await p.waitForTimeout(600);
   const gone = await p.evaluate(() => document.getElementById('reveal').hidden);
   await p.waitForFunction(() => !!__bj.S.round || !!document.querySelector('#hands .card'), null, { timeout: 20000 }).catch(() => {});   // the first deal shuffles first
   const dl = await p.evaluate(() => ({ round: !!__bj.S.round || !!document.querySelector('#hands .card'), reveal: !document.getElementById('reveal').hidden })); dl.reveal = dl.reveal || !gone; check('dealPutsBoxAway', dl.round && !dl.reveal, dl);

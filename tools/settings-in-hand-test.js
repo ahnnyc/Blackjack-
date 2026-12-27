@@ -11,7 +11,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     await p.route(/fonts/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1000); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     const act = re => p.evaluate(re => { const vis = e => !e.disabled && e.offsetParent && getComputedStyle(e).visibility !== 'hidden', a = [...document.querySelectorAll('#actions button')].filter(vis).find(x => new RegExp(re).test(x.textContent.trim())); if (a && !__bj.busy) a.click(); else if (!__bj.S.round && !__bj.busy){ const c = document.querySelector('.chip:not([disabled])'); if (c) c.click(); } }, re);
     const inHand = () => p.evaluate(() => !!__bj.S.round && !__bj.busy && __bj.R.phase === 'player');
-    for (let i = 0; i < 120 && !(await inHand()); i++){ await act('^(Deal|Tap to bet|Place your bet|Bet at least|No insurance|No thanks)'); await p.waitForTimeout(250); }
+    for (let i = 0; i < 120 && !(await inHand()); i++){ await act('^(Deal|Repeat last bet|Place your bet|Bet at least|No insurance|No thanks)'); await p.waitForTimeout(250); }
     const k = w + ' ', snap = () => p.evaluate(() => JSON.stringify([__bj.S.bankroll, __bj.R.hands.map(x => [x.bet, x.cards.map(c => c.c)]), __bj.R.dealer.map(c => c.c)])), before = await snap(); check(k + 'inAHand', await inHand(), await p.evaluate(() => [document.getElementById('actions').innerText, __bj.busy, __bj.R && __bj.R.phase].join(' | ')));
     await p.tap('#openMenu'); await p.tap('#openSettings');
     const drag = async (from, to) => { await p.evaluate(() => document.getElementById('sl-talk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);

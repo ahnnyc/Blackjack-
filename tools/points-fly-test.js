@@ -28,7 +28,7 @@ const CASES = [
     const shot = async (when, name) => { await p.waitForFunction(when, null, { timeout: 15000, polling: 'raf' }); if (shots && c.shoot) await p.screenshot({ path: shots + '/' + name + '.png' }); };
     if (!c.still){ await p.waitForFunction(() => !document.getElementById('reveal').hidden, null, { timeout: 9000 });
       if (c.act === 'tap'){ await p.waitForTimeout(1500); await p.click('#reveal'); }
-      if (c.act === 'deal'){ const d = p.locator('#actions button', { hasText: /^(Deal|Tap to bet|Place your bet|Bet at least)/ }); await d.waitFor({ state: 'visible', timeout: 20000 }); await d.click(); }
+      if (c.act === 'deal'){ const d = p.locator('#actions button', { hasText: /^(Deal|Repeat last bet|Place your bet|Bet at least)/ }); await d.waitFor({ state: 'visible', timeout: 20000 }); await d.click(); }
       if (c.shoot){ await p.waitForTimeout(1600); await shot(() => true, '1-counting'); await shot(() => { const f = __f[__f.length - 1]; return f.fly && f.gap < 190; }, '2-flying'); await shot(() => { const f = __f, n = f.length - 1; return !f[n].fly && f[n].x - f[0].x > .8; }, '3-growing'); } }
     await p.waitForFunction(n => { const f = __f, l = f[f.length - 1], w = f.filter(x => l.t - x.t < 1500); return l.t - f[0].t > n && !l.fly && w.every(x => x.x === l.x && x.n === l.n && !x.fly) && f.some(x => x.n !== f[0].n); }, 3000, { timeout: 40000 }).catch(() => fails.push(c.n + ' never settled'));
     if (shots && c.shoot) await p.screenshot({ path: shots + '/4-done.png' });

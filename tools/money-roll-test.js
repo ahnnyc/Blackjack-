@@ -56,7 +56,7 @@ const fails = []; const check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'F
 
     // a debt that grows as you deal: the bet still comes off, and nothing is left on an old number
     await p.click('.chip.c100:not([disabled])', { timeout: 15000 }); await p.waitForSelector('#actions .betrow button:first-child:not([disabled])');
-    await p.evaluate(() => { __bj.S.card = 700; __bj.render(); [...document.querySelectorAll('#actions button:not([disabled])')].find(x => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(x.textContent)).click(); });
+    await p.evaluate(() => { __bj.S.card = 700; __bj.render(); [...document.querySelectorAll('#actions button:not([disabled])')].find(x => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(x.textContent)).click(); });
     await p.waitForSelector('#actions button:text-is("Stand"):not([disabled])', { timeout: 20000 }); await p.waitForTimeout(1500);
     l = await log(); last = l[l.length - 1];
     check(tag + 'dealing mid-roll ends on the right numbers', last.c === 2200 && last.o === 700 && last.n === 1500, last);

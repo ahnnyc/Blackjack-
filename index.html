@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="9e70cd25e5c2f73f">
+<meta name="vw-build" content="424dd5d306fb499d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -540,7 +540,7 @@ body.still #banner.pop{animation:none}
 /* Insurance, even money and surrender look nothing like Hit and Stand (Mike, 2026-12-05: "color code the buttons so I don't
    get them mixed up with hit and stand"). Mike is colourblind, so colour is backed by a shape (rounded pill, not square-cornered)
    and an icon (a shield for insurance, a white flag for surrender). The icons are drawn by CSS, so the button's words stay as they were. */
-.btn.nobet,.btn.nobet:disabled{background:#a32a2a;color:#fff;border-color:#ffb3a8;opacity:1} .btn.nobet:disabled{border-style:dashed}
+.btn.nobet,.btn.nobet:disabled{background:#f4c430;color:#1d1405;border-color:#fff0b8;opacity:1} .btn.nobet:disabled{border-style:dashed}
 .btn.nobet small{display:block;font-size:16px;font-weight:600;line-height:1.1;white-space:nowrap}
 .btn.offer{border-radius:26px;border-width:2px}
 /* The dealer's suggested move (Mike, 2026-12-11: "highlight suggested button"): a thick white ring and a star badge in the
@@ -6175,9 +6175,11 @@ function renderControls(){
       // No bet down: the same button in red, with what to do under the word; it turns green once a bet is down (Mike, 2026-12-25: "change the
       // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
       // the red one puts your last bet down. The words change too, so it never rests on colour alone. The red one says only what to do, without
-      // the word Deal (Mike, 2026-12-27: "When the tap to bet button is red, take out the word deal"): Deal means the cards come next.
+      // the word Deal (Mike, 2026-12-27: "When the tap to bet button is red, take out the word deal"): Deal means the cards come next. Yellow with dark words since later that day, saying
+      // "Repeat last bet" and the amount (Mike: "Make the red button yellow when placing bets the only [text] should be about repeating the last [bet]").
       if (!S.bet || S.bet < minBet()){ const d = r2.firstChild, tip = document.createElement('small'); d.classList.add('nobet'); d.classList.remove('primary', 'take');
-        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Tap to bet ' + money(Math.min(S.lastBet, maxBet())) : 'Place your bet'; d.replaceChildren(tip); } r2.classList.add('betrow'); r2.append(maxSign()); a.append(r2);
+        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Repeat last bet' : 'Place your bet'; d.replaceChildren(tip);
+        if (!S.bet && canRe){ const amt = document.createElement('small'); amt.textContent = money(Math.min(S.lastBet, maxBet())); d.append(' ', amt); } } r2.classList.add('betrow'); r2.append(maxSign()); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }

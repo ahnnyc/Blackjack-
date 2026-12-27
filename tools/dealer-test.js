@@ -41,7 +41,7 @@ const shots = process.argv[2];
       for (let i = 0; i < 400; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
         const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-        if (labels.some(isChip) || labels.some(l => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(l)) || labels.some(l => l.startsWith('Rebet'))) break;
+        if (labels.some(isChip) || labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l)) || labels.some(l => l.startsWith('Rebet'))) break;
         if (!labels.length){ await p.waitForTimeout(30); continue; }
         const pick = labels[Math.floor(Math.random() * labels.length)];
         await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});

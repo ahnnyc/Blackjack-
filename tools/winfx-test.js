@@ -46,7 +46,7 @@ const WATCH = () => new Promise(res => {
     const r5 = await p.evaluate('window.__fxGiveUp = performance.now() + 3000; (() => { const w = (' + WATCH.toString() + ')(); const h = __fx.R.hands[0]; for (let k = 0; k < 3; k++) h.cards.push({ c: 1 + k, id: 900 + k }); __fx.startWinFx(); __fx.render(); return w; })()');
     await p.waitForTimeout(300);
     const after = await p.evaluate(() => ({ fx: !!document.querySelector('.wfx, .wfx-spk, .wfx-flare'), light: false,
-      bet: [...document.querySelectorAll('#actions button')].some(x => /Deal|Tap to bet|Place your bet|Bet at least/.test(x.textContent)) }));
+      bet: [...document.querySelectorAll('#actions button')].some(x => /Deal|Repeat last bet|Place your bet|Bet at least/.test(x.textContent)) }));
     const row = { v, deal, mode, ms: r.ms, cleared: r.cleared, fiveCards: r5.ms, fiveCleared: r5.cleared, cards, after, errs };
     out.push(row);
     const ok = r.ms !== null && r.ms < 1000 && r.cleared !== null && r.cleared < 1000 && r5.ms !== null && r5.ms < 1000 && r5.cleared < 1000

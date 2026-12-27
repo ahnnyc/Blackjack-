@@ -22,7 +22,7 @@ require('./page')('page.html', { rules: { fence: false, warn: false }, cover: tr
     if (labels.includes('Hit') && !shotTaken && rounds > 3) { await p.screenshot({ path: dir + '/shot-play.png' }); shotTaken = true; }
     if (labels.includes('Hit') && !global.s3) { const n = await p.$$eval('#hands .hand', hs => Math.max(...hs.map(h => h.querySelectorAll('.card').length), 0)); if (n >= 3) { await p.screenshot({ path: dir + '/shot-3cards.png' }); global.s3 = 1; } }
     if (labels.includes('Hit') && !global.s2) { const n = await p.$$eval('#hands .hand', hs => hs.length); if (n >= 2) { await p.screenshot({ path: dir + '/shot-split.png' }); global.s2 = 1; } }
-    if (labels.some(l => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(l))) { await p.click('#actions .betrow button:first-child'); rounds++; continue; }
+    if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))) { await p.click('#actions .betrow button:first-child'); rounds++; continue; }
     if (labels.some(l => l.startsWith('Rebet'))) { await p.click('#actions button:has-text("Rebet")'); continue; }
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { const chips = await p.$$('#actions .chip:not([disabled])'); await chips[Math.floor(Math.random() * Math.min(2, chips.length))].click(); continue; }
     const pick = labels[Math.floor(Math.random() * labels.length)];
