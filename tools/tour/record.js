@@ -14,23 +14,19 @@ const state = o => `(() => { const S = __bj.S, o = ${JSON.stringify(o)}; S.fence
   const low = o.low || 0; S.shoe = Array.from({ length: low }, (_, i) => [1, 2, 3, 4, 5][i % 5] + 13 * (i % 4)).concat(o.cards || [], Array.from({ length: 220 }, (_, i) => (i * 7) % 52)); S.pos = low; S.shoeDecks = S.settings.decks; __bj.render(); })()`;
 
 // The short version (Mike, 2026-12-26: "highlights the key features - the counting bar, the betting hints, the ranking bar (prestige bar)
-// the levels, and the goal to become a whale. Rename ranking to prestige."). The game itself still says "rank", so these scenes swap
-// the words on the screen being filmed; nothing in the game changes.
-const PRESTIGE = `(() => { const W = [[/\\bNew rank\\b/g, 'New prestige level'], [/\\bNext rank\\b/g, 'Next prestige level'], [/\\brank\\b/g, 'prestige level'], [/\\branks\\b/g, 'prestige levels'], [/\\bRank\\b/g, 'Prestige']];
-  const fix = n => { if (n.nodeType === 3){ let t = n.data; for (const [a, b] of W) t = t.replace(a, b); if (t !== n.data) n.data = t; } else n.childNodes.forEach(fix); };
-  fix(document.body); new MutationObserver(l => l.forEach(m => { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); })).observe(document.body, { childList: true, subtree: true, characterData: true }); })()`;
+// the levels, and the goal to become a whale. Rename ranking to prestige.").
 const tc = (hi, lo) => `(() => { const S = __bj.S; for (let i = 0; i < 60; i++) S.shoe[i] = i < ${hi} ? 9 : i < ${hi + lo} ? 3 : 7; __bj.render(); })()`;
 const SCENES = {
-  async s_goal(k){ await k.js(PRESTIGE); await k.set({}); await k.js('__bj.welcomeBack()'); await k.wait(900); await k.start(); await k.wait(300);
+  async s_goal(k){ await k.set({}); await k.js('__bj.welcomeBack()'); await k.wait(900); await k.start(); await k.wait(300);
     await k.cue('Seven prestige levels', 'You start at the bottom, as a Guppy.', '.rankmap', 3.4); await k.cue('Your goal: become a Whale', 'It takes 250,000 prestige points. Super Whale is the very top.', '.rankmap [role=listitem] >> nth=1', 4); },
-  async s_bar(k){ await k.js(PRESTIGE); await k.set({ pts: 400, cards: [c(10), c(6, 1), c(10, 1), c(10, 3), c('K', 2)] }); await k.start();
+  async s_bar(k){ await k.set({ pts: 400, cards: [c(10), c(6, 1), c(10, 1), c(10, 3), c('K', 2)] }); await k.start();
     await k.cue('The prestige bar', 'It shows your level and how close you are to the next one.', '#levelPct', 3.6); await k.tap('#chips .chip >> text="100"'); await k.wait(900); await k.tap('#actions button:has-text("Deal")'); await k.wait(3500); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
     await k.cue('Play well to climb', 'Every win earns prestige points. A wrong move earns none.', '#banner', 3.6); },
-  async s_count(k){ await k.js(PRESTIGE); await k.set({ low: 60 }); await k.js(tc(0, 0)); await k.wait(400); await k.start();
+  async s_count(k){ await k.set({ low: 60 }); await k.js(tc(0, 0)); await k.wait(400); await k.start();
     await k.cue('The count bar', 'It tracks the cards already played and shows your odds.', '#countBox', 3.6); await k.js(tc(0, 16)); await k.wait(900);
     await k.cue('To the right', 'The marker moves toward the plus. The odds are with you.', '#countBox', 3.2); await k.cue('The betting hint', 'These words tell you what to do. Here: raise your bet.', '#cbarBet', 3.4); await k.tap('#chips .chip >> text="100"'); await k.wait(350); await k.tap('#chips .chip >> text="100"'); await k.wait(900);
     await k.tap('#clearChip'); await k.wait(700); await k.js(tc(24, 0)); await k.wait(900); await k.cue('To the left', 'The marker moves toward the minus. Now the hint says to bet low.', '#countBox', 3.6); },
-  async s_whale(k){ await k.js(PRESTIGE); await k.set({ rank: 4, pts: 249990, chips: 184000, table: 2 }); await k.start(); await k.cue('Almost there', 'Fill the bar and you move up.', '#levelPct', 2.4); await k.js('__bj.S.playPres = 250100; __bj.checkLevel(); __bj.render();'); await k.wait(2200);
+  async s_whale(k){ await k.set({ rank: 4, pts: 249990, chips: 184000, table: 2 }); await k.start(); await k.cue('Almost there', 'Fill the bar and you move up.', '#levelPct', 2.4); await k.js('__bj.S.playPres = 250100; __bj.checkLevel(); __bj.render();'); await k.wait(2200);
     await k.cue('You’re a Whale', 'Each new level brings a better life and bigger bets.', null, 4); },
   async bet(k){ await k.set({ cards: [c(8), c(6, 1), c(8, 1), c(10, 2), c(3, 2), c(10, 3), c(9, 3)] });
     await k.start(); await k.cue('Place a bet', 'Tap a chip to add it to your bet. Tap more to bet more.', '#chips'); await k.tap('#chips .chip >> text="25"'); await k.wait(400); await k.tap('#chips .chip >> text="25"'); await k.wait(700);
@@ -41,7 +37,7 @@ const SCENES = {
   async advice(k){ await k.set({ cards: [c(10), c(6, 1), c(6, 2), c(10, 3), c('K', 2), c(5, 1)] }); await k.bet(['25', '25']);
     await k.start(); await k.wait(300); await k.tap('#actions button:text-is("Hit")'); await k.wait(900);
     await k.cue('The dealer helps you', 'Pick a weak move and you hear the best one first.', '#dealerSay', 3.2); await k.cue('Follow the star', 'The best move’s button gets a star. The choice is still yours.', '#actions button:text-is("Stand")', 3); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
-    await k.cue('See what you won', 'Each hand shows your winnings and your points toward the next rank.', '#banner', 3.2); },
+    await k.cue('See what you won', 'Each hand shows your winnings and your points toward the next prestige level.', '#banner', 3.2); },
   async insurance(k){ await k.set({ cards: [c(10), c('A', 1), c(9, 2), c(7, 3)] }); await k.bet(['100']);
     await k.start(); await k.cue('Insurance', 'When the dealer shows an ace, you can bet that it’s a blackjack. It pays 2 to 1.', '#actions button:has-text("Insure")', 4); },
   async count(k){ await k.set({ low: 60 }); await k.start();
@@ -50,28 +46,28 @@ const SCENES = {
     await k.js("(() => { const S = __bj.S; for (let i = 0; i < 60; i++) S.shoe[i] = [9, 10, 11, 12, 0][i % 5] + 13 * (i % 4); __bj.render(); })()"); await k.wait(300);
     await k.cue('Left: bet less', 'The marker is on the minus side. The dealer has the edge.', '#countBox', 2.8); },
   async rank(k){ await k.set({ rank: 1, pts: 4990, chips: 6200, table: 0 }); await k.start();
-    await k.cue('Your goal: move up', 'This bar shows your rank and how close the next one is.', '#levelPct', 3); await k.js('__bj.welcomeBack()'); await k.wait(700);
-    await k.cue('Seven ranks', 'Start as a Guppy. Climb to Super Whale.', '.rankmap', 3.2); await k.js('__bj.hideSheets()'); await k.wait(500);
+    await k.cue('Your goal: move up', 'This prestige bar shows your level and how close the next one is.', '#levelPct', 3); await k.js('__bj.welcomeBack()'); await k.wait(700);
+    await k.cue('Seven prestige levels', 'Start as a Guppy. Climb to Super Whale.', '.rankmap', 3.2); await k.js('__bj.hideSheets()'); await k.wait(500);
     await k.js('__bj.S.playPres = 5010; __bj.checkLevel(); __bj.render();'); await k.wait(2000); await k.cue('How to climb', 'Win hands, play them right, and take the casino’s offers.', null, 3.4); },
   async tables(k){ await k.set({ rank: 3, pts: 12000, chips: 46000, table: 1 }); await k.start(); await k.cue('Change tables', 'Tap the Limits sign.', '#limits', 2); await k.tap('#limits'); await k.wait(700);
-    await k.cue('Five tables', 'Fewer decks mean better odds and bigger bets. More tables open as your rank climbs.', '#tablesSheet .sheetbody, #tablesList', 4.2); await k.tap('button:has-text("Move to this table") >> nth=0', 'last'); await k.wait(1500); },
+    await k.cue('Five tables', 'Fewer decks mean better odds and bigger bets. More tables open as your prestige climbs.', '#tablesSheet .sheetbody, #tablesList', 4.2); await k.tap('button:has-text("Move to this table") >> nth=0', 'last'); await k.wait(1500); },
   async card(k){ await k.set({ chips: 3400, card: 0 }); await k.js("(() => { const S = __bj.S; __bj.CARD_HOLD.on = true; S.clubCard = null; })()"); await k.clubCard(); await k.start(); await k.wait(300);
     await k.cue('Players club card', 'Bet $1,000 in all and it’s yours: $500 of free play, and the casino’s offers start.', null, 4); },
   async offer(k){ await k.set({ rank: 5, pts: 412000, chips: 236000, table: 3 }); await k.start(); await k.js("__bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'h51'), true)"); await k.wait(900);
-    await k.cue('Offers', 'On a winning run, the casino may offer you a treat. Buying one moves you up in rank.', null, 3.6); await k.cue('Is it worth it?', 'This line hints at how many points you’ll get. The number is a surprise.', '#fenceSheet .o-up', 3.6);
+    await k.cue('Offers', 'On a winning run, the casino may offer you a treat. Buying one raises your prestige.', null, 3.6); await k.cue('Is it worth it?', 'This line hints at how many points you’ll get. The number is a surprise.', '#fenceSheet .o-up', 3.6);
     await k.tap('#fenceBtns button >> nth=0'); await k.wait(1000); await k.cue('How it went', 'You see how your treat turned out.', null, 2.2); await k.tap('#fenceBtns button >> nth=0'); await k.wait(5200); },
   async day(k){ await k.set({ rank: 2, pts: 7000, chips: 9000, table: 1 }); await k.start(); await k.js('__bj.stayBill(__bj.mealOfDay(1), 1)'); await k.wait(900);
     await k.cue('Life in Vegas costs money', 'Every 75 hands is a day. You pay for a meal and a room.', null, 3.4); await k.js('__bj.hideSheets()'); await k.wait(300); await k.js('__bj.stayBill(3, 1)'); await k.wait(900);
-    await k.cue('It grows with your rank', 'Higher ranks live better, and the casino may pick up the check.', null, 3.4); },
-  async people(k){ await k.set({ rank: 4, pts: 60000, chips: 92000, table: 2 }); await k.start(); await k.js("__bj.hostOffer('candy')"); await k.wait(900); await k.cue('Hire company', 'From Shark up, hire people by the day. They raise your rank too.', null, 3.4); },
+    await k.cue('It grows with your prestige', 'Higher levels live better, and the casino may pick up the check.', null, 3.4); },
+  async people(k){ await k.set({ rank: 4, pts: 60000, chips: 92000, table: 2 }); await k.start(); await k.js("__bj.hostOffer('candy')"); await k.wait(900); await k.cue('Hire company', 'From Shark up, hire people by the day. They raise your prestige too.', null, 3.4); },
   async credit(k){ await k.set({ rank: 3, pts: 12000, chips: 1800, table: 1, line: 1 }); await k.start(); await k.cue('Low on chips?', 'Tap Credit to borrow or pay back.', '#openCredit', 2.4); await k.tap('#openCredit'); await k.wait(900);
-    await k.cue('Casino credit', 'Your limit grows with your rank. Pay it back on time.', '#cardBox', 3.2); await k.scroll('#sharkBox'); await k.wait(700);
+    await k.cue('Casino credit', 'Your limit grows with your prestige. Pay it back on time.', '#cardBox', 3.2); await k.scroll('#sharkBox'); await k.wait(700);
     await k.cue('The juice man', 'The last resort. Read his terms before you borrow.', '#sharkBox', 3.2); },
   async broke(k){ await k.set({ rank: 1, pts: 2300, chips: 12, line: 1 }); await k.js("(() => { const S = __bj.S; S.card = 10000; __bj.hideSheets(); __bj.render(); })()"); await k.start(); await k.js("__bj.brokeAfterHand()"); await k.wait(900); await k.cue('Out of chips?', 'Borrow more, even against your house or your parents’ house. Or leave town and start over.', null, 3.4);
     await k.js('__bj.hideSheets(); __bj.S.dead = { house: true, all: true, t: Date.now(), chips: 0, owed: 0, game: __bj.S.session }; __bj.showDead()'); await k.wait(900); await k.cue('Game over', 'You see how you played, then start over with $3,000.', null, 3.2); },
   async menu(k){ await k.set({ rank: 1, pts: 2300, chips: 4200, table: 1 }); for (const cards of [[9, 5, 22, 35, 12], [0, 8, 12, 35], [9, 5, 22, 35, 12]]){ await k.hand(cards); } await k.start(); await k.cue('The menu', 'Everything else is in here.', '#openMenu', 2); await k.tap('#openMenu'); await k.wait(700);
     await k.tap('#openRules'); await k.wait(800); await k.cue('Rules', 'How the game works, and switches for the table’s rules.', null, 3); await k.js("document.querySelectorAll('.sheet:not([hidden]) [data-close]').forEach(b => b.click())"); await k.wait(400);
-    await k.tap('#openMenu'); await k.wait(500); await k.tap('#openRecord'); await k.wait(900); await k.cue('Record', 'How you live at your rank. Tap a picture to live cheaper.', null, 3); await k.scroll('#histBtn'); await k.wait(900); await k.cue('Your history', 'Your totals, and every hand you’ve played. Start over from here too.', null, 3.2);
+    await k.tap('#openMenu'); await k.wait(500); await k.tap('#openRecord'); await k.wait(900); await k.cue('Record', 'How you live at your prestige level. Tap a picture to live cheaper.', null, 3); await k.scroll('#histBtn'); await k.wait(900); await k.cue('Your history', 'Your totals, and every hand you’ve played. Start over from here too.', null, 3.2);
     await k.js("document.querySelectorAll('.sheet:not([hidden]) [data-close]').forEach(b => b.click())"); await k.wait(400); await k.tap('#openMenu'); await k.wait(500); await k.tap('#openSettings'); await k.wait(800);
     await k.cue('Settings', 'Turn warnings, sounds, animations, hand totals and the count bar on or off.', null, 3.6); await k.js("document.querySelectorAll('.sheet:not([hidden]) [data-close]').forEach(b => b.click())"); await k.wait(400);
     await k.cue('Need quiet?', 'Tap the speaker to mute the game.', '#muteBtn', 2.2); await k.tap('#muteBtn'); await k.wait(500); await k.cue('Play anywhere', 'Once it’s on your phone, the game works with no internet.', null, 3); },

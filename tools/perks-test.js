@@ -19,10 +19,10 @@ fs.writeFileSync(dir + '/pk-page.html', '<!doctype html><html><head><meta charse
     const s = await sheet(); if (shots && name) await p.screenshot({ path: shots + '/' + name + '.png' }); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300); return s; };
   const bank = () => p.evaluate(() => __bj.S.bankroll);
   const bill = async (i) => { await p.evaluate(i => { __bj.S.day = { ok:0, all:0, bills:0 }; __bj.stayBill(i, 1); }, i); await p.waitForTimeout(300); const s = await sheet(); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200); return s; };
-  // no free chips at a new rank any more (Mike, 2026-12-14: "don't give free chips with the card"); meals are always paid, each a named dish (2026-12-05)
+  // no free chips at a new prestige level any more (Mike, 2026-12-14: "don't give free chips with the card"); meals are always paid, each a named dish (2026-12-05)
   let b0 = await bank();
   const m = await rankTo(1000, 'rank-minnow');
-  check('minnowNoChips', /^New rank \| You are now a Minnow\. \/ The casino opens casino credit for you: \$10,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$112 a night for a discount room at the casino and eat at the casino food court: \$132 a day in all\./.test(m || '') && !/free chips|Welcome gift/.test(m || '') && (await bank()) === b0, [m, await bank() - b0]);
+  check('minnowNoChips', /^New prestige level \| You are now a Minnow\. \/ The casino opens casino credit for you: \$10,000 to borrow, no interest, due tomorrow\.[^/]* \/ You pay \$112 a night for a discount room at the casino and eat at the casino food court: \$132 a day in all\./.test(m || '') && !/free chips|Welcome gift/.test(m || '') && (await bank()) === b0, [m, await bank() - b0]);
   check('breakfastComped', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal) at [^|]+ \/ \$15, taken from your chips\.$/.test(await bill(0) || ''), await bill(0));
   check('lunchCharged', /^ \| [A-Z][^|]+ \/ You [^|]*(lunch|luncheon|midday meal)[^|]* at [^|]+ \/ \$20, taken from your chips\.$/.test(await bill(1) || ''), await bill(1));
   // a deal covers only its own place: the hostel rate pays for the hostel at Minnow, not the casino room at Barracuda

@@ -84,7 +84,7 @@ const MOMENT = { bj: any(h => h.r === 'bj'), dblWin: any(h => h.d && h.r === 'wi
   const every = Object.entries(lines).flatMap(([k, rs]) => rs.flatMap(r => r.map(l => [k, l]))), bad = every.filter(([k, l]) => !/^look/.test(k) && /\bnoted\b|\b(he|she|him|her|his|hers|boss|champ|genius|baby|vig|dumb\w*|idiot|loser|coward)\b/i.test(l));
   check('neverMeanNorHeShe', !bad.length, bad.slice(0, 8));
   const twice = Object.entries(lines).filter(([k, rs]) => rs.some(r => new Set(r).size !== r.length)).map(x => x[0]); check('noLineTwiceInAList', !twice.length, twice);
-  // a game saved before this change loads, and a new rank carries on where the list was
+  // a game saved before this change loads, and a new prestige level carries on where the list was
   const old = await t.p.evaluate(() => { __talk({ streak: 2, quiet: 1, minRun: 0, maxWin: 50, bag: { bigWin0: [1, 2], win3: [] }, last: { bigWin0: 4 } }); const x = __pick('bigWin', {}); return { x, m: __talk() }; });
   check('oldSaveLoads', !!old.x && !old.m.bag && !old.m.last && old.m.maxWin === 50 && old.m.streak === 2 && old.m.said.bigWin.length === 3, old);
   const torn = await t.p.evaluate(() => { __talk({ streak: 0, quiet: 0, minRun: 0, said: { bigWin: 5, win: null }, lately: 'x', shorts: {} }); return [__pick('bigWin', {}), __pick('win', {})]; });

@@ -33,11 +33,11 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const g2 = await read();
   if (shots){ await p.evaluate(() => document.getElementById('pastGames').scrollIntoView()); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/past-games.png' }); }
   check('newestFirst', g2.shown && /^Game 2, .*You started over\.$/.test(g2.note) && g2.pos === '1 of 2' && g2.prev && !g2.next, g2);
-  check('game2Rows', g2.rows.join('|') === 'Hands played=12|Time played=22 minutes|Total bet=$600|Biggest bet=$50|Biggest win=$50|Net result=+$600|Blackjacks=0|Highest rank=Swordfish', g2.rows);
+  check('game2Rows', g2.rows.join('|') === 'Hands played=12|Time played=22 minutes|Total bet=$600|Biggest bet=$50|Biggest win=$50|Net result=+$600|Blackjacks=0|Highest prestige=Swordfish', g2.rows);
   await p.click('#pastNext'); await p.waitForTimeout(200);
   const g1 = await read();
   check('olderGame', /^Game 1, .*The juice man broke your knees\.$/.test(g1.note) && g1.pos === '2 of 2' && !g1.prev && g1.next, g1);
-  check('noRankWhenUnknown', g1.rows.length === 7 && !g1.rows.some(r => /Highest rank/.test(r)) && g1.rows[0] === 'Hands played=31' && g1.rows.includes('Blackjacks=1') && g1.rows.includes('Biggest bet=$200'), g1.rows);
+  check('noRankWhenUnknown', g1.rows.length === 7 && !g1.rows.some(r => /Highest prestige/.test(r)) && g1.rows[0] === 'Hands played=31' && g1.rows.includes('Blackjacks=1') && g1.rows.includes('Biggest bet=$200'), g1.rows);
   const totals = await p.evaluate(() => [...document.querySelectorAll('#stats .stat .k')].map(x => x.textContent));
   check('totalsAdded', totals.includes('Time played') && totals.includes('Biggest bet'), totals);
   await b.close(); fs.unlinkSync(dir + '/pg-page.html');

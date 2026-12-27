@@ -1,6 +1,6 @@
 // Debt never moves the rank bar (Mike, 2026-12-12: "My rank dropped. It should never drop."). Every $2 owed beyond your
 // chips still takes $1 off the figure underneath (rawPres), but the bar reads the higher of that and its saved mark, so a
-// Whale who borrows $200,000 and loses it stays a Whale at the same share, with no Rank down screen and nothing about debt
+// Whale who borrows $200,000 and loses it stays a Whale at the same share, with no Prestige down screen and nothing about debt
 // slowing the climb. Paying it back only closes the hidden gap: the bar doesn't jump for money won back.
 // Usage: node tools/debt-rank-test.js   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
@@ -36,7 +36,7 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   check('cashierSilent', !/Debt|climb/.test(await p.textContent('#cardNote')), await p.textContent('#cardNote'));
   await p.evaluate(() => __bj.hideSheets());
   // borrow again and lose it: $200,000 owed, nothing in hand, the figure underneath 200,000 (a Shark's), but the bar
-  // shows what it showed: still a Whale at the same share, and no Rank down screen ever
+  // shows what it showed: still a Whale at the same share, and no Prestige down screen ever
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(900);
   const seen = [];
@@ -44,7 +44,7 @@ fs.writeFileSync(dir + '/dr-page.html', '<!doctype html><html><head><meta charse
   await lose(0);
   for (let i = 0; i < 3; i++){ const sh = await sheet(); if (sh) seen.push(sh); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(500); }
   check('keptWhale', (await pr()).join() === '300000,5', await pr());
-  check('noRankDown', !seen.some(x => /^Rank down/.test(x)), seen);
+  check('noRankDown', !seen.some(x => /^(?:Rank|Prestige) down/.test(x)), seen);
   check('barSame', (await p.textContent('#levelBtn')) === 'Whale' && (await p.textContent('#rbN')) === '300,000 / 5,000,000 pts' && (await p.textContent('#rbTo')) === 'Super Whale', [await p.textContent('#levelBtn'), await p.textContent('#rbN')]);
   // win it back and pay it off: the gap underneath closes, the bar stays where it was (no rank for money won back)
   await p.evaluate(() => { __bj.S.bankroll = 200000; __bj.render(); }); await p.waitForTimeout(900); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(400);

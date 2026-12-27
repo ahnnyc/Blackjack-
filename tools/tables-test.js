@@ -1,7 +1,7 @@
 // The five tables (rewritten 2026-12-11: the old test checked tables opening by chips or by betting, replaced on
 // 2026-12-03 by rank; buyin-test, stay-table-test, keep-tables-test and superwhale-table-test check those rules now).
 // This checks what no other test does: you start at 6 decks; the Limits sign opens the list of all five tables; a table
-// your rank has opened can be chosen there; and each table deals its own shoe (its number of decks) with its own chips
+// your prestige has opened can be chosen there; and each table deals its own shoe (its number of decks) with its own chips
 // and its own limits on the sign; one you can't cover can't be chosen. The minimums are $25, $100, $1,000, $5,000 and
 // $50,000 since 2026-12-19, with every chip at least its table's minimum. Usage: node tools/tables-test.js
 const { chromium } = require('playwright'); const dir = __dirname;
@@ -23,7 +23,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
       const pick = l.includes('Stand') ? 'Stand' : ['No insurance', 'No thanks'].find(x => l.includes(x));   // never Rebet or Deal: that starts a new hand
       if (pick) await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {}); else await p.waitForTimeout(50); } };
   const look = async () => { await finish(); const r = await read();
-    // Deal shows anything waiting (an offer, a new rank) instead of dealing, so press it until a hand is really dealt
+    // Deal shows anything waiting (an offer, a new prestige level) instead of dealing, so press it until a hand is really dealt
     for (let i = 0; i < 10 && !(await p.evaluate(() => !!__bj.S.round)); i++) {
       if (!(await p.evaluate(() => __bj.S.bet))) await p.click('#actions .chip:not([disabled])', { timeout: 20000 }).catch(() => {});
       await p.click('#actions button:has-text("Deal"):not([disabled])', { timeout: 20000 }).catch(() => {});
@@ -40,7 +40,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   // a Swordfish with $30,000 has the 4-deck and 2-deck tables open (already told about them, so the game does not push them up after a hand)
   await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 10000; S.bankroll = 30000; S.upTold = 2; __bj.hideSheets(); __bj.render(); });
   await list();
-  // choose a table: only one your rank has opened has a button to press; then wait until you are sitting at it
+  // choose a table: only one your prestige has opened has a button to press; then wait until you are sitting at it
   const pick = async i => { const b = await p.$(`#tablesList .trow:nth-child(${i + 1}) button:not([disabled])`);
     if (b) { await b.click({ timeout: 20000 }).catch(() => {}); await p.waitForFunction(i => __bj.S.table === i, i, { timeout: 20000 }).catch(() => {}); }
     await p.waitForTimeout(500); await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(300); return look(); };

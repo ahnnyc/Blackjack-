@@ -86,6 +86,6 @@ fs.writeFileSync(dir + '/juice-page.html', '<!doctype html><html><head><meta cha
     return { text: document.getElementById('deadText').textContent, rows: [...document.querySelectorAll('#deadStats .er .what')].map(x => x.textContent) };
   });
   if (shots) await p.locator('#deadSheet .panel').screenshot({ path: shots + '/review.png' });
-  check('gameOverStats', rev.rows.join('|') === 'Hands played|Time played|Total bet|Biggest bet|Biggest win|Net result|Blackjacks|Highest rank' && !/right move|mistake|quarter|How you played|best play/.test(rev.text), rev);
+  check('gameOverStats', rev.rows.join('|') === 'Hands played|Time played|Total bet|Biggest bet|Biggest win|Net result|Blackjacks|Highest prestige' && !/right move|mistake|quarter|How you played|best play/.test(rev.text), rev);
   console.log(JSON.stringify({ fails, errors: errs, ...out }, null, 1)); await b.close(); process.exit(fails.length || errs.length ? 1 : 0);   // it used to pass whatever it found (2026-12-26)
 })();

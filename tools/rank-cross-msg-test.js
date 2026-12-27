@@ -1,4 +1,4 @@
-// A purchase that crosses into a new rank must not say "toward <the rank after it>, out of a possible ... up to <the new rank>"
+// A purchase that crosses into a new prestige level must not say "toward <the rank after it>, out of a possible ... up to <the new rank>"
 // (Mike, 2026-12-21: "Fix" the line "+60 pts toward Barracuda, out of a possible 22 pts up to Minnow"). The new rank
 // brings its own message, so the purchase line names only what was bought. Run: node tools/rank-cross-msg-test.js
 const { chromium } = require('playwright');

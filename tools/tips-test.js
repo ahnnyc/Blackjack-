@@ -1,5 +1,5 @@
 // Big tips (Mike, 2026-12-04: "change scented candles to tipping the server big, change home espresso machine to tipping
-// dealer big", option 2: they raise your rank but can't be sold back). Checks the offer sheet and button, that a tip counts
+// dealer big", option 2: they raise your prestige but can't be sold back). Checks the offer sheet and button, that a tip counts
 // toward rank in full, never lands in What you own, isn't offered again this game, reads "Tipped ... big" in the record,
 // and that an old save holding candles or an espresso machine keeps its rank and loses the thing.
 // Usage: node tools/tips-test.js

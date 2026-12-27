@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const work = path.resolve(process.argv[2]), SHORT = process.argv.includes('short'), mode = process.argv[3], part = +process.argv[4] || 0, PARTS = 4, FPS = 30, FAST = 1.5;
 const ORDER = SHORT ? ['s_goal', 's_bar', 's_count', 's_whale'] : ['bet', 'advice', 'insurance', 'count', 'rank', 'tables', 'card', 'offer', 'day', 'people', 'credit', 'broke', 'menu'];
-const LOW = ['Rules', 'Record', 'Your history', 'Settings', 'Five tables', 'Casino credit', 'Seven ranks', 'Seven prestige levels', 'Your goal: become a Whale', 'Game over'];   // these captions sit at the bottom, clear of what they explain
+const LOW = ['Rules', 'Record', 'Your history', 'Settings', 'Five tables', 'Casino credit', 'Seven prestige levels', 'Your goal: become a Whale', 'Game over'];   // these captions sit at the bottom, clear of what they explain
 const INTRO = { from: 6.1, len: 5.1, still: 3.3 }, OUT = 3.4;
 const SC = ORDER.map(n => JSON.parse(fs.readFileSync(work + '/' + n + '.json')));
 // each scene's clock: real time inside a caption or a tap, faster in between

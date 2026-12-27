@@ -6,7 +6,7 @@
 // Usage: node tools/new-items-test.js   (reads tools/game.html)
 const { chromium } = require('playwright');
 const url = require('./page')('ni-page.html', { hook: 'window.__bj = { get S(){ return S; }, OFFERS, catOf, COLL_PICS, LEVELS, fenceOffer, fenceSellOffer, openStuff, stuffOrder, hideSheets, render, applyMotion, prestige, levelOf, cardLimit, giveRankLine, availableOffers, houseBacks };' });
-// the collectibles replaced the shop goods (2026-12-13): the cheapest and dearest at each rank
+// the collectibles replaced the shop goods (2026-12-13): the cheapest and dearest at each prestige level
 const NEW = ['k01', 'k09', 'k10', 'k18', 'k19', 'k26', 'k27', 'k35', 'k36', 'k42', 'k43', 'k50'];
 (async () => {
   const b = await chromium.launch();

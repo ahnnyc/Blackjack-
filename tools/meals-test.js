@@ -1,4 +1,4 @@
-// Meals (Mike, 2026-12-05): every meal is a named dish from where your rank eats, over 20 per place, priced like the place;
+// Meals (Mike, 2026-12-05): every meal is a named dish from where your prestige eats, over 20 per place, priced like the place;
 // since 2026-12-08 a meal is comped by chance, by where you eat: never fast food or the food court, 2% at the diner, 4% at
 // the café, half at fine dining, 80% at the chef's table, every Super Whale meal. The meal plans
 // you buy are gone; the personal chef stays. Since 2026-12-11 each meal is a menu card: where, the mood opener, the dish, its

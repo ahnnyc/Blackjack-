@@ -1,4 +1,4 @@
-// What an offer does for your rank is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
+// What an offer does for your prestige is a range, revealed when you buy (Mike, 2026-12-05). The offer says "3% to 12% closer";
 // buying rolls a value in that range, the message reveals it ("+7% toward Minnow"; what it could have been is not said since 2026-12-22), a low roll
 // gives half, a high one double, the percent counts up and stays a few seconds, the 3% minimum holds, the roll averages what the offer used to give, selling takes back
 // exactly what it gave from the figure underneath (the bar keeps it, 2026-12-12), and eye candy rolls too. Usage: node tools/rank-range-test.js
@@ -23,7 +23,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await reset(0, 0);
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt'))); await p.waitForTimeout(200);
   const offer = await p.innerText('#fenceText') + ' ' + await p.innerText('#fenceBtns');   // the price is on the button (2026-12-23)
-  check('offerHidesRank', /\$191/.test(offer) && /Your cash/i.test(offer) && !/pts|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(offer), offer);   // only the offer, its cost and your cash (Mike, 2026-12-22)
+  check('offerHidesRank', /\$191/.test(offer) && /Your cash/i.test(offer) && !/pts|toward|rank|prestige|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(offer), offer);   // only the offer, its cost and your cash (Mike, 2026-12-22)
   for (const [luck, pct, pts] of [[0, 2, 21], [1, 8, 87]]){   // in points since 2026-12-19; the count still steps once per old percent
     await reset(0, luck);
     await p.evaluate(() => { __bj.S.settings.rules.motion = true; __bj.applyMotion(); __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'shirt')); }); await p.waitForTimeout(900);   // animations on, as most players have them
@@ -55,7 +55,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const ctext = await p.innerText('#fenceText') + ' ' + await p.innerText('#fenceBtns');
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(400);
   const got = await p.evaluate(() => [__bj.prestige(), __bj.personPres('candy')]);
-  check('candyRolls', /\$300/.test(ctext) && !/pts|toward|closer|rank/i.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
+  check('candyRolls', /\$300/.test(ctext) && !/pts|toward|closer|rank|prestige/i.test(ctext) && Math.abs(got[0] - before - got[1]) < 1 && got[1] > 0, [ctext, before, got]);
   // every offer on sale, at the bottom of its rank, shows a range inside 1% to 10% (Mike, 2026-12-10: "I don't want purchases to raise
   // ranking more than 9 or ten percent max. It could be as low as one percent")
   const ids = await p.evaluate(() => __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit').map(o => o.id)), bad = [];
@@ -64,7 +64,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       o.kind === 'people' ? __bj.hostOffer(id) : __bj.fenceOffer(o); }, id);
     if (await p.evaluate(() => document.getElementById('fenceSheet').hidden)) await p.waitForSelector('#fenceSheet:not([hidden])', { timeout: 3000 }).catch(() => {});   // the first waits for the last hand's table to clear (2026-12-14)
     const seen = await p.evaluate(() => document.getElementById('fenceSheet').hidden ? null : document.getElementById('fenceText').innerText), t = seen && !/you win the game/.test(seen) && await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); if (!__bj.LEVELS[o.rank + 1]) return ''; const P = o.kind === 'people', rr = P ? __bj.rankRange(__bj.PEOPLE[id].prestige, __bj.prestige()) : __bj.rankRange(o.price, __bj.prestige(), o); return __bj.rangeWords(rr, P, __bj.prestige(), P ? 0 : o.price); }, id);
-    if (!seen || /\bpts\b|Counts toward|Makes you a|closer to your next rank/.test(seen)) bad.push(id + ' card');   // the card never says what it does for your rank (2026-12-22)
+    if (!seen || /\bpts\b|Counts toward|Makes you a|closer to your next (?:rank|prestige level)/.test(seen)) bad.push(id + ' card');   // the card never says what it does for your prestige (2026-12-22)
     const gap = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? L[o.rank + 1].at - L[o.rank].at : 1; }, id);
     // the card says points since 2026-12-19; read back as the share of the way the rule is set in (whole percents, as the bar showed them)
     const mp = t && t.match(/^([\d,]+)(?: to ([\d,]+))? pts/), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = seen && !mp;   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
@@ -98,7 +98,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     for (const [k, o] of Object.entries(pick)){
       const keep = Object.assign({}, o, { kind: 'rank', keep: undefined, tip: undefined }), r = [];
       for (const u of [0, 0.3, 2 / 3, 0.9, 1]){ __bj.RANK_LUCK.roll = () => u;
-        // bought for real: what it adds to your rank, against the same price bought as a thing to keep
+        // bought for real: what it adds to your prestige, against the same price bought as a thing to keep
         const buy = x => { S.stash = []; S.usedPaid = 0; S.rankBonus = 0; S.people = {}; S.deals = {}; S.tipped = {}; S.bankroll = 1e9; S.presHigh = 0, S.playPres = 0; S.level = 0; S.gifted = 0; __bj.hideSheets(); __bj.fenceBuy(x); __bj.hideSheets();
           return Math.round(((S.usedPaid || 0) + (S.rankBonus || 0) + S.stash.reduce((a, y) => a + y.paid + (y.bonus || 0), 0)) * 100) / 100; };
         const rrU = __bj.rankRange(o.price, 0, o), rrK = __bj.rankRange(o.price, 0, keep);

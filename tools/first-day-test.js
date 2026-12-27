@@ -2,7 +2,7 @@
 // waited for day 2). Plays a real first day twice on a phone-size screen, accepting every offer and earning the players club card: once at
 // a normal $25 bet, once at the table's top $250. Reports the hand on which Minnow arrives; there must be no hand with Minnow's points
 // and no Minnow, and the bar never says "on day 2". Also: the card (no free Ray-Bans since 2026-12-13) (earned at $2,000 of bets, 2026-12-11)
-// count nothing toward your rank.
+// count nothing toward your prestige.
 // Usage: node tools/first-day-test.js [shotsdir]
 const { chromium } = require('playwright'); const shots = process.argv[2];
 const url = require('./page')('fd-page.html', { hook: 'CARD_HOLD.on = true; window.__bj = { get S(){ return S; }, get busy(){ return busy; }, get history(){ return history; }, OFFERS, LEVELS, fenceOffer, hideSheets, render, applyMotion, prestige, rankNo, handsThisGame, lineOf };', rules: { warn: false } });
