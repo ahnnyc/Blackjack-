@@ -705,6 +705,19 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 /* Your story, tightened (Mike, 2026-11-30: "tighten all the spacing up so that the screen isn't long") */
 #storyPart{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
 .menubtn{min-height:56px;font-size:20px;font-weight:700}
+/* the leaderboard (Mike, 2026-12-27) */
+.lbhead{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted);padding:0 8px;margin-bottom:-8px}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:minmax(28px, auto) minmax(0, 1fr) auto;column-gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.lb .pl{font-size:20px;font-weight:700;color:var(--gold);text-align:center}
+.lb b{display:block;font-size:19px;overflow-wrap:anywhere}
+.lb small{display:block;font-size:16px;color:var(--muted)}
+.lb .m{text-align:right} .lb .m b{white-space:nowrap}
+.lb .me{border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.25)}
+.lb .tag{display:inline-block;font-size:16px;font-weight:700;background:var(--gold);color:#22180c;border-radius:6px;padding:0 7px;margin-left:6px}
+#lbName{box-sizing:border-box;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
+#lbForm{display:flex;flex-direction:column;gap:14px;margin:0}
+#lbErr{font-size:18px;font-weight:700;color:var(--text);margin:0}
 #storyPart .gtitle{margin:6px 0 0}
 .cash-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3)}
 .cash-top span{font-size:18px;font-weight:600}
@@ -1094,7 +1107,34 @@ body.still .card.flip{animation:none}
     <button class="btn menubtn" type="button" id="openGuide" hidden>How to play</button>
     <button class="btn menubtn" type="button" id="openRules">Rules</button>
     <button class="btn menubtn" type="button" id="openRecord">Record</button>
+    <button class="btn menubtn" type="button" id="openBoard" hidden>Leaderboard</button>
     <button class="btn menubtn" type="button" id="openSettings">Settings</button>
+  </div>
+</div>
+
+<div class="sheet" id="lbSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbH">
+    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <p class="note" id="lbNote"></p>
+    <div class="lbhead" id="lbHead"><span>Player and prestige</span><span>Money</span></div>
+    <ol class="lb num" id="lbList"></ol>
+    <button class="btn" type="button" id="lbJoinBtn">Join the leaderboard</button>
+    <button class="btn" type="button" id="lbRename">Change my name</button>
+    <button class="btn" type="button" id="lbLeave">Take me off the leaderboard</button>
+  </div>
+</div>
+
+<div class="sheet" id="lbJoinSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbJH">
+    <div class="phead"><h2 id="lbJH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <form id="lbForm" autocomplete="off" novalidate>
+      <p class="note" id="lbJNote"></p>
+      <input id="lbName" type="text" maxlength="16" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your name on the leaderboard" placeholder="Your name">
+      <p id="lbErr" role="status" aria-live="polite" hidden></p>
+      <p class="note">A nickname is fine. You can change it or leave at any time.</p>
+      <button class="btn primary" type="submit" id="lbGo">Join the leaderboard</button>
+    </form>
+    <button class="btn" type="button" id="lbLook">Just look</button>
   </div>
 </div>
 
@@ -3432,7 +3472,7 @@ function settle(){
   R.phase = 'done'; R.net = rec.n; R.msg = '';
   S.round = null;
   S.bet = 0;
-  touch(); saveHistLocal(); { const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveRound(history.length - 1, st); } saveCloudRound();
+  touch(); saveHistLocal(); { const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveRound(history.length - 1, st); } saveCloudRound(); lbAfterHand();
 }
 
 /* ---------- betting ---------- */
@@ -7051,6 +7091,7 @@ function showDead(){
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
+  if (LB_URL) lbBest();   // the game that is ending counts, up to its last chip
   const settings = S.settings, cash = S.cash || [];
   if (firstVisit && !history.length){ S = freshState(); S.settings = settings; S.settings.decks = TABLES[0].d; }
   else {
@@ -7397,9 +7438,109 @@ function welcomeBack(){
 let hiddenAt = 0;
 addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ hiddenAt = Date.now(); return; }
-  if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS && !sheetQueue.includes(welcomeBack)) queueSheet(welcomeBack);
+  if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS && !sheetQueue.includes(welcomeBack)){ queueSheet(welcomeBack); lbSession(); }
   hiddenAt = 0;
 });
+
+/* ---------- the leaderboard (Mike, 2026-12-27) ----------
+   Names, prestige and money (chips minus every debt), highest prestige first. Joining is a choice: nothing is sent until a
+   player picks a name. Each player's best game stays: the one with the most prestige, with that game's money. The game never
+   waits for it: played offline, the score is kept on the phone and sent the next time the game is open with a connection.
+   It comes up by itself when a new session starts (the same moments as Welcome back, after it: Mike, "Show the leaderboard
+   when player plays new session"). LB_URL is the scoreboard's address (scoreboard/worker.js); while it is empty the
+   leaderboard is switched off and doesn't show anywhere. Kept apart from the game's save (LS_BOARD), so starting over keeps it. */
+const LB_URL = '';
+const LS_BOARD = 'vw.board';
+let lb = {};   // { id, name, best:{ s, p, m, r }, rows, seen } as kept on this phone
+try { lb = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}
+const lbKeep = () => { try { localStorage.setItem(LS_BOARD, JSON.stringify(lb)); } catch (e) {} };
+function lbBest(){   // this game's standing, if it is the best so far (or still is the best one)
+  if (!S.dead && !firstVisit){
+    const p = Math.floor(prestige()), game = S.sessions.find(x => x.s === S.session), s = S.session + '.' + ((game && game.at) || 0), b = lb.best;
+    if (!b || b.s === s || p > b.p) lb.best = { s, p: b && b.s === s ? Math.max(b.p, p) : p, m: Math.round(S.bankroll + inPlay() - (S.card || 0) - (S.shark || 0) - pmOwed()), r: rankNo() };
+  }
+  lbKeep(); return lb.best || { p:0, m:0, r:0 };
+}
+async function lbAsk(body, keep){   // asks the scoreboard; the rows come back and are kept for the next time there's no connection
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+  try {
+    const res = await fetch(LB_URL, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify(body), signal: stop.signal, keepalive: !!keep, cache:'no-store' });
+    const got = await res.json();
+    if (!res.ok || !Array.isArray(got.rows)) throw new Error(got.error || 'server');
+    return got.rows;
+  } finally { clearTimeout(t); }
+}
+const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now() }; };
+let lbLine = Promise.resolve(), lbSent = 0;   // one request at a time, so an older answer can't land on a newer one
+function lbCall(make, keep){
+  const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); return rows; });
+  lbLine = p.catch(() => {}); return p.then(r => { lbKeep(); return r; });
+}
+// a member's name goes along every time, so a scoreboard that lost its list gets them back
+function lbSync(keep){ lbSent = Date.now(); return lbCall(() => lb.name && !lbGoing ? lbScore(lb.name) : { do:'look' }, keep); }
+function lbAfterHand(){ if (!LB_URL || !lb.name) return; lbBest(); if (Date.now() - lbSent > 120000) lbSync().catch(() => {}); }
+function lbWhen(at){
+  const day = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }, n = Math.round((day(Date.now()) - day(at)) / 864e5);
+  return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 30 ? n + ' days ago' : new Date(at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+function lbRender(state){   // state: 'load' while asking, 'off' when the scoreboard can't be reached
+  const rows = lb.rows || [], many = n => Math.round(n).toLocaleString('en-US');
+  $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
+    + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
+  $('lbHead').hidden = !rows.length;
+  $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you ? '<span class="tag">You</span>' : '') + '</b><small>' + LEVELS[Math.max(0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>played ' + lbWhen(x.at) + '</small></span></li>').join('');
+  $('lbJoinBtn').hidden = !!lb.name; $('lbRename').hidden = $('lbLeave').hidden = !lb.name;
+  $('lbLeave').textContent = 'Take me off the leaderboard'; lbSure = false;
+}
+let lbSure = false, lbGoing = false;   // asked once to leave; the leaving under way (a score waiting its turn must not put you back on)
+function lbShow(){
+  hideSheets(); lbRender('load'); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0;
+  lbSync().then(() => { if (!$('lbSheet').hidden) lbRender(); }, () => { if (!$('lbSheet').hidden) lbRender('off'); });
+}
+function lbJoin(){
+  hideSheets(); const mine = !!lb.name;
+  $('lbJNote').textContent = mine ? 'Pick the name everyone who plays will see.' : 'Pick a name to join. Everyone who plays will see your name, your prestige, your money and the day you last played.';
+  $('lbName').value = lb.name || ''; $('lbErr').hidden = true; $('lbGo').disabled = false;
+  $('lbGo').textContent = mine ? 'Save my name' : 'Join the leaderboard'; $('lbLook').textContent = mine ? 'Back' : 'Just look';
+  $('lbJoinSheet').hidden = false;
+}
+const lbTell = t => { $('lbErr').textContent = t; $('lbErr').hidden = !t; };
+async function lbSave(){
+  const name = $('lbName').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  if (!name) return lbTell('Type a name first.');
+  if ($('lbGo').disabled) return;
+  $('lbGo').disabled = true; lbTell('Saving…');
+  if (!lb.id){ lb.id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); lbKeep(); }
+  try {
+    const rows = await lbCall(() => lbScore(name));
+    lb.name = (rows.find(x => x.you) || { name }).name; lbKeep();
+    if (!$('lbJoinSheet').hidden){ hideSheets(); lbRender(); $('lbSheet').hidden = false; }
+  } catch (e) {
+    lbTell(e.message === 'taken' ? 'Someone already has that name. Try another.' : e.message === 'name' || e.message === 'not joined' ? 'That name can’t be used. Try another.' : e.message === 'full' ? 'The leaderboard is full.' : 'The leaderboard can’t be reached right now. Try again when you’re online.');
+  }
+  $('lbGo').disabled = false;
+}
+async function lbQuit(){   // two taps, and only once the scoreboard has really deleted it
+  if (!lbSure){ lbSure = true; $('lbLeave').textContent = 'Tap again to take me off'; return; }
+  $('lbLeave').disabled = true; lbGoing = true;
+  try { await lbCall(() => ({ do:'leave', id: lb.id })); lb.name = ''; lb.id = ''; lbKeep(); lbRender(); }
+  catch (e) { lbRender(); $('lbNote').textContent = 'That didn’t go through, so you’re still on it. Try again when you’re online.'; $('lbNote').scrollIntoView({ block:'nearest' }); }
+  lbGoing = false; $('lbLeave').disabled = false;
+}
+// A new session: ask for the scores, then show them at the next clear moment, after Welcome back. If a hand has been played
+// by the time they arrive, it's too late to interrupt; they're in the menu.
+function lbSession(){
+  if (!LB_URL || firstVisit || S.dead) return;
+  const played = history.length, ready = off => queueSheet(() => {
+    if (history.length !== played || !(lb.rows || []).length) return pumpSheets(0);
+    lbRender(off); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0; armSheet($('lbSheet'));
+  });
+  lbSync().then(() => ready(), () => ready('off'));
+}
+if (LB_URL){
+  addEventListener('online', () => { if (lb.name) lbSync().catch(() => {}); });
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && lb.name) lbSync(true).catch(() => {}); });
+}
 
 /* ---------- welcome / start over ---------- */
 const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leaving town until he's paid (Mike, 2026-11-30)
@@ -9138,9 +9279,15 @@ $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
 $('reveal').addEventListener('click', () => hideReveal());
 $('muteBtn').addEventListener('click', () => { rules().sound = !rules().sound; settingsChanged(); });
 $('openRecord').addEventListener('click', () => openStuff());
-$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('openGuide').hidden = !window.vwVideo; $('menuSheet').hidden = false; });
+$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('openGuide').hidden = !window.vwVideo; $('openBoard').hidden = !LB_URL; $('menuSheet').hidden = false; });
 // The full feature video (Mike, 2026-12-27: "Add the full how to play video to the menu"); opening.js shows it. With sound, unless the game's is off.
 $('openGuide').addEventListener('click', () => { hideSheets(); window.vwVideo.guide(rules().sound); });
+$('openBoard').addEventListener('click', () => lb.name ? lbShow() : lbJoin());
+$('lbJoinBtn').addEventListener('click', lbJoin);
+$('lbRename').addEventListener('click', lbJoin);
+$('lbLook').addEventListener('click', lbShow);
+$('lbLeave').addEventListener('click', lbQuit);
+$('lbForm').addEventListener('submit', e => { e.preventDefault(); lbSave(); });
 $('openTale').addEventListener('click', () => { hideSheets(); renderTale(); $('taleSheet').hidden = false; });
 $('taleNext').addEventListener('click', () => { tale.n++; tale.hands = 0; taleSave(); renderTale(); $('taleNote').scrollIntoView({ block:'nearest' }); });
 $('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
@@ -9235,7 +9382,7 @@ if (!S.round) render();
   render();
   if (firstVisit) newGame(false);   // straight to the table, no opening card (2026-12-21)
   else if (S.dead) showDead();
-  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated) queueSheet(welcomeBack); }
+  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated){ queueSheet(welcomeBack); lbSession(); } }
   initCloud();
 })();
 // Picking up a new version while the app stays open (Mike, 2026-12-15: "yes, add the automatic update check"). A phone keeps
