@@ -9,7 +9,7 @@ const HEAD = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: HEAD });
 const goodId = id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
-export const cleanName = t => typeof t !== 'string' ? '' : [...t.normalize('NFKC').replace(/[\p{C}\p{Zl}\p{Zp}<>]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
+const cleanName = t => typeof t !== 'string' ? '' : [...t.normalize('NFKC').replace(/[\p{C}\p{Zl}\p{Zp}<>]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
 
 async function board(db, id){
   const top = (await db.prepare('SELECT id, name, p, m, r, at FROM players ORDER BY p DESC, m DESC, joined, id LIMIT ?').bind(TOP).all()).results;
