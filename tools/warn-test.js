@@ -15,9 +15,9 @@ fs.writeFileSync(dir + '/wn-page.html', '<!doctype html><html><head><meta charse
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   // the deal goes you, dealer, you, dealer; c % 13 is the rank (0 ace, 7 eight, 9 ten); last item: what to tap second
   // since 2026-12-27 the first choice is advised before any tap (tools/open-advice-test.js), so these hands hit once and then go wrong
-  const cases = [['hard 16', [1, 9, 3, 6, 9], 'Hit.', 'Hit', 'Stand', 'Stand'],
-                 ['hard 13', [1, 5, 3, 9, 6], 'Stand.', 'Stand', 'Stand', 'Hit'],
-                 ['soft 18', [0, 8, 2, 7, 3], 'Hit.', 'Hit', 'Stand', 'Stand']];
+  const cases = [['hard 16', [1, 9, 3, 6, 9], 'Odds say hit.', 'Hit', 'Stand', 'Stand'],
+                 ['hard 13', [1, 5, 3, 9, 6], 'Odds say stand.', 'Stand', 'Stand', 'Hit'],
+                 ['soft 18', [0, 8, 2, 7, 3], 'Odds say hit.', 'Hit', 'Stand', 'Stand']];
   const out = {};
   for (const [name, order, want, wantBtn, second, wrong] of cases){
     await p.evaluate(order => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { warn: true, count: false, dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false, lateSurrender: false, earlySurrender: false });

@@ -3069,12 +3069,13 @@ function fixRules(saved){
 // with does not play it: the dealer names the best move in the speech bubble, that move's button gets a
 // ring and a star, and your next tap plays whatever you choose, with no second word from the dealer (warnSkip).
 // Only the move itself since 2026-12-27 (Mike: "use as little text as possible", "keep tone neutral. And instructional"): "Hit."
+// Worded as what the odds say since later that day (Mike: "so they know it's not mandatory"): "Odds say hit."
 let warnSkip = null;
 let adviceUp = '';
 function warnAbout(best, kind, again, suggest){
   warnSkip = again;
   if (R) R.suggest = { kind: suggest, at: again };
-  adviceUp = best;
+  adviceUp = 'Odds say ' + best[0].toLowerCase() + best.slice(1);
   dealerSay(adviceUp, true);   // shown even with the dealer's talk switched off
   render();
 }
@@ -7452,9 +7453,9 @@ addEventListener('visibilitychange', () => {
    player picks a name. Each player's best game stays: the one with the most prestige, with that game's money. The game never
    waits for it: played offline, the score is kept on the phone and sent the next time the game is open with a connection.
    It comes up by itself when a new session starts (the same moments as Welcome back, after it: Mike, "Show the leaderboard
-   when player plays new session"), and after Start over. LB_URL is the scoreboard's address (scoreboard/worker.js); while it is empty the
+   when player plays new session"), and after Start over. LB_URL is the scoreboard's address (scoreboard/worker.js); where it is empty the
    leaderboard is switched off and doesn't show anywhere. Kept apart from the game's save (LS_BOARD), so starting over keeps it. */
-const LB_URL = '';
+const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(location.hostname) ? 'https://scores.playvegaswhale.com/' : '';   // the real game only: a test page or a copy elsewhere never touches the real scores
 const LS_BOARD = 'vw.board';
 let lb = {};   // { id, name, best:{ s, p, m, r }, rows, seen } as kept on this phone
 try { lb = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}

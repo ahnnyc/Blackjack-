@@ -34,7 +34,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       if (!__bj.S.round && !__bj.busy) __bj.S.playPres = __bj.S.presHigh = 0;   // stays a Guppy: with big bets climbing faster (2026-12-27) it reached Minnow, went broke, and the refilled chips never showed at the $100 minimum
       const n = (__bj.S.play ? __bj.S.play.bets : 0) - h0; if (n >= hands && !__bj.S.round && !__bj.busy && !cur) break;
       const up = __bj.taleUp() ? document.getElementById('dealerSayT').textContent : null;
-      if (!up && !box.hidden && !box.classList.contains('out')){ const s = document.getElementById('dealerSayT').textContent; if (s && !__bj.TALE_LINES.includes(s) && !__bj.shuf(s) && !/^(Hit|Stand|Double|Split|Surrender|(Take|Decline) (insurance|even money))\.$/.test(s)) other.add(s); }
+      if (!up && !box.hidden && !box.classList.contains('out')){ const s = document.getElementById('dealerSayT').textContent; if (s && !__bj.TALE_LINES.includes(s) && !__bj.shuf(s) && !/^Odds say (hit|stand|double|split|surrender|(take|decline) (insurance|even money))\.$/.test(s)) other.add(s); }
       if (cur && up !== cur.t){ cur.ms = Date.now() - cur.at; log.push(cur); cur = null; }
       if (up && !cur) cur = { t: up, i: __bj.TALE_LINES.indexOf(up), at: Date.now(), n };
       if (cur && tapIt && Date.now() - cur.at > 700) box.click();

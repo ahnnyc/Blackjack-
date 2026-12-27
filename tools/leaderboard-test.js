@@ -37,8 +37,8 @@ const shots = process.argv[2];
 
   // 2. the game
   const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
-  if (!/const LB_URL = '[^']*';/.test(html)) throw new Error('LB_URL not found');
-  const page = u => { fs.writeFileSync(file, html.replace(/const LB_URL = '[^']*';/, "const LB_URL = '" + u + "';")); return 'file://' + file; };
+  if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
+  const page = u => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';")); return 'file://' + file; };
   const b = await chromium.launch(), ctx = await b.newContext({ viewport:{ width:390, height:797 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const open = async u => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(u); await p.waitForTimeout(1200); return p; };

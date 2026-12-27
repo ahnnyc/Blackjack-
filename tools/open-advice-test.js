@@ -1,6 +1,6 @@
 // Every hand opens with the dealer's advice (Mike, 2026-12-27: "For every hand at the beginning, suggest to the player what
 // they should do, just as you do later, and use the same effects"). Deals set hands and checks, before any tap: the bubble
-// names the best move and nothing else, and that button alone has the ring and star; the next tap plays, right or wrong, and the
+// says "Odds say" and the best move and nothing else, and that button alone has the ring and star; the next tap plays, right or wrong, and the
 // advice leaves the table; insurance is advised, then the hand itself; a blackjack gets none; the count changes the advice; with the Settings switch off there is none. Usage: node tools/open-advice-test.js [picture.png]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname;
 const HOOK = "window.__bj = { get S(){ return S; }, get R(){ return R; }, hideSheets, render, get busy(){ return busy; } };\n";
@@ -28,11 +28,11 @@ fs.writeFileSync(dir + '/oa-page.html', '<!doctype html><html><head><meta charse
   const finish = async () => { for (let i = 0; i < 8; i++){ await ready(); if ((await look()).phase === 'done') break; await tap((await look()).phase === 'insurance' ? 'No' : 'Stand'); await p.waitForTimeout(500); } await p.waitForTimeout(300); };
 
   for (const [name, order, text, ring, then] of [
-    ['hard 16', [9, 9, 5, 6], 'Hit.', 'Hit', 'Stand'],
-    ['pair of 8s', [7, 9, 7, 6], 'Split.', 'Split', 'Split'],
-    ['pair of aces', [0, 5, 0, 6], 'Split.', 'Split', 'Hit'],
-    ['eleven', [5, 5, 4, 6], 'Double.', 'Double', 'Double'],
-    ['hard 20', [9, 5, 9, 6], 'Stand.', 'Stand', 'Stand']]){
+    ['hard 16', [9, 9, 5, 6], 'Odds say hit.', 'Hit', 'Stand'],
+    ['pair of 8s', [7, 9, 7, 6], 'Odds say split.', 'Split', 'Split'],
+    ['pair of aces', [0, 5, 0, 6], 'Odds say split.', 'Split', 'Hit'],
+    ['eleven', [5, 5, 4, 6], 'Odds say double.', 'Double', 'Double'],
+    ['hard 20', [9, 5, 9, 6], 'Odds say stand.', 'Stand', 'Stand']]){
     await deal(order); const a = await look();
     if (name === 'pair of 8s' && process.argv[2]) await p.screenshot({ path: process.argv[2] });
     check(name + ': advised before any tap', a.text === text && a.ring === ring && /dealer’s suggestion/.test(a.aria) && a.phase === 'player' && a.cards === 2, a);
@@ -41,21 +41,21 @@ fs.writeFileSync(dir + '/oa-page.html', '<!doctype html><html><head><meta charse
     await finish(); }
 
   await deal([9, 0, 5, 6]); let a = await look();
-  check('insurance: advised', a.phase === 'insurance' && a.text === 'Decline insurance.' && a.ring === 'No insurance', a);
+  check('insurance: advised', a.phase === 'insurance' && a.text === 'Odds say decline insurance.' && a.ring === 'No insurance', a);
   await tap('No insurance'); await p.waitForTimeout(200); await ready(); await p.waitForTimeout(450); a = await look();
-  check('insurance: then the hand', a.phase === 'player' && a.text === 'Hit.' && a.ring === 'Hit', a);
+  check('insurance: then the hand', a.phase === 'player' && a.text === 'Odds say hit.' && a.ring === 'Hit', a);
   await finish();
   await deal([0, 0, 9, 6]); a = await look();
-  check('even money: advised', a.text === 'Decline even money.' && a.ring === 'No thanks', a); await finish();
+  check('even money: advised', a.text === 'Odds say decline even money.' && a.ring === 'No thanks', a); await finish();
   await deal([0, 5, 9, 6]); a = await look();
-  check('blackjack: none', a.phase === 'done' && !/^(Hit|Stand|Double|Split|Surrender|Take|Decline)\b/.test(a.text) && !a.ring, a); await finish();
+  check('blackjack: none', a.phase === 'done' && !/^Odds say/.test(a.text) && !a.ring, a); await finish();
   await deal([9, 9, 5, 6], { count: true }, 60); a = await look();   // 60 low cards gone: a high count, so 16 against a 10 stands
-  check('the count: changes the move', a.text === 'Stand.' && a.ring === 'Stand', a); await finish();
+  check('the count: changes the move', a.text === 'Odds say stand.' && a.ring === 'Stand', a); await finish();
   await deal([9, 0, 5, 6], { count: true }, 60); a = await look();
-  check('the count: take insurance', a.text === 'Take insurance.' && /^Insure/.test(a.ring), a);
+  check('the count: take insurance', a.text === 'Odds say take insurance.' && /^Insure/.test(a.ring), a);
   await finish();
   await deal([9, 9, 5, 6], Object.fromEntries(['Hit', 'Stand', 'Double', 'Split', 'Surrender', 'Take', 'Em', 'No'].map(k => ['warn' + k, false]))); a = await look();
-  check('switched off: none', !/^(Hit|Stand|Double|Split|Surrender|Take|Decline)\b/.test(a.text) && !a.ring, a); await finish();
+  check('switched off: none', !/^Odds say/.test(a.text) && !a.ring, a); await finish();
   check('no errors', !errs.length, errs);
   await b.close(); fs.unlinkSync(dir + '/oa-page.html'); process.exit(fails.length ? 1 : 0);
 })();
