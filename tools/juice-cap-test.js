@@ -1,4 +1,4 @@
-// The juice man lends at most four times the biggest bet at the best table you've opened, or your rank's limit if that
+// The juice man lends at most four times the biggest bet at the best table you've opened, or your prestige's limit if that
 // is smaller (Mike, 2026-12-02). Since 2026-12-03 rank opens the tables (4-deck at Minnow, 2-deck at Swordfish, 1-deck
 // at Whale), so the table cap only bites from Whale up: $400,000, four times the 1-deck table's $100,000; below that the
 // rank's own limit is the smaller, except Barracuda, whose $25,000 is let past its $20,000 cap (2026-12-23). The loans screen says why, and a rescue loan's "to play with" follows the cap.

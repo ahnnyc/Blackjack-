@@ -45,7 +45,7 @@ const url = require('./page')('crk-page.html', { hook: 'window.__bj = { get S(){
   check('noUnlockWording', !bad, bad);
   // borrowing against your things (Mike, 2026-12-12: "You can only borrow against your stuff.")
   const gold = { id: 'gold', name: 'VIP casino credit', limit: 50000, rate: 0.012 };
-  // a Swordfish: things count toward your rank, so a big collection needs a big juice-man debt to stay below Shark
+  // a Swordfish: things count toward your prestige, so a big collection needs a big juice-man debt to stay below Shark
   const lend = (paid, line, owe = 0) => p.evaluate(([paid, line, owe]) => { const S = __bj.S; S.gifted = 3; S.bankroll = 5000; S.line = line; S.card = owe;
     S.presHigh = 0, S.playPres = Math.max(0, 12000 - paid); S.shark = paid > 20000 ? 2 * (paid - 12000) + 5000 : 0;
     S.stash = paid ? [{ id: 'x1', oid: 'ring', item: 'a Tiffany diamond ring', art: '💍', paid, t: 1 }] : []; __bj.render(); __bj.hideSheets();

@@ -1,4 +1,4 @@
-// Borrowed chips don't drop your rank, and the juice man tightened (Mike, 2026-11-30). Replays Mike's report: a Whale
+// Borrowed chips don't drop your prestige, and the juice man tightened (Mike, 2026-11-30). Replays Mike's report: a Whale
 // who owed the juice man and lost everything takes the rescue loan; he must stay a Whale while holding the money, the
 // rescue gives at most $500,000 (and since 2026-12-02 at most 4x the best open table's top bet: $400,000), his rate is 20% every 5 hands whatever the rank (+10% after each rescue), and after two
 // rescues he cuts you off. Losing the borrowed money lowers the figure underneath, but never the rank or the bar (2026-12-12). Usage: node tools/debt-chips-test.js

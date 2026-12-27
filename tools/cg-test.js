@@ -71,7 +71,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('shirtBenefit', /^Ray-Ban Wayfarers \| ◆ \/ [^/]+ \/ Your cash: \$[\d,]+(\.\d\d)?$/.test(await sheet() || '') && !/where you can get/.test(await sheet() || ''), await sheet());   // no next-rank perks (Mike, 2026-12-11); 2% or 3% at the low end, by how far the first hands moved the bar (twice as far since "Two hours", 2026-12-12)
   { const rb = await p.evaluate(() => { return { lbl: document.getElementById('levelBtn').getAttribute('aria-label'), n: document.getElementById('rbN').textContent, fill: document.getElementById('rbFill').style.width, from: document.getElementById('levelBtn').textContent, to: document.getElementById('rbTo').textContent, inBar: !!document.querySelector('#levelPct #levelBtn') }; });
     const pts = Math.round(await p.evaluate(() => __bj.prestige()));   // the play and the shirt, out of the 1,000 points to Minnow; the marker stands at the exact share since 2026-12-24 (in points since Mike, 2026-12-19)
-    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Rank: Guppy, ' + pts + ' of 1,000 pts toward Minnow' && rb.n === pts + ' / 1,000 pts' && Math.abs(+(rb.fill.match(/([\d.]+)%/) || [])[1] - pts / 10) < .1 && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
+    check('rankBarUnderBadge', rb.inBar && rb.lbl === 'Prestige: Guppy, ' + pts + ' of 1,000 pts toward Minnow' && rb.n === pts + ' / 1,000 pts' && Math.abs(+(rb.fill.match(/([\d.]+)%/) || [])[1] - pts / 10) < .1 && rb.from === 'Guppy' && rb.to === 'Minnow', rb); }
   await p.evaluate(() => __bj.hideSheets());
   // 4) a deal: the weekly meal deal makes meals free for a week
   await p.evaluate(() => { __bj.S.bankroll = 2000; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'mealdeal')); }); await p.waitForTimeout(200);
@@ -104,7 +104,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,25', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
   check('limitsSign', /\$25–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
-  // (a Barracuda's $25,000 since 2026-12-23, $10,000 before: debt no longer pulls the rank down, so he lends at your rank; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
+  // (a Barracuda's $25,000 since 2026-12-23, $10,000 before: debt no longer pulls the rank down, so he lends at your prestige; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });
   await playHand(); await p.waitForTimeout(500);
   const rescue = await sheet(), rb = await p.$$eval('#fenceBtns button', bs => bs.map(b => b.textContent));

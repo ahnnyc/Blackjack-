@@ -1,4 +1,4 @@
-// The casino rates your bets: no minimum by rank, but a day whose average bet is under what your rank is expected to bet
+// The casino rates your bets: no minimum by rank, but a day whose average bet is under what your prestige is expected to bet
 // costs the sponsor's pay, comps, and eye candy and the entourage, and the end-of-day message says why. Nobody is warned
 // beforehand. Ranking up mid-day is rated against the lower level. A table needs its minimum bet in chips to sit.
 // Usage: node tools/rating-test.js   (reads tools/game.html)

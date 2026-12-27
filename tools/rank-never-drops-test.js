@@ -1,4 +1,4 @@
-// Your rank and the rank bar's share never go down (Mike, 2026-12-12: "My rank dropped. It should never drop.").
+// Your prestige and the rank bar's share never go down (Mike, 2026-12-12: "My rank dropped. It should never drop.").
 // A Shark a third of the way to Whale borrows $100,000 through the cashier and loses it all (debt beyond the chips), buys a
 // thing, sells it back, and sends the eye candy home. Every number the bar shows is recorded as it changes, and none may
 // be lower than the one before. The purchase, made while the figure underneath is $50,000 below the bar's mark, must
@@ -40,11 +40,11 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   await settle();
   const bought = await bar(); out.bought = bought;
   check('buyRaisesBar', bought[0] === start[0] && parseInt(bought[1]) > parseInt(debt[1]) && bought[2] > debt[2], bought);
-  // sell it back: the sell card says your rank stays, and it does
+  // sell it back: the sell card says your prestige stays, and it does
   const x = await p.evaluate(() => __bj.stashList().length);
   await p.evaluate(() => __bj.fenceSellOffer(__bj.stashList()[__bj.stashList().length - 1])); await p.waitForTimeout(300);
   const sellCard = (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); out.sellCard = sellCard;
-  check('sellCardSaysStays', /Your rank stays where it is/.test(sellCard) && !/fall back|lowers your rank/i.test(sellCard), sellCard);
+  check('sellCardSaysStays', /Your prestige stays where it is/.test(sellCard) && !/fall back|lowers your prestige/i.test(sellCard), sellCard);
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500); await settle();
   const sold = await bar(); out.sold = sold;
   check('sold', (await p.evaluate(() => __bj.stashList().length)) === x - 1, x);

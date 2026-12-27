@@ -1,4 +1,4 @@
-// Play raises your rank about one rank per two hours (Mike, 2026-12-12: "Two hours", which replaced "Four hours"; it was "Make rank gain by play
+// Play raises your prestige about one rank per two hours (Mike, 2026-12-12: "Two hours", which replaced "Four hours"; it was "Make rank gain by play
 // minimal"), and things you own change value with a reason (Mike, 2026-12-12: "Also owned stuff may rise or lower in value. Player should get
 // notification if something has gained or lost in value. A reason should be given.").
 // Checks: betting alone takes 300 hands a rank at the usual bet; every kept thing has rise and fall
@@ -121,7 +121,7 @@ const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; win
     const w = id => __bj.worthOf(S.stash.find(x => x.oid === id));
     return { seen, ring: w('ring'), suit: w('suit'), poker: w('bpoker') };
   });
-  // other end-of-day messages (the room, a new rank) still come; none may be about value
+  // other end-of-day messages (the room, a new prestige level) still come; none may be about value
   console.log('Messages after the day ended: ' + (msg.seen.length ? msg.seen.join(' || ') : 'none'));
   check('valuesMoveAtDayEnd', msg.ring === 9486 && msg.suit === 460 && msg.poker === 2500, msg);
   check('noValueMessage', !msg.seen.some(t => /in value|changed value|Up ▲|Down ▼|now worth/i.test(t)), msg.seen);

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const os = require('os'), path = require('path'), fs = require('fs');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vw-shots-')) + '/';
 const DPR = 2;
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, openTables, openCashier, moveTo, checkLevel, fenceOffer, OFFERS, deal, saveLocal, giveRankLine, folksAfterHand, applyMotion, pumpSheets, get history(){ return history; } };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, openTables, openCashier, moveTo, checkLevel, fenceOffer, OFFERS, deal, saveLocal, giveRankLine, brokeAfterHand, applyMotion, pumpSheets, get history(){ return history; } };\n";
 const url = require('./page')('scene-page.html', { hook: HOOK, cover: true });
 const only = process.argv[2];
 async function fresh(b, setup) {
@@ -54,7 +54,7 @@ const scenes = {
     const { p, ctx } = await fresh(b, base(3, 4, 249000, 318000));
     await p.evaluate(quiet);
     await p.evaluate(() => { const S = __bj.S; S.playPres = 251200; __bj.checkLevel(); __bj.render(); });
-    await p.waitForTimeout(4100); await p.screenshot({ path: out + 'rank.png' });   // fireworks over the new rank
+    await p.waitForTimeout(5300); await p.screenshot({ path: out + 'rank.png' });   // the last of the fireworks, clear of the words
     await ctx.close();
   },
   async offer(b) {
@@ -65,9 +65,9 @@ const scenes = {
     await p.screenshot({ path: out + 'offer.png' }); await ctx.close();
   },
   async parents(b) {
-    const { p, ctx } = await fresh(b, base(0, 1, 2900, 2000));
+    const { p, ctx } = await fresh(b, base(0, 1, 2900, 12));
     await p.evaluate(quiet);
-    await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; __bj.giveRankLine(1); S.card = 10000; __bj.hideSheets(); __bj.render(); __bj.folksAfterHand(); __bj.pumpSheets(0); });
+    await p.evaluate(() => { const S = __bj.S; S.line = null; S.card = 0; __bj.giveRankLine(1); S.card = 10000; __bj.hideSheets(); __bj.render(); __bj.brokeAfterHand(); __bj.pumpSheets(0);   /* out of chips and credit: the choices (2026-12-25) */ });
     await p.waitForTimeout(1500);
     await p.screenshot({ path: out + 'parents.png' }); await ctx.close();
   },
@@ -77,7 +77,7 @@ const scenes = {
     await p.screenshot({ path: out + 'tables.png' }); await ctx.close();
   },
 };
-const NAMES = { win: '1-blackjack', hand: '2-table', advice: '3-best-move', offer: '4-vegas-offer', rankup: '5-new-rank', tables: '6-tables', parents: '7-parents-marker' };
+const NAMES = { win: '1-blackjack', hand: '2-table', advice: '3-best-move', offer: '4-vegas-offer', rankup: '5-new-level', tables: '6-tables', parents: '7-out-of-chips' };
 const FILE = { win: 'win', hand: 'hand', advice: 'advice', offer: 'offer', rankup: 'rank', tables: 'tables', parents: 'parents' };
 (async () => { const b = await chromium.launch();
   for (const [k, f] of Object.entries(scenes)) if (!only || only === k) { await f(b); console.log('captured', k); }

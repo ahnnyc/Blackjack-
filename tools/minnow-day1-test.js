@@ -1,5 +1,5 @@
 // Minnow the moment its points are earned, on the first day too (Mike, 2026-12-20: "Drop the day 2 rule"). A fresh game at hand
-// 40 gets 1,200 points: the New rank screen must come at once, the bar must read Minnow with Barracuda at its end (never "on day 2"),
+// 40 gets 1,200 points: the New prestige level screen must come at once, the bar must read Minnow with Barracuda at its end (never "on day 2"),
 // and the next hand's note must not say "from day 2". Fails with the old hold switched on (FIRST_DAY_HOLD.on = true).
 const { chromium } = require('playwright');
 const url = require('./page')('md1-page.html', { hook: 'window.__bj = { get S(){ return S; }, get history(){ return history; }, hideSheets, render, applyMotion, prestige, handsThisGame, levelOf, checkLevel, rankStand, handRankNote };', rules: { warn: false } });
