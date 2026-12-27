@@ -30,12 +30,14 @@ const SCENES = {
     await k.cue('You’re a Whale', 'Each new level brings a better life and bigger bets.', null, 4); },
   async bet(k){ await k.set({ cards: [c(8), c(6, 1), c(8, 1), c(10, 2), c(3, 2), c(10, 3), c(9, 3)] });
     await k.start(); await k.cue('Place a bet', 'Tap a chip to add it to your bet. Tap more to bet more.', '#chips'); await k.tap('#chips .chip >> text="25"'); await k.wait(400); await k.tap('#chips .chip >> text="25"'); await k.wait(700);
-    await k.cue('Changed your mind?', 'Tap the ✕ to take your bet back.', '#clearChip'); await k.cue('Deal', 'Tap Deal to get your cards.', '#actions .betrow button:first-child', 1.6); await k.tap('#actions .betrow button:first-child'); await k.wait(3300);
+    await k.cue('Changed your mind?', 'Tap the ✕ to take your bet back.', '#clearChip'); await k.cue('Deal', 'Your bet is down, so the yellow button turns green and says Deal. Tap it.', '#actions .betrow button:first-child', 3); await k.tap('#actions .betrow button:first-child'); await k.wait(3300);
     await k.cue('Hit', 'Take another card. Get close to 21, but not over.', '#actions button:text-is("Hit")'); await k.cue('Stand', 'Keep the cards you have.', '#actions button:text-is("Stand")', 2.2);
     await k.cue('Double', 'Double your bet and take just one more card.', '#actions button:has-text("Double")'); await k.cue('Surrender', 'Give up the hand and get half your bet back.', '#actions button:has-text("Surrender")');
     await k.cue('Split', 'With a pair, play two hands, with a second bet.', '#actions button:has-text("Split")'); await k.tap('#actions button:has-text("Split")'); await k.wait(2600); },
-  async advice(k){ await k.set({ cards: [c(10), c(6, 1), c(6, 2), c(10, 3), c('K', 2), c(5, 1)] }); await k.bet(['25', '25']);
-    await k.start(); await k.wait(300);
+  async advice(k){ await k.set({ cards: [c(10), c(6, 1), c(6, 2), c(10, 3), c('K', 2), c(5, 1)] }); await k.js('__bj.S.lastBet = 50; __bj.render()'); await k.wait(400);
+    await k.start(); await k.wait(300);   // the yellow button (Mike, 2026-12-27: "Update the how to play video with the yellow button")
+    await k.cue('Same bet again?', 'Tap the yellow Repeat last bet button.', '#actions .betrow button:first-child', 3); await k.tap('#actions .betrow button:first-child'); await k.wait(900);
+    await k.cue('Ready', 'The button turns green and says Deal. Tap it for your cards.', '#actions .betrow button:first-child', 2.4); await k.tap('#actions .betrow button:first-child'); await k.wait(3400);
     await k.cue('The dealer helps you', 'After each deal, the dealer names the best move.', '#dealerSay', 3.2); await k.cue('Follow the star', 'The best move’s button gets a star. The choice is still yours.', '#actions button:text-is("Stand")', 3); await k.tap('#actions button:text-is("Stand")'); await k.wait(3000);
     await k.cue('See what you won', 'Each hand shows your winnings and your points toward the next prestige level.', '#banner', 3.2); },
   async insurance(k){ await k.set({ cards: [c(10), c('A', 1), c(9, 2), c(7, 3)] }); await k.bet(['100']);
@@ -48,7 +50,7 @@ const SCENES = {
     await k.cue('Your goal: move up', 'This prestige bar shows your level and how close the next one is.', '#levelPct', 3); await k.js('__bj.welcomeBack()'); await k.wait(700);
     await k.cue('Seven prestige levels', 'Start as a Guppy. Climb to Super Whale.', '.rankmap', 3.2); await k.js('__bj.hideSheets()'); await k.wait(500);
     await k.js('__bj.S.playPres = 5010; __bj.checkLevel(); __bj.render();'); await k.wait(2000); await k.cue('How to climb', 'Win hands, play them right, and take the casino’s offers.', null, 3.4); },
-  async tables(k){ await k.set({ rank: 3, pts: 12000, chips: 46000, table: 1 }); await k.start(); await k.cue('Change tables', 'Tap the Max bet sign beside Deal.', '#limits', 2); await k.tap('#limits'); await k.wait(700);
+  async tables(k){ await k.set({ rank: 3, pts: 12000, chips: 46000, table: 1 }); await k.start(); await k.cue('Change tables', 'Tap the Max bet sign beside the bet button.', '#limits', 2); await k.tap('#limits'); await k.wait(700);
     await k.cue('Five tables', 'Fewer decks mean better odds and bigger bets. More tables open as your prestige climbs.', '#tablesSheet .sheetbody, #tablesList', 4.2); await k.tap('button:has-text("Move to this table") >> nth=0', 'last'); await k.wait(1500); },
   async card(k){ await k.set({ chips: 3400, card: 0 }); await k.js("(() => { const S = __bj.S; __bj.CARD_HOLD.on = true; S.clubCard = null; })()"); await k.clubCard(); await k.start(); await k.wait(300);
     await k.cue('Players club card', 'Bet $1,000 in all and it’s yours: $500 of free play, and the casino’s offers start.', null, 4); },
