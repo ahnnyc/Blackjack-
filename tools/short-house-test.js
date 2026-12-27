@@ -1,0 +1,48 @@
+// Short for a table with your casino credit used up: the message offers your parents' house (Mike, 2026-12-27: "bring up the
+// parents' house as collateral at that point after I've gambled away my credit"), next to Move down and the juice man.
+// Usage: node tools/short-house-test.js [shotsdir]
+const { chromium } = require('playwright'); const fs = require('fs');
+const shots = process.argv[2]; if (shots) fs.mkdirSync(shots, { recursive: true });
+const HOOK = "window.__bj = { get S(){ return S; }, giveRankLine, hideSheets, render, openCashier, brokeAfterHand, tablesAfterHand, tableNo, minBet, pumpSheets, applyMotion, cardLimit, cardRoom, lineFee, cardRate, markerCollect, moreFrom, borrowChoices, folksPart, payOff: n => { S.card -= n; loanDone(); }, get queue(){ return sheetQueue; } };\n";
+const url = require('./test-page')('shouse-page.html', HOOK, s => s.replace("function checkLevel(){", "function checkLevel(){ S.level = levelOf(prestige()); return;"));
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
+  await p.goto(url); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
+  const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') + ' | ' + (await p.$$eval('#fenceBtns button', bs => bs.map(x => x.textContent).join(' / '))) : null;
+  const broke = async () => { await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); __bj.S.bankroll = 0; __bj.render(); __bj.brokeAfterHand(); __bj.pumpSheets(0); }); await p.waitForTimeout(500); return sheet(); };
+  const st = () => p.evaluate(() => { const S = __bj.S; return { card: S.card, sav: S.savings, home: S.home, folks: S.folks, room: __bj.cardRoom(), dead: !!S.dead }; });
+  await p.evaluate(() => { const S = __bj.S; S.settings.rules.motion = false; __bj.applyMotion(); S.fenceLast = 1e9; S.settings.rules.stay = false; S.playPres = 1500; S.presHigh = 0; S.gifted = 1;
+    S.line = null; S.card = 0; __bj.giveRankLine(1); S.bankroll = 2000; __bj.hideSheets(); __bj.render(); });
+  const btns = () => p.$$eval('#fenceBtns button', x => x.map(y => y.textContent));
+  const at = async (o, ask = true) => { await p.evaluate(o => { const S = __bj.S; __bj.queue.length = 0; __bj.hideSheets(); S.gifted = 4; S.line = null; S.card = 0; __bj.giveRankLine(4); __bj.queue.length = 0;
+      Object.assign(S, { playPres: 30000, openSeen: 3, table: 2, bankroll: 700, bet: 0, savings: 0, home: 0, folks: null, folksLost: false, pmLine: false, twin: undefined, mStop: false, dead: null, stash: [], shark: 0, sharkOffer: null, shortAt: null, upTold: null }, o); S.settings.decks = [6, 4, 2, 1][S.table]; __bj.hideSheets(); __bj.render(); }, o);
+    if (ask) await p.evaluate(() => { __bj.brokeAfterHand(); __bj.tablesAfterHand(); __bj.pumpSheets(0); }); await p.waitForTimeout(600); };
+  const PARENTS = 'Borrow against your parents’ house $300,000 left. Up to $100,000 now.';
+  await at({}); let t = await sheet();
+  ok(/^Short for this table/.test(t || '') && JSON.stringify(await btns()) === JSON.stringify(['Move down', PARENTS, 'Go to the juice man']), 'house and savings gone, $700 at the $1,000 table: ' + t);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#fenceBtns button')].every(x => { const r = x.getBoundingClientRect(); return x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1 && r.bottom <= innerHeight && r.top >= 0; })), 'every button fits');
+  if (shots) await p.screenshot({ path: shots + '/short-parents.png' });
+  await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(700); await p.click('#actions button:text-is("Borrow to stay")'); await p.waitForTimeout(500);
+  ok((await btns()).includes(PARENTS), 'closed: Borrow to stay under the table brings the choices back');
+  await p.waitForTimeout(500); await p.click('#fenceBtns button[data-k="folks"]'); await p.waitForTimeout(600);
+  ok(await p.isVisible('#cashSheet') && (await st()).room === 100000 && (await p.evaluate(() => __bj.S.bankroll)) === 700, 'choosing it opens borrowing, up to $100,000, chips kept');
+  await p.fill('#cardInput', '5000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => __bj.S.bankroll === 5700 && __bj.S.card === 5000 && __bj.tableNo() === 2 && !__bj.S.dead), 'borrowed $5,000: still at the same table');
+  await at({ home: 100000, card: 100000 }); ok((await btns()).includes(PARENTS), 'your house fully borrowed against: offered: ' + await btns());
+  await at({ savings: 5000, home: 300000, card: 100000 }); t = await btns();
+  ok(t.length === 4 && /^Borrow against your house \$205,000/.test(t[1]) && /^Borrow against your house and your parents’ house \$505,000/.test(t[2]), 'some of your house left: both choices: ' + t);
+  if (shots) await p.screenshot({ path: shots + '/short-both.png' });
+  await at({ savings: 5000, home: 300000 }); ok(JSON.stringify(await btns()) === '["Move down","Borrow to stay"]', 'credit left: the message is unchanged');
+  await at({ shark: 1e7, sharkNext: 1e9 }); ok(JSON.stringify(await btns()) === JSON.stringify(['Move down', PARENTS]) && (await p.evaluate(() => __bj.tableNo())) === 2, 'juice man used up: still asked, not moved down');
+  await at({ folks: 0, folksLost: true, shark: 1e7, sharkNext: 1e9 }); ok(/^Cut off/.test(await sheet() || ''), 'nothing left at all: moved down as before');
+  await at({ card: 400000 }); ok(!/Game over/.test((await btns()).join()), 'chips left: never a button that ends the game');
+  await at({ bankroll: 7000 }); ok(!(await sheet()), '$7,000 at the $1,000 table: not short, nothing pops up');
+  await at({}); await p.waitForTimeout(700); await p.click('#fenceBtns button:text-is("Move down")'); await p.waitForTimeout(600);
+  ok((await p.evaluate(() => __bj.tableNo())) === 1 && (await p.evaluate(() => __bj.S.folks)) == null, 'Move down still moves you, the house untouched');
+  ok(!errs.length, 'no page errors ' + errs.join(' | '));
+  await b.close(); fs.unlinkSync(__dirname + '/shouse-page.html');
+  console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
+})();

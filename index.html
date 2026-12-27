@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="8b9735e09206941a">
+<meta name="vw-build" content="0478339dea8d5ef9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -6146,7 +6146,7 @@ function renderControls(){
       a.append(row(), row(btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true, disabled: !canBorrow() })));
     } else if (S.bankroll < minBet() && !S.bet){
       text = 'You can’t cover your ' + money(minBet()) + ' minimum bet. ' + (owesJuice() ? (stashList().length ? 'Borrow or sell things.' : 'Borrow.') + ' You owe the juice man, so you can’t leave town.' : (stashList().length ? 'Borrow, sell things, or leave town.' : 'Borrow or leave town.'));
-      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
+      a.append(row(), row(...(owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))]), btn('Borrow', () => openCashier(cardRoom() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : canBorrowMore() ? 'cardH' : 'sharkBor'), { primary:true, disabled: !canBorrow() })));
     } else {
       const chips = document.createElement('div'); chips.id = 'chips';
       // Clear sits on the chip row, at its left, as a see-through square the size of a chip (Mike, 2026-12-03: "move the
@@ -6464,7 +6464,7 @@ const sharkCut = () => cents(S.shark * sharkRate());
 const sharkHandRate = () => sharkRate() / SHARK_EVERY;   // his price per hand (20% per 5 hands is 4% a hand); he collects every SHARK_EVERY hands
 const cardInterest = () => cents(S.card * cardRate());
 // The juice man lends at any time; whether to use him is the player's call (Mike, 2026-11-28).
-function canBorrow(){ return !S.dead && (cardLeft() >= 1 || pmRoom() >= 1 || sharkLeft() >= 1); }
+function canBorrow(){ return !S.dead && (cardLeft() >= 1 || pmRoom() >= 1 || sharkLeft() >= 1 || borrowChoices().some(c => c.now >= 1)); }
 // Every move of money that isn't a bet goes in the record. k says what kind:
 // card / cardpay / cardint, shark / sharkpay / vig, buy / sell / seized, meal / room / comp.
 function moneyMove(amount, k, extra){
@@ -7199,7 +7199,18 @@ function moveDown(){
   hideSheets(); moveTo(to, true); render();
   dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
 }
-function borrowToStay(){ openCashier(cardLeft() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor'); }
+function borrowToStay(){
+  if (canBorrowMore() && lowerTable() >= 0){ guyOffer = false; return shortSheet(); }   // your credit is used up: the houses and the juice man, side by side
+  openCashier(cardLeft() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor');
+}
+// Short for this table: with credit left, Move down or Borrow to stay; with it used up, each way to borrow has its own button, as
+// when you're out of chips (Mike, 2026-12-27: "function a lot like the Juice Man's option when you run out")
+function shortSheet(){
+  const from = tbl(), t = TABLES[lowerTable()], have = S.bankroll + S.bet, more = borrowChoices();
+  fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(have) + ', so you need ' + money(from.min - have) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + betRange(t) + '.',
+    !more.length ? [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]
+      : [btn('Move down', () => moveDown()), ...more.map(c => wide(moreBtn(c))), ...(sharkLeft() >= 1 ? [btn('Go to the juice man', () => openCashier('sharkBor'))] : [])]);
+}
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
 // (Mike, 2026-12-02: "when they qualify to move up tell them", then "Always push to the biggest tables") a move up to
 // the biggest open table you can now cover.
@@ -7235,9 +7246,7 @@ function tablesAfterHand(){
     }
     queueSheet(() => {
       if (S.round || S.dead || tableNo() !== here || S.bankroll + S.bet >= buyIn(here) || lowerTable() < 0) return pumpSheets(0);
-      guyOffer = false; const t = TABLES[lowerTable()];
-      fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(S.bankroll + S.bet) + ', so you need ' + money(from.min - S.bankroll - S.bet) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + betRange(t) + '.',
-        [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]);
+      guyOffer = false; shortSheet();
     });
     return true;
   }
@@ -7634,13 +7643,17 @@ const ownLeft = () => cents(collateral() + savingsLeft() + homeLeft());
 // whatever's remaining of the house ... or you could borrow against your house and your parents' house to get more money. That way
 // the player will see the options sooner"). left: what's there after covering what you owe now; now: how much you can borrow, your
 // rank's top on each house ("Do the rank limit"). This replaces savings, then house, then parents' house one at a time (2026-12-20).
+// Since 2026-12-27 they come as soon as you're short of your table's minimum, with chips still in hand (Mike: "When I get the message
+// of either having to go down a table or borrow money, I want you to bring up the parents' house as collateral at that point after
+// I've gambled away my credit"), not only once you're out of chips (2026-12-20). The choice that ends the game still waits for that.
+const shortHere = () => S.bankroll < floorMin() || S.bankroll + (S.bet || 0) < minBet();
 const borrowChoices = () => {
-  if (!S.line || !backed() || S.dead || S.round || S.bankroll >= floorMin() || pmOn() || cardRoom() >= 1) return [];
+  if (!S.line || !backed() || S.dead || S.round || !shortHere() || pmOn() || cardRoom() >= 1) return [];
   const cap = BACKED_CAP[S.line.id] || Infinity, part = folksPart(), rest = cents(S.card - part), have = S.folksLost ? 0 : folksIn() ? folksLeft() : FOLKS_HOUSE;
   const own = Math.max(0, cents(ownLeft() - rest)), folks = Math.max(0, cents(have - part - Math.max(0, cents(rest - ownLeft()))));
   const a = own >= 1 ? { k:'own', what: homeLeft() > 0 ? 'your house' : savingsLeft() > 0 ? 'your savings' : 'your things', left: own, now: Math.floor(Math.min(cap, own)) } : null;
   const b = folks >= 1 ? { k: a ? 'both' : 'folks', what: a ? a.what + ' and ' + HOUSE : HOUSE, left: cents(own + folks), now: Math.floor(Math.min(cap, own)) + Math.floor(Math.min(cap, folks)) } : null;
-  if (!a && !b && have > 0) return [{ k:'folks', what: HOUSE, left: 0, now: 0 }];   // it can't cover what you owe: everything is used up
+  if (!a && !b && have > 0 && S.bankroll < floorMin()) return [{ k:'folks', what: HOUSE, left: 0, now: 0 }];   // it can't cover what you owe: everything is used up
   return [a, b].filter(Boolean);
 };
 const moreFrom = () => (borrowChoices()[0] || { what:'' }).what;
