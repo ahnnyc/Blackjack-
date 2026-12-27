@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   const playHand = async (bet) => {
     await p.evaluate(b => { __bj.hideSheets(); const S = __bj.S; S.bet = b; __bj.render(); }, bet);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;

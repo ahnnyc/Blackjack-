@@ -17,7 +17,7 @@ const { chromium, devices } = require('playwright');
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(80); continue; }
-    if (labels.some(l => l.startsWith('Deal'))) { const bets = labels.some(l => /Tap to bet/.test(l)); await p.click('#actions button:has-text("Deal")'); if (!bets) played++; continue; }   // red: it puts the last bet down first
+    if (labels.some(l => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(l))) { const bets = labels.some(l => /Tap to bet/.test(l)); await p.click('#actions .betrow button:first-child'); if (!bets) played++; continue; }   // red: it puts the last bet down first
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { await p.click('#actions .chip:not([disabled])'); continue; }
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');
@@ -28,7 +28,7 @@ const { chromium, devices } = require('playwright');
   for (let i = 0; i < 600 && !over; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-    if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || l.startsWith('Deal') || l.startsWith('Rebet'))) { over = true; break; }
+    if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(l) || l.startsWith('Rebet'))) { over = true; break; }
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
     await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk');

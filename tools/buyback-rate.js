@@ -7,7 +7,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
     __bj.stashList().push({ id: 'x', item: 'a speedboat', art: '🚤', paid: 60000, worth: 90000, said: 90000, t: Date.now(), hand: 0 }); __bj.render(); });
   let buybacks = 0, offers = 0, security = 0, hands = 40, firstAt = null;
   for (let h = 1; h <= hands; h++) {
-    await p.click('.chip.c5'); await p.click('#actions button:has-text("Deal")');
+    await p.click('.chip.c5'); await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip)) break; if (!labels.length) { await p.waitForTimeout(30); continue; }
       const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);

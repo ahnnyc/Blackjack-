@@ -13,7 +13,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.waitForTimeout(800);
   const loaded = await p.evaluate(() => Object.fromEntries(Object.entries(__bj.Sound.buffers).map(([k, v]) => [k, v.length])));
   await p.click('.chip.c25'); await p.waitForTimeout(1000); steps.afterChipTap = await counts();
-  await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(4500); steps.afterDeal = await counts();
+  await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(4500); steps.afterDeal = await counts();
   for (let i = 0; i < 300; i++) { const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (labels.some(isChip)) break; if (!labels.length) { await p.waitForTimeout(50); continue; }
     const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]); await p.click(`#actions button:not([disabled]):text-is("${pick}")`); if (await p.isVisible('#warnOk')) await p.click('#warnOk'); }

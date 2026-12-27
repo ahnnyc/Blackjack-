@@ -33,13 +33,13 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       if (!__bj.S.round && !__bj.busy && __bj.S.bankroll < 500) __bj.S.bankroll = 1000;   // a run of bad cards mustn't end the check
       const n = (__bj.S.play ? __bj.S.play.bets : 0) - h0; if (n >= hands && !__bj.S.round && !__bj.busy && !cur) break;
       const up = __bj.taleUp() ? document.getElementById('dealerSayT').textContent : null;
-      if (!up && !box.hidden && !box.classList.contains('out')){ const s = document.getElementById('dealerSayT').textContent; if (s && !__bj.TALE_LINES.includes(s) && !__bj.shuf(s) && !/Best move/.test(s)) other.add(s); }
+      if (!up && !box.hidden && !box.classList.contains('out')){ const s = document.getElementById('dealerSayT').textContent; if (s && !__bj.TALE_LINES.includes(s) && !__bj.shuf(s) && !/^(Hit|Stand|Double|Split|Surrender|(Take|Decline) (insurance|even money))\.$/.test(s)) other.add(s); }
       if (cur && up !== cur.t){ cur.ms = Date.now() - cur.at; log.push(cur); cur = null; }
       if (up && !cur) cur = { t: up, i: __bj.TALE_LINES.indexOf(up), at: Date.now(), n };
       if (cur && tapIt && Date.now() - cur.at > 700) box.click();
       const a = [...document.querySelectorAll('#actions button')].filter(vis), f = s => a.find(z => z.textContent.trim().startsWith(s));
       if (__bj.S.round || __bj.busy) idle = Date.now();
-      const x = f('No insurance') || f('No thanks') || f('Stand') || ((cur && tapIt) || Date.now() - idle < linger ? null : f('Rebet') || f('Deal'));
+      const x = f('No insurance') || f('No thanks') || f('Stand') || ((cur && tapIt) || Date.now() - idle < linger ? null : f('Deal') || f('Tap to bet') || f('Place your bet'));
       if (x) x.click(); else if (!__bj.S.round && !cur && !__bj.busy){ const c = document.querySelector('.chip:not([disabled])'); if (c) c.click(); }
       await new Promise(r => setTimeout(r, 60)); }
     return { other: [...other], log: log.map(x => ({ i: x.i, ms: x.ms, n: x.n })), hands: (__bj.S.play ? __bj.S.play.bets : 0) - h0, tale: __bj.tale }; }, { hands, tapIt, ms, linger });
@@ -85,7 +85,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   {   // the code: wrong refused, right accepted with capitals and extra spaces, asked once, and the switch works in the middle of a hand
     const p = await open(320, 568, true), on = () => p.evaluate(() => __bj.S.settings.rules.tale === true && document.getElementById('sw-tale').getAttribute('aria-checked') === 'true');
     const settings = () => p.evaluate(() => { __bj.hideSheets(); document.getElementById('openMenu').click(); document.getElementById('openSettings').click(); document.getElementById('sw-tale').scrollIntoView({ block: 'center' }); });
-    for (let i = 0; i < 60 && !(await p.evaluate(() => !!__bj.S.round && !__bj.busy)); i++){ await p.evaluate(() => { const vis = e => !e.disabled && e.offsetParent && getComputedStyle(e).visibility !== 'hidden', a = [...document.querySelectorAll('#actions button')].filter(vis).find(x => /^(Deal|Rebet)/.test(x.textContent.trim())) || document.querySelector('.chip:not([disabled])'); if (!__bj.S.round && !__bj.busy && a) a.click(); }); await p.waitForTimeout(250); }
+    for (let i = 0; i < 60 && !(await p.evaluate(() => !!__bj.S.round && !__bj.busy)); i++){ await p.evaluate(() => { const vis = e => !e.disabled && e.offsetParent && getComputedStyle(e).visibility !== 'hidden', a = [...document.querySelectorAll('#actions button')].filter(vis).find(x => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(x.textContent.trim())) || document.querySelector('.chip:not([disabled])'); if (!__bj.S.round && !__bj.busy && a) a.click(); }); await p.waitForTimeout(250); }
     check('inAHand', await p.evaluate(() => !!__bj.S.round), ''); await settings(); await p.tap('#sw-tale'); check('asksForTheCode', !!(await p.$('#taleWord')) && !(await on()), '');
     if (shots){ await p.evaluate(() => document.getElementById('taleCode').scrollIntoView({ block: 'center' })); await p.screenshot({ path: shots + '/code.png' }); }
     await p.fill('#taleWord', 'not the code'); await p.tap('#taleCode button'); await p.waitForFunction(() => /isn’t the code/.test(document.getElementById('taleCode').textContent), null, { timeout: 30000 }); check('wrongCodeRefused', !(await on()), '');

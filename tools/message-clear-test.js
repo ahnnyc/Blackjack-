@@ -20,7 +20,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
     if (up && !window.__shown) window.__shown = { h: document.getElementById('fenceH').textContent, cards, talk };
     if (up && (cards || talk)) window.__clash.push({ h: document.getElementById('fenceH').textContent, cards, talk, said: talk ? document.getElementById('dealerSayT').textContent : '' }); }, 50); });
   const playHand = async () => {
-    await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")');
+    await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 100; i++){
       if (await p.evaluate(() => __bj.R && __bj.R.phase === 'done')) break;
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
@@ -52,7 +52,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
   const s2 = await p.evaluate(() => ({ shown: window.__shown, clash: window.__clash.slice() }));
   check('noticeShowsOnAClearTable', s2.shown && s2.shown.h === 'Breakfast' && !s2.shown.cards && !s2.shown.talk && !s2.clash.length, s2);
   await p.click('#fenceBtns button'); await p.waitForTimeout(400);
-  await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(400);
+  await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(400);
   check('thenYouDeal', await p.evaluate(() => !!__bj.S.round || (__bj.R && __bj.R.phase !== 'done')), 0);
   check('noErrors', !errs.length, errs);
   await b.close(); require('fs').unlinkSync(__dirname + '/mc-page.html');

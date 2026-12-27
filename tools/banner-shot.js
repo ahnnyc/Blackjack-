@@ -12,7 +12,7 @@ const dir = __dirname;
   let warned = false, bannered = false, warnText = '', bannerText = '';
   for (let round = 0; round < 25 && !(warned && bannered); round++) {
     await p.click('.chip.c25'); await p.waitForTimeout(900);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) break;

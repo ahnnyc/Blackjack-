@@ -26,7 +26,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
     // Deal shows anything waiting (an offer, a new prestige level) instead of dealing, so press it until a hand is really dealt
     for (let i = 0; i < 10 && !(await p.evaluate(() => !!__bj.S.round)); i++) {
       if (!(await p.evaluate(() => __bj.S.bet))) await p.click('#actions .chip:not([disabled])', { timeout: 20000 }).catch(() => {});
-      await p.click('#actions button:has-text("Deal"):not([disabled])', { timeout: 20000 }).catch(() => {});
+      await p.click('#actions .betrow button:first-child:not([disabled])', { timeout: 20000 }).catch(() => {});
       await p.waitForFunction(() => !!__bj.S.round, null, { timeout: 3000 }).catch(() => {}); await p.evaluate(() => __bj.hideSheets()); }
     await finish(); await p.waitForTimeout(800); await p.evaluate(() => __bj.hideSheets());
     r.shoeCards = await p.evaluate(() => __bj.S.shoe && __bj.S.shoe.length); return r; };

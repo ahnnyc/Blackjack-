@@ -11,8 +11,8 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     if (await p.isVisible('#fenceSheet')) { visits++; await p.click('#fenceBtns button:not(.take)'); await p.waitForTimeout(200); continue; }
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(30); continue; }
-    if (labels.some(l => l.startsWith('Deal')) && !labels.some(l => l === 'Deal')) {
-      if (await tap(p, '#actions button:has-text("Deal")')) { await p.waitForTimeout(60); if (await p.evaluate(() => !!__bj.S.round)) hands++; } continue; }
+    if (labels.some(l => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(l)) && !labels.some(l => l === 'Deal')) {
+      if (await tap(p, '#actions .betrow button:first-child')) { await p.waitForTimeout(60); if (await p.evaluate(() => !!__bj.S.round)) hands++; } continue; }
     if (labels.some(l => l.startsWith('Rebet'))) { await tap(p, '#actions button:has-text("Rebet")'); continue; }
     if (labels.some(isChip)) { await tap(p, '.chip.c25'); continue; }
     const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);

@@ -16,7 +16,7 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(([bet, order]) => { const S = __bj.S; __bj.hideSheets(); S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks;
       S.talk = Object.assign(S.talk || {}, { restarted: true, streak: 0 }); S.bet = bet; S.bankroll = Math.max(S.bankroll, 1000); __bj.render();
       __bj.hush(); document.getElementById('dealerSayT').textContent = ''; }, [bet, order]);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 60; i++){ await p.waitForTimeout(100);
       const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (l.includes('Stand')){ await p.click('#actions button:text-is("Stand")'); continue; }

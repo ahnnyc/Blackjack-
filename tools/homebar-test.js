@@ -19,7 +19,7 @@ fs.writeFileSync(out + '.html', fs.readFileSync(src, 'utf8')
     await p.goto('file://' + out + '.html');
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     await p.click('.chip.c25'); await p.waitForTimeout(400);
-    await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(4500);
+    await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(4500);
     res[name] = await p.evaluate(() => {
       const r = s => document.querySelector(s).getBoundingClientRect();
       const low = Math.max(...[...document.querySelectorAll('#actions button')].map(b => b.getBoundingClientRect().bottom));

@@ -42,7 +42,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   const deal = async order => {
     await p.evaluate(order => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, fence: false, stay: false, insurance: false, evenMoney: false, motion: false });
       S.shoe = order.concat(Array(300).fill(1)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; S.round = null; __bj.render(); }, order);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
   };
   const finish = async () => { await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'done', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(300); await p.evaluate(() => __bj.hideSheets()); };
@@ -54,7 +54,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   const wt = await advice(p);
-  check('hitStillWarns', wt === 'You have a pair of 8s against my 10. Best move: split. [Split]', wt);
+  check('hitStillWarns', wt === 'Split. [Split]', wt);
   if (shots) await p.screenshot({ path: shots + '/warn-advice.png' });
   await p.click('#actions button:text-is("Hit")'); await finish();   // the next tap plays
   // every kind off in Settings: no advice at all

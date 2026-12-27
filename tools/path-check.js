@@ -10,7 +10,7 @@ const dir = __dirname;
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   for (let round = 0; round < 30; round++) {
     await p.click('.chip.c25'); await p.waitForTimeout(1000);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     // record every chip's height while the hand plays out
     await p.evaluate(() => {
       window.__tracks = new Map();

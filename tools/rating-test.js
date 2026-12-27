@@ -21,7 +21,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     if (shots && shotName && /^Low bets/.test(s)) await p.screenshot({ path: shots + '/' + shotName + '.png' }); all.push(s); await p.evaluate(() => __bj.hideSheets()); } return all; };
   const playHand = async (bet) => {
     await p.evaluate(b => { const S = __bj.S, m = b || __bj.minBet(); S.bankroll -= m - S.bet; S.bet = m; __bj.render(); }, bet);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;

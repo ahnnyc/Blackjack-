@@ -1,4 +1,4 @@
-// One Deal button between hands: red, with what to do under the word, until a bet is down; then green with the amount (Mike,
+// One Deal button between hands: red, saying only what to do, until a bet is down; then green, Deal and the amount (Mike,
 // 2026-12-25: "change the place your bet button to deal button. Have it change colors from red to green so the player knows").
 // Tapped red, it puts the last bet down; it keeps its place and size. Usage: node tools/deal-button-test.js
 const { chromium } = require('playwright');
@@ -13,7 +13,7 @@ const lum = c => { const v = c.match(/\d+/g).slice(0, 3).map(x => (x /= 255) <= 
     const set = async (bet, last) => { await p.evaluate(([bet, last]) => { __bj.hideSheets(); __bj.S.bet = bet; __bj.S.lastBet = last; __bj.render(); }, [bet, last]); await p.waitForTimeout(150); return look(); };
     const red = x => { const v = x.bg.match(/\d+/g).map(Number); return v[0] > 2 * v[1]; }, green = x => { const v = x.bg.match(/\d+/g).map(Number); return v[1] > 2 * v[0]; };
     const none = await set(0, 0), low = await set(5, 0), again = await set(0, 25), n = w + 'x' + h + ' ';
-    check(n + 'redNoBet', red(none) && none.off && none.t === 'Deal Place your bet', none); check(n + 'redTooSmall', red(low) && low.off && low.t === 'Deal $5 Bet at least $25', low); check(n + 'redLastBet', red(again) && !again.off && again.t === 'Deal Tap to bet $25', again);
+    check(n + 'redNoBet', red(none) && none.off && none.t === 'Place your bet', none); check(n + 'redTooSmall', red(low) && low.off && low.t === 'Bet at least $25', low); check(n + 'redLastBet', red(again) && !again.off && again.t === 'Tap to bet $25', again);
     await p.click('.betrow button'); await p.waitForTimeout(900); const ready = await look(); check(n + 'tapPutsBetDown', green(ready) && ready.t === 'Deal $25' && (await p.evaluate(() => __bj.S.bet === 25 && !__bj.S.round)), ready);
     const all = [none, low, again, ready]; check(n + 'samePlace', new Set(all.map(x => x.box)).size === 1, all.map(x => x.box)); check(n + 'fitsAndReads', all.every(x => x.fits && x.px >= 16 && x.op === '1' && (lum(x.fg) + .05) / (lum(x.bg) + .05) >= 4.5), all);
     await p.click('.betrow button'); check(n + 'thenDeals', await p.waitForFunction(() => !!__bj.S.round, null, { timeout: 8000 }).then(() => true, () => false), await p.evaluate(() => [document.getElementById('fenceH').textContent, document.getElementById('msg').textContent])); check(n + 'noErrors', !errs.length, errs); await p.close(); }

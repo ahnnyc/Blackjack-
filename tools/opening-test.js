@@ -54,7 +54,7 @@ const { chromium, devices } = require('playwright'), fs = require('fs'), path = 
       await p.click('#vw-opening .skip'); await p.waitForTimeout(500);
       check(!(await up(p)) && await table(p), 'Skip: straight to the table');
       await p.click('#actions .chip:not([disabled])', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
-      check(await p.isEnabled('#actions button:has-text("Deal")').catch(() => false), 'and a chip goes down');
+      check(await p.isEnabled('#actions .betrow button:first-child').catch(() => false), 'and a chip goes down');
       await p.reload(); await p.waitForTimeout(1000); check(!(await up(p)), 'after Skip it does not come back');
       await ctx.close();
     },

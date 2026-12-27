@@ -44,6 +44,16 @@ const PLAYS = [
   console.log(JSON.stringify(r)); if (!r.secs.every(x => x > 1 && x <= 2)) fails.push('length'); if (r.split) fails.push('split'); if (!['cheer', 'aww'].every(k => r.level[k][0] > 0.05 && r.level[k][0] <= 1)) fails.push('level');
   if (!(r.level.cheer[1] < r.level.win[1] - 8 && r.level.aww[1] < r.level.lose[1] - 8)) fails.push('too loud next to the bell or the thump');
   const e = r.ends; if (!(Math.abs(e[9][21] - .037) < .003 && Math.abs(e[9][22] - .23) < .004 && Math.abs(e[5][22] - .439) < .004 && Math.abs(e[0][22] - .201) < .004)) fails.push('dealer odds');
+  // moving up (Mike, 2026-12-27: "I moved up to swordfish, and I have to bet more, and now it's cheering for every hand that I win"):
+  // ten $100 bets, then plain wins at $5,000 on the 2-deck table: only the first, which really is a jump, gets a cheer
+  { const q = await open(), got = [];
+    await q.evaluate(() => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { sound: true, stay: false }); S.table = 2; S.settings.decks = 2; S.bankroll = 40000; S.recent = Array(10).fill(100); S.lastBet = 100; S.presHigh = 3; S.playPres = 1e6; __bj.render(); __bj.hideSheets(); });
+    for (let i = 0; i < 4; i++){ await require('./page').waitBuy(q);
+      await q.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.table = 2; S.settings.decks = 2; S.shoeDecks = 2; S.shoe = Array(20).fill(7).concat([9, 9, 8, 7], Array(80).fill(7)); S.pos = 20; S.round = null; S.fenceLast = 1e9; S.bankroll = 40000; S.bet = 5000; __bj.Sound.count.cheer = 0; __bj.render(); });
+      await q.waitForTimeout(300); await q.click('#actions .btn.primary'); await q.click('#actions button:not([disabled]):text-is("Stand")', { timeout: 15000 });
+      await q.waitForFunction(() => __bj.R && __bj.R.phase === 'done' && !__bj.R.blank, null, { timeout: 12000 }); await q.waitForTimeout(3500);
+      got.push(await q.evaluate(() => (__bj.Sound.count.cheer || 0) + ':' + __bj.S.lastBet)); }
+    const ok = got.join() === '1:5000,0:5000,0:5000,0:5000'; console.log((ok ? 'PASS' : 'FAIL') + ' moving up: ' + got.join()); if (!ok) fails.push('moving up'); }
   if (errs.length) fails.push('errors ' + errs[0]);
   await b.close(); require('fs').unlinkSync(__dirname + '/crowd-page.html');
   console.log(fails.length ? 'FAIL ' + fails.join(', ') : 'PASS all'); process.exit(fails.length ? 1 : 0);

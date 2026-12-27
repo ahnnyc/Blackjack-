@@ -13,7 +13,7 @@ const dir = __dirname;
     if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     await p.click('.chip.c25'); await p.waitForTimeout(1200);
     await p.screenshot({ path: `${dir}/L-${w}-bet.png` });
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     let shotMid = false;
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));

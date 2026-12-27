@@ -17,7 +17,7 @@ const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ 
   await p.goto(url); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.S.bankroll = 1000; __bj.hideSheets(); __bj.render(); });
   // play one real hand
-  await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")');
+  await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child');
   for (let i = 0; i < 100; i++){
     if (await p.evaluate(() => __bj.R && __bj.R.phase === 'done')) break;
     const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
@@ -39,7 +39,7 @@ const url = require('./page')('oc-page.html', { hook: 'window.__bj = { get S(){ 
   await p.click('#fenceBtns button:has-text("No thanks")'); await p.waitForTimeout(600);
   const t2 = await p.evaluate(() => ({ round: !!__bj.S.round, cards: document.querySelectorAll('#table .card').length, sheet: [...document.querySelectorAll('.sheet')].some(s => !s.hidden) }));
   check('closedLeavesEmptyTableNoDeal', !t2.round && t2.cards === 0 && !t2.sheet, t2);
-  await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(400);
+  await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(400);
   check('thenYouDeal', await p.evaluate(() => !!__bj.S.round || (__bj.R && __bj.R.phase !== 'done')), 0);
   // the draw: a collectible counts twice
   const w = await p.evaluate(() => { const S = __bj.S; S.round = null; S.stash = []; S.bankroll = 1e7; S.clubCard = 1; S.level = 2; S.gifted = 2; S.playPres = __bj.LEVELS[2].at;

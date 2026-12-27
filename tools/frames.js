@@ -12,7 +12,7 @@ const dir = __dirname;
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   await p.click('.chip.c25'); await p.waitForTimeout(170); await p.screenshot({ path: dir + '/f1-chip-flying.png' });
   await p.waitForTimeout(700);
-  await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(1300); console.log('reduce motion on:', await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), '| moving now:', await p.evaluate(() => document.getAnimations().length)); await p.waitForTimeout(100); await p.screenshot({ path: dir + '/f2-dealing.png' });
+  await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(1300); console.log('reduce motion on:', await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), '| moving now:', await p.evaluate(() => document.getAnimations().length)); await p.waitForTimeout(100); await p.screenshot({ path: dir + '/f2-dealing.png' });
   // play hands until one is won, then capture the payout
   for (let round = 0; round < 40; round++) {
     for (let i = 0; i < 200; i++) {
@@ -33,7 +33,7 @@ const dir = __dirname;
     }
     if (round === 99) break;
     await p.click('#actions button:has-text("Rebet")'); await p.waitForTimeout(500);
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
   }
   await p.waitForTimeout(1500);
   await p.screenshot({ path: dir + '/f4-after.png' });

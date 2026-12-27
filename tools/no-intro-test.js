@@ -13,7 +13,7 @@ const fails = [], out = {}; const check = (n, ok, got) => { out[n] = got; if (!o
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto(url); await p.waitForTimeout(2200);
     const look = () => p.evaluate(() => ({ cards: [...document.querySelectorAll('.sheet')].filter(s => !s.hidden).map(s => s.id), intro: /Every high roller|How to climb/.test(document.body.innerText),
-      chips: __bj.S.bankroll, deal: !!document.querySelector('#actions button') && [...document.querySelectorAll('#actions button')].some(x => /^Deal/.test(x.textContent)) || !!document.querySelector('#chips button') }));
+      chips: __bj.S.bankroll, deal: !!document.querySelector('#actions button') && [...document.querySelectorAll('#actions button')].some(x => /^(Deal|Tap to bet|Place your bet|Bet at least)/.test(x.textContent)) || !!document.querySelector('#chips button') }));
     const first = await look(); check('firstVisit-' + w, !first.cards.length && !first.intro && first.chips === 3000 && first.deal, first);
     // Start over from the record: its question still asks, then the table, no opening card
     await p.evaluate(() => __bj.openStuff()); await p.waitForTimeout(300);

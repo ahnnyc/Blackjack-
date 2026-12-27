@@ -13,7 +13,7 @@ const URL = require('./page')('resplit-page.html', { hook: 'window.__bj = { get 
     const top = [0, 4, 13, 8, 26, 39, 1, 14, 27, 40, 52 + 0, 52 + 13, 9, 10, 11];
     const rest = []; for (let d = 0; d < 6; d++) for (let c = 0; c < 52; c++) rest.push(c);
     S.shoe = top.map(c => c % 52).concat(rest); S.pos = 0; S.shoeDecks = S.settings.decks; __bj.render(); });
-  await p.click('.chip.c25'); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(1500);
+  await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(1500);
   const splits = [];
   for (let i = 0; i < 12; i++) {
     const can = await p.$('#actions button:not([disabled]):text-is("Split")');

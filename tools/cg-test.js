@@ -21,7 +21,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
     const sum = sess.start + H.reduce((a, r) => a + r.n, 0) + S.cash.filter(c => c.s === S.session).reduce((a, c) => a + c.a, 0); return Math.abs(sum - S.bankroll) < 0.01; });
   const playHand = async () => {
     for (let k = 0; k < 20 && await p.evaluate(() => __bj.S.bet < __bj.minBet()); k++){ await p.click('#actions .chip:not([disabled])'); await p.waitForTimeout(40); }
-    await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
       const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow') || labels.includes('See what happened')) break;

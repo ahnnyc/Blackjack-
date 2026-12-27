@@ -10,7 +10,7 @@ const src = process.argv[2] || __dirname + '/../index.html', out = process.argv[
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + out + '.html'); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
-    await p.click('.chip.c25'); await p.waitForTimeout(300); await p.click('#actions button:has-text("Deal")'); await p.waitForTimeout(3500);
+    await p.click('.chip.c25'); await p.waitForTimeout(300); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(3500);
     const m = await p.evaluate(() => {
       const bs = ['#openCredit', '#openMenu'].map(s => document.querySelector(s).getBoundingClientRect());
       const overlap = bs.some((a, i) => bs.slice(i + 1).some(c => a.right > c.left + 0.5 && c.right > a.left + 0.5));

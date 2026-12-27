@@ -36,7 +36,7 @@ const fs = require('fs');
   for (let tries = 0; tries < 10 && !(await inHand()); tries++) {
     await closeSheets();
     for (let i = 0; i < 40 && !(await labels()).some(x => /^(5|25|100|500|1K)$/.test(x)); i++) await p.waitForTimeout(150);
-    await p.click('#actions .chip:not([disabled])'); await p.click('#actions button:has-text("Deal")');
+    await p.click('#actions .chip:not([disabled])'); await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 20 && await betting(); i++) await p.waitForTimeout(150);   // the deal has begun (2026-12-18: the chips can still show just after Deal, which read as "between hands")
     await p.waitForTimeout(500);
     for (let i = 0; i < 100 && !(await inHand()) && !(await betting()); i++) await p.waitForTimeout(150);   // the first deal shuffles first

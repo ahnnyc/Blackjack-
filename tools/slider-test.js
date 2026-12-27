@@ -34,7 +34,7 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
     for (let k = 0; k < n; k++){
       await require('./page').waitBuy(p); 
       await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; if (S.bankroll < 100) S.bankroll = 1000; S.playPres = 0; S.presHigh = 0; S.bet = 25; __bj.render(); });   // stays a Guppy, at the 6-deck table (Minnow comes sooner since 2026-12-14)
-      await p.click('#actions button:has-text("Deal")', { timeout: 3000 }).catch(() => {});
+      await p.click('#actions .betrow button:first-child', { timeout: 3000 }).catch(() => {});
       await p.waitForTimeout(500);
       for (let i = 0; i < 80; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });

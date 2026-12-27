@@ -18,7 +18,7 @@ const CASES = [['lose', [9, 9, 7, 9], 'bad'], ['win', [9, 9, 9, 7], 'good'], ['p
     await p.goto('file://' + file); await p.waitForTimeout(800); if (await p.isVisible('#bankStart')) await p.click('#bankStart');
     await p.evaluate(cards => { const S = __bj.S; __bj.hideSheets(); Object.assign(S.settings.rules, { dealerTalk: false, warn: false, fence: false, stay: false, insurance: false, evenMoney: false });
       S.shoe = cards.concat(Array(300).fill(9)); S.pos = 0; S.shoeDecks = S.settings.decks; S.bet = 25; __bj.render(); }, cards);
-    await p.click('#actions button:has-text("Deal")'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
+    await p.click('#actions .betrow button:first-child'); await p.waitForFunction(() => !__bj.busy && __bj.R && __bj.R.phase === 'player', null, { timeout: 8000 });
     await p.click('#actions button:text-is("Stand")'); await p.waitForFunction(() => !document.getElementById('banner').hidden, null, { timeout: 9000 });
     await p.waitForTimeout(700);
     for (const t of name === 'lose' ? [0, 1, 2, 3, 4] : [0]) {
