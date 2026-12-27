@@ -38,7 +38,10 @@ check('playHandsQuickThenSlower', JSON.stringify(PLAY_HANDS) === JSON.stringify(
 check('minnowIn90Hands', Math.abs(pace[0] - 90) <= 1, pace[0]);
 check('eachRankAtItsPace', pace.every((n, i) => Math.abs(n - WANT[i]) <= 1), pace);
 check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
-check('biggerBetNoFaster', LEVELS.slice(0, 6).every((l, r) => handsTo(r, LIFE[r].level * 10) === pace[r]), 0);
+// Bigger bets climb faster (Mike, 2026-12-27: "Yes, four times the bet climbs twice as fast"), with no upper limit.
+check('fourTimesTheBetTwiceAsFast', LEVELS.slice(0, 6).every((l, r) => { const u = LIFE[r].level; return [1, 2, 10, 100].every(k => Math.abs(playEarn(u * k * 4, r, true, true) / playEarn(u * k, r, true, true) - 2) < 1e-9); }), 0);
+check('everyBiggerBetEarnsMore', LEVELS.slice(0, 6).every((l, r) => { let last = 0; for (let w = 25; w <= 250000; w += 25){ const e = playEarn(w, r, true, true); if (e <= last) return false; last = e; } return true; }), 0);
+console.log('Hands to Minnow at $25, $100, $250: ' + [25, 100, 250].map(w => handsTo(0, w)).join(', '));
 check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));
 
 // 2. in the game
