@@ -3067,7 +3067,7 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid) await endOfHand(); if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand() && !betsAfterHand()) fenceAfterHand(); pumpSheets(150); });
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -6432,7 +6432,7 @@ const sharkCut = () => cents(S.shark * sharkRate());
 const sharkHandRate = () => sharkRate() / SHARK_EVERY;   // his price per hand (20% per 5 hands is 4% a hand); he collects every SHARK_EVERY hands
 const cardInterest = () => cents(S.card * cardRate());
 // The juice man lends at any time; whether to use him is the player's call (Mike, 2026-11-28).
-function canBorrow(){ return !S.dead && (cardLeft() >= 1 || pmRoom() >= 1 || sharkLeft() >= 1 || borrowChoices().some(c => c.now >= 1)); }
+function canBorrow(){ return !S.dead && (cardLeft() >= 1 || pmRoom() >= 1 || borrowChoices().some(c => c.now >= 1) || S.bankroll < floorMin() && sharkLeft() >= 1); }   // the juice man only once you're out of money (Mike, 2026-12-27)
 // Every move of money that isn't a bet goes in the record. k says what kind:
 // card / cardpay / cardint, shark / sharkpay / vig, buy / sell / seized, meal / room / comp.
 function moneyMove(amount, k, extra){
@@ -7168,16 +7168,40 @@ function moveDown(){
   dealerEvent('cutOff', { table: 'the ' + deckTable(TABLES[to]) }, 2);
 }
 function borrowToStay(){
-  if (canBorrowMore() && lowerTable() >= 0){ guyOffer = false; return shortSheet(); }   // your credit is used up: the houses and the juice man, side by side
+  if (canBorrowMore() && lowerTable() >= 0){ guyOffer = false; return shortSheet(); }   // your credit is used up: the house choices
   openCashier(cardLeft() >= 1 ? 'cardBor' : pmRoom() >= 1 ? 'pmBor' : 'sharkBor');
 }
 // Short for this table: with credit left, Move down or Borrow to stay; with it used up, each way to borrow has its own button, as
-// when you're out of chips (Mike, 2026-12-27: "function a lot like the Juice Man's option when you run out")
+// when you're out of chips (Mike, 2026-12-27: "function a lot like the Juice Man's option when you run out"). The juice man isn't
+// among them: "Don't offer the juice man until player runs out of money" (same day).
 function shortSheet(){
   const from = tbl(), t = TABLES[lowerTable()], have = S.bankroll + S.bet, more = borrowChoices();
   fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(have) + ', so you need ' + money(from.min - have) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + betRange(t) + '.',
     !more.length ? [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]
-      : [btn('Move down', () => moveDown()), ...more.map(c => wide(moreBtn(c))), ...(sharkLeft() >= 1 ? [btn('Go to the juice man', () => openCashier('sharkBor'))] : [])]);
+      : [btn('Move down', () => moveDown()), ...more.map(c => wide(moreBtn(c)))]);
+}
+// Short for the bet you've been making, your credit used up: the house choices come then too (Mike, 2026-12-27: "You should offer it
+// when the player has to drop in their bets", "the player will want to stay at the position they're at and not go to a smaller table
+// or bet less money. That's when you should make the offers"). Asked once each time you fall short of it (S.betAsked).
+// The bet you've been making: the middle of your last 10, or a bigger one you've now made twice running; a single big bet doesn't count.
+function keepBet(){
+  const q = (S.recent || []).slice().sort((a, b) => a - b), t = tbl();
+  const u = Math.max(q.length ? q[Math.floor((q.length - 1) / 2)] : 0, Math.min(S.lastBet || 0, S.prevBet || 0));
+  return Math.max(t.min, Math.min(t.open ? Infinity : t.max, u));
+}
+function betsAfterHand(){
+  if (S.round || S.dead) return false;
+  if (S.bankroll >= keepBet()){ S.betAsked = false; return false; }
+  if (S.betAsked || S.bankroll < minBet() || !borrowChoices().length) return false;
+  S.betAsked = true;
+  queueSheet(() => {
+    const more = borrowChoices(), bet = keepBet();
+    if (S.round || S.dead || S.bankroll >= bet || S.bankroll < minBet() || !more.length) return pumpSheets(0);
+    guyOffer = false;
+    fenceSheet('Short for your usual bet', '🎩', 'You’ve been betting ' + money(bet) + '. You have ' + money(S.bankroll) + ', so you need ' + money(bet - S.bankroll) + ' more to keep it up. Borrow, or bet smaller.',
+      [btn('Bet smaller', () => hideSheets()), ...more.map(c => wide(moreBtn(c)))]);
+  });
+  return true;
 }
 // After each hand (and after borrowing, buying or selling): the short-for-this-table choice, a new table opening, and
 // (Mike, 2026-12-02: "when they qualify to move up tell them", then "Always push to the biggest tables") a move up to
@@ -7209,7 +7233,7 @@ function tablesAfterHand(){
     const from = tbl();
     if (!canBorrow()){   // nothing to borrow: moved down, as before
       moveTo(to, true); S.moveShuffle = true; render();
-      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow. You’re now at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + betRange(TABLES[to]) + '.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
+      queueSheet(() => { guyOffer = false; fenceSheet('Cut off', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + ', and you have less than that, with nothing left to borrow from the casino. You’re now at the <b>' + deckTable(TABLES[to]) + '</b>: bets ' + betRange(TABLES[to]) + '.', [btn(goToTable(TABLES[to]), () => hideSheets(), { primary:true })]); });
       return true;
     }
     queueSheet(() => {
@@ -7611,10 +7635,10 @@ const ownLeft = () => cents(collateral() + savingsLeft() + homeLeft());
 // whatever's remaining of the house ... or you could borrow against your house and your parents' house to get more money. That way
 // the player will see the options sooner"). left: what's there after covering what you owe now; now: how much you can borrow, your
 // rank's top on each house ("Do the rank limit"). This replaces savings, then house, then parents' house one at a time (2026-12-20).
-// Since 2026-12-27 they come as soon as you're short of your table's minimum, with chips still in hand (Mike: "When I get the message
+// Since 2026-12-27 they come as soon as you're short of your table's minimum or of the bet you've been making, with chips still in hand (Mike: "When I get the message
 // of either having to go down a table or borrow money, I want you to bring up the parents' house as collateral at that point after
 // I've gambled away my credit"), not only once you're out of chips (2026-12-20). The choice that ends the game still waits for that.
-const shortHere = () => S.bankroll < floorMin() || S.bankroll + (S.bet || 0) < minBet();
+const shortHere = () => S.bankroll < floorMin() || S.bankroll + (S.bet || 0) < keepBet();   // keepBet is never under the table's minimum
 const borrowChoices = () => {
   if (!S.line || !backed() || S.dead || S.round || !shortHere() || pmOn() || cardRoom() >= 1) return [];
   const cap = BACKED_CAP[S.line.id] || Infinity, part = folksPart(), rest = cents(S.card - part), have = S.folksLost ? 0 : folksIn() ? folksLeft() : FOLKS_HOUSE;

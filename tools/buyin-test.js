@@ -68,13 +68,13 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.presHigh = 0, S.playPres = 250000; S.level = 5; S.gifted = 5; S.openSeen = 4; S.bankroll = 5000; __bj.moveTo(3); __bj.render(); });
   check('sitOneDeck', (await p.evaluate(() => __bj.tableNo())) === 3, '');
   // short with credit left: asked, not moved (Mike, 2026-12-02; the rest is tools/stay-table-test.js)
-  await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
+  await p.evaluate(() => { const S = __bj.S; S.bankroll = 2000; S.shortAt = null; S.line = { id:'marker2', name:'a bigger casino marker', limit:1e6, rate:0 }; S.card = 0; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const ask = await sheet();
   check('shortAsks', (await p.evaluate(() => __bj.tableNo())) === 3 && /^Short for this table \| The 1-deck table’s minimum bet is \$5,000\. You have \$2,000/.test(ask || ''), [await p.evaluate(() => __bj.tableNo()), ask]);
   // nothing left to borrow (he always lends since 2026-12-11, so: owing him all he'll lend): cut off as before
-  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.shark = 1e7; S.line = null; __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
+  await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.shortAt = null; S.shark = 1e7; Object.assign(S, { savings: 0, home: 0, folks: 0, folksLost: true }); __bj.tablesAfterHand(); }); await p.waitForTimeout(1200);
   const cut = await sheet();
-  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$5,000, and you have less than that, with nothing left to borrow\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
+  check('cutOff', (await p.evaluate(() => __bj.tableNo())) === 2 && /^Cut off \| The 1-deck table’s minimum bet is \$5,000, and you have less than that, with nothing left to borrow from the casino\. You’re now at the 2-deck table/.test(cut || ''), [await p.evaluate(() => __bj.tableNo()), cut]);
   await p.evaluate(() => { __bj.S.shark = 0; });
   await p.evaluate(() => __bj.hideSheets());
   // out of chips: the message says what leaving town would cost (your prestige and the table it climbs toward first)
