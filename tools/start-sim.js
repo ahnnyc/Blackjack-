@@ -22,7 +22,7 @@ function run(start, up1, buys, N){
       const v = draw(DIST[t]); c = Math.max(0, c + v * w); bets += w * (Math.abs(v) === 2 ? 2 : 1);
       if (!card && bets >= 1000){ card = true; c += 500; }   // the players club card's free play
       const gap = LEVELS[r + 1].at - LEVELS[r].at;
-      if (rnd() < 0.85) pts += gap / PLAY_HANDS[r] * Math.min(1, w / L.level) * (v > 0 ? 2 : 1) / 1.2155;
+      if (rnd() < 0.85) pts += gap / PLAY_HANDS[r] * (w > L.level ? Math.sqrt(w / L.level) : w / L.level) * (v > 0 ? 2 : 1) / 1.2155;
       if (buys && card && h - last >= 8 && v > 0 && rnd() < 0.3){ const price = c * (0.02 + 0.08 * rnd()); last = h; c -= price; pts += price * SPEND[r]; }
       if (h % DAY === 0 && !(r <= 1 && c < FREE_UNDER)) c = Math.max(0, c - ((L.roomComp || L.comped ? 0 : L.room * (L.roomRate || 1)) + (L.comped ? 0 : L.meals.reduce((a, b) => a + b, 0) / 3)) * (1 - (L.comp || 0)));
       while (r < 6 && pts >= LEVELS[r + 1].at){ r++; reached[r]++; if (r === 1) hands.push(h); }

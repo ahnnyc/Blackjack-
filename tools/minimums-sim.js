@@ -29,7 +29,7 @@ const DIST = EDGE.map(e => { const ev = BASE.reduce((a, [v, p]) => a + v * p, 0)
 let seed = Number(process.env.SEED || 11); const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 const draw = d => { let u = rnd(); for (const [v, p] of d){ u -= p; if (u <= 0) return v; } return d[d.length - 1][0]; };
 const lineOf = p => LEVELS.reduce((a, l, i) => p >= l.at ? i : a, 0);
-const playEarn = (w, r, won) => r + 1 >= LEVELS.length ? 0 : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * Math.min(1, w / LIFE[r].level) * (won ? 2 : 1) / NORM;
+const playEarn = (w, r, won) => r + 1 >= LEVELS.length ? 0 : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * (w > LIFE[r].level ? Math.sqrt(w / LIFE[r].level) : w / LIFE[r].level) * (won ? 2 : 1) / NORM;
 const roll = base => { const u = rnd(), f = u < 2 / 3 ? 0.5 + 0.5 * u * 1.5 : 1 + (u - 2 / 3) * 3; return base * f; };
 const dayCost = r => { const L = LIFE[r]; const room = L.comped || L.roomComp ? 0 : (L.roomRate ? L.room * L.roomRate : L.room) * (1 - (L.comp || 0));
   return room + (L.comped ? 0 : L.meals.reduce((a, m) => a + m, 0) * (1 - MEAL_COMP[r])); };
