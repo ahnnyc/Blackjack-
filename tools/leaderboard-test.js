@@ -80,7 +80,7 @@ const shots = process.argv[2];
   await ctx.setOffline(false); await p.waitForTimeout(900); check('back online: sent by itself', row().p === 20000 && row().m === 51500, row());
 
   // starting over keeps the best game
-  await p.evaluate(() => __bj.newGame(true)); await p.evaluate(() => __bj.lbSync()); check('starting over keeps the best game', row().p === 20000 && row().m === 51500, row());
+  await p.evaluate(() => __bj.newGame(true)); await p.waitForTimeout(1500); check('starting over: the leaderboard comes up', await p.isVisible('#lbSheet') && /Swordfish · 20,000/.test(await me()), await me()); await p.evaluate(() => __bj.lbSync()); check('starting over keeps the best game', row().p === 20000 && row().m === 51500, row());
   await p.evaluate(() => { __bj.S.playPres = 26000; __bj.S.bankroll = 1234; return __bj.lbSync(); }); check('a better new game takes its place', row().p === 26000 && row().m === 1234, row());
 
   // a new name, then off the board

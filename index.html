@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="55fa56e266829eaa">
+<meta name="vw-build" content="8fdadcd6d698a140">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -7139,7 +7139,7 @@ function newGame(welcome){
   hideSheets(); render();
   // no opening card any more, on a first visit or after starting over (Mike, 2026-12-21: "Remove ... the instructions that appear
   // at the start of the game"): the game opens straight at the table
-  if (history.length){ dealerMem().restarted = true; dealerEvent('startOver', {}, 3); }   // a fresh start after a game: the dealer remembers you (not on a first visit)
+  if (history.length){ dealerMem().restarted = true; dealerEvent('startOver', {}, 3); lbSession(); }   // a fresh start after a game: the dealer remembers you, and the leaderboard comes up (Mike, 2026-12-27: "The board should come up after the player starts over"); not on a first visit
 }
 let freshWelcome = false;
 function sitDown(){
@@ -7479,7 +7479,7 @@ addEventListener('visibilitychange', () => {
    player picks a name. Each player's best game stays: the one with the most prestige, with that game's money. The game never
    waits for it: played offline, the score is kept on the phone and sent the next time the game is open with a connection.
    It comes up by itself when a new session starts (the same moments as Welcome back, after it: Mike, "Show the leaderboard
-   when player plays new session"). LB_URL is the scoreboard's address (scoreboard/worker.js); while it is empty the
+   when player plays new session"), and after Start over. LB_URL is the scoreboard's address (scoreboard/worker.js); while it is empty the
    leaderboard is switched off and doesn't show anywhere. Kept apart from the game's save (LS_BOARD), so starting over keeps it. */
 const LB_URL = '';
 const LS_BOARD = 'vw.board';
