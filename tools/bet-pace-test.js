@@ -12,7 +12,7 @@ const url = require('./page')('bp-page.html', { rules: { fence: false, warn: fal
   const p = await (await b.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).newPage();
   p.on('pageerror', e => errs.push(e.message)); await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   await p.goto(url); await p.waitForTimeout(1000); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
-  for (let k = 0; k < 9; k++){
+  for (let k = 0; k < 40 && got[bet].filter(x => !x.wrong).length < 3; k++){   // until three hands were played right
     await p.evaluate(bet => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 1500; S.presHigh = 0; S.playPres = 0; S.bet = bet; __bj.render(); }, bet);
     await require('./page').waitBuy(p);
     const a = await p.evaluate(() => { window.__R0 = __bj.R; return { p: __bj.prestige(), n: __bj.history.length, r: __bj.rankNo() }; });
@@ -32,7 +32,7 @@ const url = require('./page')('bp-page.html', { rules: { fence: false, warn: fal
   for (const bet of [25, 100, 250]){
     const l = got[bet], lost = l.filter(x => !x.won && !x.wrong), won = l.filter(x => x.won && !x.wrong);
     console.log('$' + bet + ': ' + l.length + ' hands; a right hand won adds ' + (won[0] ? won[0].gain.toFixed(1) : '?') + ', not won ' + (lost[0] ? lost[0].gain.toFixed(1) : '?'));
-    check('played$' + bet, l.length >= 7 && l.every(x => x.w === bet && x.rank === 0) && lost.length + won.length >= 3, l);
+    check('played$' + bet, l.every(x => x.w === bet && x.rank === 0) && lost.length + won.length >= 3, l);
     check('earnsByTheBet$' + bet, l.every(x => Math.abs(x.gain - want(x)) < 0.02 && x.shown === Math.floor(x.gain))   // the bar shows whole points
      , l.map(x => [x.gain, x.shown, want(x)]));
   }

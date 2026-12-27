@@ -31,6 +31,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     const log = [], other = new Set(), box = document.getElementById('dealerSay'), t0 = Date.now(), h0 = __bj.S.play ? __bj.S.play.bets : 0, vis = e => !e.disabled && e.offsetParent && getComputedStyle(e).visibility !== 'hidden'; let cur = null, idle = 0;   // linger: how long to leave a finished hand before betting again, so a remark on it can be seen
     while (Date.now() - t0 < ms){
       if (!__bj.S.round && !__bj.busy && __bj.S.bankroll < 500) __bj.S.bankroll = 1000;   // a run of bad cards mustn't end the check
+      if (!__bj.S.round && !__bj.busy) __bj.S.playPres = __bj.S.presHigh = 0;   // stays a Guppy: with big bets climbing faster (2026-12-27) it reached Minnow, went broke, and the refilled chips never showed at the $100 minimum
       const n = (__bj.S.play ? __bj.S.play.bets : 0) - h0; if (n >= hands && !__bj.S.round && !__bj.busy && !cur) break;
       const up = __bj.taleUp() ? document.getElementById('dealerSayT').textContent : null;
       if (!up && !box.hidden && !box.classList.contains('out')){ const s = document.getElementById('dealerSayT').textContent; if (s && !__bj.TALE_LINES.includes(s) && !__bj.shuf(s) && !/^(Hit|Stand|Double|Split|Surrender|(Take|Decline) (insurance|even money))\.$/.test(s)) other.add(s); }
