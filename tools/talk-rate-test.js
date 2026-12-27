@@ -7,7 +7,7 @@
 // here from the cards alone; a rank change or a game saved before this doesn't start a list over or break. Usage: node tools/talk-rate-test.js
 const rate = require('./talk-rate');
 const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
-const W = ['','','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty','twenty-one','twenty-two','twenty-three','twenty-four','twenty-five','twenty-six'];
+const W = ['','','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty','twenty-one','twenty-two','twenty-three','twenty-four','twenty-five','twenty-six','twenty-seven','twenty-eight','twenty-nine','thirty','thirty-one'];
 const CARD = ['ace','two','three','four','five','six','seven','eight','nine','ten','jack','queen','king'];
 const total = cs => { let t = 0, a = 0; cs.forEach(c => { t += Math.min(c + 1, 10); if (c === 0) a = 1; }); return a && t <= 11 ? t + 10 : t; };
 const soft = cs => cs.includes(0) && total(cs) !== cs.reduce((a, c) => a + Math.min(c + 1, 10), 0);
@@ -70,7 +70,8 @@ const MOMENT = { bj: any(h => h.r === 'bj'), dblWin: any(h => h.d && h.r === 'wi
       return x.hands.some(h => f.every(y => (y === 'right' && x.phase !== 'done') || MEANS[y](h, x)) && s.names.every((n, i) => !FILL[n] || FILL[n](h, x) === v[i].toLowerCase())); });
     if (!ok) wrong.push(x.key + ': ' + x.t + ' ' + JSON.stringify([x.hands, x.dealer]));
   }
-  check('everyLineTrue', !wrong.length && !missing.size && seen.size > 35, { remarks: said.length, factsMet: seen.size, unknownFacts: [...missing], wrong: wrong.slice(0, 8) });
+  // 44 of the 52 kinds of fact can still come up now that nothing is said about your play (2026-12-27); the bar was 36 of 52
+  check('everyLineTrue', !wrong.length && !missing.size && seen.size > 30, { remarks: said.length, factsMet: seen.size, unknownFacts: [...missing], wrong: wrong.slice(0, 8) });
   // a shop suggestion waits 1,000 hands too, even at a rank with only one, asked for on every one of 2,500 hands
   const ups = await t.p.evaluate(rs => rs.map(r => __upsell(r, 2500)), ranks), soon = ups.flatMap((l, r) => { const last = {}; return l.filter(([i, x]) => { const b = last[x] != null && i - last[x] <= 1000; last[x] = i; return b; }).map(x => [r, ...x]); });
   check('suggestionsSpaced', ups.every(l => l.length) && !soon.length, soon.slice(0, 5));
