@@ -2,7 +2,7 @@
 // database, so only Cloudflare itself is missing. Usage: node tools/leaderboard-test.js [folder for pictures]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbAfterHand };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbBots, lbRows, lbAfterHand };\n';
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'board-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
@@ -38,7 +38,8 @@ const shots = process.argv[2];
   // 2. the game
   const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
   if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
-  const page = u => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';")); return 'file://' + file; };
+  // the computer players are off for the checks of the real board, and checked on their own at the end
+  const page = (u, bots) => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';").replace('const LB_BOTS = [', bots ? 'const LB_BOTS = [' : 'const LB_BOTS = [], LB_NONE = [')); return 'file://' + file; };
   const b = await chromium.launch(), ctx = await b.newContext({ viewport:{ width:390, height:797 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const open = async u => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(u); await p.waitForTimeout(1200); return p; };
@@ -89,6 +90,19 @@ const shots = process.argv[2];
   await p.click('#lbLeave'); check('leaving asks once more', /Tap again/.test(await p.innerText('#lbLeave'))); await p.evaluate(() => { document.getElementById('lbLeave').click(); __bj.lbSync(); }); await p.waitForTimeout(700);
   check('off the board for good', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 3 && await p.isVisible('#lbJoinBtn'), sql.prepare('SELECT name FROM players').all());
   await p.evaluate(() => __bj.lbAfterHand()); await p.waitForTimeout(200); check('nothing sent once off it', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 3);
+
+  // 3. the computer players
+  await p.close(); p = await open(page('http://127.0.0.1:' + srv.address().port + '/', true));
+  const w = await p.evaluate(() => { const T = Date.UTC(2026, 11, 28, 3), H = 36e5, out = { same: JSON.stringify(__bj.lbBots(T)) === JSON.stringify(__bj.lbBots(T)), bad: [], moved: 0, year: 0 }; let was = __bj.lbBots(T);
+    for (let h = 6; h <= 24 * 60; h += 6){ const now = __bj.lbBots(T + h * H); now.forEach((x, i) => { const y = was[i]; if (x.p < y.p || x.at < y.at || x.at > T + h * H || !Number.isFinite(x.m) || x.r < y.r) out.bad.push([h, x, y]); if (x.p > y.p) out.moved++; if (x.at === y.at && (x.p !== y.p || x.m !== y.m)) out.bad.push(['moved without playing', x]); }); was = now; }
+    const t0 = performance.now(); __bj.lbBots(T + 5 * 365 * 24 * H); out.year = performance.now() - t0; return out; });
+  check('same scores on every phone', w.same); check('they only move when they play, prestige never drops', !w.bad.length && w.moved > 200, w); check('quick, even after five years', w.year < 200, w.year);
+  await p.evaluate(() => document.querySelectorAll('.sheet').forEach(s => s.hidden = true)); await p.click('#openMenu'); await p.click('#openBoard'); await p.click('#lbSheet:not([hidden]) #lbJoinBtn, #lbGo').catch(() => {}); await p.waitForTimeout(500);
+  if (!(await p.isVisible('#lbJoinSheet'))) await p.click('#lbJoinBtn');
+  await p.fill('#lbName', 'big  SAL'); await p.click('#lbGo'); check('a computer player’s name is taken', /already has that name/.test(await p.innerText('#lbErr')));
+  await p.fill('#lbName', 'Sam'); await p.click('#lbGo'); await p.waitForTimeout(700);
+  const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 14', all.length === 14 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
+  check('the scoreboard itself holds only people', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 4);
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS'); process.exitCode = fails.length ? 1 : 0;
 })().catch(e => { console.error(e); process.exit(1); });

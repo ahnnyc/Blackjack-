@@ -7459,6 +7459,35 @@ const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(locatio
 const LS_BOARD = 'vw.board';
 let lb = {};   // { id, name, best:{ s, p, m, r }, rows, seen } as kept on this phone
 try { lb = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}
+// Computer players on the board (Mike, 2026-12-27: "Fill the leaderboard with bots that play with me", then "leaderboard only,
+// no bot name", told that others would take them for people). They live here, not on the scoreboard: each one's score is worked
+// out from the date alone, so every phone shows the same. They sit down up to four times a day (seat = how often), prestige only
+// climbs, and money goes up and down. p: prestige on LB_START; up: the usual climb each time they play; m: their usual money.
+const LB_START = Date.UTC(2026, 11, 20);
+const LB_BOTS = [
+  { name:'Dottie',     p:5630000, up:9100, m:3400000, seat:.45 }, { name:'Big Sal',  p:2240000, up:9800, m:610000, seat:.5 },
+  { name:'Nico V',     p:1690000, up:8200, m:420000,  seat:.6 },  { name:'Marguerite', p:905000, up:6100, m:187000, seat:.4 },
+  { name:'Vern',       p:311000,  up:3300, m:96000,   seat:.55 }, { name:'T-Bone',   p:118000,  up:1900, m:41000,  seat:.6 },
+  { name:'Lorraine B', p:37400,   up:720,  m:22500,   seat:.35 }, { name:'Cho',      p:13900,   up:410,  m:14200,  seat:.5 },
+  { name:'Rusty',      p:5900,    up:160,  m:7600,    seat:.4 },  { name:'Jun',      p:1240,    up:85,   m:4100,   seat:.45 } ];
+function lbDice(a, b, c){ let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 1, 668265263) ^ Math.imul(c + 1, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); h = Math.imul(h ^ (h >>> 16), 1597334677); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
+function lbBots(now){
+  return LB_BOTS.map((b, i) => {
+    let p = b.p, luck = 0, at = LB_START;
+    for (let d = 0; LB_START + d * 864e5 < now; d++) for (let k = 0; k < 4; k++){
+      const t = LB_START + d * 864e5 + (k * 4 + 14.5 + lbDice(i, d, k + 10) * 3) * 36e5;   // late morning to past midnight in the US
+      if (t > now || lbDice(i, d, k) > b.seat) continue;
+      p += b.up * (.3 + 1.4 * lbDice(i, d, k + 20)); luck = luck * .85 + (lbDice(i, d, k + 30) - .5) * .7; at = t;
+    }
+    p = Math.floor(p); return { name: b.name, p, m: Math.round(b.m * (1 + luck) / 5) * 5, r: lineOf(p), at: Math.floor(at), you: false };
+  });
+}
+const lbKey = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+function lbRows(){   // everyone, as of the last time the scores came in; nobody at all until they first have
+  if (!lb.seen) return [];
+  const real = lb.rows || [], bots = lbBots(lb.seen).filter(b => !real.some(x => lbKey(x.name) === lbKey(b.name))), above = (a, b) => a.p > b.p || (a.p === b.p && a.m > b.m);
+  return [...real.map(x => ({ ...x, n: x.n + bots.filter(b => above(b, x)).length })), ...bots.map(b => ({ ...b, n: 1 + bots.filter(x => above(x, b)).length + real.filter(x => !above(b, x)).length }))].sort((a, b) => a.n - b.n);
+}
 const lbKeep = () => { try { localStorage.setItem(LS_BOARD, JSON.stringify(lb)); } catch (e) {} };
 function lbBest(){   // this game's standing, if it is the best so far (or still is the best one)
   if (!S.dead && !firstVisit){
@@ -7490,7 +7519,7 @@ function lbWhen(at){
   return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 30 ? n + ' days ago' : new Date(at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
 }
 function lbRender(state){   // state: 'load' while asking, 'off' when the scoreboard can't be reached
-  const rows = lb.rows || [], many = n => Math.round(n).toLocaleString('en-US');
+  const rows = lbRows(), many = n => Math.round(n).toLocaleString('en-US');
   $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
     + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
   $('lbHead').hidden = !rows.length;
@@ -7515,6 +7544,7 @@ async function lbSave(){
   const name = $('lbName').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   if (!name) return lbTell('Type a name first.');
   if ($('lbGo').disabled) return;
+  if (LB_BOTS.some(b => lbKey(b.name) === lbKey(name))) return lbTell('Someone already has that name. Try another.');
   $('lbGo').disabled = true; lbTell('Saving…');
   if (!lb.id){ lb.id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); lbKeep(); }
   try {
@@ -7538,7 +7568,7 @@ async function lbQuit(){   // two taps, and only once the scoreboard has really 
 function lbSession(){
   if (!LB_URL || firstVisit || S.dead) return;
   const played = history.length, ready = off => queueSheet(() => {
-    if (history.length !== played || !(lb.rows || []).length) return pumpSheets(0);
+    if (history.length !== played || !lbRows().length) return pumpSheets(0);
     lbRender(off); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0; armSheet($('lbSheet'));
   });
   lbSync().then(() => ready(), () => ready('off'));
