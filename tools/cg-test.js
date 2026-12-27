@@ -102,7 +102,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   // 7) no minimum by rank: a Barracuda at the 6-deck table can bet the table's $25
   await p.evaluate(() => { __bj.S.card = 0; __bj.S.presHigh = 0, __bj.S.playPres = 5000; __bj.render(); }); await closeAll();
   check('rankMinimum', (await p.evaluate(() => [__bj.rankNo(), __bj.minBet()])).join() === '2,25', await p.evaluate(() => [__bj.rankNo(), __bj.minBet()]));
-  check('limitsSign', /\$25–\$250/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
+  check('limitsSign', /^\$250$/.test(await p.textContent('#limitsV')), await p.textContent('#limitsV'));
   // 8a) the juice man would rather lend: when you can't pay his cut he offers a rescue loan at 2% a hand more
   // (a Barracuda's $25,000 since 2026-12-23, $10,000 before: debt no longer pulls the rank down, so he lends at your prestige; it was a Minnow's $2,500 before 2026-12-12, "My rank dropped. It should never drop.")
   await p.evaluate(() => { const S = __bj.S; S.stash = []; S.card = S.line.limit; S.shark = 2000; S.sharkRescues = 0; S.sharkNext = __bj.history.filter(x => x.s === S.session).length + 1; S.bankroll = 60; __bj.render(); });

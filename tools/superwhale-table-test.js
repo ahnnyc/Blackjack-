@@ -29,10 +29,10 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.gifted = 6; S.level = 6; S.bankroll = 2e6; __bj.moveTo(4, true); __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(700);
   const seat = await p.evaluate(() => ({ no: __bj.tableNo(), min: __bj.minBet(), max: __bj.maxBet(), cls: document.documentElement.className, chips: [...document.querySelectorAll('#chips .chip')].map(c => c.textContent.trim()), limits: document.getElementById('limitsV').textContent,
     felt: getComputedStyle(document.documentElement).getPropertyValue('--felt').trim() }));
-  check('seated', seat.no === 4 && seat.min === 50000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.join() === '50K,100K,250K,1M' && seat.limits === '$50K+', seat);
+  check('seated', seat.no === 4 && seat.min === 50000 && seat.max === Infinity && /\bt3\b/.test(seat.cls) && /\bt4\b/.test(seat.cls) && seat.felt === '#4b2380' && seat.chips.join() === '50K,100K,250K,1M' && seat.limits === 'No max', seat);
   await p.evaluate(() => __bj.hideSheets()); await p.waitForTimeout(200);
   if (shots) await p.screenshot({ path: shots + '/sw-seat.png' });
-  // no maximum any more: a bet goes past the old $250,000 cap, and the limits read 50K+ ($25K+ until 2026-12-19)
+  // no maximum any more: a bet goes past the old $250,000 cap, and the sign says No max (it read $50K+ until 2026-12-27, $25K+ until 2026-12-19)
   await p.evaluate(() => { __bj.S.bankroll = 1e7; __bj.S.bet = 250000; __bj.render(); }); await p.click('#chips .chip >> text=50K').catch(() => {}); await p.waitForTimeout(200);
   check('pastOldCap', await p.evaluate(() => __bj.S.bet) === 300000, await p.evaluate(() => __bj.S.bet));
   // the $1 million chip (Mike, 2026-12-07: "Add a $1 million chip"): one tap bets $1,000,000 and the bet shows a 1M chip

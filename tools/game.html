@@ -237,6 +237,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
   justify-items:center;align-items:center;row-gap:10px;padding:8px 0 12px}
 #topRow{grid-row:1}
 #print{grid-row:4}
+#topRow > #dealerLabel{grid-column:2} #topRow > #shoeBox{grid-column:3}   /* the bet limits moved down beside Deal (2026-12-27); Dealer stays in the middle */
 #topRow{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;min-height:46px}
 #dealerZone{grid-row:3}
 #playerZone{grid-row:5;justify-content:center;min-height:calc(var(--cw)*1.4 + 60px)}
@@ -298,8 +299,9 @@ html.short{--rowh:44px} html.short #countBox{padding:0 10px} html.short #countBo
   background:repeating-linear-gradient(45deg,#7a1f24 0 4px,#8e2a2f 4px 8px);border:2px solid var(--card);box-shadow:0 2px 4px rgba(0,0,0,.45)}
 #insSpot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--gold);min-height:28px}
 #insSpot[hidden]{display:none}
-#limits{justify-self:start;display:flex;flex-direction:column;align-items:center;padding:3px 8px;border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);font-size:16px;line-height:1.2;background:rgba(0,0,0,.15)}
-#limits .lt{letter-spacing:.08em;text-transform:uppercase}
+/* The table's maximum bet, beside Deal (Mike, 2026-12-27: "move the bet limits to the same area as the bet buttons", "just limit the max
+   bet since the min bet is the smallest chip"). Tap it to change table, as before. */
+#limits{grid-column:1;grid-row:1;justify-self:start;box-sizing:border-box;height:100%;min-width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5px;white-space:nowrap;border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);font-size:16px;line-height:1.2;background:rgba(0,0,0,.15)}
 .trow .dk{font-size:16px;margin-top:4px;color:var(--muted)}
 #limits #limitsV{font-weight:700;white-space:nowrap}
 /* the daily costs screen (opened from Your story): what each day costs, line by line; a line you can change is a button with an arrow */
@@ -540,8 +542,8 @@ body.still .btn.suggest{animation:none}
 #clearChip{width:clamp(40px, calc((100vw - 64px) / 5), 44px);height:clamp(40px, calc((100vw - 64px) / 5), 44px);flex:none;padding:0;
   border:1.5px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
 #clearChip:disabled{opacity:.45;border-style:dashed;cursor:default}
-#actions .row.betrow{justify-content:center}   /* the one button, centred (Mike, 2026-12-03: "center the button") */
-#actions .row.betrow > button{flex:0 0 calc((100% - 8px) / 2)}
+#actions .row.betrow{display:grid;grid-template-columns:1fr calc((100% - 8px) / 2) 1fr;column-gap:6px}   /* the one button, centred (Mike, 2026-12-03: "center the button"); the maximum bet at its left */
+#actions .row.betrow > button{grid-column:2;grid-row:1}
 #chips.crowd{gap:clamp(4px, calc((100vw - 32px - 6 * clamp(40px, calc((100vw - 64px) / 5), 44px)) / 5), 14px)}   /* five chips and Clear: gaps shrink on a narrow phone */
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c50000{background:#0f6e7a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
@@ -982,7 +984,6 @@ body.still .card.flip{animation:none}
     <div id="reveal" hidden aria-hidden="true"><span class="big" id="revealBig"></span><span class="sub" id="revealSub"></span></div>
     <div id="banner" hidden role="status" aria-live="polite"><span class="big" id="bannerBig"></span><span class="amt num" id="bannerAmt"></span><span class="rk" id="bannerRank" hidden></span></div>
     <div id="topRow">
-      <div id="limits"><span class="lt">Limits</span><span class="num" id="limitsV"></span></div>
       <div class="zlabel" id="dealerLabel">Dealer</div>
       <div id="shoeBox"><div id="shoe" aria-hidden="true"></div><div id="shoeLabel" class="num"></div></div>
     </div>
@@ -5992,9 +5993,7 @@ function render(){
   // decks in the shoe
   $('shoeLabel').textContent = S.settings.decks + (S.settings.decks === 1 ? ' deck' : ' decks');
   const short = v => v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v;
-  $('limitsV').textContent = shortMoney(minBet()) + (tbl().open ? '+' : '–' + shortMoney(maxBet()));
   { const f = freePlay(); $('fpV').hidden = !f; $('fpV').textContent = 'Free play ' + money(f); $('fpV').setAttribute('aria-label', money(f) + ' of your chips is free play: bet it, it can’t buy things'); }
-  $('limits').setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
   // the result, big
   const ban = $('banner');
   if (R && R.phase === 'done' && R.net !== undefined && !R.banHold && R.banOff !== true){
@@ -6150,7 +6149,7 @@ function renderControls(){
       // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
       // the red one puts your last bet down. The words change too, so it never rests on colour alone.
       if (!S.bet || S.bet < minBet()){ const d = r2.firstChild, tip = document.createElement('small'); d.classList.add('nobet'); d.classList.remove('primary', 'take');
-        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Tap to bet ' + money(Math.min(S.lastBet, maxBet())) : 'Place your bet'; d.append(' ', tip); } r2.classList.add('betrow'); a.append(r2);
+        tip.textContent = S.bet ? 'Bet at least ' + money(minBet()) : canRe ? 'Tap to bet ' + money(Math.min(S.lastBet, maxBet())) : 'Place your bet'; d.append(' ', tip); } r2.classList.add('betrow'); r2.append(maxSign()); a.append(r2);
       if (buyShowing()){ r2.style.visibility = 'hidden'; r2.querySelectorAll('button').forEach(b => { b.disabled = true; }); buyLockRender(); }
     }
   }
@@ -7109,6 +7108,16 @@ function dealerWelcome(i, tries = 0){
   if (sheetOpen() && tries < 20){ setTimeout(() => dealerWelcome(i, tries + 1), 300); return; }
   setTimeout(() => { if (talkOn() && tableNo() === i && !S.round) dealerSay(dealerPick('newTable', { table: 'the ' + deckTable(TABLES[i]), min: money(TABLES[i].min) })); }, tries ? 250 : 450);
 }
+// The maximum bet, beside Deal; the smallest chip is always the minimum, so only the maximum is said. Tap it to change table.
+function maxSign(){
+  const s = document.createElement('div'); s.id = 'limits'; s.tabIndex = 0; s.setAttribute('role', 'button');
+  s.setAttribute('aria-label', deckWord(tbl().d) + ' table, bets ' + betRange(tbl()) + '. Tap to change table.');
+  const l = document.createElement('span'), v = document.createElement('span'); v.id = 'limitsV'; v.className = 'num';
+  l.textContent = tbl().open ? 'Bet' : 'Max bet'; v.textContent = tbl().open ? 'No max' : shortMoney(maxBet());
+  s.append(l, v); s.addEventListener('click', openTables);
+  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTables(); } });
+  return s;
+}
 function openTables(){
   hideSheets(); renderTables(); $('tablesSheet').hidden = false;
 }
@@ -7392,7 +7401,7 @@ function introCard(){
     + step('✓', 'Play it right.', 'Every hand played right moves you up. A wrong move earns nothing.')
     + step('🎟', 'Treat yourself.', 'Shows, spa days and big tips move you up faster.')
     + step('🂠', 'Pick fewer decks.', 'Fewer decks mean better odds.')
-    + step('↑', 'Move up a table.', 'Bigger tables open as you climb: tap the Limits sign.')
+    + step('↑', 'Move up a table.', 'Bigger tables open as you climb: tap the Max bet sign.')
     + '</ul>';
 }
 
@@ -9125,7 +9134,6 @@ $('deadStart').addEventListener('click', () => newGame(true));
   $(w + 'Pay').addEventListener('click', () => payBack(w));
 });
 $('storyDay').addEventListener('click', () => openCashier('expTop'));
-$('limits').addEventListener('click', openTables);
 $('shoeBox').addEventListener('click', openTables);
 $('rulesTables').addEventListener('click', openTables);
 $('stuffPrev').addEventListener('click', () => flipStuff(-1));
