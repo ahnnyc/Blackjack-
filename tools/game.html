@@ -3029,12 +3029,13 @@ function fixRules(saved){
 // with does not play it: the dealer names the best move in the speech bubble, that move's button gets a
 // ring and a star, and your next tap plays whatever you choose, with no second word from the dealer (warnSkip).
 // Only the move itself since 2026-12-27 (Mike: "use as little text as possible", "keep tone neutral. And instructional"): "Hit."
+// Worded as what the odds say since later that day (Mike: "so they know it's not mandatory"): "Odds say hit."
 let warnSkip = null;
 let adviceUp = '';
 function warnAbout(best, kind, again, suggest){
   warnSkip = again;
   if (R) R.suggest = { kind: suggest, at: again };
-  adviceUp = best;
+  adviceUp = 'Odds say ' + best[0].toLowerCase() + best.slice(1);
   dealerSay(adviceUp, true);   // shown even with the dealer's talk switched off
   render();
 }

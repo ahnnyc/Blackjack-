@@ -54,7 +54,7 @@ const KEYS = ['warnHit', 'warnStand', 'warnDouble', 'warnSplit', 'warnSurrender'
   await deal([7, 9, 7, 6]);
   await p.click('#actions button:text-is("Hit")'); await p.waitForTimeout(300);
   const wt = await advice(p);
-  check('hitStillWarns', wt === 'Split. [Split]', wt);
+  check('hitStillWarns', wt === 'Odds say split. [Split]', wt);
   if (shots) await p.screenshot({ path: shots + '/warn-advice.png' });
   await p.click('#actions button:text-is("Hit")'); await finish();   // the next tap plays
   // every kind off in Settings: no advice at all
