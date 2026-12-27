@@ -5,7 +5,7 @@
 // Usage: const site = await require('./serve')(); ... site.url, site.dir (the copy), await site.close()
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
-const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'install/index.html', 'lock.js'];
+const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'install/index.html', 'lock.js', 'opening.js'];
 // the public listing page and its pictures (2026-12-20)
 FILES.push('welcome/index.html', 'welcome/share.jpg', ...fs.readdirSync(path.join(root, 'welcome/shots')).map(f => 'welcome/shots/' + f));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
