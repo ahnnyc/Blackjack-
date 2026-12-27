@@ -2,12 +2,14 @@
 // Unmute; waits behind the password; never holds the game up when offline or when the video can't play; no error.
 // The test browser can't play the real video's format, so its copy of the site holds opening-test.webm (4 seconds) under
 // the real one's name. The real file is only checked to be there and in the format iPhones play.
+// The full How to play video from the menu, same day: sound, controls and Close, any number of times, and in words when offline.
 // Usage: node tools/opening-test.js [folder for pictures] [another video to use]
 const { chromium, devices } = require('playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 (async () => {
   const site = await require('./serve')(), url = site.url.replace('localhost', '127.0.0.1'), shots = process.argv[2];
   const vid = site.dir + '/tools/tour/key-features.mp4';
   fs.mkdirSync(path.dirname(vid), { recursive: true });
+  const guide = site.dir + '/tools/tour/how-to-play.mp4';
   const good = () => fs.copyFileSync(process.argv[3] || __dirname + '/opening-test.webm', vid); good();
   const KEY = crypto.createHash('sha256').update('testword').digest('hex'), lock = site.dir + '/lock.js';
   fs.writeFileSync(lock, fs.readFileSync(lock, 'utf8').replace(/var KEY = '[0-9a-f]*'/, "var KEY = '" + KEY + "'"));
@@ -75,6 +77,27 @@ const { chromium, devices } = require('playwright'), fs = require('fs'), path = 
       await p.goto(url); await p.waitForTimeout(900); check(!(await up(p)) && await table(p), 'reloaded by an update: no video in the middle of playing');
       await p.reload(); check(await playing(p), 'the next opening shows it'); await ctx.close();
     },
+    async () => {   // How to play, in the menu
+      const { ctx, p } = await phone({ view: { width: 320, height: 568 }, init: () => localStorage.setItem('vw-opening-seen', '1') }); fs.copyFileSync(__dirname + '/opening-test.webm', guide);
+      await p.goto(url); await p.waitForTimeout(900);
+      for (const time of ['first', 'second']) {
+        await p.click('#openMenu'); await p.waitForTimeout(300);
+        if (time === 'first') { check(/^How to play$/.test(await p.textContent('#menuSheet .menubtn:not([hidden])')), 'menu: How to play comes first');
+          if (shots) await p.screenshot({ path: shots + '/guide-menu.png' }); }
+        await p.click('#openGuide'); check(await playing(p), 'menu, ' + time + ' time: the video plays'); if (time === 'first') await p.click('#vw-opening .skip');
+      }
+      const g = await p.evaluate(() => { const v = document.querySelector('#vw-opening video'); return { src: v.getAttribute('src'), muted: v.muted, controls: v.controls, btns: [...document.querySelectorAll('#vw-opening .btns button')].map(x => x.textContent) }; });
+      check(/how-to-play/.test(g.src) && !g.muted && g.controls && g.btns.join() === 'Close', 'the full video, with sound, controls and Close', g);
+      if (shots) await p.screenshot({ path: shots + '/guide.png' });
+      await p.click('#vw-opening .skip'); await p.waitForTimeout(300); check(!(await up(p)) && await table(p), 'Close: back to the table');
+      await p.click('#muteBtn'); await p.click('#openMenu'); await p.click('#openGuide'); await playing(p);
+      check((await state(p)).muted, 'the game\'s sound off: the video starts silent too');
+      await p.waitForSelector('#vw-opening', { state: 'detached', timeout: 12000 }).catch(() => {}); check(!(await up(p)) && await table(p), 'at the end: back to the table');
+      await ctx.setOffline(true); await p.click('#openMenu'); await p.click('#openGuide'); await p.waitForTimeout(400);
+      check(await p.isVisible('#vw-opening .msg') && /needs an internet connection/.test(await p.textContent('#vw-opening .msg')), 'offline: says it needs the internet');
+      if (shots) await p.screenshot({ path: shots + '/guide-offline.png' });
+      await p.click('#vw-opening .skip'); check(await table(p), 'and Close still works'); await ctx.close();
+    },
   ];
   await Promise.all(jobs.map(j => j()));
   // the video can't load, or never arrives
@@ -87,8 +110,8 @@ const { chromium, devices } = require('playwright'), fs = require('fs'), path = 
   { const { ctx, p } = await phone(); await ctx.route(/key-features/, () => {}); await p.goto(url); await p.waitForTimeout(800);
     check(await up(p) && await p.isVisible('#vw-opening .skip'), 'video slow: Loading, with Skip'); await p.waitForTimeout(10500);
     check(!(await up(p)) && await table(p), 'video never arrives: the game opens after 10 seconds'); await ctx.close(); }
-  const real = fs.readFileSync(path.join(__dirname, 'tour/key-features.mp4'));
-  check(real.includes('avc1') && real.includes('mp4a') && real.indexOf('moov') < real.indexOf('mdat'), 'the real video is there, in the format iPhones play, ready to start before it has all arrived');
+  for (const name of ['key-features', 'how-to-play']) { const real = fs.readFileSync(path.join(__dirname, 'tour/' + name + '.mp4'));
+  check(real.includes('avc1') && real.includes('mp4a') && real.indexOf('moov') < real.indexOf('mdat'), name + ': the real video is there, in the format iPhones play, ready to start before it has all arrived'); }
   check(fs.readFileSync(site.dir + '/index.html', 'utf8').includes('src="opening.js"'), 'the game page asks for it');
   check(!errs.length, 'no page errors', errs);
   await b.close(); await site.close();

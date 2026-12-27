@@ -1090,6 +1090,7 @@ body.still .card.flip{animation:none}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuH">
     <div class="phead"><h2 id="menuH">Menu</h2><button class="topbtn" type="button" data-close>Done</button></div>
     <button class="btn menubtn" type="button" id="openTale" hidden>Story so far</button>
+    <button class="btn menubtn" type="button" id="openGuide" hidden>How to play</button>
     <button class="btn menubtn" type="button" id="openRules">Rules</button>
     <button class="btn menubtn" type="button" id="openRecord">Record</button>
     <button class="btn menubtn" type="button" id="openSettings">Settings</button>
@@ -9066,7 +9067,9 @@ $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
 $('reveal').addEventListener('click', () => hideReveal());
 $('muteBtn').addEventListener('click', () => { rules().sound = !rules().sound; settingsChanged(); });
 $('openRecord').addEventListener('click', () => openStuff());
-$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('menuSheet').hidden = false; });
+$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('openGuide').hidden = !window.vwVideo; $('menuSheet').hidden = false; });
+// The full feature video (Mike, 2026-12-27: "Add the full how to play video to the menu"); opening.js shows it. With sound, unless the game's is off.
+$('openGuide').addEventListener('click', () => { hideSheets(); window.vwVideo.guide(rules().sound); });
 $('openTale').addEventListener('click', () => { hideSheets(); renderTale(); $('taleSheet').hidden = false; });
 $('taleNext').addEventListener('click', () => { tale.n++; tale.hands = 0; taleSave(); renderTale(); $('taleNote').scrollIntoView({ block:'nearest' }); });
 $('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
