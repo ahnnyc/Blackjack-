@@ -21,7 +21,7 @@ const arm = async on => {
           for (let i = G.TABLES.length - 1; i > t; i--) if (r >= G.TABLE_RANK[i] && c >= (G.TABLES[i].up || G.UP_BETS * G.TABLES[i].min)){ t = i; break; }
           const T = G.TABLES[t], w = Math.min(c, T.open ? Infinity : T.max, Math.max(T.min, L.level, Math.floor(c / 40))), v = draw(DIST[t]);
           c = Math.max(0, c + v * w); run = v > 0 ? run + 1 : v < 0 ? 0 : run;
-          if (rnd() < 0.85) pts += gap / G.PLAY_HANDS[r] * Math.min(1, w / L.level) * (v > 0 ? 2 : 1) / 1.2155;
+          if (rnd() < 0.85) pts += gap / G.PLAY_HANDS[r] * (w > L.level ? Math.sqrt(w / L.level) : w / L.level) * (v > 0 ? 2 : 1) / 1.2155;
           if (h - last >= 8 && v > 0 && run >= 2 && rnd() < 0.7 && pts < G.LEVELS[r + 1].at){
             Object.assign(S, { clubCard: { t: 1, fp: 0, up: 6 }, deals: {}, people: {}, tipped: {}, gifted: 0, presHigh: 0, playPres: pts, bankroll: c });
             const l = G.availableOffers().filter(x => x.o.kind === 'treat');

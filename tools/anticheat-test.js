@@ -25,13 +25,17 @@ const URL = require('./page')('ac-page.html', { hook: HOOK, rules: { fence: fals
   const hideSheets = page => page.evaluate(() => document.querySelectorAll('.sheet:not([hidden]) button').forEach(x => { if (/Play|OK|Got it|Close/.test(x.textContent)) x.click(); }));
 
   // 1. a hand in play: the save holds no card order and no face-down card
-  for (let i = 0; i < 6; i++){
-    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
-    if (labels.some(l => /^(5|25|100|500|1K)$/.test(l)) && await p.evaluate(() => __bj.S.bet === 0)){ await p.click('#actions .chip:not([disabled])'); await p.waitForTimeout(200); }
-    else if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))){ await p.click('#actions .betrow button:first-child'); break; }
-    else await p.waitForTimeout(300);
+  // (a blackjack ends the hand before it can be looked at, about 1 deal in 10, so then deal another; 2026-12-27)
+  for (let deal = 0, inPlay = false; deal < 8 && !inPlay; deal++){
+    for (let i = 0; i < 6; i++){
+      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      if (labels.some(l => /^(5|25|100|500|1K)$/.test(l)) && await p.evaluate(() => __bj.S.bet === 0)){ await p.click('#actions .chip:not([disabled])'); await p.waitForTimeout(200); }
+      else if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))){ await p.click('#actions .betrow button:first-child'); break; }
+      else await p.waitForTimeout(300);
+    }
+    await p.waitForFunction(() => __bj.S.round && __bj.R.dealer.length === 2 && __bj.R.phase !== 'deal', null, { timeout: 15000 }).catch(() => {});
+    inPlay = await p.evaluate(() => !!(__bj.S.round && __bj.R.hole && __bj.R.phase !== 'deal')); if (!inPlay) await p.waitForTimeout(2500);
   }
-  await p.waitForFunction(() => __bj.S.round && __bj.R.dealer.length === 2 && __bj.R.phase !== 'deal', null, { timeout: 15000 }).catch(() => {});
   await p.evaluate(() => { __bj.S.updatedAt = Date.now(); });
   await p.evaluate(() => { localStorage.setItem('cg.state.v3', __bj.sealStr(__bj.S)); });   // what saveLocal writes
   const mid = await p.evaluate(() => {
