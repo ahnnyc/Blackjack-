@@ -135,8 +135,10 @@ body.still :root.t3 #print svg, body.still #print svg{animation:none}
 
 :root.t3 #limits{border-width:2px;box-shadow:0 0 0 1px rgba(244,208,112,.35), 0 0 14px rgba(244,208,112,.25)}
 html,body{height:100%;overflow:hidden;box-sizing:border-box}
-html{background:var(--rail-felt);touch-action:manipulation}
-*{touch-action:manipulation}   /* every part of the game: two quick taps never zoom (iPhone checks the spot tapped) */   /* anything below the game (an iPhone's cut-off strip) continues the bottom rail */
+html{background:var(--rail-felt)}
+*{touch-action:pan-x pan-y}   /* scrolling only: no pinch zoom either */
+html.vw-zoomed,html.vw-zoomed *{touch-action:manipulation!important}   /* zoomed in anyway: let a pinch take it back out (tools/build.py) */
+   /* every part of the game: two quick taps never zoom (iPhone checks the spot tapped) */   /* anything below the game (an iPhone's cut-off strip) continues the bottom rail */
 #app,#app *{box-sizing:border-box}
 .card,.card *{box-sizing:content-box}
 body{
@@ -145,7 +147,7 @@ body{
   -webkit-tap-highlight-color:transparent; overflow:hidden;
 }
 body{overflow:clip}   /* hidden still lets a tap or a focus slide the page up into the rail's long background, and it stays there; clip doesn't (2026-12-24) */
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:pan-x pan-y}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #app{
   height:100%; max-width:560px; margin:0 auto; display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:minmax(0,1fr);
@@ -9492,8 +9494,7 @@ if (document.fonts && navigator.onLine !== false) setTimeout(() => ['24px "Bebas
   '500 19px "Cormorant Garamond"', '700 19px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 700 19px "Cormorant Garamond"',
   '400 24px "Playfair Display"', '700 24px "Playfair Display"', 'italic 400 24px "Playfair Display"', '700 16px Cinzel']
   .forEach(f => document.fonts.load(f, 'Aa').catch(() => {})), 4000);
-// The game never zooms: no double-tap zoom (the page's zoom setting and touch-action), and no pinch zoom on iPhone, which ignores the setting
-document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+// The game never zooms: touch-action (top of the styles) and the first script in the page (tools/build.py) see to it
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
 addEventListener('pagehide', () => { if (S.updatedAt){ saveLocal(); saveHistLocal(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}

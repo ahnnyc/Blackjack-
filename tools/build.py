@@ -36,6 +36,39 @@ page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// The page never gets stuck zoomed in (Mike, 2026-12-28: a zoomed-in table on an iPhone 17 Pro, its sides cut off).
+// First in the page, so the password screen, the videos and the loading moment are covered too. iPhones ignore the page's
+// own zoom setting, so two-finger zooming is stopped here. If the page is zoomed anyway, it is put back to normal size,
+// and until then pinching is allowed again, so a player can always pinch back out.
+(function () {{
+  var v = window.visualViewport, fingers = 0, tries = 0, timer = 0;
+  function zoomed() {{ return !!v && v.scale > 1.01; }}
+  function stop(e) {{ if (e.cancelable && !zoomed()) e.preventDefault(); }}
+  ['gesturestart', 'gesturechange'].forEach(function (n) {{ document.addEventListener(n, stop, {{ passive: false }}); }});
+  ['touchstart', 'touchmove'].forEach(function (n) {{
+    document.addEventListener(n, function (e) {{ fingers = e.touches.length; if (fingers > 1) stop(e); }}, {{ passive: false, capture: true }});
+  }});
+  ['touchend', 'touchcancel'].forEach(function (n) {{
+    document.addEventListener(n, function (e) {{ fingers = e.touches.length; if (!fingers) look(); }}, {{ passive: true, capture: true }});
+  }});
+  function look() {{ clearTimeout(timer); timer = setTimeout(fix, 250); }}
+  function fix() {{
+    var z = zoomed(), m = document.querySelector('meta[name=viewport]');
+    document.documentElement.classList.toggle('vw-zoomed', z);
+    if (!z) {{ tries = 0; return; }}
+    if (fingers || !m || tries >= 4) return;   // never under a finger, and never over and over
+    tries++;
+    // A changed starting size (by a hair) makes the browser lay the page out again at that size; the same one is ignored.
+    var was = m.getAttribute('data-was') || m.content;
+    m.setAttribute('data-was', was);
+    m.content = 'width=device-width,initial-scale=1.0001,minimum-scale=1,maximum-scale=1.0001,viewport-fit=cover';
+    setTimeout(function () {{ m.content = was; look(); }}, 120);
+  }}
+  if (v) v.addEventListener('resize', look);
+  ['load', 'pageshow', 'orientationchange'].forEach(function (n) {{ addEventListener(n, look); }});
+}})();
+</script>
 <script src="lock.js"></script>
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">

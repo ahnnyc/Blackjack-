@@ -2,11 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// The page never gets stuck zoomed in (Mike, 2026-12-28: a zoomed-in table on an iPhone 17 Pro, its sides cut off).
+// First in the page, so the password screen, the videos and the loading moment are covered too. iPhones ignore the page's
+// own zoom setting, so two-finger zooming is stopped here. If the page is zoomed anyway, it is put back to normal size,
+// and until then pinching is allowed again, so a player can always pinch back out.
+(function () {
+  var v = window.visualViewport, fingers = 0, tries = 0, timer = 0;
+  function zoomed() { return !!v && v.scale > 1.01; }
+  function stop(e) { if (e.cancelable && !zoomed()) e.preventDefault(); }
+  ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
+  ['touchstart', 'touchmove'].forEach(function (n) {
+    document.addEventListener(n, function (e) { fingers = e.touches.length; if (fingers > 1) stop(e); }, { passive: false, capture: true });
+  });
+  ['touchend', 'touchcancel'].forEach(function (n) {
+    document.addEventListener(n, function (e) { fingers = e.touches.length; if (!fingers) look(); }, { passive: true, capture: true });
+  });
+  function look() { clearTimeout(timer); timer = setTimeout(fix, 250); }
+  function fix() {
+    var z = zoomed(), m = document.querySelector('meta[name=viewport]');
+    document.documentElement.classList.toggle('vw-zoomed', z);
+    if (!z) { tries = 0; return; }
+    if (fingers || !m || tries >= 4) return;   // never under a finger, and never over and over
+    tries++;
+    // A changed starting size (by a hair) makes the browser lay the page out again at that size; the same one is ignored.
+    var was = m.getAttribute('data-was') || m.content;
+    m.setAttribute('data-was', was);
+    m.content = 'width=device-width,initial-scale=1.0001,minimum-scale=1,maximum-scale=1.0001,viewport-fit=cover';
+    setTimeout(function () { m.content = was; look(); }, 120);
+  }
+  if (v) v.addEventListener('resize', look);
+  ['load', 'pageshow', 'orientationchange'].forEach(function (n) { addEventListener(n, look); });
+})();
+</script>
 <script src="lock.js"></script>
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="b64611964b580074">
+<meta name="vw-build" content="8309bf81a1733128">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -163,8 +196,10 @@ body.still :root.t3 #print svg, body.still #print svg{animation:none}
 
 :root.t3 #limits{border-width:2px;box-shadow:0 0 0 1px rgba(244,208,112,.35), 0 0 14px rgba(244,208,112,.25)}
 html,body{height:100%;overflow:hidden;box-sizing:border-box}
-html{background:var(--rail-felt);touch-action:manipulation}
-*{touch-action:manipulation}   /* every part of the game: two quick taps never zoom (iPhone checks the spot tapped) */   /* anything below the game (an iPhone's cut-off strip) continues the bottom rail */
+html{background:var(--rail-felt)}
+*{touch-action:pan-x pan-y}   /* scrolling only: no pinch zoom either */
+html.vw-zoomed,html.vw-zoomed *{touch-action:manipulation!important}   /* zoomed in anyway: let a pinch take it back out (tools/build.py) */
+   /* every part of the game: two quick taps never zoom (iPhone checks the spot tapped) */   /* anything below the game (an iPhone's cut-off strip) continues the bottom rail */
 #app,#app *{box-sizing:border-box}
 .card,.card *{box-sizing:content-box}
 body{
@@ -174,7 +209,7 @@ body{
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; position:fixed; inset:0;
 }
 body{overflow:clip}   /* hidden still lets a tap or a focus slide the page up into the rail's long background, and it stays there; clip doesn't (2026-12-24) */
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:pan-x pan-y}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #app{
   height:100%; max-width:560px; margin:0 auto; display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:minmax(0,1fr);
@@ -9524,8 +9559,7 @@ if (document.fonts && navigator.onLine !== false) setTimeout(() => ['24px "Bebas
   '500 19px "Cormorant Garamond"', '700 19px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 700 19px "Cormorant Garamond"',
   '400 24px "Playfair Display"', '700 24px "Playfair Display"', 'italic 400 24px "Playfair Display"', '700 16px Cinzel']
   .forEach(f => document.fonts.load(f, 'Aa').catch(() => {})), 4000);
-// The game never zooms: no double-tap zoom (the page's zoom setting and touch-action), and no pinch zoom on iPhone, which ignores the setting
-document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+// The game never zooms: touch-action (top of the styles) and the first script in the page (tools/build.py) see to it
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.updatedAt) saveLocal(); });
 addEventListener('pagehide', () => { if (S.updatedAt){ saveLocal(); saveHistLocal(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
