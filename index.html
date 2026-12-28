@@ -6,7 +6,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="c0f5c3915ba5ae2d">
+<meta name="vw-build" content="29a5b3c075b1578b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -681,6 +681,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 .payopts .btn b{font-size:18px}
 #fenceBtns .more{height:auto!important;min-height:60px;padding:8px 12px;line-height:1.25} #fenceBtns .more b,#fenceBtns .more span{display:block} #fenceBtns .more span{font-size:16px;font-weight:400}
 #moreOpts{margin-top:10px}
+#buyCtl:not([hidden]){display:flex;flex-direction:column;gap:8px}
 .payopts .btn span{font-size:16px;font-weight:400;color:var(--muted)}
 .payopts .btn:disabled span{color:inherit}
 .payopts .own{font-size:16px;color:var(--muted);margin:2px 0 0}
@@ -1212,6 +1213,16 @@ body.still .card.flip{animation:none}
         <div class="amt-in"><span>$</span><input id="cardInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to borrow, credit card"><button class="clr" type="button" id="cardClear">Clear</button></div>
         <button class="btn primary" type="button" id="cardBorrow">Borrow</button>
       </div>
+      </div>
+      <div class="act" id="buyBox" hidden>   <!-- buy back what the casino kept (2026-12-28) -->
+        <div class="acth" id="buyH">Buy back</div>
+        <p class="note" id="buyNote"></p>
+        <div class="payopts" id="buyOpts"></div>
+        <div id="buyCtl">
+        <div class="amt-in"><span>$</span><input id="buyIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Dollars to spend buying back what the casino kept"><button class="clr" type="button" id="buyClear">Clear</button></div>
+        <p class="note" id="buyWhat"></p>
+        <button class="btn" type="button" id="buyGo">Buy back</button>
+        </div>
       </div>
       <div class="stmt act" id="cardStmt"><div class="acth">Statement</div><div class="exp ledger" id="cardLedger"></div></div>
     </section>
@@ -2257,7 +2268,10 @@ const folksLegacy = () => folksIn() && !S.pmLine;
 // "Do the rank limit"): S.twin is true while one loan is on both, up to the rank's top on each, so twice the top in all. What
 // you owe beyond the part your own things, savings and house carry is on your parents' house (folksPart). It ends when the loan
 // is paid (loanDone). S.twin false: only your own back the credit, until they're gone. Undefined: a game from before this.
-const folksOn = () => folksLegacy() && (S.twin !== false || backing(stashList(), false) < 1);
+// S.mix (2026-12-28): your parents' house was carrying your credit alone when you started buying your own back. It keeps backing
+// the rest of your rank's top until your own cover it, so buying some back never lowers what you can borrow.
+const mixOn = () => { const own = backing(stashList(), false); return !!S.mix && own < Math.min((S.line && BACKED_CAP[S.line.id]) || Infinity, SAVINGS + OWN_HOUSE); };
+const folksOn = () => folksLegacy() && (S.twin !== false || backing(stashList(), false) < 1 || mixOn());
 const folksPart = (card = S.card) => folksOn() && backed() && card > 0 ? Math.max(0, cents(card - (S.twin ? ownLimit() : backing(stashList(), false)))) : 0;
 const loanDone = () => { if (S.twin && !(S.card > 0)) S.twin = false; };
 const ownLimit = (id = S.line && S.line.id, stash = stashList()) => Math.min(BACKED_CAP[id] || Infinity, backing(stash, false));
@@ -6371,7 +6385,7 @@ function renderRecord(){
       const c = it.c;
       const title = { buy: /^a big tip for /.test(c.item || '') ? 'Tipped ' + c.item.replace(/^a big tip for /, '') + ' big' : 'Bought ' + c.item, sell:'Sold ' + c.item, seized:'Security took ' + c.item,
         club:'Players club credit paid', freeplay:'Free play on your players club card', card:'Borrowed on your credit', cardpay:'Paid back your credit', cardint:'Interest on your credit',
-        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', mbounce:'Your marker bounced', pm:'Borrowed on your parents’ house', pmpay:'Paid back the marker on your parents’ house', pmcash:'The casino cashed the marker on your parents’ house', pmbounce:'Your marker on your parents’ house bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new prestige level'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your prestige level', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
+        shark:'Borrowed from the juice man', sharkpay:'Paid the juice man', vig:'The juice man’s interest', dead: fateOf(c).log, meal:'Paid for ' + (c.what || 'a meal'), room:'Paid for ' + (c.what || 'the room'), comp:'Comped: ' + (c.what || 'a bill'), cardfee:'Cash advance fee', cardcash:'The casino cashed your marker', cardtook:'The casino took ' + (c.item || 'something'), cardback:'Change from the casino', buyback:'Bought back ' + (c.item || 'your house'), mbounce:'Your marker bounced', pm:'Borrowed on your parents’ house', pmpay:'Paid back the marker on your parents’ house', pmcash:'The casino cashed the marker on your parents’ house', pmbounce:'Your marker on your parents’ house bounced', gift:'Welcome gift for reaching ' + (c.what || 'a new prestige level'), fee:'Paid ' + (c.what || 'a fee') + ' for the day', left:'Your ' + (c.what || 'company') + ' left', sharktook:'The juice man took ' + (c.item || 'something'), sponsor:'Paid by your sponsor, ' + (c.what || ''), nosponsor:'No sponsor pay: under 95% right moves', nosponsorlive:'No sponsor pay: lived below your prestige level', linecut:'The casino lowered ' + (c.what || 'your marker'), lineback:'The casino raised ' + (c.what || 'your marker'), line:'New credit: ' + (c.what || '') }[c.k] || (c.a > 0 ? 'Chips bought' : 'Chips cashed in');
       when.textContent = title + ' · ' + stamp(c.t);
       const amt = document.createElement('div'); amt.className = 'net num'; amt.textContent = c.a ? (c.a > 0 ? '+' : '−') + money(Math.abs(c.a)) : '—';
       const what = document.createElement('div'); what.className = 'what num';
@@ -6552,7 +6566,7 @@ function openCashier(at){
   fill('cardPresets', [1000, 5000, 10000, 25000, 100000], 'cardInput', noLimit() ? Math.min(lineMax(cardLeft()), 1000000) : lineMax(cardLeft()), S.card);   // a line with no limit offers up to $1,000,000 at a time; the open marker now has a limit (backed by your things), so All is all of it
   fill('sharkPresets', [5000, 10000, 25000, 50000], 'sharkInput', sharkLeft(), S.shark);
   fill('pmPresets', [1000, 5000, 10000, 25000, 100000], 'pmInput', pmRoom(), pmOwed());
-  ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn', 'pmInput', 'pmPayIn'].forEach(id => $(id).value = 0);
+  ['cardInput', 'sharkInput', 'cardPayIn', 'sharkPayIn', 'pmInput', 'pmPayIn', 'buyIn'].forEach(id => $(id).value = 0);
   const costs = at === 'expTop';
   $('cashH').textContent = costs ? 'Daily costs' : 'Credit';
   ['borrowH', 'cardBox', 'sharkBox'].forEach(id => $(id).hidden = costs);
@@ -6767,6 +6781,7 @@ function cashierLabels(){
   $('cardPay').textContent = cp > 0 ? 'Pay back ' + money(cp) : 'Pay back';
   $('cardCtl').hidden = !S.line;   // no credit line: no amount box or buttons that can't be used
   credTabs('card', S.card > 0, room >= 1);
+  buyLabels();
   $('moreOpts').replaceChildren(...borrowChoices().map(c => moreBtn(c)));   // your house, or your house and your parents' (2026-12-25)
   // the marker on your parents' house (2026-12-19)
   if (pmOn()){
@@ -7862,8 +7877,75 @@ const canBorrowMore = () => borrowChoices().length > 0;
 function moreBtn(c){
   const b = btn('', () => { guyOffer = false; borrowMore(c.k); }), t = document.createElement('b'), u = document.createElement('span');
   t.textContent = 'Borrow against ' + c.what;
-  u.textContent = c.now >= 1 ? money(c.left) + ' left. ' + (c.now < c.left ? 'Up to ' + money(c.now) + ' now.' : 'All of it now.') : 'It can’t cover the ' + money(S.card) + ' you owe. Game over.';
+  const cost = c.now >= 1 ? costWords() : '';   // what the casino keeps when you tap it (Mike, 2026-12-28)
+  u.textContent = c.now >= 1 ? money(c.left) + ' left. ' + (c.now < c.left ? 'Up to ' + money(c.now) + ' now.' : 'All of it now.') + (cost ? ' ' + cost : '') : 'It can’t cover the ' + money(S.card) + ' you owe. Game over.';
   b.classList.add('more'); b.dataset.k = c.k; b.append(t, ' ', u); return b;
+}
+// Tapping a house choice pays off what you owe from your things, savings and houses, for good; it used to say only "borrow".
+// The button now says what the casino keeps, and that you can buy it back (Mike, 2026-12-28: "When I pay back the marker,
+// shouldn't I be able to borrow against the house for full value again?").
+const andAmts = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];   // andList splits on commas, which amounts have
+function costWords(){
+  const part = folksPart(); let left = cents(S.card - part); const out = [];
+  const things = Math.min(left, collateral()); if (things > 0) out.push('your things'); left = cents(left - things);
+  const sv = Math.min(left, savingsLeft()); left = cents(left - sv);
+  const hs = Math.min(left, homeLeft()); left = cents(left - hs);
+  const fk = cents(part + left);
+  if (sv > 0) out.push(money(sv) + ' of your savings');
+  if (hs > 0) out.push(money(hs) + ' of your house');
+  if (fk > 0) out.push(money(fk) + ' of ' + HOUSE);
+  return out.length ? 'The casino keeps ' + andAmts(out) + (things > 0 ? '.' : '. You can buy it back.') : '';
+}
+// Buying back what the casino kept (Mike, 2026-12-28: "Yes, build the buy-back and put it live"): on the Credit screen, once you
+// owe the casino nothing, you pay it what it kept, all or part, at the same price, and can borrow against it again. Your house
+// first, then your savings, then your parents' house. The limit for your rank is unchanged.
+const buyList = () => [
+  { key:'home', what:'your house', left: homeLeft(), full: OWN_HOUSE },
+  { key:'savings', what:'your savings', left: savingsLeft(), full: SAVINGS },
+  ...(folksLegacy() && !S.folksLost ? [{ key:'folks', what: HOUSE, left: folksLeft(), full: FOLKS_HOUSE }] : []),
+].map(x => ({ ...x, gone: Math.max(0, cents(x.full - x.left)) })).filter(x => x.gone > 0);
+// an amount spread over them in that order: [{ key, what, full, left, gone, amt }]
+const buySplit = amt => { let n = amt; return buyList().map(x => { const a = Math.min(n, x.gone); n = cents(n - a); return { ...x, amt: a }; }).filter(x => x.amt > 0); };
+function buyBack(parts){
+  parts = parts.filter(x => x.amt > 0);
+  const total = cents(parts.reduce((a, x) => a + x.amt, 0));
+  if (S.dead || !(total > 0)) return;
+  if (S.card > 0) return cashErr('Pay back your marker first.', 'card');
+  if (total > S.bankroll) return cashErr('You have ' + money(S.bankroll) + ', not enough.', 'card');
+  const before = S.bankroll, limit = cardLimit();
+  if (folksOn() && backing(stashList(), false) < 1) S.mix = true;
+  for (const x of parts){
+    S[x.key] = Math.min(x.full, cents(x.left + x.amt));
+    moneyMove(-x.amt, 'buyback', { item: (x.amt < x.gone ? 'part of ' : '') + x.what });
+  }
+  if (S.mix && !mixOn()) S.mix = false;
+  touch(); saveLocal(); saveCloudState();
+  hideSheets(); render(); showMove(before, $('bankAmt'), $('openCredit'));
+  const now = cardLimit();
+  guyOffer = false;
+  fenceSheet('Bought back', '🏡', bullets(parts.map(x => cap1(x.what) + ': <b>' + money(x.amt) + '</b> bought back. ' + (x.amt < x.gone ? 'You have ' + money(cents(x.left + x.amt)) + ' of ' + money(x.full) + '.' : 'All yours again.'))).replace(/^(<br>)+/, '')
+    + (S.line ? '<br>You can borrow up to <b>' + money(now) + '</b>' + (now > limit ? ', up from ' + money(limit) : '') + '.' : ''), [okBtn()]);
+  say('Bought back ' + andAmts(parts.map(x => money(x.amt) + ' of ' + x.what)) + '.');
+  tablesAfterHand();
+}
+function buyLabels(){
+  const list = buyList(), box = $('buyBox'), owe = S.card > 0, v = Math.floor(Number($('buyIn').value) || 0);
+  box.hidden = !list.length || !!S.dead;
+  if (box.hidden) return;
+  $('buyNote').textContent = owe ? 'The casino kept ' + andAmts(list.map(x => money(x.gone) + ' of ' + x.what)) + '. Pay off your marker and you can buy it back.' : 'What the casino kept. Buy it back and you can borrow against it again.';
+  $('buyOpts').hidden = $('buyCtl').hidden = owe;
+  $('buyOpts').replaceChildren(...list.map(x => {
+    const b = document.createElement('button'), t = document.createElement('b'), u = document.createElement('span'), can = S.bankroll >= x.gone;
+    b.type = 'button'; b.className = 'btn'; b.dataset.k = x.key;
+    t.textContent = cap1(x.what) + ': ' + money(x.gone);
+    u.textContent = can ? (x.left > 0 ? 'You have ' + money(x.left) + ' of it now.' : 'The casino has all of it now.') : 'You have ' + money(S.bankroll) + ' in chips. Buy part of it below.';
+    b.append(t, u); b.disabled = !can; b.addEventListener('click', () => buyBack([{ ...x, amt: x.gone }])); return b;
+  }), Object.assign(document.createElement('p'), { className:'own', textContent:'Or another amount:' }));
+  const parts = buySplit(Math.min(v, Math.floor(S.bankroll))), sum = cents(parts.reduce((a, x) => a + x.amt, 0));
+  $('buyWhat').textContent = sum > 0 ? 'Buys ' + andAmts(parts.map(x => money(x.amt) + ' of ' + x.what)) + '.' : '';
+  $('buyWhat').hidden = !(sum > 0);
+  $('buyGo').textContent = sum > 0 ? 'Buy back ' + money(sum) : 'Buy back';
+  $('buyGo').disabled = !(sum > 0); $('buyClear').disabled = v <= 0;
 }
 function borrowMore(kind){
   const c = borrowChoices().find(x => x.k === kind); if (!c) return hideSheets();
@@ -7878,7 +7960,7 @@ function borrowMore(kind){
     takeAsset('folks', FOLKS_HOUSE, 'part of ' + HOUSE);
     if (S.card > 0 || c.now < 1) return houseTaken(owed, 0, [], 0);
   }
-  S.card = 0; S.mStop = false; S.twin = kind === 'both';
+  S.card = 0; S.mStop = false; S.twin = kind === 'both'; if (kind !== 'folks') S.mix = false;
   markerClock();
   touch(); saveLocal(); saveCloudState(); hideSheets(); render();
   openCashier(cardRoom() >= 1 ? 'cardBor' : 'cardH');
@@ -9374,6 +9456,9 @@ $('newBankBtn').addEventListener('click', () => openBank(false));
 $('bankStart').addEventListener('click', sitDown);
 $('levelPct').addEventListener('click', () => openStuff());   // the whole bar opens Your story, not only the rank's name
 $('deadStart').addEventListener('click', () => newGame(true));
+$('buyIn').addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
+$('buyClear').addEventListener('click', () => { $('buyIn').value = 0; $('cashErr').hidden = true; cashierLabels(); });
+$('buyGo').addEventListener('click', () => buyBack(buySplit(Math.min(Math.floor(Number($('buyIn').value) || 0), Math.floor(S.bankroll)))));
 ['card', 'shark', 'pm'].forEach(w => {
   ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); credShow(w); }));
   [['Input', 'Clear'], ['PayIn', 'PayClear']].forEach(([i, c]) => {
