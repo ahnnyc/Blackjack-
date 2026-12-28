@@ -3170,6 +3170,8 @@ async function deal(){
   if (bet > S.bankroll){ say("That's more than your bankroll."); return; }
   if (bet > maxBet()){ say('That is over the table maximum of ' + money(maxBet()) + '.'); return; }
   hideReveal(true);   // a purchase's points box still up makes way for the cards (2026-12-23)
+  // A shuffle's call would replace a remark you haven't had time to read: give it a beat first (Mike, 2026-11-30)
+  if (needShuffle() && !rules().csm){ const w = dealerReadWait(); if (w > 0) await wait(w); }
   dealerLeftovers();
   if (needShuffle()){ clearTableIfDone(); await cardsGathered(); }   // the last hand's cards are off the felt before the riffle (2026-12-24)
   const spotBox = $('spot').getBoundingClientRect();
