@@ -39,7 +39,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="8309bf81a1733128">
+<meta name="vw-build" content="e687bae451817236">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -785,6 +785,20 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #lbName{box-sizing:border-box;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
 #lbForm{display:flex;flex-direction:column;gap:14px;margin:0}
 #lbErr{font-size:18px;font-weight:700;color:var(--text);margin:0}
+/* the end of the free game: what's coming, and the email sign-up (Mike, 2026-12-28) */
+#capSheet h2{font-size:30px;line-height:1.1;text-wrap:balance}
+#capSheet h2 span{white-space:nowrap}
+.caplist{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.caplist li{display:flex;gap:14px;align-items:center;padding:10px 2px;border-bottom:1.5px solid var(--line);font-size:19px;font-weight:600;line-height:1.25}
+.caplist svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#capForm{display:flex;flex-direction:column;gap:12px;margin:0}
+#capForm label{font-size:20px;font-weight:700}
+#capEmail{box-sizing:border-box;width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
+#capEmail::placeholder{color:var(--muted);opacity:1;font-weight:400}
+#capEmail:focus{outline:3px solid var(--text);outline-offset:2px}
+#capErr{font-size:18px;font-weight:700;color:var(--text);margin:0}
+#capDone{margin:0;padding:14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.25);font-size:19px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+#capDone b{display:block;font-size:22px;color:var(--gold);margin-bottom:2px}
 #storyPart .gtitle{margin:6px 0 0}
 .cash-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3)}
 .cash-top span{font-size:18px;font-weight:600}
@@ -1340,6 +1354,28 @@ body.still .card.flip{animation:none}
   </div>
 </div>
 
+
+<div class="sheet" id="capSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="capH">
+    <div class="phead"><h2 id="capH">The <span>high-roller</span> rooms are coming</h2></div>
+    <ul class="caplist">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9.5 11.5 13.5 15.5 21 7M15.5 7H21v5.5"/></svg>Climb to Super Whale</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 5V4a1.5 1.5 0 0 1 1.8-1.4l7.7 1.7a1.5 1.5 0 0 1 1.2 1.8L17.500 17"/></svg>High limits, fewer decks</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500V7A3.500 3.500 0 0 0 7 10.500M17 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 14v4M8 20.500h8M9.500 18h5"/></svg>Weekly tournaments</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2.500 20a6 6 0 0 1 12 0M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500a6 6 0 0 1 4 5.500"/></svg>Play against your friends</li>
+    </ul>
+    <form id="capForm" novalidate>
+      <label for="capEmail">Hear when they open</label>
+      <input id="capEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="Your email">
+      <p id="capErr" role="status" aria-live="polite" hidden></p>
+      <button class="btn primary" type="submit" id="capGo">Tell me when they open</button>
+      <p class="note">We’ll use it only to tell you about the high-roller rooms.</p>
+    </form>
+    <p id="capDone" role="status" hidden></p>
+    <button class="btn" type="button" id="capNew">Start a new game with $3,000</button>
+    <div class="exp" id="capStats"></div>
+  </div>
+</div>
 
 <div class="sheet" id="bankSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bankH">
@@ -2378,6 +2414,10 @@ const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v
 // boost. That's wrong."): they used to be measured toward Minnow, already past, so every one showed +0%.
 const rankOn = v => { const l = levelOf(v); return l === 0 && firstDayHold() ? lineOf(v) : l; };
 const heldOn = v => rankOn(v) > levelOf(v);   // earned a rank that opens on day 2
+// The free game ends in a win at Swordfish (Mike, 2026-12-28: "Build the preview", of a cap at Swordfish with an email sign-up
+// to see who wants more before anything is sold). Only a game that climbs into Swordfish ends: one already there plays on.
+// The test pages (opened from a file) jump to any rank, so it's off there unless a test turns it on.
+const CAP = { on: typeof location === 'undefined' || location.protocol !== 'file:', at: 3 };
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
   resplit:true, resplitAces:true, hitSplitAces:false, splitTens:true, lateSurrender:true, earlySurrender:false,
   charlie:false, push22:false, csm:false, totals:false, count:true, motion:true, warn:true, warnHit:true, warnStand:true, warnDouble:true, warnSplit:true, warnSurrender:true, warnTake:true, warnEm:true, warnNo:true, fence:true, stay:true, host:true, sound:true, dealerTalk:true, talk:2, tale:false };
@@ -6039,8 +6079,11 @@ function giveRankLine(i){   // words for the sheet, or '' if nothing new
     : 'The casino opens ' + o.name + ' for you: <b>' + money(cardLimit()) + '</b> to borrow, no interest, due tomorrow.';   // nothing about what backs it (Mike, 2026-12-22: "When player advances in rank get rid of line about savings and house")
 }
 function checkLevel(){
+  if (S.dead && S.dead.cap) return;
   const i = levelOf(prestige());
   if (S.level == null){ S.level = i; return; }
+  if (CAP.on && i > S.level && S.level < CAP.at && i >= CAP.at){ S.level = S.gifted = CAP.at; S.capDue = true; touch(); saveLocal(); }   // kept with the save, so closing the game here doesn't skip the ending
+  if (S.capDue && !S.dead){ if (CAP.on && !S.round && !busy) capGame(); return; }
   if (i === S.level){
     // a game with no line is checked once; a game with one is checked every time, so a bigger line your rank earned but
     // couldn't give yet (it would have lent less than what you have) is given the moment it can, with no offer (2026-12-17)
@@ -6241,7 +6284,7 @@ function renderControls(){
       text = (S.dead.won ? 'You win. ' : 'Game over. ') + fateOf(S.dead).say;
       // the game-over card arrives a moment later; until then this button only brings it up, so a tap already on its way
       // to Deal or Rebet can't start a new game unseen (Mike, 2026-12-05: "It skips the final card and goes right to the beginning")
-      a.append(row(), row(btn('See what happened', () => showDead(), { primary:true })));
+      a.append(row(), row(btn(S.dead.cap ? 'See what’s next' : 'See what happened', () => showDead(), { primary:true })));
     } else if (S.bankroll < minBet() && !S.bet && lowerTable() >= 0){   // short for this table only: borrow to stay, or move down
       const to = lowerTable();
       text = 'You need ' + money(minBet()) + ' to bet here. Borrow to stay, or move down to the ' + deckTable(TABLES[to]) + '.';
@@ -7118,7 +7161,8 @@ const FATES = [
 const fateFor = owed => FATES.findIndex(f => owed < f.under);
 const WON = { word: 'You own Vegas', say: 'You bought everything Vegas had to sell.', log: 'You bought everything Vegas had to sell' };
 const HOUSE_LOST = { word: 'Your parents lost their house', say: 'The casino took your parents’ house.', log: 'The casino took your parents’ house' };
-const fateOf = d => d && (d.won || d.k === 'won') ? WON : d && d.house ? HOUSE_LOST : FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
+const CAP_WON = { word: 'Swordfish', say: 'You made Swordfish.', log: 'You made Swordfish' };
+const fateOf = d => d && d.cap ? CAP_WON : d && (d.won || d.k === 'won') ? WON : d && d.house ? HOUSE_LOST : FATES[d && d.fate != null ? d.fate : 3];   // games that ended before this rule were the grave
 // What you lost, said on every losing end screen (Mike, 2026-12-19: "For the end game modals, if they lost tell the player what
 // they lost - their house, parent's house, buried in desert etc. If they didn't borrow from juice man tell the player what he
 // lost of house, parents, etc.", then "don't say what's kept in juice man ending or any ending. just what's lost"): only what
@@ -7163,6 +7207,7 @@ function gameStats(game, top = game === S.session ? Math.max(S.gifted || 0, S.le
 }
 function showDead(){
   if (!S.dead) return;
+  if (S.dead.cap) return showCap();
   const d = S.dead;
   hideSheets();
   $('deadArt').textContent = fateOf(d).word;
@@ -8814,6 +8859,58 @@ function winGame(){
     fireworks(6);
   }, D * 2 + 400);
 }
+// Reaching Swordfish wins the free game (CAP). Play stops at once, so no bill or debt can spoil it; the message waits for the
+// hand's result, the points and the bar. Reopening the game comes back to the sign-up screen (showDead), as every ending does.
+function capGame(){
+  if (LB_URL) lbBest();   // the winning game counts on the leaderboard
+  S.capDue = false; sheetQueue.length = 0;
+  S.dead = { won: true, cap: true, t: Date.now(), chips: S.bankroll, owed: cents(S.shark + S.card + pmOwed()), hands: handsThisGame(), stuff: stashList().length, game: S.session };
+  cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'won', cap: true });
+  const mine = S.dead, from = Date.now();
+  touch(); saveLocal(); saveCloudState(); setTimeout(render, 0);
+  const show = () => {
+    if (S.dead !== mine) return;
+    if (Date.now() - from < 8000 && (busy || fxLive() || rollUntil > Date.now() || Date.now() - from < D * 2 + 1200)) return setTimeout(show, 200);
+    guyOffer = false; dealerHush();
+    fenceSheet('You made it!', { rank: CAP.at }, 'You beat the free game in <b>' + mine.hands.toLocaleString('en-US') + (mine.hands === 1 ? ' hand' : ' hands') + '</b>, with <b>' + money(mine.chips) + '</b> in chips.',
+      [btn('See what’s next', () => showDead(), { primary:true })]);
+    mustAnswer = true;
+    fireworks(CAP.at);
+  };
+  setTimeout(show, 200);
+}
+// The email sign-up (signup/worker.js keeps the list). Nothing is sent until a player types an address and taps the button.
+// A preview sends too, and the list marks those as tests. Empty address: a test page or a computer's own copy, nowhere to send.
+const SIGNUP_URL = /^https:$/.test(location.protocol) ? 'https://signup.playvegaswhale.com/' : '';
+const LS_SIGNUP = 'vw.signup';
+let signedUp = ''; try { signedUp = localStorage.getItem(LS_SIGNUP) || ''; } catch (e) {}
+function capRender(){
+  $('capForm').hidden = !!signedUp; $('capDone').hidden = !signedUp;
+  if (signedUp) $('capDone').innerHTML = '<b>You’re on the list</b>We’ll write when they open:<br>' + esc(signedUp);
+}
+function showCap(){
+  hideSheets(); capRender(); $('capErr').hidden = true; $('capGo').disabled = false;
+  $('capNew').textContent = 'Start a new game with ' + money(START);
+  try { sumRows($('capStats'), gameStats(S.dead.game)); } catch (e) { $('capStats').innerHTML = ''; }
+  $('capSheet').hidden = false; document.querySelector('#capSheet .panel').scrollTop = 0; armSheet($('capSheet'));
+}
+const capTell = t => { $('capErr').textContent = t; $('capErr').hidden = !t; };
+async function capSend(){
+  if ($('capGo').disabled) return;
+  const email = $('capEmail').value.trim();
+  if (!email) return capTell('Type your email first.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return capTell('That doesn’t look like an email. Check it and try again.');
+  $('capGo').disabled = true; capTell('Sending…');
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 10000);
+  try {
+    const res = await fetch(SIGNUP_URL || 'about:blank', { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify({ email }), signal: stop.signal, cache:'no-store' });
+    const got = await res.json(); if (!res.ok || !got.ok) throw new Error(got.error || 'server');
+    signedUp = email; try { localStorage.setItem(LS_SIGNUP, email); } catch (e) {}
+    capTell(''); $('capEmail').blur(); capRender(); $('capDone').scrollIntoView({ block:'nearest' });
+  } catch (e) {
+    capTell(e.message === 'email' ? 'That doesn’t look like an email. Check it and try again.' : e.message === 'slow down' ? 'Too many tries. Wait a minute, then try again.' : navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : 'That didn’t go through. Try again in a moment.');
+  } finally { clearTimeout(t); $('capGo').disabled = false; }
+}
 // the dealer remarks on what you just bought (Mike, 2026-11-29). It comes up at once, and the rank roll-up waits until it
 // has been read (Mike, 2026-12-16: "have the dealers comment appear after the purchases made and before the rank rollup
 // happens so we know that he's commenting about whatever's purchased"); before, it came after the roll-up.
@@ -9480,13 +9577,15 @@ $('lbRename').addEventListener('click', lbJoin);
 $('lbLook').addEventListener('click', lbShow);
 $('lbLeave').addEventListener('click', lbQuit);
 $('lbForm').addEventListener('submit', e => { e.preventDefault(); lbSave(); });
+$('capForm').addEventListener('submit', e => { e.preventDefault(); capSend(); });
+$('capNew').addEventListener('click', () => newGame(false));
 $('openTale').addEventListener('click', () => { hideSheets(); renderTale(); $('taleSheet').hidden = false; });
 $('taleNext').addEventListener('click', () => { tale.n++; tale.hands = 0; taleSave(); renderTale(); $('taleNote').scrollIntoView({ block:'nearest' }); });
 $('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
 $('openCredit').addEventListener('click', () => openCashier('borrowH'));
 // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
-const stuck = () => !$('deadSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
+const stuck = () => !$('deadSheet').hidden || !$('capSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
 $('bankCancel').addEventListener('click', hideSheets);
 $('resetRules').addEventListener('click', () => { const keep = {}; for (const k of WARN_KEYS) keep[k] = rules()[k]; keep.tale = rules().tale; S.settings.rules = { ...DEFAULT_RULES, ...keep }; settingsChanged(); });   // the warning switches are yours, not table rules
@@ -9568,6 +9667,10 @@ let justUpdated = false;
 try { justUpdated = sessionStorage.getItem('vw-updated') === '1'; sessionStorage.removeItem('vw-updated'); } catch (e) {}
 loadLocal();
 migrate();
+// On a preview only, never the real game: ...?near=swordfish opens a new game a hand or two short of the ending, to try it.
+const NEAR = /(^|\.)githack\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]near=swordfish\b/.test(location.search);
+try { if (NEAR && !sessionStorage.getItem('vw-near')){ sessionStorage.setItem('vw-near', '1'); firstVisit = false; history = []; R = null;
+  S = freshState(); S.settings.decks = TABLES[0].d; S.bankroll = 12000; S.playPres = 9999.9; S.level = S.gifted = 2; S.lineChecked = 2; giveRankLine(2); touch(); saveLocal(); saveHistLocal(); } } catch (e) {}
 if (!S.round) render();
 (async () => {
   await Promise.race([idbReconcile(), wait(1500)]);
