@@ -23,6 +23,10 @@
 :root.t3 #ctl{border-top-color:var(--gold)}
 :root.t3 #ctl, :root.t4 #ctl{padding-top:15px}   /* the gold studs sit in this strip, clear of the buttons below (Mike, 2026-12-09: "fix the light bulbs") */
 :root.t4{--felt:#4b2380;--felt-deep:#1d0b3a;--rail-felt:#110622;--panel:#22103f;--line:#a8823a;--muted:#ece2f7;--gold:#f4d070;--rail-line:#c9a347}   /* the Super Whale table: the Whale table's dress in royal purple */
+/* past Super Whale (Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet rises"): deep-water teal, old bronze, and a near-black sea. Same gold dress. */
+:root.t5{--felt:#0b5560;--felt-deep:#04242b;--rail-felt:#031519;--panel:#082c33;--line:#a8823a;--muted:#dcf0f0;--gold:#f4d070;--rail-line:#c9a347}
+:root.t6{--felt:#75401a;--felt-deep:#2b1406;--rail-felt:#180a03;--panel:#321a0b;--line:#a8823a;--muted:#f5e6d6;--gold:#f4d070;--rail-line:#c9a347}
+:root.t7{--felt:#1d2b4a;--felt-deep:#04070f;--rail-felt:#020409;--panel:#0d1526;--line:#a8823a;--muted:#dde4f2;--gold:#f4d070;--rail-line:#c9a347}
 /* ---------- the tables get richer as you climb (Mike, 2026-11-30: "I want the tables to get nicer and more impressive") ----------
    Told apart by material and ornament, never by colour alone: smooth green felt and a plain wood rail; fresh woven felt, a brass
    pinstripe and a crest; a spotlit high-limit table with a double gold line, a woven pattern and padded leather; a private
@@ -76,6 +80,9 @@ body.still :root.t3 #print svg, body.still #print svg{animation:none}
 @media (prefers-reduced-motion: reduce){ #print svg{animation:none !important} }
 :root.t3 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#3a0b12, #1a0408)}
 :root.t4 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#2a1050, #12061f)}   /* the Super Whale rail: the same gold studs on deep purple */
+:root.t5 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#06343c, #021216)}
+:root.t6 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#43230d, #1a0b03)}
+:root.t7 #ctl::after{background:radial-gradient(circle at 50% 50%, #f7dc8a 0 2.2px, #8a6a2e 2.6px, transparent 3.2px) 0 -1px/22px 14px repeat-x, radial-gradient(60% 120% at 50% 0%, rgba(255,255,255,.08), transparent 60%), linear-gradient(#121c33, #03060c)}
 :root.t3 #ctl::before{height:3px;top:-3px;background:linear-gradient(90deg, #8a6a2e, #fbe7a4 50%, #8a6a2e)}
 /* round two (Mike, same day: "The tables are too similar. ... Make the cards plain to beautiful"). The first table's stains and burns from that day are gone since 2026-12-24. */
 /* the high-limit table: a stronger spotlight, a clearer pattern */
@@ -405,7 +412,7 @@ body.still #banner.pop{animation:none}
 .fly-chip{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
   border:2.5px dashed rgba(255,255,255,.88);box-shadow:0 3px 6px rgba(0,0,0,.5);
   display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
-.fly-chip.long{font-size:12px} .fly-chip.c1000000{border-color:#f4d070}   /* a flying chip looks like the same chip sitting still (Mike, 2026-12-20) */
+.fly-chip.long{font-size:12px} .fly-chip.c1000000, .fly-chip.c5000000, .fly-chip.c25000000{border-color:#f4d070}   /* a flying chip looks like the same chip sitting still (Mike, 2026-12-20) */
 .stack{display:inline-flex;align-items:center;vertical-align:middle}
 .stack i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(0,0,0,.55);
   font-style:normal;font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
@@ -550,6 +557,7 @@ body.still .btn.suggest{animation:none}
 .c5{background:#b42b2b}.c25{background:#1f7a46}.c100{background:#24242a}.c500{background:#6b3aa0}.c1000{background:#b86a12}
 .c5000{background:#1d5fa8}.c25000{background:#b02a6a}.c50000{background:#0f6e7a}.c100000{background:#7a6212}.c250000{background:#1a1a1a;box-shadow:inset 0 0 0 3px #f4d070}
 .c1000000{background:#6e0f2a;border-color:#f4d070;box-shadow:inset 0 0 0 3px #f4d070} .stack i.c1000000{border-color:#f4d070}   /* the $1M chip (Mike, 2026-12-07): burgundy, gold edge and gold dashes */
+.c5000000{background:#0a4a3c}.c25000000{background:#1b2f7a} .c5000000, .c25000000{border-color:#f4d070;box-shadow:inset 0 0 0 3px #f4d070} .stack i.c5000000, .stack i.c25000000{border-color:#f4d070}   /* $5M green and $25M blue, for the tables past Super Whale (2026-12-28) */
 .chip.long{font-size:14px} .stack i.long{font-size:12px}
 
 /* sheets */
@@ -1294,7 +1302,7 @@ body.still .card.flip{animation:none}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="capH">
     <div class="phead"><h2 id="capH">The <span>high-roller</span> rooms are coming</h2></div>
     <ul class="caplist">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9.5 11.5 13.5 15.5 21 7M15.5 7H21v5.5"/></svg>Climb to Super Whale</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9.5 11.5 13.5 15.5 21 7M15.5 7H21v5.5"/></svg>Climb to Super Whale and beyond</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 5V4a1.5 1.5 0 0 1 1.8-1.4l7.7 1.7a1.5 1.5 0 0 1 1.2 1.8L17.500 17"/></svg>High limits, fewer decks</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500V7A3.500 3.500 0 0 0 7 10.500M17 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 14v4M8 20.500h8M9.500 18h5"/></svg>Weekly tournaments</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2.500 20a6 6 0 0 1 12 0M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500a6 6 0 0 1 4 5.500"/></svg>Play against your friends</li>
@@ -1324,7 +1332,7 @@ body.still .card.flip{animation:none}
 (() => {
 'use strict';
 /* ---------- constants ---------- */
-// Five tables. Fewer decks (the Super Whale table is single-deck like the Whale one, with bigger bets), bigger bets, better odds. To sit at one you need its minimum bet in chips, and falling
+// Eight tables. Fewer decks (the Super Whale table is single-deck like the Whale one, with bigger bets), bigger bets, better odds. To sit at one you need its minimum bet in chips, and falling
 // below it moves you down after the hand.
 // Higher minimums (Mike, 2026-12-19: "Raise the table minimums to force the player to bet higher"): 6 decks $5 to $25,
 // 4 decks $25 to $100, 2 decks $500 to $1,000, 1 deck $2,500 to $5,000, Super Whale $25,000 to $50,000; maximums unchanged.
@@ -1336,8 +1344,12 @@ const TABLES = [
   { d: 2, min: 1000, max: 25000,  chips: [1000, 5000, 25000] },
   { d: 1, min: 5000, max: 100000, chips: [5000, 25000, 100000] },
   { d: 1, min: 50000, max: 250000, open: true, chips: [50000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
+  // Past Super Whale, one table a level, each with a higher minimum (Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet rises"). max is only the juice man's lending limit, as above.
+  { d: 1, min: 100000,  max: 500000,  open: true, chips: [100000, 250000, 1000000, 5000000], name: 'Blue Whale table', short: 'Blue Whale' },
+  { d: 1, min: 250000,  max: 1250000, open: true, chips: [250000, 1000000, 5000000, 25000000], name: 'Megalodon table', short: 'Megalodon' },
+  { d: 1, min: 1000000, max: 5000000, open: true, chips: [1000000, 5000000, 25000000], name: 'Leviathan table', short: 'Leviathan' },
 ];
-const DENOMS = [1000000, 250000, 100000, 50000, 25000, 5000, 1000, 500, 100, 25, 5];
+const DENOMS = [25000000, 5000000, 1000000, 250000, 100000, 50000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v);   // 1M chip: Mike, 2026-12-07 "Add a $1 million chip"
 const deckWord = d => d + (d === 1 ? ' deck' : ' decks');
 const deckTable = t => typeof t === 'object' ? (t.name || t.d + '-deck table') : t + '-deck table';   // a table, or a deck count
@@ -1615,7 +1627,7 @@ const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a 
 // fast-food counter or the food court, rarely at the casino's diner (2%) and café (4%), about half at fine dining, most
 // (80%) at the chef's table, and every meal for a Super Whale. This replaces the 2026-12-05 comps for betting big or being
 // in debt. Eating somewhere cheaper by choice gets that place's chance.
-const MEAL_COMP = [0, 0, 0.02, 0.04, 0.5, 0.8, 1], MEAL_LUCK = { roll: () => Math.random() };
+const MEAL_COMP = [0, 0, 0.02, 0.04, 0.5, 0.8, 1, 1, 1, 1], MEAL_LUCK = { roll: () => Math.random() };
 // Each meal shows the icon for where your rank eats, not the dish (Mike, 2026-12-07: "the food icons do the same thing
 // as we did with the services. Have general icons for each level of food quality", then "Yes" to the seven drawn icons:
 // a burger, a tray with a soda and fries, a milkshake, a coffee cup, a glass of red wine, a chef's hat, a silver dish cover).
@@ -1653,6 +1665,10 @@ const LIFE = [
   { stay:'a tower suite', eat:'fine dining',        room:968,  meals:[138, 200, 316], level:250,  sponsor:'an energy drink', comp:0.75 },
   { stay:'a villa',       eat:'the chef’s table',   room:4031, meals:[277, 430, 807], level:2500, sponsor:'a watch brand', comp:0.75 },
   { stay:'the penthouse', eat:'anywhere you like',  room:8566, meals:[768, 1383, 2151], level:10000, sponsor:null, comped:true },
+  // past Super Whale you live the same way; the bets are what grow: the usual bet is half the level's table minimum
+  { stay:'the penthouse', eat:'anywhere you like',  room:8566, meals:[768, 1383, 2151], level:50000, sponsor:null, comped:true },
+  { stay:'the penthouse', eat:'anywhere you like',  room:8566, meals:[768, 1383, 2151], level:125000, sponsor:null, comped:true },
+  { stay:'the penthouse', eat:'anywhere you like',  room:8566, meals:[768, 1383, 2151], level:500000, sponsor:null, comped:true },
 ];
 // Pictures for each rank's room and food, with a short name (Mike, 2026-11-30). Shown on the Your story ladder.
 // Gender-neutral (🧑‍🍳). Getting around went 2026-12-04 (Mike: "Remove all the references to transportation").
@@ -1671,6 +1687,9 @@ const LIFE_ART = [
   [[TOWER_ART, 'Tower suite'], [foodArt('fine dining', 46), 'Fine dining']],
   [[VILLA_ART, 'Villa'], [foodArt('the chef’s table', 46), 'Chef’s table']],
   [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
+  [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
+  [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
+  [[PENTHOUSE_ART, 'Penthouse'], [foodArt('anywhere you like', 46), 'Any restaurant']],
 ];
 // Prestige: earned from play (see playEarn), plus what you paid for your things (counted once your debts
 // are cleared, so nothing bought on credit counts until it's paid for), plus the people with you.
@@ -1682,7 +1701,7 @@ const LIFE_ART = [
 // purchasing but see time savings with purchasing", then "Four hours" a rank for a player who never buys, then "Set gameplay to
 // this. Change only the rank value for gameplay."): each hand earns 1/600 of the gap from your rank to the next (600 hands is
 // four hours at 150 hands an hour), scaled down when you bet under your rank's usual bet (LIFE level). This replaces the flat
-// rate (PRESTIGE_PLAY 0.01, every $100 bet earned $1). Prestige already earned stays. At Super Whale play earns nothing more.
+// rate (PRESTIGE_PLAY 0.01, every $100 bet earned $1). Prestige already earned stays. At the top level play earns nothing more.
 // Then twice as fast (Mike, 2026-12-12: "Two hours" a rank for a player who never buys; 2026-12-13 confirmed "Two"): each hand
 // earns 1/300 of the gap (300 hands is two hours at 150 an hour). Everything else in this rule is unchanged.
 // Wins and right moves earn the rank (Mike, 2026-12-12: "Both, wrong moves earn nothing."): a round you win earns twice
@@ -1700,7 +1719,8 @@ const LIFE_ART = [
 // Modelled before building (a player holding about 100 times the rank's usual bet, buying every offer shown): collectibles
 // had cut the hands per rank to about 82, 207, 246, 275, 341 and 394; these numbers give the same without them.
 // Before: [100, 300, 450, 600, 750, 900].
-const PLAY_HANDS = [90, 275, 360, 425, 475, 600];   // Minnow was 150 hands until 2026-12-14 (and 300 for every rank before that)
+// The levels past Super Whale: about 500, 600 and 700 hands each at the table's minimum bet, which is over the usual bet (betPace).
+const PLAY_HANDS = [90, 275, 360, 425, 475, 600, 1120, 850, 1000];   // Minnow was 150 hands until 2026-12-14 (and 300 for every rank before that)
 const PLAY_RIGHT_SHARE = 0.85, PLAY_WIN_SHARE = 0.43;   // assumed
 const PLAY_NORM = PLAY_RIGHT_SHARE * (1 + PLAY_WIN_SHARE);   // 1.2155
 // Bigger bets climb faster (Mike, 2026-12-27: "The higher the bet, the faster they advance", then "Yes, four times the bet
@@ -1712,7 +1732,7 @@ const playEarn = (w, r, won, right) => r + 1 >= LEVELS.length || !right ? 0
   : (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r] * betPace(w / LIFE[r].level) * (won ? 2 : 1) / PLAY_NORM;
 // The note after each hand on what it did for your rank (Mike, 2026-12-19: "Add the note after each hand"): the points it
 // added toward the next rank (a share of the way, to one decimal, until points came the same day); or that a wrong
-// move earned nothing. Nothing at Super Whale, and nothing when the hand made you a new rank (its own screen says so).
+// move earned nothing. Nothing at the top level, and nothing when the hand made you a new rank (its own screen says so).
 function handRankNote(p0, p1, wrong){
   const r0 = rankOn(p0), r1 = rankOn(p1), nx = LEVELS[r1 + 1];
   if (!nx || r1 !== r0) return '';
@@ -2330,6 +2350,9 @@ const LEVELS = [
   { name:'Shark',       at:25000 },
   { name:'Whale',       at:250000 },
   { name:'Super Whale', at:5000000 },
+  { name:'Blue Whale',  at:15000000 },   // the three past Super Whale: Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet rises"
+  { name:'Megalodon',   at:40000000 },
+  { name:'Leviathan',   at:100000000 },
 ];
 // lineOf is the rank your prestige alone reaches. levelOf is your rank: once you reach a rank you keep it for the rest of
 // the game (Mike, 2026-12-05: "once you achieve a rank, you don't drop down"; he was bouncing between ranks as chips moved
@@ -2754,13 +2777,14 @@ const SPEND_RANK = 0.2;
 // chips or less and come about once in 15 hands, never sooner than 8 after the last, so this keeps the climb to Super Whale as long as before.
 // On 2026-12-26 the least went from 2.25% to 1% of the way, and the Shark and Whale rates up, so a dearer offer really gives more there too
 // (almost everything had sat at the least, whatever it cost); the climb stays about as long.
-const OFFER_BOOST = 4.5, SPEND_RATE = [0.21, 0.28, 0.19, 0.22, 0.58, 1.25].map(x => x * OFFER_BOOST), USED_MIN = 0.01;
+// Past Super Whale the rates grow with the gap, so an offer moves you the same share of the way as it does at Whale.
+const OFFER_BOOST = 4.5, SPEND_RATE = [0.21, 0.28, 0.19, 0.22, 0.58, 1.25, 2.63, 6.58, 15.8].map(x => x * OFFER_BOOST), USED_MIN = 0.01;
 // Every offer says in words what it does for your rank, never the number (Mike, 2026-12-26: "I want the roll up to be a surprise for the
 // player, but they should be able to judge from the offer if it's worth it", then "Make all offers have this design"): the clue is in the
 // description, and the line above the button is one of four. LOT, a share of the way to the next rank, is where few ends and a
 // lot begins, and a roll never crosses it, so the line is always true. A deal is half price and counts at full price; a gamble (flop)
 // gives a lot half the time and few the other half. few and lot are an offer's two clues: which one shows follows what it gives you now.
-const LOT = [0.045, 0.03, 0.03, 0.03, 0.025, 0.025], POINTS_SAY = { few: 'Few points', lot: 'A lot of points', maybe: 'Maybe many points, maybe few', deal: 'A lot of points for half the money' };
+const LOT = [0.045, 0.03, 0.03, 0.03, 0.025, 0.025, 0.025, 0.025, 0.025], POINTS_SAY = { few: 'Few points', lot: 'A lot of points', maybe: 'Maybe many points, maybe few', deal: 'A lot of points for half the money' };
 function pointsKind(o, price = o.price, p = prestige()){
   if (o.flop) return 'maybe';
   if (o.deal) return 'deal';
@@ -2977,7 +3001,8 @@ function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx 
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$10,000 of casino credit', 'your room at half price and $25,000 of casino credit',
   'your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
-  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped'];
+  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped',
+  ...[5, 6, 7].map(t => 'the ' + TABLES[t].name + ', bets ' + betRange(TABLES[t]))];
 // what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
 // The Super Whale treasures (excl in OFFERS): how many there are and how many you own now
@@ -6285,7 +6310,7 @@ function compsTable(){
         ['Usual bet', '75%', 'Shark about half, Whale most'],
         ['Twice the usual', pc(boost(0.75, 2)), 'Shark ' + pc(boost(MEAL_COMP[4], 2)) + ', Whale ' + pc(boost(MEAL_COMP[5], 2))],
         [COMP_FULL_AT + ' times or more', 'All of it', 'Every one']])
-    + '<p>A Shark’s usual bet is ' + money(LIFE[4].level) + ', a Whale’s ' + money(LIFE[5].level) + ' and a Super Whale’s ' + money(LIFE[6].level) + '. If your average bet for the day ends under your prestige level’s usual bet, the casino takes back the same share of the day’s comps: half the usual bet, half the comps.</p>';
+    + '<p>A Shark’s usual bet is ' + money(LIFE[4].level) + ', a Whale’s ' + money(LIFE[5].level) + ' and a Super Whale’s ' + money(LIFE[6].level) + '. Past that it is half your table’s minimum. If your average bet for the day ends under your prestige level’s usual bet, the casino takes back the same share of the day’s comps: half the usual bet, half the comps.</p>';
   return el;
 }
 function renderRules(){
@@ -6521,7 +6546,7 @@ const lineMax = room => onMarker() ? Math.floor(room) : maxCash(room);
 // most SHARK_RESCUE_MAX to play with, and he gives you two chances (Mike, 2026-11-30: "cap his rescue loans to half a
 // million. He gives you two chances"). His rate doesn't follow your rank (Mike, same day: "he doesn't care about your rank").
 // Minnow, Barracuda and Swordfish match the casino's credit there (Mike, 2026-12-23: "match the casino and leave Whale and Super Whale").
-const SHARK_LIMITS = [1000, 10000, 25000, 50000, 100000, 1000000, 5000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
+const SHARK_LIMITS = [1000, 10000, 25000, 50000, 100000, 1000000, 5000000, 10000000, 25000000, 100000000], SHARK_RESCUES = 2, SHARK_RESCUE_MAX = 500000, SHARK_BUMP = 0.10, SHARK_TAKE = 0.25;
 // The steeper (second) loan comes with him taking everything you own, counted at SHARK_TAKE of what you paid off what
 // you owe him (Mike, 2026-11-30: "Second time he takes all your stuff too").
 const stuffWorth = () => cents(stashList().reduce((a, x) => a + cents((x.paid || 0) * SHARK_TAKE), 0));
@@ -6623,10 +6648,10 @@ function expenseRows(){
     return o.keep ? 'The ' + bare + ' you own' : o.anywhere ? cap1(o.name) : cap1(place) + ', on ' + coverName(w); };
   {
     const mealCost = mealsDay(L);
-    if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for a Super Whale’s room.');
+    if (L.comped) add('Room', 'The penthouse', 'comped', '', 'The casino pays for ' + aRank(r) + '’s room.');
     else add('Room', has('room', L.stay) || cap1(L.stay),
       covered('room') || L.room <= 0 ? 'free' : L.roomComp ? 'comped' : money(roomPrice(L)), !covered('room') && choicesFor('room').length > 1 ? 'room' : '', why('room'));
-    if (L.comped) add('Meals', has('meals', L.eat) || cap1(L.eat), 'comped', '', 'The casino pays for a Super Whale’s meals.');
+    if (L.comped) add('Meals', has('meals', L.eat) || cap1(L.eat), 'comped', '', 'The casino pays for ' + aRank(r) + '’s meals.');
     else add('Meals', has('meals', L.eat) || cap1(L.eat), covered('meals') ? 'free' : money(mealCost), !covered('meals') && choicesFor('meals').length > 1 ? 'meals' : '', why('meals'));
   }
   const p = people();
@@ -7200,7 +7225,7 @@ const buyIn = i => TABLES[i].min;
 // table's rank and you're moved down after the hand. Until then (2026-11-28 to 2026-12-03) tables opened after 100, 750
 // and 7,500 hands, with every $10 spent counting as a hand. STANDING RULE (Mike, 2026-11-28): starting over loses
 // everything, rank and tables included.
-const TABLE_RANK = [0, 1, 3, 5, 6];
+const TABLE_RANK = [0, 1, 3, 5, 6, 7, 8, 9];
 // A table your rank has opened stays open this game, even if the rank falls (Mike, 2026-12-04: "Once I make whale, I
 // shouldn't be forced to move down because I'll have credit to borrow and stay there"): S.gifted is the highest rank
 // reached. You still need its minimum in chips, or something to borrow, to stay (tablesAfterHand).
@@ -7237,7 +7262,7 @@ function openTables(){
 }
 function renderTables(){
   const here = tableNo(), list = $('tablesList'); list.replaceChildren();
-  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your prestige climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale. Once open, a table stays open if your prestige falls. Starting over starts everything from zero.';
+  $('tablesNote').textContent = (S.round ? 'Finish this hand to change tables. ' : '') + 'Fewer decks means bigger bets and better odds. Bigger tables open as your prestige climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and a table of its own at Super Whale and every level after. Once open, a table stays open if your prestige falls. Starting over starts everything from zero.';
   TABLES.forEach((t, i) => {
     const open = tableOpen(i), row = document.createElement('div');
     row.className = 'trow' + (i === here ? ' here' : '') + (open ? '' : ' locked');
@@ -7378,7 +7403,7 @@ function tablesAfterHand(){
 function nextGoal(){
   const i = rankNo(), nx = LEVELS[i + 1];
   const t = TABLE_RANK.indexOf(i + 1);
-  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. Play gets you there; buying is faster.' : 'You’re at the top: Super Whale.';
+  return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. Play gets you there; buying is faster.' : 'You’re at the top: ' + LEVELS[i].name + '.';
 }
 // "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
 function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
@@ -7394,6 +7419,9 @@ const FW = [null,
   { shells:8,  parts:88,  size:1.4,  colors:['#ff8a3d','#ffd166','#ff4d4d','#ffffff','#ffb347'], kinds:['peony','ring','crackle'] },
   { shells:12, parts:110, size:1.6,  colors:['#ff4d6d','#ffd166','#4dd2ff','#b388ff','#7cfc9a','#ffffff','#ff9f43'], kinds:['peony','ring','crackle','willow'] },
   { shells:18, parts:140, size:1.85, colors:['#ff4d6d','#ffd166','#4dd2ff','#b388ff','#7cfc9a','#ffffff','#ff9f43','#ff6ad5','#f6e27a'], kinds:['peony','ring','crackle','willow','double'], finale:true },
+  { shells:20, parts:140, size:1.85, colors:['#ff4d6d','#ffd166','#4dd2ff','#b388ff','#7cfc9a','#ffffff','#ff9f43','#ff6ad5','#f6e27a'], kinds:['peony','ring','crackle','willow','double'], finale:true },
+  { shells:22, parts:140, size:1.85, colors:['#ff4d6d','#ffd166','#4dd2ff','#b388ff','#7cfc9a','#ffffff','#ff9f43','#ff6ad5','#f6e27a'], kinds:['peony','ring','crackle','willow','double'], finale:true },
+  { shells:25, parts:140, size:1.85, colors:['#ff4d6d','#ffd166','#4dd2ff','#b388ff','#7cfc9a','#ffffff','#ff9f43','#ff6ad5','#f6e27a'], kinds:['peony','ring','crackle','willow','double'], finale:true },
 ];
 let fwParts = [], fwRockets = [], fwTimers = [], fwRaf = 0, fwW = 0, fwH = 0, fwShow = null;
 const fwRnd = (a, b) => a + Math.random() * (b - a), fwPick = a => a[Math.floor(Math.random() * a.length)];
@@ -7561,7 +7589,7 @@ const lbKeep = () => { try { localStorage.setItem(LS_BOARD, JSON.stringify(lb));
 function lbBest(){   // this game's standing, if it is the best so far (or still is the best one)
   if (!S.dead && !firstVisit){
     const p = Math.floor(prestige()), game = S.sessions.find(x => x.s === S.session), s = S.session + '.' + ((game && game.at) || 0), b = lb.best;
-    if (!b || b.s === s || p > b.p) lb.best = { s, p: b && b.s === s ? Math.max(b.p, p) : p, m: Math.round(S.bankroll + inPlay() - (S.card || 0) - (S.shark || 0) - pmOwed()), r: rankNo() };
+    if (!b || b.s === s || p > b.p) lb.best = { s, p: b && b.s === s ? Math.max(b.p, p) : p, m: Math.round(S.bankroll + inPlay() - (S.card || 0) - (S.shark || 0) - pmOwed()), r: Math.min(6, rankNo()) };   // the scoreboard takes ranks up to 6; a higher one is read from the points (renderBoard)
   }
   lbKeep(); return lb.best || { p:0, m:0, r:0 };
 }
@@ -7592,7 +7620,7 @@ function lbRender(state){   // state: 'load' while asking, 'off' when the scoreb
   $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
     + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
   $('lbHead').hidden = !rows.length;
-  $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you ? '<span class="tag">You</span>' : '') + '</b><small>' + LEVELS[Math.max(0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>played ' + lbWhen(x.at) + '</small></span></li>').join('');
+  $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you ? '<span class="tag">You</span>' : '') + '</b><small>' + LEVELS[Math.max(x.r === 6 ? lineOf(x.p) : 0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>played ' + lbWhen(x.at) + '</small></span></li>').join('');
   $('lbJoinBtn').hidden = !!lb.name; $('lbRename').hidden = $('lbLeave').hidden = !lb.name;
   $('lbLeave').textContent = 'Take me off the leaderboard'; lbSure = false;
 }
@@ -8154,7 +8182,7 @@ function stayBill(i, day){
     d.comped = cents((d.comped || 0) + L.room);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'comp', what: 'the penthouse', amt: L.room, whale: 1 });
     touch(); saveLocal(); saveCloudState();
-    fenceSheet(title, art, 'The penthouse: <b>comped</b>. The casino looks after its Super Whales.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet(title, art, 'The penthouse: <b>comped</b>. The casino looks after its ' + LEVELS[rankNo()].name + 's.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   if (!room) return mealBill(i, L, d, '', art);   // a meal has no heading: the card's sentence says which meal it was (Mike, 2026-12-15)
@@ -8691,6 +8719,9 @@ const CARD_UP = [null,
   { fp: 12500 },
   { fp: 125000 },
   { fp: 500000 },
+  { fp: 1000000 },   // past Super Whale: ten of the new table's minimum bets, as at Super Whale
+  { fp: 2500000 },
+  { fp: 10000000 },
 ];
 function cardUpgrade(){
   if (S.round || S.dead) return;
@@ -9602,10 +9633,14 @@ let justUpdated = false;
 try { justUpdated = sessionStorage.getItem('vw-updated') === '1'; sessionStorage.removeItem('vw-updated'); } catch (e) {}
 loadLocal();
 migrate();
+// Also near=bluewhale, near=megalodon and near=leviathan: just short of that level, at the table below its own, with the chips to move up.
 // On a preview only, never the real game: ...?near=swordfish opens a new game a hand or two short of the ending, to try it.
-const NEAR = /(^|\.)githack\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]near=swordfish\b/.test(location.search);
-try { if (NEAR && !sessionStorage.getItem('vw-near')){ sessionStorage.setItem('vw-near', '1'); firstVisit = false; history = []; R = null;
-  S = freshState(); S.settings.decks = TABLES[0].d; S.bankroll = 12000; S.playPres = 9999.9; S.level = S.gifted = 2; S.lineChecked = 2; giveRankLine(2); touch(); saveLocal(); saveHistLocal(); } } catch (e) {}
+const NEAR = /(^|\.)githack\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]near=(swordfish|bluewhale|megalodon|leviathan)\b/.exec(location.search) || [])[1];
+try { if (NEAR && sessionStorage.getItem('vw-near') !== NEAR){ sessionStorage.setItem('vw-near', NEAR); firstVisit = false; history = []; R = null;
+  S = freshState(); S.settings.decks = TABLES[0].d; S.bankroll = 12000; S.playPres = 9999.9; S.level = S.gifted = 2; S.lineChecked = 2;
+  const up = { bluewhale: 7, megalodon: 8, leviathan: 9 }[NEAR];
+  if (up){ S.playPres = LEVELS[up].at - 0.1; S.level = S.gifted = up - 1; S.table = up - 3; S.openSeen = up - 2; S.settings.decks = 1; S.bankroll = TABLES[up - 2].min * 12; }
+  giveRankLine(S.level); touch(); saveLocal(); saveHistLocal(); } } catch (e) {}
 if (!S.round) render();
 (async () => {
   await Promise.race([idbReconcile(), wait(1500)]);

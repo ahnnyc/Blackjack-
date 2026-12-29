@@ -48,7 +48,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   if (shots) await p.locator('#tablesSheet .panel').screenshot({ path: shots + '/bi-1-tables.png' });
   check('tablesScreen', /^6 decks \/ \$25 to \$250 \/ ✓ YOU’RE HERE$/i.test(r1[0]) && r1[1] === '4 decks / $100 to $5,000 / 🔒 Opens at Minnow. You’re a Guppy.' && /Opens at Swordfish\. You’re a Guppy\./.test(r1[2]) && /Opens at Whale\./.test(r1[3]), r1);
   check('progressBar', (await p.evaluate(() => document.querySelector('#tablesList .trow:nth-child(2) .prog').getAttribute('aria-valuenow'))) === '60', '');
-  check('tablesNote', /Bigger tables open as your prestige climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and the Super Whale table at Super Whale\. Once open, a table stays open if your prestige falls\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
+  check('tablesNote', /Bigger tables open as your prestige climbs: the 4-deck at Minnow, the 2-deck at Swordfish, the 1-deck at Whale, and a table of its own at Super Whale and every level after\. Once open, a table stays open if your prestige falls\. Starting over starts everything from zero\./.test(await p.innerText('#tablesNote')), await p.innerText('#tablesNote'));
   // reaching Minnow opens the 4-deck table, with a message
   // the 4-deck table waits for $2,000 (2026-12-26; it was $1,000): $1,999 opens it without moving you, $2,000 moves you
   await p.evaluate(() => { const S = __bj.S; __bj.hideSheets(); S.bankroll = 1999; S.presHigh = 0; S.playPres = 1000; S.level = 1; S.gifted = 1; __bj.tablesAfterHand(); }); await p.waitForTimeout(800);
@@ -105,7 +105,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   await p.evaluate(() => __bj.hideSheets());
   // a game saved before this keeps the table it was at; the tables are 6, 4, 2 and 1 deck
   await p.evaluate(() => { const S = __bj.S; S.table = 2; S.settings.decks = 8; __bj.migrate(); });
-  check('oldSave', (await p.evaluate(() => [__bj.S.settings.decks, __bj.TABLES.map(t => t.d).join('')])).join() === '2,64211', await p.evaluate(() => [__bj.S.settings.decks, __bj.TABLES.map(t => t.d).join('')]));
+  check('oldSave', (await p.evaluate(() => [__bj.S.settings.decks, __bj.TABLES.map(t => t.d).join('')])).join() === '2,64211111', await p.evaluate(() => [__bj.S.settings.decks, __bj.TABLES.map(t => t.d).join('')]));
   out.errors = errs; out.fails = fails; console.log(JSON.stringify(out, null, 1)); await b.close(); fs.unlinkSync(dir + '/bi-page.html');
   process.exit(fails.length || errs.length ? 1 : 0);
 })();

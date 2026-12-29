@@ -29,20 +29,22 @@ const handsTo = (r, bet) => { let p = LEVELS[r].at, n = 0; while (p < LEVELS[r +
   check('wonRightEarnsDouble', near(playEarn(w, 1, true, true), base * 2 / 1.2155), playEarn(w, 1, true, true));
   check('lostRightEarnsSingle', near(playEarn(w, 1, false, true), base / 1.2155), playEarn(w, 1, false, true));
   check('wrongMoveEarnsNothing', playEarn(w, 1, true, false) === 0 && playEarn(w, 1, false, false) === 0, 0); }
-const pace = LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level));
+const pace = LEVELS.slice(0, -1).map((l, r) => handsTo(r, LIFE[r].level));
 console.log('Hands per rank, never buying, at the usual bet: ' + pace.join(', ') + ' (' + pace.map(n => (n / 150).toFixed(1) + 'h').join(', ') + ' at 150 an hour)');
 // 2026-12-16 (Mike: "tune this climbing so that it's the same pace with the collectibles game"): with no things to buy, play
 // moves the rank faster, by what the collectibles used to add. Was [100, 300, 450, 600, 750, 900].
-const WANT = [90, 275, 360, 425, 475, 600];
+// The three levels past Super Whale (2026-12-28) take about 500, 600 and 700 hands at the table's minimum bet, twice the usual bet or more.
+const WANT = [90, 275, 360, 425, 475, 600, 1120, 850, 1000];
+{ const n = [[6, 50000], [7, 100000], [8, 250000]].map(([r, w]) => handsTo(r, w)); console.log('Hands past Super Whale at the minimum bet: ' + n.join(', ')); check('pastSuperWhalePace', n.every((x, i) => Math.abs(x - [501, 601, 707][i]) <= 2), n); }
 check('playHandsQuickThenSlower', JSON.stringify(PLAY_HANDS) === JSON.stringify(WANT), PLAY_HANDS);
 check('minnowIn90Hands', Math.abs(pace[0] - 90) <= 1, pace[0]);
 check('eachRankAtItsPace', pace.every((n, i) => Math.abs(n - WANT[i]) <= 1), pace);
-check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, 6).map((l, r) => handsTo(r, LIFE[r].level / 2)));
+check('halfBetHalfPace', pace.every((n, r) => Math.abs(handsTo(r, LIFE[r].level / 2) - 2 * n) <= 2), LEVELS.slice(0, -1).map((l, r) => handsTo(r, LIFE[r].level / 2)));
 // Bigger bets climb faster (Mike, 2026-12-27: "Yes, four times the bet climbs twice as fast"), with no upper limit.
-check('fourTimesTheBetTwiceAsFast', LEVELS.slice(0, 6).every((l, r) => { const u = LIFE[r].level; return [1, 2, 10, 100].every(k => Math.abs(playEarn(u * k * 4, r, true, true) / playEarn(u * k, r, true, true) - 2) < 1e-9); }), 0);
-check('everyBiggerBetEarnsMore', LEVELS.slice(0, 6).every((l, r) => { let last = 0; for (let w = 25; w <= 250000; w += 25){ const e = playEarn(w, r, true, true); if (e <= last) return false; last = e; } return true; }), 0);
+check('fourTimesTheBetTwiceAsFast', LEVELS.slice(0, -1).every((l, r) => { const u = LIFE[r].level; return [1, 2, 10, 100].every(k => Math.abs(playEarn(u * k * 4, r, true, true) / playEarn(u * k, r, true, true) - 2) < 1e-9); }), 0);
+check('everyBiggerBetEarnsMore', LEVELS.slice(0, -1).every((l, r) => { let last = 0; for (let w = 25; w <= 250000; w += 25){ const e = playEarn(w, r, true, true); if (e <= last) return false; last = e; } return true; }), 0);
 console.log('Hands to Minnow at $25, $100, $250: ' + [25, 100, 250].map(w => handsTo(0, w)).join(', '));
-check('superWhaleEarnsNothing', playEarn(1e6, 6, true, true) === 0, playEarn(1e6, 6, true, true));
+check('topLevelEarnsNothing', playEarn(1e6, 9, true, true) === 0 && playEarn(1e6, 6, true, true) > 0, playEarn(1e6, 9, true, true));
 
 // 2. in the game
 const url = require('./page')('iv-page.html', { hook: 'VALUE_MOVE.on = true; window.__bj = { get S(){ return S; }, get history(){ return history; }, OFFERS, VALUE_NEWS, VALUE_MOVE, VALUE_LUCK, moveValues, worthOf, sellFor, keepsValue, collateral, prestige, rankNo, rankPct, render, hideSheets, openStuff, stayAfterHand, fenceSellOffer, fenceSell, isTip, applyMotion, handsThisGame, DAY };', rules: { warn: false, fence: false } });

@@ -13,7 +13,7 @@ fs.writeFileSync(dir + '/sw-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!ok) fails.push(n); };
   if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(400);
   const t = await p.evaluate(() => __bj.TABLES.map(x => [x.d, x.min, x.max, x.chips.join('/'), __bj.deckTable(x)]));
-  check('tables', t.length === 5 && JSON.stringify(t[4]) === JSON.stringify([1, 50000, 250000, '50000/100000/250000/1000000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
+  check('tables', t.length === 8 && JSON.stringify(t[4]) === JSON.stringify([1, 50000, 250000, '50000/100000/250000/1000000', 'Super Whale table']) && t[3][4] === '1-deck table', t);
   // no maximum bet at the Super Whale table (Mike, 2026-12-07: "Don't cap limits at super whale", "Just table")
   check('noMax', await p.evaluate(() => __bj.TABLES[4].open === true && __bj.TABLES.slice(0, 4).every(x => !x.open)), true);
   const at = r => p.evaluate(r => { const S = __bj.S; __bj.hideSheets(); S.gifted = r; S.level = r; S.bankroll = 2e6; S.card = 0; S.shark = 0; __bj.render(); return { open: __bj.tableOpen(4), sit: __bj.canSit(4), whale: __bj.tableOpen(3) }; }, r);
