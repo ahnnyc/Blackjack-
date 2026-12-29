@@ -183,6 +183,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #top #rbTo{grid-column:3;grid-row:1;justify-self:end;line-height:20px}
 #top .rankbar .rb-mid{grid-column:1 / -1;grid-row:2;min-height:12px;max-width:none}
 #top .rankbar .rb-n{left:50% !important;bottom:auto;top:calc(100% + 2px);line-height:18px}
+/* "99,999,999 / 100M prestige" is 10px too wide between the buttons on a 360 to 389px phone while a wider font stands in for ours: a touch closer, same size (2026-12-29) */
+@media (min-width:360px) and (max-width:389px){ #top .rankbar.long .rb-n{letter-spacing:-.45px} }
 #top #levelPct.rankbar.top{display:flex;justify-content:center}
 @media (max-width:359px){
   #top{flex-wrap:wrap}
@@ -2867,7 +2869,7 @@ function rankBar(li, nx){
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
   const held = !!nx && !reduced && Date.now() < barHold.until && barHold.li === li && barHold.s === S.session;   // still where it was before a purchase
   $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld && !held ? ' on day 2' : '') : '';
-  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
+  el.classList.toggle('top', !nx); el.classList.toggle('long', !!nx && nx.at >= 1e7);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
   const pts = held ? barHold.pts : prestige(), pc = held ? rankPct(pts) : dayHeld ? 100 : rankPct(); el.dataset.pc = pc; el.dataset.pts = pts;
   const at = barAt(held ? rankShare(pts) : dayHeld ? 100 : rankShare());   // the points sit under the marker
