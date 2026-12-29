@@ -1260,7 +1260,6 @@ body.still .card.flip{animation:none}
       <p class="lsub" id="cardSub"></p>
       <div class="exp" id="cardSum"></div>
       <p class="note" id="cardNote"></p>
-      <div class="payopts" id="moreOpts"></div>
       <div id="cardCtl">
       <div class="row tabs"><button class="btn" type="button" id="cardPayTab" aria-controls="cardPayAct">Pay back</button><button class="btn" type="button" id="cardBorTab" aria-controls="cardBorAct">Borrow</button></div>
       <div class="act" id="cardPayAct">
@@ -1277,6 +1276,7 @@ body.still .card.flip{animation:none}
         <button class="btn primary" type="button" id="cardBorrow">Borrow</button>
       </div>
       </div>
+      <div class="payopts" id="moreOpts"></div>   <!-- the house choices, under Pay back (Mike, 2026-12-29) -->
       <div class="act" id="buyBox" hidden>   <!-- buy back what the casino kept (2026-12-28) -->
         <div class="acth" id="buyH">Buy back</div>
         <p class="note" id="buyNote"></p>
@@ -7435,8 +7435,8 @@ function borrowToStay(){
 function shortSheet(){
   const from = tbl(), t = TABLES[lowerTable()], have = S.bankroll + S.bet, more = borrowChoices();
   fenceSheet('Short for this table', '🎩', 'The ' + deckTable(from) + '’s minimum bet is ' + money(from.min) + '. You have ' + money(have) + ', so you need ' + money(from.min - have) + ' more to stay. Borrow to stay, or move down to the <b>' + deckTable(t) + '</b>: bets ' + betRange(t) + '.',
-    !more.length ? [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true })]
-      : [btn('Move down', () => moveDown()), ...more.map(c => wide(moreBtn(c)))]);
+    !more.length ? [btn('Move down', () => moveDown()), btn('Borrow to stay', () => borrowToStay(), { primary:true }), ...payMarkerBtns()]
+      : [btn('Move down', () => moveDown()), ...payMarkerBtns(), ...more.map(c => wide(moreBtn(c)))]);
 }
 // Short for the bet you've been making, your credit used up: the house choices come then too (Mike, 2026-12-27: "You should offer it
 // when the player has to drop in their bets", "the player will want to stay at the position they're at and not go to a smaller table
@@ -7457,7 +7457,7 @@ function betsAfterHand(){
     if (S.round || S.dead || S.bankroll >= bet || S.bankroll < minBet() || !more.length) return pumpSheets(0);
     guyOffer = false;
     fenceSheet('Short for your usual bet', '🎩', 'You’ve been betting ' + money(bet) + '. You have ' + money(S.bankroll) + ', so you need ' + money(bet - S.bankroll) + ' more to keep it up. Borrow, or bet smaller.',
-      [btn('Bet smaller', () => hideSheets()), ...more.map(c => wide(moreBtn(c)))]);
+      [btn('Bet smaller', () => hideSheets()), ...payMarkerBtns(), ...more.map(c => wide(moreBtn(c)))]);
   });
   return true;
 }
@@ -8102,6 +8102,7 @@ function brokeAfterHand(skipJuice){
     }
     const opts = owesJuice() ? [] : [btn('Leave town', () => openBank(false, true))];
     if (stashList().length) opts.push(btn('Sell stuff', () => openStuff(null, true)));
+    opts.push(...payMarkerBtns());   // a few chips left, too few for any table (2026-12-29)
     if (S.line && !cardMaxed()) opts.push(btn('Use credit', () => openCashier('cardBor')));
     else if (pmRoom() >= 1) opts.push(btn('Use credit', () => openCashier('pmBor')));
     else borrowChoices().forEach(c => opts.push(wide(moreBtn(c))));   // 2026-12-25
@@ -8290,6 +8291,15 @@ function moreBtn(c){
 // Tapping a house choice pays off what you owe from your things, savings and houses, for good; it used to say only "borrow".
 // The button now says what the casino keeps, and that you can buy it back (Mike, 2026-12-28: "When I pay back the marker,
 // shouldn't I be able to borrow against the house for full value again?").
+// Short of chips with some still in hand, the messages offer paying your marker too, not only another loan (Mike, a Super Whale,
+// 2026-12-29: "have no way of paying back the marker. Instead I have to borrow against my parents' house").
+function payMarkerBtns(){
+  if (!(S.card > 0) || S.bankroll < 1) return [];
+  const b = btn('', () => { guyOffer = false; openCashier('cardPay'); }), t = document.createElement('b'), u = document.createElement('span');
+  t.textContent = 'Pay back your ' + lineWord();
+  u.textContent = 'You owe ' + money(S.card) + ' and have ' + money(S.bankroll) + '.';
+  b.classList.add('more'); b.dataset.k = 'pay'; b.append(t, ' ', u); return [wide(b)];
+}
 const andAmts = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];   // andList splits on commas, which amounts have
 function costWords(){
   const part = folksPart(); let left = cents(S.card - part); const out = [];
