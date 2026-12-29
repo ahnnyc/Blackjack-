@@ -39,7 +39,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="2bd41b0f5a1f492e">
+<meta name="vw-build" content="cfe171809e3eb9a4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -8898,7 +8898,7 @@ function capGame(){
   S.dead = { won: true, cap: true, t: Date.now(), chips: S.bankroll, owed: cents(S.shark + S.card + pmOwed()), hands: handsThisGame(), stuff: stashList().length, game: S.session };
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'won', cap: true });
   const mine = S.dead, from = Date.now();
-  touch(); saveLocal(); saveCloudState(); setTimeout(render, 0);
+  touch(); saveLocal(); saveCloudState(); setTimeout(render, 0); capCount();
   const show = () => {
     if (S.dead !== mine) return;
     if (Date.now() - from < 8000 && (busy || fxLive() || rollUntil > Date.now() || Date.now() - from < D * 2 + 1200)) return setTimeout(show, 200);
@@ -8910,17 +8910,32 @@ function capGame(){
   };
   setTimeout(show, 200);
 }
-// The email sign-up (signup/worker.js keeps the list). Nothing is sent until a player types an address and taps the button.
+// The email sign-up (signup/worker.js keeps the list). No address is sent until a player types one and taps the button.
 // A preview sends too, and the list marks those as tests. Empty address: a test page or a computer's own copy, nowhere to send.
 const SIGNUP_URL = /^https:$/.test(location.protocol) ? 'https://signup.playvegaswhale.com/' : '';
 const LS_SIGNUP = 'vw.signup';
 let signedUp = ''; try { signedUp = localStorage.getItem(LS_SIGNUP) || ''; } catch (e) {}
+// Counts who reaches the end, email or not (Mike, 2026-12-28: "count the players who reach Swordfish too"). Once for each phone or
+// browser, however many games it wins: a random number made just for this, with nothing about the player, their game or their email.
+// If it can't be sent (offline), the sign-up screen tries again each time it opens.
+const LS_REACHED = 'vw.reached';   // the number, then 'sent' once it has been counted
+let reachedId = '', reachedBusy = false; try { reachedId = localStorage.getItem(LS_REACHED) || ''; } catch (e) {}
+async function capCount(){
+  if (!SIGNUP_URL || reachedBusy || reachedId === 'sent') return;
+  reachedBusy = true;
+  const keep = v => { reachedId = v; try { localStorage.setItem(LS_REACHED, v); } catch (e) {} };
+  try {
+    if (!reachedId) keep([...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''));
+    const res = await fetch(SIGNUP_URL, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify({ reached: reachedId }), keepalive:true, cache:'no-store' });
+    if (res.ok && (await res.json()).ok) keep('sent');
+  } catch (e) {} finally { reachedBusy = false; }
+}
 function capRender(){
   $('capForm').hidden = !!signedUp; $('capDone').hidden = !signedUp;
   if (signedUp) $('capDone').innerHTML = '<b>You’re on the list</b>We’ll write when they open:<br>' + esc(signedUp);
 }
 function showCap(){
-  hideSheets(); capRender(); $('capErr').hidden = true; $('capGo').disabled = false;
+  hideSheets(); capRender(); capCount(); $('capErr').hidden = true; $('capGo').disabled = false;
   $('capNew').textContent = 'Start a new game with ' + money(START);
   try { sumRows($('capStats'), gameStats(S.dead.game)); } catch (e) { $('capStats').innerHTML = ''; }
   $('capSheet').hidden = false; document.querySelector('#capSheet .panel').scrollTop = 0; armSheet($('capSheet'));
