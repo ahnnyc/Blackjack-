@@ -6,7 +6,7 @@ const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get bu
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'live-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
-  const worker = (await import('file://' + tmp + '/worker.mjs')).default, sql = new DatabaseSync(':memory:');
+  const sql = new DatabaseSync(':memory:'), worker = require('./signed-in').signedIn((await import('file://' + tmp + '/worker.mjs')).default, sql);
   sql.exec(fs.readFileSync(__dirname + '/../scoreboard/schema.sql', 'utf8'));
   const DB = { prepare(q){ let a = []; const o = { bind(...x){ a = x; return o; }, async all(){ return { results: sql.prepare(q).all(...a) }; }, async first(){ return sql.prepare(q).get(...a) || null; }, async run(){ return sql.prepare(q).run(...a); } }; return o; } };
   let calls = 0;
@@ -16,7 +16,7 @@ const shots = process.argv[2];
   const save = (c, name, p, m) => worker.fetch(new Request('http://x/', { method:'POST', body: JSON.stringify({ do:'save', id:c.repeat(32), name, p, m, r:1, at:Date.now() }) }), { DB });
   await save('a', 'Lucky Lou', 412600, 1284000); await save('b', 'Big Tuna', 9000, 4200);
   const fails = [], errs = [], check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + Math.round(process.uptime()) + 's ' + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
-  const file = require('./page')('live-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
+  const file = require('./page')('live-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = require('./signed-in').accountOff(fs.readFileSync(file, 'utf8'));
   fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + srv.address().port + "/' + location.search.slice(1);").replace('const LB_BOTS = [', 'const LB_BOTS = [], LB_NONE = ['));
   // the ten regulars are off: they climb by the date, so on some days one would sit right where a rival is placed below
   const b = await chromium.launch();

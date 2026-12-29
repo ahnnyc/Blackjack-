@@ -718,6 +718,16 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #storyCredit .stmt .v{font-weight:700;text-align:right}
 /* Your story, tightened (Mike, 2026-11-30: "tighten all the spacing up so that the screen isn't long") */
 #storyPart{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+#acctSheet form{display:flex;flex-direction:column;gap:12px;margin:0} #acctSheet form[hidden]{display:none}
+#acctEmail,#acctCode{box-sizing:border-box;width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
+#acctCode{font-size:32px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+#acctEmail::placeholder{color:var(--muted);opacity:1;font-weight:400}
+#acctEmail:focus,#acctCode:focus{outline:3px solid var(--text);outline-offset:2px}
+#acctSheet p{margin:0 0 12px;font-size:18px} #acctErr{font-weight:700}
+#acctIn .btn{display:block;width:100%;margin:0 0 12px} #pickSheet p{margin:0 0 14px;font-size:18px} #pickErr{font-weight:700}
+#acctWho{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.pickgame{display:block;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;border-radius:14px;border:1.5px solid var(--gold);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:18px;line-height:1.45;cursor:pointer}
+.pickgame b{display:block;font-size:20px;color:var(--gold)}
 .menubtn{min-height:56px;font-size:20px;font-weight:700}
 /* the leaderboard (Mike, 2026-12-27) */
 .lbhead{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted);padding:0 8px;margin-bottom:-8px}
@@ -1158,6 +1168,7 @@ body.still .card.flip{animation:none}
     <button class="btn menubtn" type="button" id="openRules">Rules</button>
     <button class="btn menubtn" type="button" id="openRecord">Record</button>
     <button class="btn menubtn" type="button" id="openBoard" hidden>Leaderboard</button>
+    <button class="btn menubtn" type="button" id="openAcct" hidden>Sign in</button>
     <button class="btn menubtn" type="button" id="openSettings">Settings</button>
   </div>
 </div>
@@ -1171,6 +1182,41 @@ body.still .card.flip{animation:none}
     <button class="btn" type="button" id="lbJoinBtn">Join the leaderboard</button>
     <button class="btn" type="button" id="lbRename">Change my name</button>
     <button class="btn" type="button" id="lbLeave">Take me off the leaderboard</button>
+  </div>
+</div>
+
+<div class="sheet" id="acctSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="acctH">
+    <div class="phead"><h2 id="acctH">Sign in</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <form id="acctAsk" novalidate>
+      <p class="note" id="acctNote"></p>
+      <input id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" aria-label="Your email" placeholder="Your email">
+      <button class="btn primary" type="submit" id="acctSend">Email me a code</button>
+      <p class="note">We use your email only to sign you in.</p>
+    </form>
+    <form id="acctType" novalidate hidden>
+      <p class="note" id="acctSent"></p>
+      <input id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="The 6-digit code">
+      <button class="btn primary" type="submit" id="acctGo">Sign in</button>
+      <button class="btn" type="button" id="acctBack">Use another email</button>
+    </form>
+    <div id="acctIn" hidden>
+      <p id="acctWho"></p><p class="note" id="acctState"></p>
+      <button class="btn" type="button" id="acctOut">Sign out on this device</button>
+      <button class="btn" type="button" id="acctErase">Delete my account</button>
+    </div>
+    <p id="acctErr" role="status" aria-live="polite" hidden></p>
+  </div>
+</div>
+
+<div class="sheet" id="pickSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pickH">
+    <div class="phead"><h2 id="pickH">Which game do you want to keep?</h2></div>
+    <p>Your account already has a game. You keep one, on every device. The other is gone for good.</p>
+    <button type="button" class="pickgame" data-pick="acct"></button>
+    <button type="button" class="pickgame" data-pick="here"></button>
+    <p>Your reputation will be the higher of the two.</p>
+    <p id="pickErr" role="status" aria-live="polite" hidden></p>
   </div>
 </div>
 
@@ -3615,7 +3661,7 @@ function settle(){
   R.phase = 'done'; R.net = rec.n; R.msg = '';
   S.round = null;
   S.bet = 0;
-  touch(); saveHistLocal(); { const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveRound(history.length - 1, st); } saveCloudRound(); lbAfterHand();
+  touch(); saveHistLocal(); { const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveRound(history.length - 1, st); } acctMark(); saveCloudRound(); lbAfterHand();
 }
 
 /* ---------- betting ---------- */
@@ -7625,8 +7671,10 @@ addEventListener('visibilitychange', () => {
    when player plays new session"), and after Start over. LB_URL is the scoreboard's address (scoreboard/worker.js); where it is empty the
    leaderboard is switched off and doesn't show anywhere. Kept apart from the game's save (LS_BOARD), so starting over keeps it. */
 // On a preview only: ...?board=try gives a stand-in board kept on this phone, so the leaderboard can be tried without the real scores.
+// ...?sync=try signs in for real, against a separate service made for previews: its own accounts and its own board.
+const ACCT_TRY = /(^|\.)githack\.com$/.test(location.hostname) && /[?&]sync=try\b/.test(location.search);
 const LB_TRY = /(^|\.)githack\.com$/.test(location.hostname) && /[?&]board=try\b/.test(location.search);
-const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(location.hostname) ? 'https://scores.playvegaswhale.com/' : LB_TRY ? 'try' : '';   // the real game only: a test page or a copy elsewhere never touches the real scores
+const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(location.hostname) ? 'https://scores.playvegaswhale.com/' : ACCT_TRY ? 'https://scores-preview.playvegaswhale.com/' : LB_TRY ? 'try' : '';   // the real game only: a test page or a copy elsewhere never touches the real scores
 const LS_BOARD = 'vw.board';
 let lb = {};   // { id, name, best:{ s, p, m, r }, rows, seen } as kept on this phone
 try { lb = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}
@@ -7826,14 +7874,18 @@ async function lbAsk(body, keep){   // asks the scoreboard; the rows come back a
     lbWeekIn(got, body.wk); return got.rows;
   } finally { clearTimeout(t); }
 }
-const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now(), wk: lbWeekOut(true) }; };
+const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now(), wk: lbWeekOut(true), ...(acct.s ? { s: acct.s } : {}) }; };
 let lbLine = Promise.resolve(), lbSent = 0;   // one request at a time, so an older answer can't land on a newer one
 function lbCall(make, keep){
-  const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); lbFollow(); return rows; });
+  const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); if (acct.s && !lbGoing){ const me = rows.find(x => x.you); if (me) lb.name = me.name; } lbFollow(); return rows; });
   lbLine = p.catch(() => {}); return p.then(r => { lbKeep(); return r; });
 }
 // a member's name goes along every time, so a scoreboard that lost its list gets them back
-function lbSync(keep){ lbSent = Date.now(); return lbCall(() => lb.name && !lbGoing ? lbScore(lb.name) : { do:'look', wk: lbWeekOut() }, keep); }
+// Signed in, the name lives with the account: another device may have changed it, or taken the player off the board
+function lbSync(keep){
+  lbSent = Date.now(); const make = () => lb.name && !lbGoing ? lbScore(acct.s ? '' : lb.name) : { do:'look', wk: lbWeekOut(), ...(acct.s ? { id: acct.board } : {}) };
+  return lbCall(make, keep).catch(e => { if (!acct.s || !lb.name || e.message !== 'not joined') throw e; lb.name = ''; lbKeep(); return lbCall(make, keep); });
+}
 function lbAfterHand(){ if (!LB_URL) return; weekFix(); if (S.week.r == null) S.week.r = Math.min(9, rankNo()); if (lb.name) lbBest(); lbFollow(); if (Date.now() - lbSent > LB_PLAY) lbSync().catch(() => {}); }
 // Live (Mike, 2026-12-29: "make the leaderboard update live while I play"). Your place shows on the felt, with whoever is just ahead
 // and by how much, and says so when you pass someone or they pass you; a tap opens the board. It changes when the hand's result
@@ -7918,6 +7970,7 @@ function lbShow(){
   lbSync().then(() => lbAgain(), () => lbAgain('off'));
 }
 function lbJoin(){
+  if (ACCT_ON && !acct.s && !lb.name) return acctOpen('To join the leaderboard, sign in first: one player, one place. We’ll email you a code.', lbJoin);
   hideSheets(); const mine = !!lb.name;
   $('lbJNote').textContent = mine ? 'Pick the name everyone who plays will see.' : 'Pick a name to join. Everyone who plays will see your name, your prestige, your money, what you’ve earned this week and the day you last played.';
   $('lbName').value = lb.name || ''; $('lbErr').hidden = true; $('lbGo').disabled = false;
@@ -7931,6 +7984,7 @@ async function lbSave(){
   if ($('lbGo').disabled) return;
   if (LB_BOTS.some(b => lbKey(b.name) === lbKey(name)) || LB_RIVALS.some(n => lbKey(n) === lbKey(name))) return lbTell('Someone already has that name. Try another.');
   $('lbGo').disabled = true; lbTell('Saving…');
+  if (acct.s) lb.id = acct.board;
   if (!lb.id){ lb.id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); lbKeep(); }
   try {
     const rows = await lbCall(() => lbScore(name));
@@ -7944,7 +7998,7 @@ async function lbSave(){
 async function lbQuit(){   // two taps, and only once the scoreboard has really deleted it
   if (!lbSure){ lbSure = true; $('lbLeave').textContent = 'Tap again to take me off'; return; }
   $('lbLeave').disabled = true; lbGoing = true;
-  try { await lbCall(() => ({ do:'leave', id: lb.id })); lb.name = ''; lb.id = ''; lb.wrows = null; lbKeep(); lbRender(); }
+  try { await lbCall(() => ({ do:'leave', id: lb.id })); lb.name = ''; lb.id = acct.s ? acct.board : ''; lb.wrows = null; lbKeep(); lbRender(); }
   catch (e) { lbRender(); $('lbNote').textContent = 'That didn’t go through, so you’re still on it. Try again when you’re online.'; $('lbNote').scrollIntoView({ block:'nearest' }); }
   lbGoing = false; $('lbLeave').disabled = false;
 }
@@ -9617,6 +9671,7 @@ function pumpSheets(delay){
   if (MSG_CLEAR.on && sheetQueue.length && !busy && tableInUse()) delay = 0;   // a hand just ended with a message waiting: start clearing at once, so no chip can go down first (2026-12-15)
   pumpTimer = setTimeout(() => {
     if (busy || S.round || S.dead || firstVisit || sheetOpen()) return;
+    if (acct.pick && !acct.pick.auto) return acctPickShow();   // which game to keep: before any other message, as they're about a game that may go
     if (!sheetQueue.length){ if (brokeCheck){ brokeCheck = false; brokeAfterHand(); } shuffleAfterHand(); return; }
     if (rollUntil > Date.now() && !reduced) return pumpSheets(rollUntil - Date.now());   // the points and the bar first (2026-12-24)
     // Every message comes to a clear table (Mike, 2026-12-15: "Whenever you bring up a message such as getting a card etc. make
@@ -9707,8 +9762,8 @@ function openSave(sealed, plain){   // the saved game, or null if there's none o
 
 /* ---------- saving ---------- */
 function touch(){ S.updatedAt = Date.now(); }
-function saveLocal(){ if (!S.updatedAt) return; const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveState(st); }
-function saveHistLocal(){ try { localStorage.setItem(LS_HIST, JSON.stringify(history)); } catch (e) {} }
+function saveLocal(){ if (!S.updatedAt || acctFrozen) return; acctMark(); const st = sealStr(S); try { localStorage.setItem(LS_SEALED, st); } catch (e) {} idbSaveState(st); }
+function saveHistLocal(){ if (acctFrozen) return; try { localStorage.setItem(LS_HIST, JSON.stringify(history)); } catch (e) {} }
 
 /* ---------- sturdier save (IndexedDB): each write is confirmed on disk ---------- */
 let idbP = null;
@@ -9732,8 +9787,8 @@ async function idbTx(stores, fn){
     t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
   });
 }
-function idbSaveState(st){ idbTx(['kv'], t => { t.objectStore('kv').put(st, 'sealed'); }).catch(e => console.warn('save', e)); }
-function idbSaveRound(i, st){ const r = history[i]; idbTx(['kv','rounds'], t => { t.objectStore('rounds').put(r, i); t.objectStore('kv').put(st, 'sealed'); }).catch(e => console.warn('save', e)); }
+function idbSaveState(st){ if (acctFrozen) return; idbTx(['kv'], t => { t.objectStore('kv').put(st, 'sealed'); }).catch(e => console.warn('save', e)); }
+function idbSaveRound(i, st){ if (acctFrozen) return; const r = history[i]; idbTx(['kv','rounds'], t => { t.objectStore('rounds').put(r, i); t.objectStore('kv').put(st, 'sealed'); }).catch(e => console.warn('save', e)); }
 async function idbLoad(){
   const d = await idbOpen();
   return new Promise((res, rej) => {
@@ -9832,6 +9887,191 @@ async function initCloud(){
   } catch (e) { console.warn(e); sync = 'error'; }
 }
 
+/* ---------- one account, the same game on every device (Mike, 2026-12-29) ----------
+   Mike: "how can we sync accounts so players can't run multiple accounts. Right now I have one on pc and one via my phone. I should
+   just have one account", then "Yes, make it free". Sign in with a six-digit code by email (a link would open the browser, and a game
+   on an iPhone's home screen has its own save). Not needed to play, only for the leaderboard and to play on more than one device.
+   The account (scoreboard/worker.js) keeps one game and counts its versions. Every save goes up, from the moment the cards are dealt,
+   and is taken only from the version it was played on from. So an older copy on another device can never put back what was lost: it
+   takes the account's game instead. Hands played offline count if no other device has played since. */
+const ACCT_ON = /^https?:/.test(LB_URL), LS_ACCT = 'vw.acct', ACCT_PART = 1500;
+let acct = {};   // { s, email, board, ver, sent, dirty, tried, pick } as kept on this device: sent = how many hands the account has; pick = two games, not chosen yet
+if (ACCT_ON) try { acct = JSON.parse(localStorage.getItem(LS_ACCT) || '{}') || {}; } catch (e) {}
+var acctFrozen;   // the account's game is taking this one's place: nothing more is saved from this one
+let acctN = 0, acctTimer = null, acctBusy = false, acctPicking = !!acct.pick, acctAuto = 0, acctOff = false, acctThen = null, acctAt = 0;
+const acctKeep = () => { try { acct.s ? localStorage.setItem(LS_ACCT, JSON.stringify(acct)) : localStorage.removeItem(LS_ACCT); } catch (e) {} };
+const acctHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join('');
+async function acctAsk(body, ms = 15000, keep){
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms), text = JSON.stringify(body);
+  try {
+    const res = await fetch(LB_URL, { method:'POST', headers:{ 'content-type':'text/plain' }, body: text, signal: stop.signal, cache:'no-store', keepalive: !!keep && text.length < 60000 });
+    const got = await res.json(); if (!res.ok) throw Object.assign(new Error(got.error || 'server'), { got });
+    return got;
+  } finally { clearTimeout(t); }
+}
+function acctMark(){
+  if (!acct.s || acctFrozen) return;
+  acctN++; if (!acct.dirty){ acct.dirty = true; acctKeep(); }
+  if (acctPicking) return;
+  clearTimeout(acctTimer); acctTimer = setTimeout(acctPush, 250);
+}
+const acctMeta = () => ({ l: rankNo(), p: Math.floor(prestige()), c: S.bankroll, h: history.length, t: S.updatedAt, R: repNow() });
+const acctSeal = () => sealStr({ ...S, vwlb: { best: lb.best, chase: lb.chase, wchase: lb.wchase, wlast: lb.wlast, wseen: lb.wseen } });   // the rivals come along, so both devices show the same race
+async function acctPush(keep, swap){   // sends what the account doesn't have yet; true once it has everything
+  if (!acct.s || acctFrozen || (acctPicking && !swap)) return false;
+  if (acctBusy) return false;
+  acctBusy = true; clearTimeout(acctTimer);
+  let again = 0;
+  try {
+    while (acct.dirty && !acctFrozen){
+      const n = acctN, meta = acctMeta(), sealed = acctSeal(), rounds = history.slice(acct.sent, acct.sent + ACCT_PART), push = acctHex(8);
+      acct.tried = (acct.tried || []).concat(push).slice(-20); acctKeep();
+      let got;
+      try { got = await acctAsk({ do:'put', s: acct.s, base: acct.ver, push, sealed, meta, from: acct.sent, rounds, ...(swap ? { swap: true } : {}) }, 20000, keep === true); }
+      catch (e) {
+        if (e.message !== 'newer') throw e;
+        if (!acct.tried.includes(e.got.push) && swap){ if (++again > 3) throw e; acct.ver = e.got.ver; continue; }   // played on elsewhere since the question came up; the answer stands
+        if (!acct.tried.includes(e.got.push)){ acctBusy = false; await acctTake(true); return false; }
+        got = e.got;   // an earlier send of ours did arrive; only its answer was lost
+        acct.ver = got.ver; acct.sent = got.n; acctKeep(); swap = false; continue;
+      }
+      swap = false; acct.ver = got.ver; acct.sent = got.n; acct.tried = []; acctOff = false; acctAt = Date.now();
+      if (acctN === n && acct.sent >= history.length) acct.dirty = false;
+      acctKeep();
+    }
+    acctShow(); return true;
+  } catch (e) {
+    if (e.message === 'signed out') acctGone();
+    else { acctOff = true; clearTimeout(acctTimer); acctTimer = setTimeout(acctPush, 15000); }
+    acctShow(); return false;
+  } finally { acctBusy = false; }
+}
+function acctGone(){ acct = {}; acctKeep(); queueSheet(() => fenceSheet('Signed out', '', 'This device has been signed out. Sign in again from the menu to carry on with your account’s game.', [okBtn()])); }
+async function acctTake(clash, mine){   // the account's game takes this one's place; the page starts again with it
+  if (acctFrozen) return false;
+  const was = acctPicking; acctPicking = true;   // nothing goes up meanwhile
+  try { return await acctSwitch(clash, mine); } catch (e) { acctPicking = was; throw e; }
+}
+async function acctSwitch(clash, mine){
+  const got = await acctAsk({ do:'load', s: acct.s }, 30000), s = openSave(got.sealed);
+  if (!s) throw new Error('unreadable');
+  const more = mine ? Math.max(0, repNow() - (mine.R || 0)) : 0;   // two games joined into one: the higher reputation, never both added
+  if (more && s.repBase != null){ s.repBase += more; if (s.week) s.week.base += more; }
+  const lost = clash && history.length > acct.sent;
+  while (busy) await wait(150);
+  acctFrozen = true; clearTimeout(acctTimer);
+  if (s.vwlb){ for (const k of ['best', 'chase', 'wchase', 'wlast', 'wseen']) if (s.vwlb[k] !== undefined) lb[k] = s.vwlb[k]; else delete lb[k]; delete s.vwlb; }
+  lb.id = acct.board; lbKeep();
+  const st = sealStr(s);
+  await idbTx(['kv', 'rounds'], t => { const r = t.objectStore('rounds'), k = t.objectStore('kv'); r.clear(); got.rounds.forEach((x, i) => r.put(x, i)); k.delete('state'); k.put(st, 'sealed'); }).catch(e => console.warn('save', e));
+  try { localStorage.removeItem(LS_STATE); localStorage.removeItem(LS_HIST); localStorage.setItem(LS_SEALED, st); localStorage.setItem(LS_HIST, JSON.stringify(got.rounds)); } catch (e) {}
+  acct.ver = got.ver; acct.sent = got.n; acct.dirty = more > 0; acct.tried = []; delete acct.pick; acctKeep();
+  try { if (lost) sessionStorage.setItem('vw-acct', 'lost'); } catch (e) {}
+  location.reload(); return true;
+}
+async function acctCheck(ms){   // has another device played on? true when its game is on the way
+  if (!acct.s || acctFrozen || acctPicking || acctBusy) return false;
+  try {
+    const got = await acctAsk({ do:'ver', s: acct.s }, ms);
+    if (acctBusy || acctFrozen) return false;
+    if (got.ver !== acct.ver && !(acct.tried || []).includes(got.push)) return await acctTake(true);
+    if (got.ver !== acct.ver){ acct.ver = got.ver; acct.sent = got.n; acctKeep(); }
+    acctOff = false; if (acct.dirty) acctPush(); return false;
+  } catch (e) { if (e.message === 'signed out') acctGone(); return false; }
+}
+// the screens
+const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; };
+const acctWhy = e => navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : ({ email:'That doesn’t look like an email. Check it and try again.', 'wrong code':'That code isn’t right. Check it and try again.', 'old code':'That code has run out. Ask for a new one.', 'slow down':'Too many tries. Wait a minute, then try again.', mail:'The email couldn’t be sent. Check the address and try again.' })[e.message] || 'That didn’t go through. Try again in a moment.';
+let acctSure = '';
+function acctShow(){
+  const on = !!acct.s; $('openAcct').textContent = on ? 'Your account' : 'Sign in';
+  if ($('acctIn').hidden === on) return;
+  $('acctWho').textContent = acct.email || '';
+  $('acctState').textContent = acct.dirty ? (acctOff ? 'Not saved to your account yet. It will be when you’re online.' : 'Saving…') : 'Your game is saved. Sign in with this email on any device to carry on where you left off.';
+}
+function acctOpen(note, then){
+  hideSheets(); acctThen = then || null; acctSure = ''; acctTell('');
+  $('acctNote').textContent = note || 'Play the same game on every device. We’ll email you a code.';
+  $('acctH').textContent = acct.s ? 'Your account' : 'Sign in';
+  $('acctAsk').hidden = !!acct.s; $('acctType').hidden = true; $('acctIn').hidden = !acct.s;
+  $('acctOut').textContent = 'Sign out on this device'; $('acctErase').textContent = 'Delete my account'; $('acctOut').disabled = $('acctErase').disabled = $('acctSend').disabled = $('acctGo').disabled = false;
+  acctShow(); $('acctSheet').hidden = false;
+}
+async function acctSendCode(){
+  const email = $('acctEmail').value.trim().toLowerCase(); if ($('acctSend').disabled) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return acctTell(acctWhy({ message:'email' }));
+  $('acctSend').disabled = true; acctTell('Sending…');
+  try {
+    await acctAsk({ do:'code', email }); acctTell(''); $('acctAsk').hidden = true; $('acctType').hidden = false;
+    $('acctSent').textContent = 'We sent a 6-digit code to ' + email + '. It can take a minute; check spam too.'; $('acctCode').value = ''; $('acctCode').focus();
+  } catch (e) { acctTell(acctWhy(e)); }
+  $('acctSend').disabled = false;
+}
+const acctGame = m => { const l = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, m.l | 0))].name, n = x => Math.floor(+x || 0).toLocaleString('en-US'); return l + ' · ' + n(m.p) + ' prestige<br>' + money(+m.c || 0) + ' in chips · ' + n(m.h) + (m.h === 1 ? ' hand' : ' hands') + '<br>Last played ' + lbWhen(+m.t || Date.now()); };
+async function acctEnter(){
+  if ($('acctGo').disabled) return;
+  const code = $('acctCode').value.replace(/\D/g, ''), email = $('acctEmail').value.trim().toLowerCase();
+  if (code.length !== 6) return acctTell('Type all 6 digits.');
+  $('acctGo').disabled = true; acctTell('Signing in…'); acctPicking = true;
+  try {
+    const got = await acctAsk({ do:'enter', email, code, ...(lb.name && lb.id ? { board: lb.id } : {}) });
+    acct = { s: got.s, email, board: got.board, ver: 0, sent: 0, dirty: true, tried: [], ...(got.game ? { pick: { ...got.game, auto: !history.length || got.swapped } } : {}) }; acctKeep();
+    lb.id = got.board; lb.name = got.name; lb.rows = lb.wrows = null; lbKeep(); acctTell('');
+    if (!got.game){ acctPicking = false; if (S.updatedAt) await acctPush(); else { acct.dirty = false; acctKeep(); } const then = acctThen; if (then) then(); else acctOpen(); lbSync().catch(() => {}); return; }
+    if (acct.pick.auto) await acctTake(false, acct.pick.meta); else acctPickShow();
+  } catch (e) { acctPicking = !!acct.pick; acctTell(acctWhy(e)); }
+  finally { $('acctGo').disabled = false; }
+}
+// Two games, one account: asked until it's answered, and again if the game was closed on the question. Nothing goes up or comes down before.
+function acctPickShow(){
+  hideSheets(); $('pickErr').hidden = true;
+  document.querySelector('[data-pick=acct]').innerHTML = '<b>Your account’s game</b>' + acctGame(acct.pick.meta); document.querySelector('[data-pick=here]').innerHTML = '<b>This device’s game</b>' + acctGame(acctMeta());
+  document.querySelectorAll('[data-pick]').forEach(b => b.disabled = false); $('pickSheet').hidden = false; armSheet($('pickSheet'));
+}
+async function acctPicked(mine){
+  const all = document.querySelectorAll('[data-pick]'), tell = t => { $('pickErr').textContent = t; $('pickErr').hidden = !t; };
+  all.forEach(b => b.disabled = true); tell('One moment…');
+  try {
+    if (!mine) return void await acctTake(false, acct.pick.meta);
+    const more = Math.max(0, (acct.pick.meta.R || 0) - repNow()); if (more){ S.repBase += more; if (S.week) S.week.base += more; }
+    acct.ver = acct.pick.ver; acct.dirty = true; touch(); saveLocal();
+    if (!(await acctPush(false, true))) throw new Error(navigator.onLine === false ? 'offline' : 'server');
+    delete acct.pick; acctPicking = false; acctKeep(); acctOpen(); render(); if (acct.dirty) acctPush(); lbSync().catch(() => {});
+  } catch (e) { all.forEach(b => b.disabled = false); tell(acctWhy(e)); }
+}
+function acctPickTick(){
+  if (!acct.pick || acctFrozen || acctBusy || busy) return;
+  if (!acct.pick.auto){ if (!sheetOpen()) acctPickShow(); }
+  else if (Date.now() - acctAuto > 15000 && !$('acctGo').disabled){ acctAuto = Date.now(); acctTake(false, acct.pick.meta).catch(() => {}); }
+}
+async function acctLeave(erase){   // two taps
+  const b = $(erase ? 'acctErase' : 'acctOut'), k = erase ? 'erase' : 'out';
+  if (acctSure !== k){ acctSure = k; b.textContent = erase ? 'Tap again to delete it for good' : 'Tap again to sign out'; acctTell(erase ? 'Your account, its saved game and your place on the leaderboard will be deleted. The game on this device stays.' : 'Your game stays in your account. This device starts a new one.'); return; }
+  b.disabled = true; acctTell(erase ? 'Deleting…' : 'Signing out…');
+  try {
+    if (!erase && acct.dirty){ while (acctBusy) await wait(100); if (acct.dirty && !(await acctPush())) throw new Error('server'); }   // never sign out with hands the account doesn't have
+    if (acctFrozen) return;
+    await acctAsk({ do:k, s: acct.s });
+    acct = {}; acctKeep(); lb.name = ''; lb.id = ''; lb.rows = lb.wrows = null;
+    if (erase){ lbKeep(); acctOpen(); return; }
+    acctFrozen = true; try { [LS_STATE, LS_SEALED, LS_HIST, LS_BOARD].forEach(x => localStorage.removeItem(x)); } catch (e) {}
+    await idbTx(['kv', 'rounds'], t => { t.objectStore('rounds').clear(); t.objectStore('kv').clear(); }).catch(() => {});
+    location.reload();
+  } catch (e) { acctTell(acctWhy(e)); b.disabled = false; }
+}
+if (ACCT_ON){
+  $('openAcct').addEventListener('click', () => acctOpen());
+  $('acctAsk').addEventListener('submit', e => { e.preventDefault(); acctSendCode(); });
+  $('acctType').addEventListener('submit', e => { e.preventDefault(); acctEnter(); });
+  $('acctBack').addEventListener('click', () => { $('acctType').hidden = true; $('acctAsk').hidden = false; acctTell(''); });
+  $('acctOut').addEventListener('click', () => acctLeave(false)); $('acctErase').addEventListener('click', () => acctLeave(true));
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => acctPicked(b.dataset.pick === 'here')));
+  setInterval(acctPickTick, 1000);
+  addEventListener('online', () => acctCheck());
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') acctCheck(); else if (acct.dirty) acctPush(true); });
+  setInterval(() => { if (document.visibilityState === 'visible' && !S.round && !busy) acctCheck(); }, 30000);   // left open on one device while another plays
+}
+
 /* ---------- resume an interrupted hand ---------- */
 function resumeRound(){
   if (!S.round) return;
@@ -9858,7 +10098,7 @@ $('histBtn').addEventListener('click', () => showHist($('histBox').hidden));
 $('reveal').addEventListener('click', () => hideReveal());
 $('muteBtn').addEventListener('click', () => { rules().sound = !rules().sound; settingsChanged(); });
 $('openRecord').addEventListener('click', () => openStuff());
-$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('openGuide').hidden = !window.vwVideo; $('openBoard').hidden = !LB_URL; $('menuSheet').hidden = false; });
+$('openMenu').addEventListener('click', () => { hideSheets(); $('openTale').hidden = !taleOn(); $('openGuide').hidden = !window.vwVideo; $('openBoard').hidden = !LB_URL; $('openAcct').hidden = !ACCT_ON; $('openAcct').textContent = acct.s ? 'Your account' : 'Sign in'; $('menuSheet').hidden = false; });
 // The full feature video (Mike, 2026-12-27: "Add the full how to play video to the menu"); opening.js shows it. With sound, unless the game's is off.
 $('openGuide').addEventListener('click', () => { hideSheets(); window.vwVideo.guide(rules().sound); });
 $('openBoard').addEventListener('click', () => lb.name ? lbShow() : lbJoin());
@@ -9875,7 +10115,7 @@ $('openSettings').addEventListener('click', () => { hideSheets(); renderRules();
 $('openCredit').addEventListener('click', () => openCashier('borrowH'));
 // Credit: borrow from or pay back the casino and the juice man (Mike, 2026-12-03)
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheets));
-const stuck = () => !$('deadSheet').hidden || !$('capSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
+const stuck = () => !$('pickSheet').hidden || !$('deadSheet').hidden || !$('capSheet').hidden || (!$('bankSheet').hidden && $('bankCancel').hidden) || (mustAnswer && !$('fenceSheet').hidden);
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target !== s || stuck() || s.id === 'fenceSheet') return; hideSheets(); }));   // pop-ups close only from their own buttons
 $('bankCancel').addEventListener('click', hideSheets);
 $('resetRules').addEventListener('click', () => { const keep = {}; for (const k of WARN_KEYS) keep[k] = rules()[k]; keep.tale = rules().tale; S.settings.rules = { ...DEFAULT_RULES, ...keep }; settingsChanged(); });   // the warning switches are yours, not table rules
@@ -9968,9 +10208,11 @@ try { if (NEAR && sessionStorage.getItem('vw-near') !== NEAR){ sessionStorage.se
 if (!S.round) render();
 (async () => {
   await Promise.race([idbReconcile(), wait(1500)]);
+  if (acct.s && await acctCheck(4000)) return;   // another device has played on: its game is loading
   migrate();
   resumeRound();
   render();
+  try { if (sessionStorage.getItem('vw-acct')){ sessionStorage.removeItem('vw-acct'); queueSheet(() => fenceSheet('You played on another device', '', 'This is that game. Hands played here in the meantime don’t count.', [okBtn()])); } } catch (e) {}
   if (firstVisit) newGame(false);   // straight to the table, no opening card (2026-12-21)
   else if (S.dead) showDead();
   else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated){ lbReturn(); queueSheet(welcomeBack); } }
