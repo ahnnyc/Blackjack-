@@ -28,7 +28,8 @@ const pw = require('playwright'), http = require('http'), fs = require('fs'), os
 
   // before the new address is up, nothing changes at the old one
   open = false; let p = await phone(); await p.goto(OLD); await p.waitForTimeout(1500); check('before the switch: the old address plays as always', p.url() === OLD && await p.isVisible('#app'), p.url());
-  await hand(p); await p.waitForTimeout(600); await p.evaluate(() => { localStorage.setItem('vw.board', '{"id":"abc","name":"Tester"}'); localStorage.setItem('vw.signup', 'me@example.com'); });
+  await hand(p); await p.waitForTimeout(600); await p.reload(); await p.waitForTimeout(1500);   // reopened, so nothing is still settling when the chips are read
+  await p.evaluate(() => { localStorage.setItem('vw.board', '{"id":"abc","name":"Tester"}'); localStorage.setItem('vw.signup', 'me@example.com'); });
   const had = await read(p), money = await chips(p); check('real hands played there', had.hands >= 3 && had.deep >= 3, [had.hands, had.deep]);
 
   // after it
@@ -45,6 +46,11 @@ const pw = require('playwright'), http = require('http'), fs = require('fs'), os
   // straight to the new address
     p = await phone(); await p.goto(OLD + 'icon-180.png'); await p.evaluate(([a, h]) => { for (const k in a) localStorage.setItem(k, a[k]); }, [had.o]);   // planted from a picture's page, where no game is running to write over it
   await p.goto(NOW); await settle(p, NOW); check('coming to the new address first also brings the game', await chips(p) === money, [money, await chips(p)]);
+  // a slow answer: the game mustn't start meanwhile, and save a new game in the way of the one coming
+  p = await phone(); await p.goto(OLD + 'icon-180.png'); await p.evaluate(([a, h]) => { for (const k in a) localStorage.setItem(k, a[k]); }, [had.o]);
+  await p.route('**/carry/**', async r => { await new Promise(x => setTimeout(x, 3000)); await r.continue(); }); p.goto(NOW).catch(() => {}); await p.waitForTimeout(2200);
+  const early = await p.evaluate(() => [!!document.getElementById('app'), !!localStorage.getItem('cg.state.v3')]).catch(() => 'moving'); check('a slow answer: the game waits for it', !early[0] && !early[1] || early === 'moving', early);
+  await settle(p, NOW); await p.waitForTimeout(3500); check('and still brings the game', await chips(p) === money && (await p.evaluate(() => JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length)) === had.hands, [money, await chips(p)]);
   p = await phone(); await p.goto(NOW + '?fbclid=1'); check('a new player just gets a new game', (await settle(p, NOW)) === NOW + '?fbclid=1' && await chips(p) === '$3,000', [p.url(), await chips(p)]);
   check('and the old address holds nothing that could break it', await (async () => { const k = await p.context().newPage(); open = false; await k.goto(OLD); await k.waitForTimeout(1200); const r = await k.evaluate(() => new Promise(r => { const q = indexedDB.open('compulsive-gambler'); q.onsuccess = () => { const n = q.result.objectStoreNames.length; q.result.close(); r(n); }; })); open = true; return r === 2; })());
   p = await phone(); await p.goto(NOW + 'arrive/#key=' + 'a'.repeat(32) + '&d=jeyJrZWVwIjp7ImNnLnN0YXRlLnYyIjoieCJ9fQ'); await settle(p, NOW); check('a made-up link can’t put a game on a new phone', (await p.evaluate(() => localStorage.getItem('cg.state.v2'))) === null);

@@ -39,7 +39,11 @@
     // a number only this browser knows, so a link made by someone else can't put a game here
     var key = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     localStorage.setItem('vw.asking', JSON.stringify({ n: n, key: key }));
-    hide(6000);
+    // The game must not start while the old address is being asked: it would save a new $3,000 game, and that would be in the way
+    // of the one coming. This turns the rest of the page into plain text, so nothing in it runs. If no answer comes, ask again.
+    hide(60000);
+    document.write('<plaintext style="display:none">');
+    setTimeout(function () { location.reload(); }, 12000);
     location.replace(site.old + 'carry/?key=' + key + '&q=' + encodeURIComponent(location.search));
   } catch (e) { show(); }   // nothing can be kept on this phone anyway
 })();
