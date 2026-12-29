@@ -20,3 +20,17 @@ CREATE TABLE IF NOT EXISTS weeks (
   PRIMARY KEY (id, w)
 );
 CREATE INDEX IF NOT EXISTS weeks_order ON weeks (w, r, p DESC);
+
+-- Accounts (Mike, 2026-12-29: "I should just have one account"): one email, one player, the same game on every device.
+CREATE TABLE IF NOT EXISTS accounts (
+  email TEXT PRIMARY KEY,
+  board TEXT NOT NULL UNIQUE,      -- their code in players and weeks, the same on every device
+  swapped INTEGER NOT NULL DEFAULT 0,   -- 1 once they've put another device's game in place of the account's: allowed once
+  joined INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, hash TEXT NOT NULL, exp INTEGER NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, n INTEGER NOT NULL, since INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, email TEXT NOT NULL, at INTEGER NOT NULL);   -- a device that's signed in; only a fingerprint of its key
+CREATE INDEX IF NOT EXISTS sessions_email ON sessions (email);
+CREATE TABLE IF NOT EXISTS games (email TEXT PRIMARY KEY, ver INTEGER NOT NULL, push TEXT NOT NULL, sealed TEXT NOT NULL, n INTEGER NOT NULL, meta TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS hands (email TEXT NOT NULL, f INTEGER NOT NULL, t TEXT NOT NULL, PRIMARY KEY (email, f));   -- hands played, from number f on
+CREATE TABLE IF NOT EXISTS mails (day INTEGER PRIMARY KEY, n INTEGER NOT NULL);
