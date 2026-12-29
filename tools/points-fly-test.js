@@ -33,14 +33,14 @@ const CASES = [
     await p.waitForFunction(n => { const f = __f, l = f[f.length - 1], w = f.filter(x => l.t - x.t < 1500); return l.t - f[0].t > n && !l.fly && w.every(x => x.x === l.x && x.n === l.n && !x.fly) && f.some(x => x.n !== f[0].n); }, 3000, { timeout: 40000 }).catch(() => fails.push(c.n + ' never settled'));
     if (shots && c.shoot) await p.screenshot({ path: shots + '/4-done.png' });
     const { f, p1, snd } = await p.evaluate(() => ({ f: __f, p1: __bj.prestige(), snd: __soundLog })); await p.close();
-    const a = f[0], z = f[f.length - 1], flew = f.filter(x => x.fly), first = f.findIndex(x => x.x !== a.x || x.n !== a.n), last = f.map(x => !!x.fly).lastIndexOf(true), gain = '+' + Math.round(p1 - p0).toLocaleString('en-US') + ' chips', bad = [];
+    const a = f[0], z = f[f.length - 1], flew = f.filter(x => x.fly), first = f.findIndex(x => x.x !== a.x || x.n !== a.n), last = f.map(x => !!x.fly).lastIndexOf(true), gain = '+' + Math.round(p1 - p0).toLocaleString('en-US') + ' prestige', bad = [];
     const nums = f.slice(first).map(x => +x.n.split('/')[0].replace(/\D/g, '')).filter((v, i) => f[first + i].n), xs = f.slice(first).map(x => x.x);
     { const of = k => snd.filter(x => x.name === k).map(x => x.at), fl = of('fly'), gr = of('grow'), near = (a, t, by) => a.length === 1 && Math.abs(a[0] - t) < by;
       if (flew.length ? !near(fl, flew[0].t, 200) : fl.length) bad.push('flight sound ' + fl.length); if (c.still ? gr.length : !near(gr, flew.length ? flew[flew.length - 1].t : f[first].t, 250)) bad.push('bar sound ' + gr.length); }
     if (c.still || c.act === 'deal'){ if (flew.length) bad.push('flew'); } else {
       if (!flew.length || flew.some(x => x.fly !== gain)) bad.push('flight ' + (flew[0] || {}).fly + ' not ' + gain); if (first <= last) bad.push('bar moved before the points landed');
       if (flew.length && flew[flew.length - 1].gap > 15) bad.push('landed ' + flew[flew.length - 1].gap + ' from the bar'); if (flew.some(x => !x.inside)) bad.push('off screen'); }
-    if (!c.still){ const boxed = f.filter(x => x.box); if (!boxed.length || !/^\+0 chips/.test(boxed[0].box)) bad.push('no count'); if (f.slice(0, first).filter(x => x.box).length < boxed.length - 2) bad.push('bar moved under the count');
+    if (!c.still){ const boxed = f.filter(x => x.box); if (!boxed.length || !/^\+0 prestige/.test(boxed[0].box)) bad.push('no count'); if (f.slice(0, first).filter(x => x.box).length < boxed.length - 2) bad.push('bar moved under the count');
       if (xs.some((v, i) => i && v < xs[i - 1] - .05)) bad.push('bar went back'); if (nums.some((v, i) => i && v < nums[i - 1])) bad.push('points went back');
       if (new Set(xs).size < (c.n === 'tiny gain' ? 1 : 5)) bad.push('bar did not glide ' + new Set(xs).size); }
     if (c.act === 'tap' && !f.some(x => x.box && x.box[1] !== '0' && !x.box.startsWith(gain))) bad.push('not mid-count');

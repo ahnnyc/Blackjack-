@@ -25,7 +25,7 @@ const shots = process.argv[2];
     const a = await p.evaluate(() => ({ p1: __bj.prestige(), chips: __bj.S.bankroll, said: (document.querySelector('#fenceSheet .o-blurb') || {}).textContent }));
     const got = a.p1 - o.p0; seen.push([r, kind, o.price, got]);
     if (a.chips !== 50000 - o.price) bad.push(o.id + ' was not paid for: ' + a.chips);
-    if (o.pays < o.gap * 0.01 && (got > o.pays * 2 + 1 || got < Math.floor(o.pays * 0.5) - 1 || o.line !== 'Few chips')) bad.push(o.id + ' at ' + r + ' gave ' + got + ' for ' + o.pays + ', says ' + o.line);
+    if (o.pays < o.gap * 0.01 && (got > o.pays * 2 + 1 || got < Math.floor(o.pays * 0.5) - 1 || o.line !== 'A little prestige')) bad.push(o.id + ' at ' + r + ' gave ' + got + ' for ' + o.pays + ', says ' + o.line);
     if (kind === 'flop' && a.said && a.said.trim() !== (u > 0.5 ? o.out : o.flop)) bad.push(o.id + ' ending at ' + r + ': ' + a.said);
   }
   await b.close(); const ok = !bad.length && !errs.length;

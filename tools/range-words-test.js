@@ -15,7 +15,7 @@ const url = require('./page')('rw-page.html', { hook: "window.__bj = { get S(){ 
       __bj.RANK_LUCK.roll = () => 0;
       const p0 = __bj.prestige(), rr = __bj.rankRange(o.price, p0, o), reach = p0 + rr.lo < L[1].at - 1 && p0 + rr.hi >= L[1].at + 1;   // the top roll reaches Minnow, the bottom one doesn't
       const words = __bj.rangeWords(rr, false, p0, o.price); __bj.fenceBuy(o); const msg = document.getElementById('msg').textContent; n++; if (/possible|could have/i.test(msg)) said++;   // the range is worked out but never shown (2026-12-22)
-      const m = words.match(/^(\d+) to (\d+) chips/); if (m && +m[1] > +m[2]) backwards++;
+      const m = words.match(/^(\d+) to (\d+) prestige/); if (m && +m[1] > +m[2]) backwards++;
       if (reach){ could++; if (/up to Minnow/.test(words)) named++; }
     } return { n, said, backwards, could, named }; });
   console.log(JSON.stringify({ ...out, errors: errs }));

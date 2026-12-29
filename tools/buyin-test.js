@@ -95,7 +95,7 @@ fs.writeFileSync(dir + '/bi-page.html', '<!doctype html><html><head><meta charse
   // Minnow is made one by it, and its offer says it opens the 4-deck table
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.presHigh = 0, __bj.S.playPres = 995; __bj.S.bankroll = 1000; __bj.S.settings.rules.fence = true; __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit')); }); await p.waitForTimeout(900);
   const suit = await sheet() + ' ' + await p.innerText('#fenceBtns');   // the price is on the button (2026-12-23)
-  check('offerHidesRank', /\$506/.test(suit || '') && /A lot of chips/.test(suit || '') && !/\d chips|toward|Makes you|Minnow|\d ?%/.test(suit || ''), suit);   // never how much it adds to your prestige (2026-12-22), only a lot or few (2026-12-26)
+  check('offerHidesRank', /\$506/.test(suit || '') && /A lot of prestige/.test(suit || '') && !/\d prestige|toward|Makes you|Minnow|\d ?%/.test(suit || ''), suit);   // never how much it adds to your prestige (2026-12-22), only a lot or few (2026-12-26)
   if (shots && suit) await p.locator('#fenceSheet .panel').screenshot({ path: shots + '/bi-4-suit.png' });
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(300);

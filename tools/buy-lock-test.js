@@ -1,5 +1,5 @@
 // No betting while a purchase plays out (Mike, 2026-12-18: "When a purchase is showing dealers comment and rank percentage
-// animation, don't allow player to place bet. Take the deal button off"). Buys a cigar (a treat: the "+N chips toward" count runs;
+// animation, don't allow player to place bet. Take the deal button off"). Buys a cigar (a treat: the "+N prestige toward" count runs;
 // the dealer says nothing since 2026-12-20) with a bet already down, and checks: during the remark and the count every chip and the clear
 // square are off, the Deal button can't be seen or tapped, and tapping a chip adds nothing. As soon as the last number lands, with the box
 // still up, all are back (Mike, 2026-12-23: "activate the rebet button as soon as the offer rollup is completed"); then Rebet and Deal

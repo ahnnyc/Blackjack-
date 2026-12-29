@@ -22,7 +22,7 @@ const SIZES = [[320, 568], [320, 480], [360, 560], [360, 640], [375, 548], [375,
       if (T.scrollWidth > T.clientWidth + 1) bad.push('button words spill');
       // what it gives, in words right above the button, and never how many points (Mike, 2026-12-26 and 2026-12-22)
       const U = document.querySelector('#fenceBtns .o-up');
-      if (!U || !/^(Few chips|A lot of chips( for half the money)?|Maybe many chips, maybe few)$/.test(U.textContent)) bad.push('no reason to buy: ' + (U && U.textContent));
+      if (!U || !/^(A little prestige|A lot of prestige( for half the money)?|Maybe a lot of prestige, maybe a little)$/.test(U.textContent)) bad.push('no reason to buy: ' + (U && U.textContent));
       else if (r(U).bottom > t.top || r(U).top < P.top || parseFloat(getComputedStyle(U).fontSize) < 16) bad.push('reason misplaced'); }
     else if (document.querySelector('#fenceText .o-price') === null) bad.push('no price button');
     for (const id of ['openCredit', 'openMenu', 'levelBtn']){ const x = r(document.getElementById(id)), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); if (e && e.closest('#top')) bad.push('tappable ' + id); }
