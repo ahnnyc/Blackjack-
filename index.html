@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="35f967a61bb4fd10">
+<meta name="vw-build" content="04dc37ab5a6be4a5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -3093,7 +3093,7 @@ function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx 
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$10,000 of casino credit', 'your room at half price and $25,000 of casino credit',
   'your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
-  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped',
+  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a bigger casino marker', 'the penthouse and every meal, comped',
   ...[5, 6, 7].map(t => 'the ' + TABLES[t].name + ', bets ' + betRange(TABLES[t]))];
 // what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -6918,7 +6918,9 @@ function cashierLabels(){
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
     ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
-    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom + proom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
+    // the casino's money and the juice man's each on a row of their own, never added together (2026-12-29)
+    [['You can borrow from the casino', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + proom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : ''],
+     ['You can borrow from the juice man', money(sroom), sroom < 1 ? 'You’ve reached his limit.' : pct(sharkRate()) + ' interest every ' + SHARK_EVERY + ' hands.']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
   $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
