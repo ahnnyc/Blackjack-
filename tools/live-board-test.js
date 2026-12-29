@@ -14,10 +14,11 @@ const shots = process.argv[2];
     const r = await worker.fetch(new Request('http://x/', { method:q.method, ...(q.method === 'POST' ? { body:t } : {}) }), { DB }); s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(await r.text()); }); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const save = (c, name, p, m) => worker.fetch(new Request('http://x/', { method:'POST', body: JSON.stringify({ do:'save', id:c.repeat(32), name, p, m, r:1, at:Date.now() }) }), { DB });
-  await save('a', 'Lucky Lou', 412600, 1284000); await save('b', 'Big Tuna', 1300, 4200);
+  await save('a', 'Lucky Lou', 412600, 1284000); await save('b', 'Big Tuna', 9000, 4200);
   const fails = [], errs = [], check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + Math.round(process.uptime()) + 's ' + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const file = require('./page')('live-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
-  fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + srv.address().port + "/' + location.search.slice(1);"));
+  fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + srv.address().port + "/' + location.search.slice(1);").replace('const LB_BOTS = [', 'const LB_BOTS = [], LB_NONE = ['));
+  // the ten regulars are off: they climb by the date, so on some days one would sit right where a rival is placed below
   const b = await chromium.launch();
   const open = async (o = {}, q = '') => { const c = await b.newContext({ viewport:{ width:390, height:797 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce', ...o }); await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + file + '?' + q); await p.waitForTimeout(1200); return p; };

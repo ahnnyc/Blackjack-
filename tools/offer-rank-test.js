@@ -17,15 +17,15 @@ const { chromium } = require('playwright');
   const txt = s => pg.evaluate(s=>{const e=document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText.replace(/\n+/g,' / ') : null;}, s);
   // 1. a treat: the offer says nothing about your prestige (Mike, 2026-12-22); buying it moves the bar
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.S.settings.rules.dealerTalk = false; /* his remark on a treat holds the next offer back (2026-12-16); these checks are about rank */ __bj.S.level = 0; __bj.S.gifted = 0; __bj.render(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='comedy')); }); await pg.waitForTimeout(400);
-  const treatOffer = await txt('#fenceSheet .panel'); check('treatOfferHidesRank', /\$73/.test(treatOffer) && !/pts|toward|rank|prestige|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(treatOffer), treatOffer);
+  const treatOffer = await txt('#fenceSheet .panel'); check('treatOfferHidesRank', /\$73/.test(treatOffer) && !/\d prestige|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(treatOffer), treatOffer);
   const p0 = await pg.evaluate(()=>__bj.prestige());
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(600);
   await pg.waitForTimeout(1600);
   const after = await pg.evaluate(()=>({ p: __bj.prestige(), used: __bj.S.usedPaid, msg: document.getElementById('msg').textContent, pct: document.getElementById('rbN').textContent }));
-  check('treatRaisesRank', after.p === p0 + 68 &&   /* $73 at Guppy counts 68.99 points: 94.5 cents per dollar (2026-12-26) */ after.used === 73 && /\+[\d,]+ pts toward Minnow\.$/.test(after.msg), after);
+  check('treatRaisesRank', after.p === p0 + 68 &&   /* $73 at Guppy counts 68.99 points: 94.5 cents per dollar (2026-12-26) */ after.used === 73 && /\+[\d,]+ prestige toward Minnow\.$/.test(after.msg), after);
   // 2. a deal (the food court pass) counts too
   await pg.evaluate(()=>{ __bj.hideSheets(); __bj.fenceOffer(__bj.OFFERS.find(o=>o.id==='mealdeal')); }); await pg.waitForTimeout(400);
-  const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferHidesRank', /\$120/.test(dealOffer) && !/pts|toward|rank|prestige|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(dealOffer), dealOffer);
+  const dealOffer = await txt('#fenceSheet .panel'); check('dealOfferHidesRank', /\$120/.test(dealOffer) && !/\d prestige|toward|rank|Makes you|WHAT YOU GET|One use|Yours to keep/i.test(dealOffer), dealOffer);
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(2200);
   check('dealRaisesRank', await pg.evaluate(()=>__bj.S.usedPaid) === 193, await pg.evaluate(()=>[__bj.S.usedPaid, document.getElementById('msg').textContent]));
   // 3. in debt it still counts (Mike, 2026-12-03: "make the purchases raise your prestige even if you have debt"); debt costs half its size
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   const debtOffer = await txt('#fenceSheet .panel'); const dp0 = await pg.evaluate(()=>__bj.prestige()), debtRange = await pg.evaluate(()=>{ const o = __bj.OFFERS.find(o=>o.id==='comedy'); return __bj.rangeWords(__bj.rankRange(o.price, __bj.prestige(), o), false, __bj.prestige(), o.price); });
   await pg.click('#fenceBtns button:has-text("Buy")'); await pg.waitForTimeout(500);
   const dmsg = await pg.evaluate(()=>document.getElementById('msg').textContent), dp1 = await pg.evaluate(()=>__bj.prestige());
-  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && !/pts toward/.test(debtOffer) && dp1 > dp0 && /pts toward Minnow\.$/.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
+  check('debtStillCounts', !/debts are paid/.test(debtOffer + dmsg) && !/prestige toward/.test(debtOffer) && dp1 > dp0 && /prestige toward Minnow\.$/.test(dmsg), [debtOffer, dmsg, dp0, dp1]);
   // the range said after buying is the one the offer showed, and once the debt is gone the purchase's own cost stops being set
   // aside, so buying in debt never ends up worth more than buying out of it (Mike, 2026-12-10)
   const shown = debtRange;   // worked out before buying; not on the card since 2026-12-22

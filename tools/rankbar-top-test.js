@@ -27,7 +27,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
       let clear = true; for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (!apart(items[i], items[j])) clear = false;
       const inside = items.every(x => x.l >= 0 && x.r <= g.vw) && g.sw <= g.vw;
       const row = w >= 360 ? g.from.t >= g.top.t && g.from.b <= g.credit.b + 2 : g.from.t >= g.credit.b - 2;   // beside the buttons, or a row under them below 360px
-      check(w + ({ 7000: ' barracuda', 6000000: ' super', 99999999: ' megalodon', 100000000: ' leviathan' }[pp]), g.inTop && clear && inside && row && (pp > 5e6 || g.t >= 60), g);
+      check(w + ({ 7000: ' barracuda', 6000000: ' super', 99999999: ' leviathan', 100000000: ' mobydick' }[pp]), g.inTop && clear && inside && row && (pp > 5e6 || g.t >= 60), g);
     }
     await p.evaluate(() => { __bj.S.presHigh = 0, __bj.S.playPres = 7000; __bj.render(); __bj.hideSheets(); }); await p.waitForTimeout(200);
     await p.click('#rbMid', { force: true }); await p.waitForTimeout(500);

@@ -1,6 +1,6 @@
 // The levels past Super Whale (Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet
-// rises"): Blue Whale, Megalodon and Leviathan, each climbed into by playing real hands on the built game, each opening a
-// table with a higher minimum. Usage: node tools/past-super-whale-test.js [folder for pictures] [one level: bluewhale, megalodon or leviathan]
+// rises"): Blue Whale, Leviathan and Moby Dick, each climbed into by playing real hands on the built game, each opening a
+// table with a higher minimum. Usage: node tools/past-super-whale-test.js [folder for pictures] [one level: bluewhale, leviathan or mobydick]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2], only = process.argv[3];
 const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, get queue(){ return sheetQueue; }, TABLES, LEVELS, LIFE, LIFE_ART, MEAL_COMP, SHARK_LIMITS, SPEND_RATE, LOT, PLAY_HANDS, RANK_GETS, CARD_UP, FW, TABLE_RANK, prestige, rankNo, tableNo, minBet, maxBet, render, hideSheets, openTables, openStuff, moveTo, nextGoal, availableOffers, lbBest, bestMove: typeof bestMove === "function" ? bestMove : null };\n';
@@ -12,10 +12,10 @@ const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get bu
   const base = 'http://localhost:' + srv.address().port + '/', fails = [], errs = [];
   const check = (n, ok, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok ? '' : ' ' + JSON.stringify(got))); if (!ok) fails.push(n); };
   const b = await chromium.launch();
-  const WANT = [['bluewhale', 7, 'Blue Whale', 100000, 50000], ['megalodon', 8, 'Megalodon', 250000, 100000], ['leviathan', 9, 'Leviathan', 1000000, 250000]];
+  const WANT = [['bluewhale', 7, 'Blue Whale', 100000, 50000], ['leviathan', 8, 'Leviathan', 250000, 100000], ['mobydick', 9, 'Moby Dick', 1000000, 250000]];
   for (const [near, rank, name, min, was] of WANT) for (const width of [390, 320]){
     if (only && near !== only) continue;
-    if (width === 320 && near !== 'leviathan') continue;
+    if (width === 320 && near !== 'mobydick') continue;
     const ctx = await b.newContext({ viewport: { width, height: width === 320 ? 640 : 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
