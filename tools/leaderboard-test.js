@@ -2,7 +2,7 @@
 // database, so only Cloudflare itself is missing. Usage: node tools/leaderboard-test.js [folder for pictures]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbBots, lbChase, CAP, lbRows, lbAfterHand };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbTry(){ lbRender(); $("lbSheet").hidden = false; lbToMe(); }, lbBots, lbChase, CAP, lbRows, lbAfterHand };\n';
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'board-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
@@ -102,20 +102,34 @@ const shots = process.argv[2];
   await p.fill('#lbName', 'big  SAL'); await p.click('#lbGo'); check('a computer player’s name is taken', /already has that name/.test(await p.innerText('#lbErr')));
   await p.fill('#lbName', 'Sam'); await p.click('#lbGo'); await p.waitForTimeout(700);
   const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 19', all.length === 19 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
-  check('it says computer rivals play here', /Computer rivals play here too/.test(await p.innerText('#lbNote')));
+  check('it says computer rivals play here', /Computer rivals play here too/.test(await p.innerText('#lbSheet .phead')));
   await p.click('#lbRename'); await p.fill('#lbName', 'lucky pete'); await p.click('#lbGo'); check('a rival’s name is taken too', /already has that name/.test(await p.innerText('#lbErr')));
   // a player's rivals over 40 sittings of 30 hands, at every stage of the game: close enough to catch, and close enough to catch you
   const far = await p.evaluate(() => { const out = [], lb = __bj.lb, keep = lb.chase; for (const [me0, u, free] of [[0, 11, 1], [1500, 15, 1], [6000, 14, 1], [30000, 530, 0], [300000, 8000, 0], [5015731, 9000, 0], [5015731, 40000, 0]]){
-      __bj.S.level = free ? 0 : 6; __bj.CAP.on = !!free; delete lb.chase; let me = me0, hands = 100, now = Date.now(), near = 0, heels = 0, looks = 0, passed = 0, overtaken = 0, drop = 0, over = 0, was = null; __bj.lbChase(me, hands, now);
+      __bj.S.level = free ? 0 : 6; __bj.CAP.on = !!free; let near = 0, heels = 0, looks = 0, passed = 0, overtaken = 0, drop = 0, over = 0;
+      for (let game = 0; game < 5; game++){ delete lb.chase; let me = me0, hands = 100, now = Date.now(); __bj.lbChase(me, hands, now);   // five games each: they move by chance
       for (let s = 0; s < 40; s++){ now += 9 * 36e5; __bj.lbChase(me, hands, now); let l = lb.chase.list; const cap = free && me > 9000;
         if (!cap){ looks++; if (l.some(x => x.p > me && x.p <= me + 20 * lb.chase.pace)) near++; if (l.some(x => x.p <= me && x.p >= me - 25 * lb.chase.pace) || me < 60) heels++; }
         for (let k = 0; k < 3; k++){ const b = l.map(x => [x.name, x.p, x.p > me]); hands += 10; me += Math.round(10 * u * (.6 + .8 * Math.random())); if (free) me = Math.min(me, 10020); now += 4 * 60000; __bj.lbChase(me, hands, now); l = lb.chase.list;
-          l.forEach((x, i) => { if (x.p < b[i][1]) drop++; if (b[i][2] && x.p <= me) passed++; if (!b[i][2] && x.p > me) overtaken++; if (free && x.p > 10020) over++; }); } }
+          l.forEach((x, i) => { if (x.p < b[i][1]) drop++; if (b[i][2] && x.p <= me) passed++; if (!b[i][2] && x.p > me) overtaken++; if (free && x.p > 10020) over++; }); } } }
       out.push({ me0, u, near: near / looks, heels: heels / looks, passed, overtaken, drop, over, names: new Set(lb.chase.list.map(x => x.name)).size }); } lb.chase = keep; __bj.CAP.on = false; return out; });
   if (shots) console.log(JSON.stringify(far, null, 1));
   check('rivals: someone within reach ahead, someone on your heels, every time you sit down', far.every(x => x.near > .95 && x.heels > .9), far);
-  check('rivals: you pass some and some pass you, at every stage', far.every(x => x.passed >= 5 && x.overtaken >= 3), far);
+  check('rivals: you pass some and some pass you, at every stage', far.every(x => x.passed >= 25 && x.overtaken >= 10), far);
   check('rivals: never drop, never wait past the end of the free game, five different names', far.every(x => !x.drop && !x.over && x.names === 5), far);
+  // it opens at the player's own row, with the title and Done still in sight
+  const whole = () => p.evaluate(() => { const y = document.querySelector('#lbSheet .phead').getBoundingClientRect().bottom; return ![...document.querySelectorAll('#lbList li')].some(x => { const r = x.getBoundingClientRect(); return r.top < y - 2 && r.bottom > y + 2; }); });
+  const seen = () => p.evaluate(() => { const pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(), rows = [...document.querySelectorAll('#lbList li')], i = rows.findIndex(x => x.className === 'me'),
+    ok = x => { const r = x.getBoundingClientRect(); return r.top >= hd.bottom - 1 && r.bottom <= pn.bottom; }, d = document.querySelector('#lbSheet [data-close]').getBoundingClientRect(); return { at: i, of: rows.length, near: rows.slice(Math.max(0, i - 2), i + 3).every(ok), done: d.top >= pn.top && document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2).closest('[data-close]') !== null, top: document.querySelector('#lbSheet .panel').scrollTop }; });
+  const shut = () => p.evaluate(() => document.querySelectorAll('.sheet').forEach(s => s.hidden = true)), show = async () => { await shut(); await p.click('#openMenu'); await p.click('#openBoard'); };
+  for (const [w, h] of [[390, 797], [320, 568], [844, 390]]){ await p.setViewportSize({ width:w, height:h }); await p.waitForTimeout(300); await show(); const a = await seen(); await p.waitForTimeout(700); const c = await seen();
+    check('opens at your own row, Done in sight, ' + w + 'x' + h, [a, c].every(x => x.at > 8 && x.done && (h > 700 ? x.near : x.top > 0)) && await p.evaluate(() => { const r = document.querySelector('#lbList .me').getBoundingClientRect(), pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(); return r.top >= hd.bottom - 1 && r.bottom <= pn.bottom; }), [a, c]); check('no row cut in half under the title, ' + w + 'x' + h, await whole()); await pic('row-' + w); }
+  await p.setViewportSize({ width:390, height:797 }); await p.waitForTimeout(300);
+  await show(); await p.evaluate(() => { document.querySelector('#lbSheet .panel').scrollTop = 40; }); await p.waitForTimeout(700); check('scrolled already: the new scores don’t move it', (await seen()).top === 40, await seen());
+  await p.click('#lbSheet [data-close]'); check('Done closes it from there', !(await p.isVisible('#lbSheet')));
+  // a brand-new player, last but a few: the list ends below them
+  await p.evaluate(() => { const { lb } = __bj, me = lb.rows.find(x => x.you); lb.was = me.p; me.p = 9; lb.chase.list.forEach((x, i) => x.p = [600, 240, 120, 7, 5][i]); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); }); await p.evaluate(() => __bj.lbTry());
+  { const a = await seen(); check('a new player near the bottom: in sight, no row cut in half', a.at > 13 && a.done && a.near && await whole(), a); await pic('row-new'); }
   check('the scoreboard itself holds only people', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 4);
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS'); process.exitCode = fails.length ? 1 : 0;
