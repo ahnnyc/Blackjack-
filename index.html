@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="4872471d2a26bd98">
+<meta name="vw-build" content="74485e9880e7dfc2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -784,6 +784,10 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 .menubtn{min-height:56px;font-size:20px;font-weight:700}
 /* the leaderboard (Mike, 2026-12-27) */
 .lbhead{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted);padding:0 8px;margin-bottom:-8px}
+/* the board opens at your own row, so its name and Done stay in sight while the list scrolls under them */
+#lbSheet .panel{padding-top:0}
+#lbSheet .phead{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -18px -4px;padding:14px 18px 8px;flex-wrap:wrap;row-gap:4px;border-bottom:1px solid var(--line)}
+#lbBotLine{flex:0 0 100%;margin:0;font-size:16px;color:var(--muted)}
 .lb{list-style:none;margin:0;padding:0}
 .lb li{display:grid;grid-template-columns:minmax(28px, auto) minmax(0, 1fr) auto;column-gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .lb .pl{font-size:20px;font-weight:700;color:var(--gold);text-align:center}
@@ -1206,7 +1210,7 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="lbSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbH">
-    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button><p id="lbBotLine">Computer rivals play here too.</p></div>
     <p class="note" id="lbNote"></p>
     <div class="lbhead" id="lbHead"><span>Player and prestige</span><span>Money</span></div>
     <ol class="lb num" id="lbList"></ol>
@@ -7730,17 +7734,35 @@ function lbWhen(at){
 }
 function lbRender(state){   // state: 'load' while asking, 'off' when the scoreboard can't be reached
   const rows = lbRows(), many = n => Math.round(n).toLocaleString('en-US');
-  $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe. Computer rivals play here too.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
+  $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
     + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
-  $('lbHead').hidden = !rows.length;
+  $('lbHead').hidden = $('lbBotLine').hidden = !rows.length;
   $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you ? '<span class="tag">You</span>' : '') + '</b><small>' + LEVELS[Math.max(x.r === 6 ? lineOf(x.p) : 0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>played ' + lbWhen(x.at) + '</small></span></li>').join('');
   $('lbJoinBtn').hidden = !!lb.name; $('lbRename').hidden = $('lbLeave').hidden = !lb.name;
   $('lbLeave').textContent = 'Take me off the leaderboard'; lbSure = false;
 }
 let lbSure = false, lbGoing = false;   // asked once to leave; the leaving under way (a score waiting its turn must not put you back on)
+// The board opens at your own row, in the middle of the screen with the players just ahead and just behind (Mike, 2026-12-28:
+// "Yes, open the board at the player's own row"). Near the top of the list, or not on it, it opens at the top as before.
+let lbAt = 0;   // where it was put; moved since then means the player is reading, so it stays where they are
+function lbToMe(){
+  const pn = document.querySelector('#lbSheet .panel'), me = document.querySelector('#lbList .me'), head = document.querySelector('#lbSheet .phead').offsetHeight;
+  pn.scrollTop = 0;
+  if (me){
+    const top = me.offsetTop - pn.offsetTop - pn.clientTop, h = me.offsetHeight;
+    // unless you and the next two fit already; a whole number of rows above you, so none is cut in half under the title
+    if (top + 3 * h > pn.clientHeight) pn.scrollTop = Math.round(top - head - Math.floor((pn.clientHeight - head - h) / 2 / h) * (me.previousElementSibling || me).offsetHeight);
+  }
+  lbAt = pn.scrollTop;
+}
+function lbAgain(state){   // the newest scores are in
+  if ($('lbSheet').hidden) return;
+  const pn = document.querySelector('#lbSheet .panel'), still = Math.abs(pn.scrollTop - lbAt) < 2, was = pn.scrollTop;
+  lbRender(state); if (still) lbToMe(); else pn.scrollTop = was;
+}
 function lbShow(){
-  hideSheets(); lbRender('load'); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0;
-  lbSync().then(() => { if (!$('lbSheet').hidden) lbRender(); }, () => { if (!$('lbSheet').hidden) lbRender('off'); });
+  hideSheets(); lbRender('load'); $('lbSheet').hidden = false; lbToMe();
+  lbSync().then(() => lbAgain(), () => lbAgain('off'));
 }
 function lbJoin(){
   hideSheets(); const mine = !!lb.name;
@@ -7760,7 +7782,7 @@ async function lbSave(){
   try {
     const rows = await lbCall(() => lbScore(name));
     lb.name = (rows.find(x => x.you) || { name }).name; lbKeep();
-    if (!$('lbJoinSheet').hidden){ hideSheets(); lbRender(); $('lbSheet').hidden = false; }
+    if (!$('lbJoinSheet').hidden){ hideSheets(); lbRender(); $('lbSheet').hidden = false; lbToMe(); }
   } catch (e) {
     lbTell(e.message === 'taken' ? 'Someone already has that name. Try another.' : e.message === 'name' || e.message === 'not joined' ? 'That name can’t be used. Try another.' : e.message === 'full' ? 'The leaderboard is full.' : 'The leaderboard can’t be reached right now. Try again when you’re online.');
   }
@@ -7779,7 +7801,7 @@ function lbSession(){
   if (!LB_URL || firstVisit || S.dead) return;
   const played = history.length, ready = off => queueSheet(() => {
     if (history.length !== played || !lbRows().length) return pumpSheets(0);
-    lbRender(off); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0; armSheet($('lbSheet'));
+    lbRender(off); $('lbSheet').hidden = false; lbToMe(); armSheet($('lbSheet'));
   });
   lbSync().then(() => ready(), () => ready('off'));
 }
