@@ -69,7 +69,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
     // the card says points since 2026-12-19; read back as the share of the way the rule is set in (whole percents, as the bar showed them)
     const mp = t && t.match(/^([\d,]+)(?: to ([\d,]+))? pts/), pc = v => v == null ? v : String(Math.floor(100 * +v.replace(/,/g, '') / gap)), m = mp && [mp[0], pc(mp[1]), pc(mp[2])], top = seen && !mp;   // the offer card's short line (2026-12-11)   // a Super Whale treasure names the set and the win instead (Mike, 2026-12-08)
     out['range_' + id] = m ? m[0] : top ? 'rank up / top' : t;
-    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 2 * Math.max(0.2, 4.5 * [0.21, 0.28, 0.19, 0.22, 0.58, 1.25][o.rank] || 0) * (o.price || 0) * (o.deal ? 2 : o.flop ? 1.6 : 1) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
+    const used = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id); return o.kind === 'treat' || !!o.tip || (o.kind === 'save' && !o.keep); }, id), spendTop = await p.evaluate(id => { const o = __bj.OFFERS.find(x => x.id === id), L = __bj.LEVELS; return L[o.rank + 1] ? Math.ceil(100 * 2 * Math.max(0.2, 4.5 * [0.21, 0.28, 0.19, 0.22, 0.58, 1.25, 2.63, 6.58, 15.8][o.rank] || 0) * (o.price || 0) * (o.deal ? 2 : o.flop ? 1.6 : 1) / (L[o.rank + 1].at - L[o.rank].at)) : 0; }, id);   // no cap since 2026-12-18: up to double 20 cents per dollar   // used up: half, so 0.5% (shown as 0%) to 5% (2026-12-12)
     if (!(m ? +m[1] >= (used ? 0 : 1) && +(m[2] || m[1]) <= Math.max(used ? 12 : 10, spendTop) && +(m[2] || m[1]) > 0 : top)) bad.push(id);
   }
   check('everyOfferIn1To10_usedUpTo5', bad.length === 0, bad);
@@ -119,7 +119,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const caps = await p.evaluate(() => { const L = __bj.LEVELS, bad = []; __bj.S.gifted = 0; __bj.S.level = 0;
     for (let r = 0; r < L.length - 1; r++){ const gap = L[r + 1].at - L[r].at;
       for (const o of __bj.OFFERS.filter(o => !o.retired && o.kind !== 'credit' && o.kind !== 'people')){
-        const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1, per = top === 0.05 ? 11.25 : 1.5;
+        const rr = __bj.rankRange(o.price, L[r].at, o), top = o.kind === 'treat' || o.tip || (o.kind === 'save' && !o.keep) ? 0.05 : 0.1, per = top === 0.05 ? 11.25 * [1, 1, 1, 1, 1, 1, 2.104, 5.264, 12.64][r] : 1.5;   // past Super Whale the rate per dollar grows with the gap, so the share of the way stays Whale's (2026-12-28)
         __bj.RANK_LUCK.roll = () => 1; const most = __bj.rollRank(rr);
         const cap = Math.max(gap * top, per * o.price * (o.deal ? 2 : o.flop ? 1.6 : 1), gap * __bj.LOT[r] * 2.5) + 1;   // used-up offers count up to $3.375 per dollar at Whale, doubled (2026-12-25)   // no cap since 2026-12-18: double 20 cents per dollar at most
         if (rr.hi > cap || most > cap) bad.push(L[r].name + ' ' + o.id + ' ' + rr.hi + ' of ' + gap); } }
