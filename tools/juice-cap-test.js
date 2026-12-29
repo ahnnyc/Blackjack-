@@ -14,7 +14,7 @@ fs.writeFileSync(dir + '/jc-page.html', '<!doctype html><html><head><meta charse
   await p.goto('file://' + dir + '/jc-page.html'); await p.waitForTimeout(1200); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(300);
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const lim = (pres, bonus) => p.evaluate(([pres, bonus]) => { const S = __bj.S; S.presHigh = 0, S.playPres = pres; S.buyBonus = bonus; S.shark = 0; S.sharkRescues = 0; S.bankroll = 1e7; return [__bj.rankNo(), __bj.sharkMax()]; }, [pres, bonus]);
-  const top = 1e9;
+  const top = 6e6;   // Super Whale
   const r = { guppy: await lim(0, 0), minnow: await lim(1000, 0), barracuda: await lim(5000, 0), swordfish: await lim(10000, 0), shark: await lim(25000, 0), whale: await lim(250000, 0), top: await lim(top, 0) };
   check('limits', r.guppy.join() === '0,1000' && r.minnow.join() === '1,10000' && r.barracuda.join() === '2,25000' && r.swordfish.join() === '3,50000' && r.shark.join() === '4,100000' && r.whale.join() === '5,400000' && r.top.join() === '6,1000000', r);
   await lim(top, 0); await p.evaluate(() => { __bj.hideSheets(); __bj.openCashier('sharkH'); }); await p.waitForTimeout(300);
