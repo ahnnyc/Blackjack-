@@ -35,7 +35,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   const s0 = await look();
   check('startsAt6Decks', s0.table === 0 && s0.decks === 6 && s0.shoeCards === 312 && s0.sign === '$250' && s0.chips.join() === '25,100', s0);
   const rows = await list();
-  check('listsFiveTables', rows.length === 5, rows);
+  check('listsEightTables', rows.length === 8, rows);
   await p.evaluate(() => __bj.hideSheets());
   // a Swordfish with $30,000 has the 4-deck and 2-deck tables open (already told about them, so the game does not push them up after a hand)
   await p.evaluate(() => { const S = __bj.S; S.presHigh = 0, S.playPres = 10000; S.bankroll = 30000; S.upTold = 2; __bj.hideSheets(); __bj.render(); });
@@ -56,7 +56,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   // the minimums raised to make players bet higher (Mike, 2026-12-19: "Raise the table minimums to force the player to bet higher"),
   // the maximums unchanged, and every chip at least its table's minimum, so each is a bet on its own
   const lim = await p.evaluate(() => __bj.TABLES.map(t => [t.min, t.max || 0, t.chips.every(c => c >= t.min)]));
-  check('newMinimums', JSON.stringify(lim.map(x => x[0])) === '[25,100,1000,5000,50000]' && JSON.stringify(lim.slice(0, 4).map(x => x[1])) === '[250,5000,25000,100000]' && lim.every(x => x[2]), lim);
+  check('newMinimums', JSON.stringify(lim.map(x => x[0])) === '[25,100,1000,5000,50000,100000,250000,1000000]' && JSON.stringify(lim.slice(0, 4).map(x => x[1])) === '[250,5000,25000,100000]' && lim.every(x => x[2]), lim);
   out.errors = errs; if (errs.length) fails.push('errors');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS');
   await b.close(); require('fs').unlinkSync(dir + '/tables-page.html'); process.exitCode = fails.length ? 1 : 0; })();

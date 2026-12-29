@@ -2846,7 +2846,7 @@ function rankFlash(){
   const el = $('levelPct'); clearTimeout(flashTimer); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   flashTimer = setTimeout(() => el.classList.remove('flash'), 850);
 }
-const barPts = (p, nx) => ptsN(p) + ' / ' + ptsW(nx.at);   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
+const barPts = (p, nx) => ptsN(p) + ' / ' + (nx.at >= 1e7 ? nx.at / 1e6 + 'M pts' : ptsW(nx.at));   // past Super Whale the goal is said in millions, so the line clears the buttons on a narrow phone (2026-12-28)   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)

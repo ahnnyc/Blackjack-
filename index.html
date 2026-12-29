@@ -39,7 +39,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="f5721bb9e78f9bdf">
+<meta name="vw-build" content="2bd41b0f5a1f492e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2911,7 +2911,7 @@ function rankFlash(){
   const el = $('levelPct'); clearTimeout(flashTimer); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   flashTimer = setTimeout(() => el.classList.remove('flash'), 850);
 }
-const barPts = (p, nx) => ptsN(p) + ' / ' + ptsW(nx.at);   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
+const barPts = (p, nx) => ptsN(p) + ' / ' + (nx.at >= 1e7 ? nx.at / 1e6 + 'M pts' : ptsW(nx.at));   // past Super Whale the goal is said in millions, so the line clears the buttons on a narrow phone (2026-12-28)   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
