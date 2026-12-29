@@ -3,7 +3,7 @@
 // table with a higher minimum. Usage: node tools/past-super-whale-test.js [folder for pictures] [one level: bluewhale, leviathan or mobydick]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2], only = process.argv[3];
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, get queue(){ return sheetQueue; }, TABLES, LEVELS, LIFE, LIFE_ART, MEAL_COMP, SHARK_LIMITS, SPEND_RATE, LOT, PLAY_HANDS, RANK_GETS, CARD_UP, FW, TABLE_RANK, prestige, rankNo, tableNo, minBet, maxBet, render, hideSheets, openTables, openStuff, moveTo, nextGoal, availableOffers, lbBest, bestMove: typeof bestMove === "function" ? bestMove : null };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, get queue(){ return sheetQueue; }, TABLES, LEVELS, LIFE, LIFE_ART, MEAL_COMP, SHARK_LIMITS, SPEND_RATE, LOT, PLAY_HANDS, RANK_GETS, CARD_UP, FW, TABLE_RANK, prestige, rankNo, tableNo, minBet, maxBet, render, hideSheets, openTables, openStuff, openChoice, DEALER_LINES, dealerFill, moveTo, nextGoal, availableOffers, lbBest, bestMove: typeof bestMove === "function" ? bestMove : null };\n';
 (async () => {
   const srv = http.createServer((q, s) => { const f = q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0];
     try { let b = fs.readFileSync(path.join(root, decodeURIComponent(f))); if (f === '/index.html') b = b.toString('utf8').replace('/* ---------- boot ---------- */', () => HOOK);
@@ -46,7 +46,7 @@ const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get bu
     for (let n = 0; n < 60; n++){ const t = await p.evaluate(() => { const s = [...document.querySelectorAll('.sheet')].find(s => !s.hidden); return s ? [s.id, s.innerText.replace(/\s+/g, ' ')] : null; });
       if (t){ all.push(t[1]); await p.locator('#' + t[0] + ' button:visible', { hasText: /^(?!Stay|See)/ }).last().click({ timeout: 1500 }).catch(() => {}); } else if (n > 12 && !(await p.evaluate(() => __bj.queue.length || __bj.busy))) break; await p.waitForTimeout(250); }
     const said = all.join(' | '); console.log('     messages: ' + said.slice(0, 700));
-    check(tag + ': the message names the level and its table', new RegExp('You are now a ' + name).test(said) && new RegExp(name + ' table').test(said), said);
+    check(tag + ': the message names the level and its table', new RegExp('You are now ' + (rank === 9 ? '' : 'a ') + name).test(said) && new RegExp(name + ' table').test(said) && !/\ba Moby Dick(?! table)/.test(said), said);
     // sit at the new table, if the hands before left enough chips it has moved there already
     await p.evaluate(([i, m]) => { const g = __bj; g.hideSheets(); g.S.bankroll = Math.max(g.S.bankroll, m * 12); if (g.tableNo() !== i) g.moveTo(i, true); g.S.bet = 0; g.render(); }, [rank - 2, min]); await p.waitForTimeout(900);
     const seat = await p.evaluate(() => ({ min: __bj.minBet(), max: __bj.maxBet() === Infinity, chips: [...document.querySelectorAll('#chips .chip:not(#clearChip)')].map(c => c.textContent.trim()), rank: __bj.rankNo(), felt: getComputedStyle(document.documentElement).getPropertyValue('--felt').trim(), wide: document.documentElement.scrollWidth > innerWidth,
@@ -61,6 +61,10 @@ const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get bu
     const p0 = await p.evaluate(() => __bj.prestige());
     if (width === 390 && rank !== 8){ await p.evaluate(() => { __bj.hideSheets(); __bj.openTables(); }); await p.waitForTimeout(400); if (shots) await p.screenshot({ path: `${shots}/${near}-tables.png` });
       await p.evaluate(() => { __bj.hideSheets(); __bj.openStuff(); }); await p.waitForTimeout(400); if (shots) await p.screenshot({ path: `${shots}/${near}-story.png` }); await p.evaluate(() => __bj.hideSheets()); }
+    // Moby Dick is a name: nothing says "a Moby Dick", the dealer's new-level lines and the rooms and meals lists included
+    if (rank === 9){ const odd = await p.evaluate(() => { const g = __bj, bad = []; g.DEALER_LINES.rankUp.flat().concat(g.DEALER_LINES.rankDown.flat()).forEach(l => { const t = g.dealerFill(l, { rank: 'Moby Dick' }); if (/\ban? Moby/.test(t)) bad.push(t); });
+      for (const what of ['room', 'meals']){ try { g.hideSheets(); g.openChoice(what); } catch (e) { bad.push(what + ': ' + e.message); } const t = [...document.querySelectorAll('.sheet')].filter(x => !x.hidden).map(x => x.innerText).join(' '); if (!t || /\ban? Moby/.test(t)) bad.push(what + ': ' + t.slice(0, 200)); } g.hideSheets(); return bad; });
+      check(tag + ': never "a Moby Dick"', !odd.length, odd); }
     console.log('     ' + await p.evaluate(() => __bj.nextGoal())); await ctx.close();
   }
   check('no errors', !errs.length, errs);
