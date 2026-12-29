@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The new address's half of the move to playvegaswhale.com (see move.js): puts the saved game that carry/ sent into this
+     browser, then opens the game. tools/move-test.js checks it. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vegas Whale</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07021a;color:#f6f1ff;font:700 20px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}p{opacity:0;animation:in .3s 1s forwards}@keyframes in{to{opacity:1}}</style>
+<script src="../move.js" data-only-say></script>
+</head>
+<body>
+<p>One moment…</p>
+<script>
+(async function () {
+  var h = new URLSearchParams(location.hash.slice(1)), q = h.get('q') || '', d = h.get('d') || '';
+  function go() { location.replace('../' + (q[0] === '?' ? q : '') + '#here'); }
+  try {
+    var asked = JSON.parse(localStorage.getItem('vw.asking') || '{}');
+    // only what this browser asked for, and never over a game already here
+    if (!asked.key || asked.key !== h.get('key') || d === '!' || localStorage.getItem('cg.state.v3') || localStorage.getItem('cg.state.v2')) return go();
+    if (d) {
+      var bin = atob(d.slice(1).replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+      var got = JSON.parse(d[0] === 'z' ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(bytes));
+      var keep = got.keep, rounds = Array.isArray(got.rounds) ? got.rounds : [];
+      Object.keys(keep).forEach(function (k) { if (/^(cg\.state\.v[23]|vw[.-].+)$/.test(k) && typeof keep[k] === 'string') localStorage.setItem(k, keep[k]); });
+      // This store is quick, and the game copies the hands to its sturdier one by itself. A very long history doesn't fit:
+      // then the newest hands that do go here at once, and all of them into the sturdier one, which can be slow, so it's given time.
+      var fit = rounds, all = false;
+      while (fit.length) { try { localStorage.setItem('cg.history.v2', JSON.stringify(fit)); all = fit === rounds; break; } catch (e) { fit = fit.slice(Math.ceil(fit.length / 2)); } }
+      if (rounds.length && !all) await new Promise(function (done) {
+        setTimeout(done, 60000);
+        var r = indexedDB.open('compulsive-gambler', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('kv'); r.result.createObjectStore('rounds'); };   // as the game makes it
+        r.onerror = done;
+        r.onsuccess = function () {
+          var t = r.result.transaction(['kv', 'rounds'], 'readwrite'), rs = t.objectStore('rounds');
+          rounds.forEach(function (x, i) { rs.put(x, i); });
+          if (keep['cg.state.v3']) t.objectStore('kv').put(keep['cg.state.v3'], 'sealed');
+          t.oncomplete = t.onerror = t.onabort = function () { r.result.close(); done(); };
+        };
+      });
+    }
+    localStorage.setItem('vw.arrived', String(Date.now())); localStorage.removeItem('vw.asking');
+  } catch (e) {}
+  go();
+})();
+</script>
+</body>
+</html>
