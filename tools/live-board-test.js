@@ -75,7 +75,9 @@ const shots = process.argv[2];
   await p.evaluate(() => { __bj.lb.chase.list[0].p += 40; }); await p.waitForTimeout(1300); check('being passed is said', (await chip(p)).endsWith(' ▼|' + name + '|passed you'), await chip(p)); await pic(p, 'live-passed-you');
 
   // the open board: another person's new score arrives without touching anything
-  await p.click('#lbLive'); check('a tap opens the board', await p.isVisible('#lbSheet')); await p.waitForTimeout(600); await pic(p, 'live-board');
+  // a message left over from the hands above can open over the table at any moment, and rightly takes the tap (2026-12-29)
+  for (let i = 0; i < 5; i++){ await shut(p); if (await p.click('#lbLive', { timeout:2000 }).then(() => 1, () => 0)) break; }
+  check('a tap opens the board', await p.isVisible('#lbSheet')); await p.waitForTimeout(600); await pic(p, 'live-board');
   await save('b', 'Big Tuna', 999000, 77000); check('not there yet', !/999,000/.test(await p.innerText('#lbList')));
   await later(p, 16); await p.waitForTimeout(700); check('an open board brings in new scores by itself', /999,000/.test(await p.innerText('#lbList')), await p.innerText('#lbList'));
   await p.click('#lbSheet [data-close]');
@@ -87,11 +89,11 @@ const shots = process.argv[2];
   await p.context().setOffline(false);
 
   // every table, every size: readable, and clear of the dealer's label and the shoe
-  const bad = [];
+  const bad = [];   // measured at rest: the pop when the place changes starts at 80% size, and could start just as it was measured
   for (const [w, h] of [[390, 797], [320, 568], [844, 390], [768, 1024]]){ await p.setViewportSize({ width:w, height:h });
     for (let t = 0; t < 8; t++) for (const label of ['Dealer shows <b>Ace</b>', 'Dealer <b>21, blackjack</b>']){
       const g = await p.evaluate(([t, label]) => { for (let i = 0; i < 8; i++) document.documentElement.classList.toggle('t' + i, i === t); document.getElementById('dealerLabel').innerHTML = label;
-        const e = document.getElementById('lbLive'); [...e.children].forEach((x, i) => x.textContent = ['#14 ▼', 'Lucky Pete', 'passed you'][i]); const a = e.getBoundingClientRect(), d = document.getElementById('dealerLabel').getBoundingClientRect(), k = document.getElementById('topRow').getBoundingClientRect();
+        const e = document.getElementById('lbLive'); e.style.animation = 'none'; [...e.children].forEach((x, i) => x.textContent = ['#14 ▼', 'Lucky Pete', 'passed you'][i]); const a = e.getBoundingClientRect(), d = document.getElementById('dealerLabel').getBoundingClientRect(), k = document.getElementById('topRow').getBoundingClientRect();
         return { right: a.right, dl: d.left, w: a.width, h: a.height, in: a.top >= k.top - 2 && a.bottom <= k.bottom + 2, size: Math.min(...[...e.children].map(x => parseFloat(getComputedStyle(x).fontSize))) }; }, [t, label]);
       if (g.right > g.dl || g.w < 44 || g.h < 44 || !g.in || g.size < 16) bad.push([w, t, label, g]); if (label.includes('Ace')) await pic(p, 'felt-' + w + '-t' + t); } }
   check('fits beside the dealer on all eight tables at four sizes, letters 16px or more', !bad.length, bad.slice(0, 3)); await p.context().close();
