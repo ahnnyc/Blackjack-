@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="d3703bf43ccc8162">
+<meta name="vw-build" content="bafc2cd4c263d10a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2601,12 +2601,27 @@ const Sound = (() => {
   const ALIGN = { shuffle: 'onset', cheer: 'onset', aww: 'onset' };
   const count = {};
   function ac(){
+    if (ctx && ctx.state === 'closed') ctx = null;
     if (!ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createGain(); out.gain.value = rules().sound ? 0.8 : 0; out.connect(ctx.destination); loadSamples(ctx); }
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});   // 'suspended', or an iPhone's 'interrupted' (a call, Siri, another app's sound)
     return ctx;
   }
+  // The phone can take the sound away and not give it back (Mike, 2026-12-29: "The audio shuts off and I have to restart the
+  // app"). So each touch checks it, and starts it afresh when it won't resume, when it says it is on but its clock has
+  // stopped, or when the game has been in the background, where an iPhone can leave it on but silent.
+  let away = false, askedAt = 0, clock = -1, clockAt = 0;
+  function stuck(){
+    const now = performance.now();
+    if (away) return true;
+    if (ctx.state !== 'running'){ clock = -1; if (!askedAt) askedAt = now; return now - askedAt > 700; }
+    askedAt = 0;
+    if (ctx.currentTime !== clock){ clock = ctx.currentTime; clockAt = now; return false; }
+    return now - clockAt > 700;
+  }
+  function fresh(){ const old = ctx; ctx = null; away = false; askedAt = 0; clock = -1; try { const p = old.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {} return ac(); }
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away = true; });
   // Phones only allow sound after a touch, so the first touch anywhere switches it on.
-  const unlock = () => { const c = ac(); if (!c) return; const b = c.createBuffer(1, 1, c.sampleRate), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); };
+  const unlock = () => { if (ctx && stuck()) fresh(); away = false; const c = ac(); if (!c) return; const b = c.createBuffer(1, 1, c.sampleRate), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); };
   ['pointerdown', 'touchend', 'keydown'].forEach(e => addEventListener(e, unlock, { passive: true }));
   function noiseBuf(c){ if (!noise || noise.sampleRate !== c.sampleRate){ const n = c.sampleRate; noise = c.createBuffer(1, n, n); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return noise; }
   // a short burst of filtered noise: the basis of every click, snap and swish
@@ -2703,6 +2718,7 @@ const Sound = (() => {
   // each sound goes through a limiter, so random parts piling up can never distort it; the thump's sits higher, so it can
   // be louder (Mike, 2026-12-18: "Turn up the volume on the thump"; raising its level alone gained little against -9)
   const LIMIT = { lose: -8 };
+  let wasOn = null;   // the Sounds switch when last looked at (level)
   let tickN = 1;   // which percent the uptick is for (tickStep)
   function sound(c, dest, name, t){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = LIMIT[name] || -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
@@ -2714,7 +2730,8 @@ const Sound = (() => {
   }
   return {
     count, make, sound, buffers, SLEVEL, set tickStep(v){ tickN = v; }, get state(){ return ctx ? ctx.state : 'not started'; },
-    level(){ if (out) out.gain.value = rules().sound ? 0.8 : 0; },   // muting also cuts off a sound already playing
+    level(){ const on = !!rules().sound; if (on && wasOn === false && ctx) fresh();   // switching the sound on starts it afresh
+      wasOn = on; if (out) out.gain.value = on ? 0.8 : 0; },   // muting also cuts off a sound already playing
     play(name, delayMs = 0, n = 1, gapMs = 0){
       count[name] = (count[name] || 0) + 1;
       if (!rules().sound) return;
