@@ -24,10 +24,11 @@ const { chromium, devices } = require('playwright');
   }
   // finish the last hand, however slow the machine: at 100 tries (8 s) it could give up while a win was still being paid,
   // and read the chips before they landed ($987.50 for $1,037.50, 2026-12-22)
+  // Repeat last bet (.nobet) comes alive before the chips land, so only the bet chips say the hand is over (2026-12-29)
   let over = false;
   for (let i = 0; i < 600 && !over; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
-    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l) || l.startsWith('Rebet'))) { over = true; break; }
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];
