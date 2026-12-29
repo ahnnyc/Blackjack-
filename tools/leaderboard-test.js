@@ -81,7 +81,7 @@ const shots = process.argv[2];
   await ctx.setOffline(false); await p.waitForTimeout(900); check('back online: sent by itself', row().p === 20000 && row().m === 51500, row());
 
   // starting over keeps the best game
-  await p.evaluate(() => __bj.newGame(true)); await p.waitForTimeout(1500); check('starting over: the leaderboard comes up', await p.isVisible('#lbSheet') && /Swordfish · 20,000/.test(await me()), await me()); await p.evaluate(() => __bj.lbSync()); check('starting over keeps the best game', row().p === 20000 && row().m === 51500, row());
+  await p.evaluate(() => __bj.newGame(true)); await p.waitForTimeout(1500); check('starting over: the leaderboard comes up', await p.isVisible('#lbSheet') && /Sam ?Your best Swordfish · 20,000/.test((await p.innerText('#lbList')).replace(/\s+/g, ' ')) && /This game Guppy · 0 /.test(await me()), await me()); await p.evaluate(() => __bj.lbSync()); check('starting over keeps the best game', row().p === 20000 && row().m === 51500, row());
   await p.evaluate(() => { __bj.S.playPres = 26000; __bj.S.bankroll = 1234; return __bj.lbSync(); }); check('a better new game takes its place', row().p === 26000 && row().m === 1234, row());
 
   // a new name, then off the board
@@ -101,7 +101,7 @@ const shots = process.argv[2];
   if (!(await p.isVisible('#lbJoinSheet'))) await p.click('#lbJoinBtn');
   await p.fill('#lbName', 'big  SAL'); await p.click('#lbGo'); check('a computer player’s name is taken', /already has that name/.test(await p.innerText('#lbErr')));
   await p.fill('#lbName', 'Sam'); await p.click('#lbGo'); await p.waitForTimeout(700);
-  const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 19', all.length === 19 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
+  const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 22', all.length === 22 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
   check('it says computer rivals play here', /Computer rivals play here too/.test(await p.innerText('#lbSheet .phead')));
   await p.click('#lbRename'); await p.fill('#lbName', 'lucky pete'); await p.click('#lbGo'); check('a rival’s name is taken too', /already has that name/.test(await p.innerText('#lbErr')));
   // a player's rivals over 40 sittings of 30 hands, at every stage of the game: close enough to catch, and close enough to catch you
@@ -116,7 +116,7 @@ const shots = process.argv[2];
   if (shots) console.log(JSON.stringify(far, null, 1));
   check('rivals: someone within reach ahead, someone on your heels, every time you sit down', far.every(x => x.near > .95 && x.heels > .9), far);
   check('rivals: you pass some and some pass you, at every stage', far.every(x => x.passed >= 25 && x.overtaken >= 10), far);
-  check('rivals: never drop, never wait past the end of the free game, five different names', far.every(x => !x.drop && !x.over && x.names === 5), far);
+  check('rivals: never drop, never wait past the end of the free game, eight different names', far.every(x => !x.drop && !x.over && x.names === 8), far);
   // it opens at the player's own row, with the title and Done still in sight
   const whole = () => p.evaluate(() => { const y = document.querySelector('#lbSheet .phead').getBoundingClientRect().bottom; return ![...document.querySelectorAll('#lbList li')].some(x => { const r = x.getBoundingClientRect(); return r.top < y - 2 && r.bottom > y + 2; }); });
   const seen = () => p.evaluate(() => { const pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(), rows = [...document.querySelectorAll('#lbList li')], i = rows.findIndex(x => x.className === 'me'),
@@ -128,8 +128,18 @@ const shots = process.argv[2];
   await show(); await p.evaluate(() => { document.querySelector('#lbSheet .panel').scrollTop = 40; }); await p.waitForTimeout(700); check('scrolled already: the new scores don’t move it', (await seen()).top === 40, await seen());
   await p.click('#lbSheet [data-close]'); check('Done closes it from there', !(await p.isVisible('#lbSheet')));
   // a brand-new player, last but a few: the list ends below them
-  await p.evaluate(() => { const { lb } = __bj, me = lb.rows.find(x => x.you); lb.was = me.p; me.p = 9; lb.chase.list.forEach((x, i) => x.p = [600, 240, 120, 7, 5][i]); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); }); await p.evaluate(() => __bj.lbTry());
+  await p.evaluate(() => { const { lb } = __bj, me = lb.rows.find(x => x.you); lb.was = me.p; me.p = 9; lb.chase.list.forEach((x, i) => x.p = [600, 240, 120, 60, 40, 7, 5, 3][i]); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); }); await p.evaluate(() => __bj.lbTry());
   { const a = await seen(); check('a new player near the bottom: in sight, no row cut in half', a.at > 13 && a.done && a.near && await whole(), a); await pic('row-new'); }
+  // every kind of player finds others near the game they're playing now: a new game after a much better one, then never joined
+  const near = async () => { await show(); if (await p.isVisible('#lbJoinSheet')) await p.click('#lbLook'); await p.waitForTimeout(700); return p.evaluate(() => { const rows = __bj.lbRows(), i = rows.findIndex(x => x.you && (x.now || !rows.some(y => y.now))), me = rows[i], el = document.querySelector('#lbList .me'), r = el.getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(), pn = document.querySelector('#lbSheet .panel').getBoundingClientRect();
+    return { me: me.p, text: el.innerText.replace(/\s+/g, ' '), best: document.querySelector('#lbList').innerText.includes('Your best'), close: rows.filter(x => !x.you && Math.abs(x.p - me.p) <= 90 * 14).length, ahead: rows.filter(x => x.p > me.p && x.p < me.p + 25 * 14).length, one: document.querySelectorAll('#lbList .me').length === 1, seen: r.top >= hd.bottom - 1 && r.bottom <= pn.bottom, n: rows.every((x, j) => x.n === j + 1) }; }); };
+  await p.evaluate(() => __bj.newGame(true)); await p.waitForTimeout(1500); await p.evaluate(() => { __bj.S.playPres = 1500; });
+  let nr = await near(); check('a new game after a better one: rivals near this game, its own row, best kept', nr.me === 1500 && nr.close >= 5 && nr.ahead >= 1 && nr.one && nr.seen && nr.n && nr.best && /This game/.test(nr.text), nr); await pic('near-newgame');
+  check('the scoreboard still has the best game', sql.prepare("SELECT p FROM players WHERE key = 'sam'").get().p === 26000, sql.prepare("SELECT name, p FROM players").all());
+  await p.evaluate(() => { const lb = __bj.lb; lb.old = [lb.name, lb.id]; lb.name = ''; lb.id = ''; delete lb.best; delete lb.chase; });
+  nr = await near();
+  check('never joined: your own row, seen only here, with others near it', nr.me === 1500 && nr.close >= 5 && nr.n && /You .*only you see this/.test(nr.text), nr); await pic('near-alone');
+  await p.evaluate(() => { const lb = __bj.lb; [lb.name, lb.id] = lb.old; });
   check('the scoreboard itself holds only people', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 4);
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS'); process.exitCode = fails.length ? 1 : 0;
