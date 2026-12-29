@@ -24,7 +24,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   const bar = () => p.evaluate(() => [document.getElementById('levelBtn').textContent, document.getElementById('rbN').textContent, __bj.prestige(), __bj.rawPres()]);
   const settle = async () => { for (let i = 0; i < 4; i++){ await p.evaluate(() => { __bj.hideSheets(); __bj.render(); }); await p.waitForTimeout(400); } };
   const start = await bar(); out.start = start;
-  check('startShark', start[0] === 'Shark' && start[1] === '105,000 / 250,000 pts', start);
+  check('startShark', start[0] === 'Shark' && start[1] === '105,000 / 250,000 chips', start);
   // borrow through the real cashier ($95,238 plus the 5% fee: $100,000 owed), then lose every chip but $5,000
   await p.evaluate(() => __bj.openCashier('cardBor')); await p.waitForTimeout(200);
   await p.fill('#cardInput', '95238'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(700);
@@ -34,7 +34,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   // buy a thing while the figure underneath is below the bar's mark: the bar goes up
   await p.evaluate(() => __bj.fenceOffer(__bj.OFFERS.find(o => o.id === 'suit'))); await p.waitForTimeout(300);
   const card = await p.innerText('#fenceText'); out.offerCard = card.replace(/\n+/g, ' / ');
-  check('offerHidesRank', !/pts|toward/.test(card), out.offerCard);   // the card says nothing about rank since 2026-12-22
+  check('offerHidesRank', !/\d chips|toward/.test(card), out.offerCard);   // the card says nothing about rank since 2026-12-22
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(600);
   const said = await p.textContent('#msg').catch(() => ''); out.boughtSaid = said;
   await settle();

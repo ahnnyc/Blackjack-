@@ -21,7 +21,7 @@ const url = require('./page')('pl-page.html', { hook: 'window.__bj = { get S(){ 
           const u = document.querySelector('#fenceBtns .o-up'), t = document.querySelector('#fenceSheet .o-blurb'), k = o.kind === 'people' ? G.pointsKind({ kind: 'people' }, G.PEOPLE[o.id].prestige) : G.pointsKind(o), src = o.kind === 'people' ? G.PEOPLE[o.id] : o;
           if (!u || u.textContent !== G.POINTS_SAY[k] || !kinds.includes(u.textContent)) bad.push(o.id + ' line: ' + (u && u.textContent));
           if (!t || t.textContent.trim() !== src.blurb + ((k === 'few' || k === 'lot') && src[k] ? ' ' + src[k] : '')) bad.push(o.id + ' clue missing: ' + (t && t.textContent));
-          if (/\d ?pts|faster/.test(document.querySelector('#fenceSheet .panel').innerText)) bad.push(o.id + ' shows points');
+          if (/\d ?chips|faster/.test(document.querySelector('#fenceSheet .panel').innerText)) bad.push(o.id + ' shows points');
           saw[r + k] = (saw[r + k] || 0) + 1; G.hideSheets(); } } }
     for (let r = 0; r < 6; r++) for (const k of Object.keys(G.POINTS_SAY)) if (!saw[r + k]) bad.push('no ' + k + ' at rank ' + r);
     // a gamble's ending matches what it gave, on a bought card

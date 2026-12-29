@@ -27,7 +27,7 @@ fs.writeFileSync(dir + '/rn-page.html', '<!doctype html><html><head><meta charse
   check('condoRent', /^Rent a Veer Towers condo for a month \| ◆ \/ [^/]+ \/ Your cash: \$[\d,]+$/.test(await offer('condorent', 'offer-condo') || ''), await sheet());
   check('rentButton', (await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child')) === 'Rent for $3,100 for 30 days', await p.textContent('#fenceBtns button.take, #fenceBtns button:last-child'));
   await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300);
-  check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+[\d,]+ pts toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+  check('rentSaid', /^You rented a Veer Towers condo for 30 days\. \+[\d,]+ chips toward Whale\.$/.test(await p.textContent('#msg')), await p.textContent('#msg'));
   await p.evaluate(() => __bj.hideSheets());
   check('rentCountsTowardRank', (await p.evaluate(() => __bj.prestige())) === pres0 + 8091,   /* $3,100 at Shark counts 8,091 points: $2.61 per dollar (2026-12-26) */   // $3,100 at Shark counts $3,574.36: half of $7,148.72, as a rental runs out (2026-12-12)
       // every paid offer counts (Mike, 2026-12-03)

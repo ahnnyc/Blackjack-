@@ -48,7 +48,7 @@ const url = require('./page')('rb-page.html', { hook: 'COLL_INTRO.on = false; wi
     const r = await p.evaluate(() => ({ pct: window.__rv && __rv[0], gain: window.__rv && __rv[4], texts: __texts.size, ticks: (__bj.Sound.count.tick || 0) - __tick0, blips: __blips, settle: __settle, anims: [...new Set(__anims)], bar: document.getElementById('rbN').textContent, extra: window.__extra || 0,
       last: document.querySelector('#reveal .rv-n') && document.querySelector('#reveal .rv-n').textContent }));
     if (motion){
-      const n = Math.min(8, Math.max(1, r.pct)), stepMs = Math.min(1000, 4400 / (n + 1)), vals = r.blips.map(x => x.t), w = v => '+' + Math.max(0, Math.round(v)).toLocaleString('en-US') + ' pts';
+      const n = Math.min(8, Math.max(1, r.pct)), stepMs = Math.min(1000, 4400 / (n + 1)), vals = r.blips.map(x => x.t), w = v => '+' + Math.max(0, Math.round(v)).toLocaleString('en-US') + ' chips';
       check('oneFlashPerPercent', n > 0 && vals.length === n && r.blips.every(x => x.blip) && vals.every((v, i) => v === w(r.gain * (i + 1) / n)) && r.last === w(r.gain), { n, gain: r.gain, vals, last: r.last });
       check('pointsCountUp', r.texts > n + 2, r.texts);   // the points run on between the flashes, not only at them
       const gaps = r.blips.slice(1).map((x, i) => Math.round(x.at - r.blips[i].at));

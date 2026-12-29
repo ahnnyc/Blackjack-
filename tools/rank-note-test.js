@@ -1,7 +1,7 @@
 // The note after each hand on what it did for your prestige (Mike, 2026-12-19: "Add the note after each hand"). Plays real hands
-// at Guppy on a phone-size screen, standing on everything, and checks the message line after each: "+N pts toward Minnow."
+// at Guppy on a phone-size screen, standing on everything, and checks the message line after each: "+N chips toward Minnow."
 // that matches the points the hand actually added (since 2026-12-19, Mike: rank "from percentage to some other unit"; it was
-// "+N.N% toward Minnow"), shown on screen under the result as "+N pts toward Minnow", or "No prestige this hand: wrong move." when a wrong move was made.
+// "+N.N% toward Minnow"), shown on screen under the result as "+N chips toward Minnow", or "No prestige this hand: wrong move." when a wrong move was made.
 // One hand is played with a deliberate wrong move (hitting a hard 20). Usage: node tools/rank-note-test.js
 const { chromium } = require('playwright');
 const url = require('./page')('rn-page.html', { rules: { fence: false, warn: false },
@@ -35,8 +35,8 @@ const url = require('./page')('rn-page.html', { rules: { fence: false, warn: fal
     const r = await p.evaluate(p0 => { const R = __bj.R, L = __bj.LEVELS; const rk = document.getElementById('bannerRank'), bb = rk.getBoundingClientRect(); return { fresh: R && R !== window.__R0, msg: document.getElementById('msg').textContent, seen: rk.hidden ? '' : rk.textContent, inView: (() => { const t = document.getElementById('table').getBoundingClientRect(); return bb.width > 20 && bb.left >= t.left - 0.5 && bb.right <= t.right + 0.5 && getComputedStyle(document.getElementById('banner')).visibility !== 'hidden'; })(), wrongFlag: !!(R && R.wrong), want: __bj.prestige() - p0 }; }, p0);
     if (r.fresh && /^(You won|You lost|Even this hand)/.test(r.msg)) (r.wrongFlag ? wrongNotes : notes).push(r);   // a hand was played
   }
-  check('notesShown', notes.length >= 5 && wrongNotes.length >= 1 && notes.every(n => /[+][\d,]+ pts toward Minnow\./.test(n.msg) && /^[+][\d,]+ pts toward Minnow$/.test(n.seen) && n.inView), notes.map(n => [n.seen, n.inView]));
-  check('notesMatchGain', notes.every(n => { const m = n.msg.match(/[+]([\d,]+) pts/); return m && +m[1].replace(/,/g, '') === Math.round(n.want); }), notes.map(n => [n.msg, n.want]));
+  check('notesShown', notes.length >= 5 && wrongNotes.length >= 1 && notes.every(n => /[+][\d,]+ chips toward Minnow\./.test(n.msg) && /^[+][\d,]+ chips toward Minnow$/.test(n.seen) && n.inView), notes.map(n => [n.seen, n.inView]));
+  check('notesMatchGain', notes.every(n => { const m = n.msg.match(/[+]([\d,]+) chips/); return m && +m[1].replace(/,/g, '') === Math.round(n.want); }), notes.map(n => [n.msg, n.want]));
   check('wrongMoveSaid', wrongNotes.every(n => /No prestige this hand: wrong move\./.test(n.msg) && n.seen === 'Wrong move: no prestige' && n.inView), wrongNotes.map(n => [n.seen, n.inView]));
   console.log('  e.g. ' + (notes[0] && notes[0].msg) + (wrongNotes[0] ? ' | ' + wrongNotes[0].msg : ' | (no wrong move dealt this run)'));
   check('noErrors', !errs.length, errs);
