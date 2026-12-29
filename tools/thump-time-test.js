@@ -12,7 +12,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.route(/fonts/, r => r.abort()); await p.goto('file://' + dir + '/tt-page.html'); await p.waitForTimeout(1600); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(800);
   for (let k = 0; k < 16; k++){
     await p.click('.chip.c25'); await p.waitForTimeout(500); await p.click('#actions .betrow button:first-child'); await p.waitForTimeout(3000);
-    for (let i = 0; i < 300; i++){ const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+    for (let i = 0; i < 300; i++){ const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (labels.some(isChip)) break; if (!labels.length){ await p.waitForTimeout(50); continue; }
       const pick = labels.includes('Hit') && k % 2 ? 'Hit' : labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);
       await p.click(`#actions button:not([disabled]):text-is("${pick}")`).catch(() => {}); }

@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/hist-page.html', '<!doctype html><html><head><meta char
     await p.evaluate(b => { __bj.hideSheets(); const S = __bj.S; S.bet = b; __bj.render(); }, bet);
     await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (labels.some(isChip) || labels.includes('Borrow')) break;
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);

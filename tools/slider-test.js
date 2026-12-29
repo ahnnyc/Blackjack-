@@ -38,7 +38,7 @@ fs.writeFileSync(dir + '/sl-page.html', '<!doctype html><html><head><meta charse
       await p.waitForTimeout(500);
       for (let i = 0; i < 80; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
-        const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
         if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")', { timeout: 2000 }).catch(() => {});
         else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")', { timeout: 2000 }).catch(() => {});
         else if (!(await p.evaluate(() => !!__bj.S.round))) break;

@@ -16,7 +16,7 @@ const dir = __dirname;
     await p.click('#actions .betrow button:first-child');
     let shotMid = false;
     for (let i = 0; i < 300; i++) {
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) break;
       if (!labels.length) { await p.waitForTimeout(60); continue; }
       if (labels.includes('Stand') && !shotMid) { await p.waitForTimeout(700); await p.screenshot({ path: `${dir}/L-${w}-play.png` }); shotMid = true; }
