@@ -5311,6 +5311,7 @@ function dealerAlike(a, b){ let n = 0; a.forEach(w => { if (b.has(w)) n++; }); r
 // can this line be said now: every fact it needs is true, and every blank in it can be filled
 const dealerFits = (key, t, vars) => !(taleOn() && /^Twelve years/.test(t)) && (DEALER_NEEDS[key + '|' + t] || []).every(f => vars.is && vars.is.has(f)) && (t.match(/\{\w+\}/g) || []).every(b => vars[b.slice(1, -1)] != null);
 function dealerFill(t, vars){
+  if (vars.rank === 'Moby Dick') t = t.replace(/\ba \{rank\}/g, '{rank}');   // a name of his own: "you’re Moby Dick now"
   const said = t.replace(/\{(\w+)\}/g, (mm, k) => vars[k] != null ? vars[k] : mm);
   return noShoe(said.charAt(0).toUpperCase() + said.slice(1));
 }
@@ -6111,7 +6112,7 @@ function checkLevel(){
   const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 2;
   touch(); saveLocal();
   queueSheet(() => { guyOffer = false; fenceSheet(up ? 'New prestige level' : 'Prestige down', { rank: i },
-    ['You are now a <b>' + LEVELS[i].name + '</b>.',
+    ['You are now ' + aRank(i).replace(/^(an? )?(.*)$/, '$1<b>$2</b>') + '.',
      ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
   if (up) cardUpgrade();   // the players club card goes up with you (2026-12-11)
@@ -6691,9 +6692,9 @@ function expenseRows(){
   const r = rankNo(), Lr = LIFE[r], spon = !!sponsorOf(Lr), rname = LEVELS[r].name;
   const why = w => {
     if (covered(w)) return 'Covered, so it costs you nothing.';
-    if (chosenRank(w) < r) return spon ? 'Cheaper, but your sponsor won’t pay while you live below your prestige level.' : 'Cheaper than a ' + rname + '’s' + (compOf(livingL(), w) ? ', still ' + pct(compOf(livingL(), w)) + ' comped' : '') + '. Your prestige stays the same.';
+    if (chosenRank(w) < r) return spon ? 'Cheaper, but your sponsor won’t pay while you live below your prestige level.' : 'Cheaper than ' + aRank(r) + '’s' + (compOf(livingL(), w) ? ', still ' + pct(compOf(livingL(), w)) + ' comped' : '') + '. Your prestige stays the same.';
     if (spon) return 'Keeps your sponsor paying.';
-    if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
+    if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of ' + aRank(r) + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
     if (w === 'meals') return MEAL_TEXT[r] || 'One meal a day.';
     return '';
@@ -6755,7 +6756,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   for (const c of list){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
     const here = c.text === nowText;
-    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', a ' + esc(LEVELS[c.k].name) + '’s' : '') + (LIFE[c.k].comp && what === 'room' ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
+    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', ' + aRank(c.k) + '’s' : '') + (LIFE[c.k].comp && what === 'room' ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
     b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); back(); });
     box.append(b);
   }
@@ -6764,7 +6765,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
   const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' ? (MEAL_TEXT[rankNo()] || '') + ' Eat somewhere cheaper and the casino comps it only as often as it does there. ' : '';
-  eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like a ' + nm + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
+  eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like ' + aRank(rankNo()) + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
     : perk + 'A cheaper choice just saves money. ') + 'Your prestige stays the same whatever you choose, and you can change back any time.';
   t.append(eff);
 }
@@ -8453,7 +8454,7 @@ function sponsorDay(day){
   guyOffer = false;
   if (d.below || livingBelow().length){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsorlive', what: L.sponsor, amt: pay });
-    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap your prestige to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like ' + aRank(rankNo()) + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap your prestige to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   if (good){
@@ -8470,8 +8471,8 @@ function sponsorDay(day){
 // and eye candy and the entourage leave. Nobody is warned beforehand; this message is how the player finds out.
 function lowDay(d, avg, need){
   guyOffer = false;
-  const L = life(), who = LEVELS[Math.max(0, LIFE.findIndex(x => x.level === need))].name;
-  const out = ['Your average bet today was <b>' + money(avg) + '</b>, under what the casino expects from a ' + who + ' (' + money(need) + ').'];
+  const L = life(), who = aRank(Math.max(0, LIFE.findIndex(x => x.level === need)));
+  const out = ['Your average bet today was <b>' + money(avg) + '</b>, under what the casino expects from ' + who + ' (' + money(need) + ').'];
   if (sponsorOf(L) && d.bills){
     const pay = cents(d.bills * SPONSOR_SHARE);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsor', what: L.sponsor, amt: pay });
@@ -8504,7 +8505,7 @@ function prestigeLines(rr, person, spend = 0){
   const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
   const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = rankOn(now), rl = rankOn(lo), rh = rankOn(hi), out = [], d2 = firstDayHold() ? ' (counts from day 2)' : '';
   if (hi <= now) out.push('Counts toward your prestige.');
-  else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>' + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next prestige level:.*$/, ''));
+  else if (rl > r0) out.push('Makes you ' + aRank(rl).replace(/^(an? )?(.*)$/, '$1<b>$2</b>') + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next prestige level:.*$/, ''));
   else if (r0 < LEVELS.length - 1){
     const a = Math.max(0, lo - now), nx = LEVELS[r0 + 1].name;
     if (rh > r0) out.push('Worth at least ' + ptsW(a) + ' toward <b>' + nx + '</b>, and could make you one, where you can get ' + RANK_GETS[r0 + 1] + '. You find out when you buy.');
@@ -8917,7 +8918,7 @@ function cardUpgrade(){
   queueSheet(() => {
     guyOffer = false;
     fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => hideSheets(), { primary:true })],
-      { blurb: 'You’re a ' + LEVELS[r].name + ' now, so the players club tops up your card.',
+      { blurb: 'You’re ' + aRank(r) + ' now, so the players club tops up your card.',
         box: [['Free play added', amt], ['Free play now', freePlay()]], head: 'Your upgrade comes with',
         get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back'],
         notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });
