@@ -6555,7 +6555,7 @@ function renderRecord(){
     const r = it.r;
     when.textContent = 'Hand ' + it.num + ' · ' + stamp(r.t);
     const net = document.createElement('div'); net.className = 'net num'; net.style.color = r.n > 0 ? 'var(--good)' : r.n < 0 ? 'var(--bad)' : 'var(--text)';
-    net.textContent = (r.n > 0 ? '✓ ' : r.n < 0 ? '✕ ' : '= ') + signed(r.n);
+    net.textContent = (r.n > 0 ? '✓ ' : r.n < 0 ? '✕ ' : '') + signed(r.n);
     const what = document.createElement('div'); what.className = 'what num';
     const parts = r.h.map(h => RES_WORD[h.r] + (h.dbl ? ' (doubled)' : ''));
     what.textContent = 'Bet ' + money(r.w) + ' · ' + parts.join(', ') + (r.ins ? ' · Insurance ' + signed(r.ins.n) : '') + ' · Bankroll ' + money(r.b);
