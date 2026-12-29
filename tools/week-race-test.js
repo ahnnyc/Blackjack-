@@ -6,7 +6,7 @@ const HOOK = 'window.__bj = { get S(){ return S; }, set hist(h){ history = h; },
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'week-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
-  const worker = (await import(pathToFileURL(tmp + '/worker.mjs').href)).default, sql = new DatabaseSync(':memory:');
+  const raw = (await import(pathToFileURL(tmp + '/worker.mjs').href)).default, sql = new DatabaseSync(':memory:'), worker = require('./signed-in').signedIn(raw, sql);
   sql.exec(fs.readFileSync(__dirname + '/../scoreboard/schema.sql', 'utf8'));
   const DB = { prepare(q){ let a = []; const o = { bind(...x){ a = x; return o; }, async all(){ return { results: sql.prepare(q).all(...a) }; }, async first(){ return sql.prepare(q).get(...a) || null; }, async run(){ return sql.prepare(q).run(...a); } }; return o; } };
   const ask = async o => { const r = await worker.fetch(new Request('http://x/', { method:'POST', body: JSON.stringify(o) }), { DB }); return { status: r.status, ...(await r.json()) }; };
@@ -31,7 +31,7 @@ const shots = process.argv[2];
   await ask({ do:'leave', id:id('c') }); check('leaving deletes the weeks too', !sql.prepare('SELECT COUNT(*) c FROM weeks WHERE id = ?').get(id('c')).c);
 
   // 2. the game
-  const file = require('./page')('week-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
+  const file = require('./page')('week-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = require('./signed-in').accountOff(fs.readFileSync(file, 'utf8'));
   if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
   fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + srv.address().port + "/';"));
   const b = await chromium.launch(), ctx = await b.newContext({ viewport:{ width:390, height:797 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
