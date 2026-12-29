@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="f7a458485cbc264f">
+<meta name="vw-build" content="d2f59c2342d388eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -469,7 +469,7 @@ body.still #reveal{transition:none} body.still #reveal.pop{animation:none}
    "We know who it is" (Mike, 2026-11-30) */
 body.still #dealerSay{transition:none}
 #banner .big{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;line-height:1.15}
-#banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
+#banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap} #banner .amt:empty{display:none}
 /* what the hand did for your rank, on its own line under the result (Mike, 2026-12-19: "Add the note after each hand"),
    in the plain text color whatever the result, so it never reads as part of the win or loss */
 #banner .rk{display:block;margin-top:2px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text);text-wrap:balance}   /* too long for one line, it wraps in the middle of the box; kept to one line it ran off the right side (2026-12-29) */
@@ -6372,7 +6372,7 @@ function render(){
     ban.hidden = false; ban.dataset.round = String(history.length);
     ban.className = (n > 0 ? 'good' : n < 0 ? 'bad' : '') + (R.banOff ? ' out' : '');
     $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '') + big;   // no equal sign on a push (Mike, 2026-12-29)
-    $('bannerAmt').textContent = n === 0 ? '$0' : signed(n);
+    $('bannerAmt').textContent = n ? signed(n) : one && one.r === 'push' ? '' : '$0';   // a push is just "Push", no $0 (Mike, 2026-12-29)
     { const rk = $('bannerRank'), note = (R.rankNote || '').replace(/\.$/, '').replace('No prestige this hand: wrong move', 'Wrong move: no prestige'); rk.hidden = !note; rk.textContent = note; }
     if (wasHidden){ bannerAt = Date.now(); delete ban.dataset.pinned; void ban.offsetWidth; ban.classList.add('pop'); }
   } else { ban.hidden = true; delete ban.dataset.pinned; }
