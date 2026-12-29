@@ -19,7 +19,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   const vis = id => p.isVisible('#' + id);
   await p.click('#openCredit'); await p.waitForTimeout(300);
   const g = await rows('borrowH');
-  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && /^Your marker comes due In \d+ hands \(after hand \d+\)\. \$12,000$/.test(g[3]) && g[4] === 'You can borrow $135,000', g);   // no fee since 2026-12-20: every rank's credit is a marker
+  check('glance', /^Your chips \$[\d,]+$/.test(g[0]) && /^You owe \$12,000 on your gold card and \$3,000 to the juice man\. \$15,000$/.test(g[1]) && /^The juice man’s next interest payment In 3 hands\. \$600$/.test(g[2]) && /^Your marker comes due In \d+ hands \(after hand \d+\)\. \$12,000$/.test(g[3]) && g[4] === 'You can borrow from the casino $38,000' && g[5] === 'You can borrow from the juice man 20% interest every 5 hands. $97,000', g);   // no fee since 2026-12-20: every rank's credit is a marker
   const c = await rows('cardSum'), k = await rows('sharkSum');
   check('cardBox', c[0] === 'You owe $12,000' && /^Due In \d+ hands \(after hand \d+\)\. Taken from your chips\. \$12,000$/.test(c[1]) && c[2] === 'You can borrow Limit $50,000. $38,000', c);
   check('sharkBox', k[0] === 'You owe $3,000' && /^His next interest payment In 3 hands\. (Short of chips, he takes your things\. )?\$600$/.test(k[1]) && k[2] === 'You can borrow $97,000', k);
@@ -48,7 +48,7 @@ fs.writeFileSync(dir + '/cs-page.html', '<!doctype html><html><head><meta charse
   // no debts: plain
   await p.evaluate(() => { const S = __bj.S; S.card = 0; S.shark = 0; __bj.openCashier('borrowH'); }); await p.waitForTimeout(200);
   const g2 = await rows('borrowH');
-  check('noDebts', g2.length === 3 && g2[1] === 'You owe $0' && !(await vis('cardPayAct')) && (await vis('cardBorAct')), g2);
+  check('noDebts', g2.length === 4 && g2[1] === 'You owe $0' && !(await vis('cardPayAct')) && (await vis('cardBorAct')), g2);
   // no "can't pay" lines on the Credit screen (Mike, 2026-12-21: "Remove the can't pay lines from the Credit screen too")
   const bad = /Pay it, or the casino takes|Lose it and the game is over|or your parents lose their house/;
   await p.evaluate(() => { const S = __bj.S; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 40000; S.bankroll = 0; S.mDue = 1; S.mLate = 99; S.mStop = true; S.folks = 300000; delete S.pmLine; S.savings = 0; S.home = 0; __bj.openCashier('cardPay'); });
