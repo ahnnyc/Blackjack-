@@ -1,6 +1,7 @@
 // A small crowd cheers when you win a long shot and says "aww" when you lose to one (0.15 or less), when a blackjack wins,
 // when a round wins three times your usual bet or more (a big loss alone gets nothing), or when
 // your four or more cards win, lose or bust (Mike, 2026-12-27; five before), or the dealer draws five or more to beat you, whatever you had.
+// Also (2026-12-29) when your double got a poor card (17 or less) and the dealer drew out of a hard 12 to 16 to beat it.
 // Plays real hands from a set shoe: each of those makes its one sound, just after the bell or the thump; everything likelier makes
 // none; both recordings load, last 2 seconds at most and stay well under the bell and the thump; with Sounds off nothing plays.
 // Usage: node tools/crowd-test.js
@@ -15,6 +16,9 @@ const PLAYS = [
   ['plain win', [9, 9, 8, 7], 'S', ''], ['plain loss', [9, 9, 6, 8], 'S', ''], ['20 pushes', [9, 9, 9, 9], 'S', ''], ['blackjack', [0, 6, 9, 9], '', 'cheer'], ['blackjack pushes', [0, 9, 9, 0], '', ''],
   ['20 loses to a 4', [9, 3, 9, 9, 6], 'S', 'aww'], ['four times the usual bet wins', [9, 9, 8, 7], 'S', 'cheer', 100], ['four times the usual bet loses', [9, 9, 6, 8], 'S', '', 100],
   ['twice the usual bet wins', [9, 9, 8, 7], 'S', '', 50], ['a double wins twice the usual bet', [5, 5, 4, 9, 9, 9], 'D', ''], ['a double on twice the usual bet wins', [5, 5, 4, 9, 9, 9], 'D', 'cheer', 50],
+  ['a double on 13 loses to a dealer 16 that draws 21', [5, 5, 4, 9, 1, 4], 'D', 'aww'], ['a double on 17 loses to a dealer 16 that draws 21', [5, 5, 4, 9, 5, 4], 'D', 'aww'], ['a double on 13 loses to a dealer who passes through 13', [5, 5, 4, 3, 1, 2, 6], 'D', 'aww'],
+  ['a double on 18 loses the same way', [5, 5, 4, 9, 6, 4], 'D', ''], ['a double on 13 loses to a dealt 19', [5, 9, 4, 8, 1], 'D', ''], ['a double on 13 loses to a dealer 11 that draws a ten', [5, 5, 4, 4, 1, 9], 'D', ''],
+  ['a double on 13 wins as the dealer busts', [5, 5, 4, 9, 1, 9], 'D', ''], ['a double on 17 pushes', [5, 5, 4, 9, 5, 0], 'D', ''], ['13 without a double loses to a dealer 16 that draws 21', [9, 5, 2, 9, 4], 'S', ''],
 ];
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), fails = [], errs = [];
