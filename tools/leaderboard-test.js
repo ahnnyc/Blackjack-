@@ -6,7 +6,7 @@ const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hi
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'board-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
-  const worker = (await import('file://' + tmp + '/worker.mjs')).default, sql = new DatabaseSync(':memory:');
+  const sql = new DatabaseSync(':memory:'), worker = require('./signed-in').signedIn((await import('file://' + tmp + '/worker.mjs')).default, sql);
   sql.exec(fs.readFileSync(__dirname + '/../scoreboard/schema.sql', 'utf8'));
   const DB = { prepare(q){ let a = []; const o = { bind(...x){ a = x; return o; }, async all(){ return { results: sql.prepare(q).all(...a) }; }, async first(){ return sql.prepare(q).get(...a) || null; }, async run(){ return sql.prepare(q).run(...a); } }; return o; } };
   let calls = 0;
@@ -36,7 +36,7 @@ const shots = process.argv[2];
   sql.exec("DELETE FROM players WHERE id LIKE 'f%'");
 
   // 2. the game
-  const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8').replace("let lbTab = 'week'", "let lbTab = 'best'");   // this one checks the Best trips board; week-race-test.js has the weekly race and the report
+  const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = require('./signed-in').accountOff(fs.readFileSync(file, 'utf8')).replace("let lbTab = 'week'", "let lbTab = 'best'");   // this one checks the Best trips board; week-race-test.js has the weekly race and the report
   if (!html.includes("let lbTab = 'best'")) throw new Error('lbTab not found');
   if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
   // the computer players are off for the checks of the real board, and checked on their own at the end
