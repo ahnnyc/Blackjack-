@@ -75,7 +75,9 @@ const shots = process.argv[2];
   await p.evaluate(() => { __bj.lb.chase.list[0].p += 40; }); await p.waitForTimeout(1300); check('being passed is said', (await chip(p)).endsWith(' ▼|' + name + '|passed you'), await chip(p)); await pic(p, 'live-passed-you');
 
   // the open board: another person's new score arrives without touching anything
-  await p.click('#lbLive'); check('a tap opens the board', await p.isVisible('#lbSheet')); await p.waitForTimeout(600); await pic(p, 'live-board');
+  // a message left over from the hands above can open over the table at any moment, and rightly takes the tap (2026-12-29)
+  for (let i = 0; i < 5; i++){ await shut(p); if (await p.click('#lbLive', { timeout:2000 }).then(() => 1, () => 0)) break; }
+  check('a tap opens the board', await p.isVisible('#lbSheet')); await p.waitForTimeout(600); await pic(p, 'live-board');
   await save('b', 'Big Tuna', 999000, 77000); check('not there yet', !/999,000/.test(await p.innerText('#lbList')));
   await later(p, 16); await p.waitForTimeout(700); check('an open board brings in new scores by itself', /999,000/.test(await p.innerText('#lbList')), await p.innerText('#lbList'));
   await p.click('#lbSheet [data-close]');
