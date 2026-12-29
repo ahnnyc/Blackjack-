@@ -87,11 +87,11 @@ const shots = process.argv[2];
   await p.context().setOffline(false);
 
   // every table, every size: readable, and clear of the dealer's label and the shoe
-  const bad = [];
+  const bad = [];   // measured at rest: the pop when the place changes starts at 80% size, and could start just as it was measured
   for (const [w, h] of [[390, 797], [320, 568], [844, 390], [768, 1024]]){ await p.setViewportSize({ width:w, height:h });
     for (let t = 0; t < 8; t++) for (const label of ['Dealer shows <b>Ace</b>', 'Dealer <b>21, blackjack</b>']){
       const g = await p.evaluate(([t, label]) => { for (let i = 0; i < 8; i++) document.documentElement.classList.toggle('t' + i, i === t); document.getElementById('dealerLabel').innerHTML = label;
-        const e = document.getElementById('lbLive'); [...e.children].forEach((x, i) => x.textContent = ['#14 ▼', 'Lucky Pete', 'passed you'][i]); const a = e.getBoundingClientRect(), d = document.getElementById('dealerLabel').getBoundingClientRect(), k = document.getElementById('topRow').getBoundingClientRect();
+        const e = document.getElementById('lbLive'); e.style.animation = 'none'; [...e.children].forEach((x, i) => x.textContent = ['#14 ▼', 'Lucky Pete', 'passed you'][i]); const a = e.getBoundingClientRect(), d = document.getElementById('dealerLabel').getBoundingClientRect(), k = document.getElementById('topRow').getBoundingClientRect();
         return { right: a.right, dl: d.left, w: a.width, h: a.height, in: a.top >= k.top - 2 && a.bottom <= k.bottom + 2, size: Math.min(...[...e.children].map(x => parseFloat(getComputedStyle(x).fontSize))) }; }, [t, label]);
       if (g.right > g.dl || g.w < 44 || g.h < 44 || !g.in || g.size < 16) bad.push([w, t, label, g]); if (label.includes('Ace')) await pic(p, 'felt-' + w + '-t' + t); } }
   check('fits beside the dealer on all eight tables at four sizes, letters 16px or more', !bad.length, bad.slice(0, 3)); await p.context().close();
