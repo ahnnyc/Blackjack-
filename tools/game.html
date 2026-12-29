@@ -7686,6 +7686,9 @@ function lbToMe(){
     const top = me.offsetTop - pn.offsetTop - pn.clientTop, h = me.offsetHeight;
     // unless you and the next two fit already; a whole number of rows above you, so none is cut in half under the title
     if (top + 3 * h > pn.clientHeight) pn.scrollTop = Math.round(top - head - Math.floor((pn.clientHeight - head - h) / 2 / h) * (me.previousElementSibling || me).offsetHeight);
+    // low on the list the board can't scroll that far: then back up to the start of whichever row the title is covering
+    const cut = [...$('lbList').children].map(x => [x.offsetTop - pn.offsetTop - pn.clientTop - head - pn.scrollTop, x.offsetHeight]).find(([y, n]) => y < -1 && y + n > 1);
+    if (cut) pn.scrollTop += Math.floor(cut[0]);
   }
   lbAt = pn.scrollTop;
 }

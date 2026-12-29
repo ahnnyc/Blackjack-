@@ -2,7 +2,7 @@
 // database, so only Cloudflare itself is missing. Usage: node tools/leaderboard-test.js [folder for pictures]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbBots, lbChase, CAP, lbRows, lbAfterHand };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbTry(){ lbRender(); $("lbSheet").hidden = false; lbToMe(); }, lbBots, lbChase, CAP, lbRows, lbAfterHand };\n';
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'board-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
@@ -118,14 +118,18 @@ const shots = process.argv[2];
   check('rivals: you pass some and some pass you, at every stage', far.every(x => x.passed >= 25 && x.overtaken >= 10), far);
   check('rivals: never drop, never wait past the end of the free game, five different names', far.every(x => !x.drop && !x.over && x.names === 5), far);
   // it opens at the player's own row, with the title and Done still in sight
+  const whole = () => p.evaluate(() => { const y = document.querySelector('#lbSheet .phead').getBoundingClientRect().bottom; return ![...document.querySelectorAll('#lbList li')].some(x => { const r = x.getBoundingClientRect(); return r.top < y - 2 && r.bottom > y + 2; }); });
   const seen = () => p.evaluate(() => { const pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(), rows = [...document.querySelectorAll('#lbList li')], i = rows.findIndex(x => x.className === 'me'),
     ok = x => { const r = x.getBoundingClientRect(); return r.top >= hd.bottom - 1 && r.bottom <= pn.bottom; }, d = document.querySelector('#lbSheet [data-close]').getBoundingClientRect(); return { at: i, of: rows.length, near: rows.slice(Math.max(0, i - 2), i + 3).every(ok), done: d.top >= pn.top && document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2).closest('[data-close]') !== null, top: document.querySelector('#lbSheet .panel').scrollTop }; });
   const shut = () => p.evaluate(() => document.querySelectorAll('.sheet').forEach(s => s.hidden = true)), show = async () => { await shut(); await p.click('#openMenu'); await p.click('#openBoard'); };
   for (const [w, h] of [[390, 797], [320, 568], [844, 390]]){ await p.setViewportSize({ width:w, height:h }); await p.waitForTimeout(300); await show(); const a = await seen(); await p.waitForTimeout(700); const c = await seen();
-    check('opens at your own row, Done in sight, ' + w + 'x' + h, [a, c].every(x => x.at > 8 && x.done && (h > 700 ? x.near : x.top > 0)) && await p.evaluate(() => { const r = document.querySelector('#lbList .me').getBoundingClientRect(), pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(); return r.top >= hd.bottom - 1 && r.bottom <= pn.bottom; }), [a, c]); await pic('row-' + w); }
+    check('opens at your own row, Done in sight, ' + w + 'x' + h, [a, c].every(x => x.at > 8 && x.done && (h > 700 ? x.near : x.top > 0)) && await p.evaluate(() => { const r = document.querySelector('#lbList .me').getBoundingClientRect(), pn = document.querySelector('#lbSheet .panel').getBoundingClientRect(), hd = document.querySelector('#lbSheet .phead').getBoundingClientRect(); return r.top >= hd.bottom - 1 && r.bottom <= pn.bottom; }), [a, c]); check('no row cut in half under the title, ' + w + 'x' + h, await whole()); await pic('row-' + w); }
   await p.setViewportSize({ width:390, height:797 }); await p.waitForTimeout(300);
   await show(); await p.evaluate(() => { document.querySelector('#lbSheet .panel').scrollTop = 40; }); await p.waitForTimeout(700); check('scrolled already: the new scores don’t move it', (await seen()).top === 40, await seen());
   await p.click('#lbSheet [data-close]'); check('Done closes it from there', !(await p.isVisible('#lbSheet')));
+  // a brand-new player, last but a few: the list ends below them
+  await p.evaluate(() => { const { lb } = __bj, me = lb.rows.find(x => x.you); lb.was = me.p; me.p = 9; lb.chase.list.forEach((x, i) => x.p = [600, 240, 120, 7, 5][i]); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); }); await p.evaluate(() => __bj.lbTry());
+  { const a = await seen(); check('a new player near the bottom: in sight, no row cut in half', a.at > 13 && a.done && a.near && await whole(), a); await pic('row-new'); }
   check('the scoreboard itself holds only people', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 4);
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS'); process.exitCode = fails.length ? 1 : 0;
