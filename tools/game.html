@@ -2780,6 +2780,10 @@ const SPEND_RANK = 0.2;
 // (almost everything had sat at the least, whatever it cost); the climb stays about as long.
 // Past Super Whale the rates grow with the gap, so an offer moves you the same share of the way as it does at Whale.
 const OFFER_BOOST = 4.5, SPEND_RATE = [0.21, 0.28, 0.19, 0.22, 0.58, 1.25, 2.63, 6.58, 15.8].map(x => x * OFFER_BOOST), USED_MIN = 0.01;
+// The least is only for offers that cost enough (Mike, 2026-12-28: "fix the loophole"): it used to go to any purchase, so 100 of the $17
+// ones climbed any level, up to Leviathan's 60,000,000 pts, on the smallest bets. An offer whose price earns less than USED_MIN of the way now
+// gives what its price earns and no more, and says "Few points". A deal is lifted to a lot only when that at most doubles it.
+const tooCheap = (o, price, ru) => { const gap = LEVELS[ru + 1].at - LEVELS[ru].at, pays = price * SPEND_RATE[ru] * (o.deal ? 2 : 1); return pays < gap * (o.deal ? LOT[ru] / 2 : USED_MIN); };
 // Every offer says in words what it does for your rank, never the number (Mike, 2026-12-26: "I want the roll up to be a surprise for the
 // player, but they should be able to judge from the offer if it's worth it", then "Make all offers have this design"): the clue is in the
 // description, and the line above the button is one of four. LOT, a share of the way to the next rank, is where few ends and a
@@ -2787,9 +2791,11 @@ const OFFER_BOOST = 4.5, SPEND_RATE = [0.21, 0.28, 0.19, 0.22, 0.58, 1.25, 2.63,
 // gives a lot half the time and few the other half. few and lot are an offer's two clues: which one shows follows what it gives you now.
 const LOT = [0.045, 0.03, 0.03, 0.03, 0.025, 0.025, 0.025, 0.025, 0.025], POINTS_SAY = { few: 'Few points', lot: 'A lot of points', maybe: 'Maybe many points, maybe few', deal: 'A lot of points for half the money' };
 function pointsKind(o, price = o.price, p = prestige()){
+  const nx = LEVELS[rankOn(p) + 1];
+  if (nx && usedUp(o) && tooCheap(o, price, rankOn(p))) return 'few';
   if (o.flop) return 'maybe';
   if (o.deal) return 'deal';
-  const nx = LEVELS[rankOn(p) + 1]; if (!nx) return price >= spendable() * 0.03 ? 'lot' : 'few';   // the top rank: only the clue uses it
+  if (!nx) return price >= spendable() * 0.03 ? 'lot' : 'few';   // the top rank: only the clue uses it
   return rankRange(price, p, o.kind === 'people' ? null : o).base >= (nx.at - LEVELS[rankOn(p)].at) * LOT[rankOn(p)] ? 'lot' : 'few';
 }
 const clueBlurb = (o, k) => (o.blurb || '') + (typeof o[k] === 'string' ? ' ' + o[k] : '');
@@ -2797,6 +2803,10 @@ function rankRange(price, p = prestige(), o = null){
   const ru = rankOn(p);
   if (usedUp(o) && LEVELS[ru + 1]){
     const gap = LEVELS[ru + 1].at - LEVELS[ru].at, min = cents(gap * USED_MIN), lot = cents(gap * LOT[ru]), base = Math.max(cents(price * SPEND_RATE[ru] * (o.deal ? 2 : 1)), min);
+    if (tooCheap(o, price, ru)){   // too cheap for this level: what the price earns, half to double; a gamble still wins or loses, both small
+      const b = price * SPEND_RATE[ru] * (o.deal ? 2 : 1), out = { base: b, lo: cents(b * RANGE_LO), hi: cents(Math.min(b * RANGE_HI, lot - 1)), lot };
+      return o.flop ? { ...out, lot: cents(b), win: { base: b * 1.5, lo: cents(b), hi: out.hi }, lose: { base: b * 0.75, lo: out.lo, hi: cents(b - 0.01) } } : out;
+    }
     if (o.flop){   // a gamble: half the time a lot, half the time few
       const win = Math.max(base * 1.6, lot * 1.25), lose = Math.min(Math.max(base * 0.4, min), lot * 0.8);
       return { base, lo: min, hi: cents(win * RANGE_HI), lot, win: { base: win, lo: Math.max(cents(win * RANGE_LO), lot), hi: cents(win * RANGE_HI) }, lose: { base: lose, lo: min, hi: cents(lot - 1) } };

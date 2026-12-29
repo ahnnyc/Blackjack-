@@ -43,7 +43,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = got; if (!o
   check('richWeightsDear', r.richTop >= 2500, r.richTop);
   check('poorCappedAtTenth', r.poorMax <= 3000 / 10, r.poorMax);
   check('villaScales', Math.abs(r.villa.base - r.villaPrice * 0.855) < 0.01 && Math.abs(r.villa.hi - 2 * r.villaPrice * 0.855) < 0.01, r.villa);   // even per dollar since 2026-12-19
-  check('cheapGetsMinimum', Math.abs(r.comedy.lo - r.gap * 0.01) < 0.01 && Math.abs(r.comedy.base - r.gap * 0.01) < 0.01, r.comedy);   // 1% minimum (2026-12-26)
+  check('cheapEarnsItsPrice', Math.abs(r.comedy.base - 30 * 0.855) < 0.01 && r.comedy.hi < r.gap * 0.03, r.comedy);   // no free minimum for a cheap one (Mike, 2026-12-28: "fix the loophole")
   check('noErrors', !errors.length, errors);
   await b.close(); fs.unlinkSync(dir + '/bo-page.html');
   console.log(JSON.stringify(out, null, 1)); console.log(fails.length ? 'FAIL: ' + fails.join(', ') : 'PASS'); process.exit(fails.length ? 1 : 0);
