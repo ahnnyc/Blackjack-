@@ -25,6 +25,7 @@ const shots = process.argv[2];
   check('secret codes never sent', !/[a-c]{32}/.test(JSON.stringify(g)));
   await sv('b', 'Tuna', { w:W, r:4, p:400 }); check('the level you started at stays for the week', sql.prepare("SELECT r, p FROM weeks WHERE id = ?").get(id('b')).r === 0);
   check('no weeks far away, no nonsense', !(await sv('a', 'Lou', { w:W + 5, r:0, p:9 })).week && !(await sv('a', 'Lou', { w:'x', r:0, p:9 })).week && !(await sv('a', 'Lou', { w:W, r:77, p:9 })).week && sql.prepare('SELECT COUNT(*) c FROM weeks').get().c === 3);
+  check('every level is taken, up to Moby Dick', (await ask({ do:'save', id:id('d'), name:'Moby', p:1.2e8, m:5, r:9, at:now, wk:{ w:W, r:9, p:7 } })).status === 200 && (await ask({ do:'save', id:id('d'), p:1.2e8, m:5, r:10, at:now })).status === 400); await ask({ do:'leave', id:id('d') });
   sql.prepare('INSERT INTO weeks VALUES (?,?,?,?,?)').run(id('a'), W - 1, 0, 50, now); g = await ask({ do:'look', wk:{ w:W, r:0, lr:0 } }); check('looking: this week and how last week ended', g.week.length === 2 && g.was.length === 1 && g.was[0].p === 50, g);
   check('asked without a week, it answers as before', Object.keys(await ask({ do:'look' })).join() === 'status,rows');
   await ask({ do:'leave', id:id('c') }); check('leaving deletes the weeks too', !sql.prepare('SELECT COUNT(*) c FROM weeks WHERE id = ?').get(id('c')).c);

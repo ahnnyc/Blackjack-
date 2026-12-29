@@ -50,7 +50,7 @@ export default {
       if (b.do === 'look') return await answer(db, goodId(b.id) ? b.id : null, b.wk, now);
       if (!goodId(b.id)) return reply({ error: 'bad request' }, 400);
       if (b.do === 'leave'){ await db.prepare('DELETE FROM weeks WHERE id = ?').bind(b.id).run(); await db.prepare('DELETE FROM players WHERE id = ?').bind(b.id).run(); return reply({ rows: await board(db, null) }); }
-      if (b.do !== 'save' || !num(b.p, 0, 1e12) || !num(b.m, -1e13, 1e13) || !num(b.r, 0, 6) || !num(b.at, 0, 1e14)) return reply({ error: 'bad request' }, 400);
+      if (b.do !== 'save' || !num(b.p, 0, 1e12) || !num(b.m, -1e13, 1e13) || !num(b.r, 0, 9) || !num(b.at, 0, 1e14)) return reply({ error: 'bad request' }, 400);
       const p = Math.floor(b.p), m = Math.round(b.m), r = Math.floor(b.r), at = Math.min(Math.floor(b.at), now);
       const old = await db.prepare('SELECT id FROM players WHERE id = ?').bind(b.id).first();
       if (b.name !== undefined || !old){
