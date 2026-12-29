@@ -15,7 +15,8 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   const out = {}, fails = []; const check = (n, ok, got) => { out[n] = { ok, got }; if (!ok) fails.push(n); };
   const sheet = async () => (await p.isVisible('#fenceSheet')) ? (await p.innerText('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / ') : null;
   const bar = () => p.$$eval('#actions button', bs => bs.map(x => x.textContent + (x.disabled ? '(off)' : '')));
-  const tap = async label => { await p.waitForTimeout(800); await p.click(((await p.isVisible('#fenceSheet')) ? '#fenceBtns ' : '#actions ') + `button:text-is("${label}")`); await p.waitForTimeout(500); };
+  const tap = async label => { await p.waitForTimeout(800); for (let i = 0; ; i++){ try { await p.click(((await p.isVisible('#fenceSheet')) ? '#fenceBtns ' : '#actions ') + `button:text-is("${label}")`, { timeout: 3000 }); break; } catch (e) { if (i === 4) throw e; } }   // looks again: on a slow computer the message can come up just after the first look (2026-12-29)
+    await p.waitForTimeout(500); };
   const at = (table, chips, extra) => p.evaluate(([t, c, x]) => { const S = __bj.S; __bj.sheetQueue.length = 0; __bj.hideSheets();
     S.settings.rules.motion = false; __bj.applyMotion(); S.settings.rules.fence = false; S.settings.rules.stay = false; S.fenceLast = 1e9;
     S.presHigh = 0, S.playPres = 6e6; S.openSeen = 5; S.table = t; S.settings.decks = [6, 4, 2, 1][t]; S.bankroll = c; S.bet = 0; S.shark = 0; S.sharkRescues = 0; S.sharkOffer = null;
@@ -31,7 +32,7 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(() => { __bj.S.bet = 5000; __bj.render(); });
     await p.click('#actions .betrow button:first-child');
     for (let k = 0; k < 300; k++){
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (!labels.some(l => ['Stand', 'Hit', 'No insurance', 'No thanks', 'Insurance'].includes(l)) && labels.length && !labels.includes('Dealing…')) break;
       if (!labels.length){ await p.waitForTimeout(40); continue; }
       const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);

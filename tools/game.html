@@ -3027,7 +3027,7 @@ function rankStand(p = prestige()){ const nx = LEVELS[rankOn(p) + 1]; return nx 
 // What reaching each rank gets you (its offers and its life), said in offers so a purchase has a reason.
 const RANK_GETS = ['', '$10,000 of casino credit', 'your room at half price and $25,000 of casino credit',
   'your room comped and $50,000 of VIP casino credit', (FEATURES.sponsors ? 'a sponsor who pays most of your bills, ' : '75% of your room and about half your meals comped, ') + 'eye candy, a condo and a chef to rent by the month, and a $100,000 casino marker',
-  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a $1,000,000 casino marker', 'the penthouse and every meal, comped',
+  'most of your meals comped, a penthouse of your own to buy, Marilyn Monroe’s dress, a diamond Birkin, an entourage and a bigger casino marker', 'the penthouse and every meal, comped',
   ...[5, 6, 7].map(t => 'the ' + TABLES[t].name + ', bets ' + betRange(TABLES[t]))];
 // what covers a daily cost: a home you own, a chef, or a deal still running
 const owns = id => (S.stash || []).some(x => x.oid === id);
@@ -3220,7 +3220,20 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid) await endOfHand(); if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand() && !betsAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand() && !betsAfterHand()) fenceAfterHand(); const q = payQuick; payQuick = null; pumpSheets(150);
+      if (q && q.on && !S.dead && !sheetQueue.length && !sheetOpen() && !shuffleDue()) rebet(); });   // tapped early: the bet goes down, unless a message or a shuffle comes first
+}
+// Repeat last bet works as soon as the result box is up (Mike, 2026-12-29: "Can it be immediately active", then "Build the preview").
+// It used to wait for the sparkle, the chips and the count: about 2 seconds after a loss, over 4 after a win. A tap now finishes all
+// of that at once and puts the bet down; dealing is still a second tap. With no tap the hand plays out as before. A message or a
+// shuffle that is due still comes before any bet (Mike, 2026-12-04 and 2026-12-15): then the tap only finishes the animation.
+let payQuick = null;   // the end of the hand now playing: {r: its round, at: when the button came alive, on: tapped, go: ends the waits}
+const QUICK_GUARD = 350;   // a tap meant for Hit or Stand, landing just as the button appears, does nothing
+const quickReady = () => !!(busy && payQuick && payQuick.at && !payQuick.on && payQuick.r === R);
+const shuffleDue = () => !rules().csm && ((S.moveShuffle && S.shoeDecks !== S.settings.decks) || (!!S.shoe && S.shoeDecks === S.settings.decks && needShuffle()));
+function quickTap(){
+  const q = payQuick; if (Date.now() - q.at < QUICK_GUARD) return;
+  q.on = true; q.go();
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -3619,6 +3632,7 @@ function clearBet(){
   if (amt) flyChips(fromBox, $('bankAmt'), amt, { fade: true });
 }
 function rebet(){
+  if (quickReady()) return quickTap();
   if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   const b = Math.min(S.lastBet, maxBet());
@@ -5297,6 +5311,7 @@ function dealerAlike(a, b){ let n = 0; a.forEach(w => { if (b.has(w)) n++; }); r
 // can this line be said now: every fact it needs is true, and every blank in it can be filled
 const dealerFits = (key, t, vars) => !(taleOn() && /^Twelve years/.test(t)) && (DEALER_NEEDS[key + '|' + t] || []).every(f => vars.is && vars.is.has(f)) && (t.match(/\{\w+\}/g) || []).every(b => vars[b.slice(1, -1)] != null);
 function dealerFill(t, vars){
+  if (vars.rank === 'Moby Dick') t = t.replace(/\ba \{rank\}/g, '{rank}');   // a name of his own: "you’re Moby Dick now"
   const said = t.replace(/\{(\w+)\}/g, (mm, k) => vars[k] != null ? vars[k] : mm);
   return noShoe(said.charAt(0).toUpperCase() + said.slice(1));
 }
@@ -5912,17 +5927,24 @@ const handStack = i => document.querySelector('#hands .stack[data-hand="' + i + 
 // hand waits for all of it, then sits beside the result box without moving it (placeMiddle).
 const PACE_GAP = 200;   // a short breath between one step and the next
 async function endOfHand(){
-  const r = R; r.banHold = true; r.pacing = true;
+  const r = R, q = payQuick = { r, at: 0, on: false }; q.tap = new Promise(res => { q.go = res; });
+  const beat = p => q.on ? null : Promise.race([p, q.tap]);   // an early tap on Repeat last bet ends every wait from here on
+  r.banHold = true; r.pacing = true;
   try {
     if (dealerShowing()){ dealerHush('timer'); await wait(reduced ? 0 : 380 + PACE_GAP); }
-    r.banHold = false; render();   // the result box pops (0.5 s)
-    if (!reduced) await wait(500 + PACE_GAP);
+    r.banHold = false; q.at = Date.now(); render();   // the result box pops (0.5 s), and Repeat last bet comes alive
+    if (!reduced) await beat(wait(500 + PACE_GAP));
     startWinFx(); render();
-    if (winFx && !reduced) await wait(WINFX_MS + PACE_GAP);
-    await payoutAnim();
+    if (winFx && !reduced) await beat(wait(WINFX_MS + PACE_GAP));
+    if (!q.on) await beat(payoutAnim(q));
+    if (q.on){   // everything lands now: the chips in the air go and the money shows its final number
+      r.countFrom = null; r.paid = true;
+      [...$('fx').querySelectorAll('.fly-chip')].forEach(c => c.getAnimations().forEach(a => a.finish()));
+      if (moneyRoll){ const m = moneyRoll; moneyRoll = null; m.res(); }
+    }
   } finally { r.banHold = false; r.pacing = false; }
 }
-async function payoutAnim(){
+async function payoutAnim(q){
   const dealer = $('dealerCards'), bank = $('bankAmt');
   // the dealer pays winners and collects losers
   await Promise.all(R.hands.map((h, i) => {
@@ -5936,14 +5958,16 @@ async function payoutAnim(){
     R.insRet > 0 ? flyChips($('dealerCards'), $('insStack'), R.insRet - R.ins)
                  : (($('insStack').classList.add('ghost')), flyChips($('insStack'), $('dealerCards'), R.ins, { fade: true }))
   ] : []));
+  if (q.on) return;   // finished early, and the next bet may be down already: touch nothing
   // what is yours comes back to your bankroll
   const back = R.hands.map((h, i) => [h, i]).filter(([h]) => h.ret > 0);
   if (back.length || R.insRet > 0){
-    await wait(reduced ? 0 : 160);
+    await wait(reduced ? 0 : 160); if (q.on) return;
     const flights = back.map(([h, i], k) => { const st = handStack(i); if (st) st.classList.add('ghost'); return flyChips(st, bank, h.ret, { delay: k * 120 }); });
     if (R.ins && !R.insTaken && R.insRet > 0){ $('insStack').classList.add('ghost'); flights.push(flyChips($('insStack'), bank, R.insRet)); }
     await Promise.all([...flights, countUp(R.countFrom, S.bankroll)]);
   }
+  if (q.on) return;
   R.countFrom = null; R.paid = true;
 }
 
@@ -6088,7 +6112,7 @@ function checkLevel(){
   const lineNote = up ? giveRankLine(i) : ''; S.lineChecked = 2;
   touch(); saveLocal();
   queueSheet(() => { guyOffer = false; fenceSheet(up ? 'New prestige level' : 'Prestige down', { rank: i },
-    ['You are now a <b>' + LEVELS[i].name + '</b>.',
+    ['You are now ' + aRank(i).replace(/^(an? )?(.*)$/, '$1<b>$2</b>') + '.',
      ((gift ? 'Welcome gift from the casino: <b>' + money(gift) + '</b> in free chips. ' : '') + (up && PERK_NOTE[i] ? PERK_NOTE[i] : '') + (lineNote ? ' ' + lineNote : '')).trim(),
      levelNote(i).trim()].filter(Boolean).join('<br><br>'), [btn('OK', () => hideSheets(), { primary:true })]); if (up) fireworks(i); });
   if (up) cardUpgrade();   // the players club card goes up with you (2026-12-11)
@@ -6308,6 +6332,7 @@ function renderControls(){
         ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (sheetQueue.length){ hideReveal(true); rollUntil = 0; } if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Deal', rebet, {})
       );
+      if (!S.bet && canRe && quickReady()) r2.firstChild.disabled = false;   // Repeat last bet, before the chips have landed
       // No bet down: the same button in red, with what to do under the word; it turns green once a bet is down (Mike, 2026-12-25: "change the
       // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
       // the red one puts your last bet down. The words change too, so it never rests on colour alone. The red one says only what to do, without
@@ -6667,9 +6692,9 @@ function expenseRows(){
   const r = rankNo(), Lr = LIFE[r], spon = !!sponsorOf(Lr), rname = LEVELS[r].name;
   const why = w => {
     if (covered(w)) return 'Covered, so it costs you nothing.';
-    if (chosenRank(w) < r) return spon ? 'Cheaper, but your sponsor won’t pay while you live below your prestige level.' : 'Cheaper than a ' + rname + '’s' + (compOf(livingL(), w) ? ', still ' + pct(compOf(livingL(), w)) + ' comped' : '') + '. Your prestige stays the same.';
+    if (chosenRank(w) < r) return spon ? 'Cheaper, but your sponsor won’t pay while you live below your prestige level.' : 'Cheaper than ' + aRank(r) + '’s' + (compOf(livingL(), w) ? ', still ' + pct(compOf(livingL(), w)) + ' comped' : '') + '. Your prestige stays the same.';
     if (spon) return 'Keeps your sponsor paying.';
-    if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of a ' + rname + '’s own.';
+    if (compOf(Lr, w)) return 'The casino comps ' + pct(compOf(Lr, w)) + ' of ' + aRank(r) + '’s own.';
     if (w === 'room') return Lr.roomComp ? 'Comped, because you stay at the casino.' : Lr.roomRate ? 'Half price, because you stay at the casino.' : Lr.room <= 0 ? 'Costs you nothing.' : 'The cheapest bed in town.';
     if (w === 'meals') return MEAL_TEXT[r] || 'One meal a day.';
     return '';
@@ -6731,7 +6756,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   for (const c of list){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
     const here = c.text === nowText;
-    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', a ' + esc(LEVELS[c.k].name) + '’s' : '') + (LIFE[c.k].comp && what === 'room' ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
+    b.innerHTML = esc(cap1(c.text)) + (here ? ' <b>✓ Now</b>' : '') + '<small>' + money(c.price) + unit + (c.k === rankNo() ? ', ' + aRank(c.k) + '’s' : '') + (LIFE[c.k].comp && what === 'room' ? ', ' + pct(LIFE[c.k].comp) + ' comped' : '') + '</small>';
     b.addEventListener('click', () => { S.choice = S.choice || {}; if (c.k === rankNo()) delete S.choice[what]; else S.choice[what] = c.k; touch(); saveLocal(); saveCloudState(); render(); back(); });
     box.append(b);
   }
@@ -6740,7 +6765,7 @@ function openChoice(what, back = () => openCashier('expTop')){   // back: the sc
   const t = $('fenceText'); t.append(box);
   const eff = document.createElement('p'); eff.className = 'eff';
   const nm = LEVELS[rankNo()].name, perk = compOf(L, what) ? 'The casino comps ' + pct(compOf(L, what)) + ' of a Shark’s or Whale’s; anything cheaper is full price. ' : what === 'room' && (L.roomComp || L.roomRate) ? 'Your room is ' + (L.roomComp ? 'comped' : 'half price') + ' because you stay at the casino; anywhere else is full price. ' : what === 'meals' ? (MEAL_TEXT[rankNo()] || '') + ' Eat somewhere cheaper and the casino comps it only as often as it does there. ' : '';
-  eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like a ' + nm + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
+  eff.innerHTML = (sponsorOf(L) ? 'Your sponsor pays back 75% of your bills on days you play well, but only while you live like ' + aRank(rankNo()) + '. Choose anything cheaper and your sponsor pays nothing until you move back up. '
     : perk + 'A cheaper choice just saves money. ') + 'Your prestige stays the same whatever you choose, and you can change back any time.';
   t.append(eff);
 }
@@ -6827,7 +6852,9 @@ function cashierLabels(){
   sumRows($('borrowH'), [['Your chips', money(S.bankroll), ip ? 'Plus ' + money(ip) + ' in play on this hand.' : ''],
     ...(fp ? [['Free play', money(fp), 'From your players club card. For betting only; it can’t buy anything.']] : []),
     ['You owe', money(owe), oweParts.length > 1 ? cap1(oweParts.join(' and ')) + '.' : '', true]].concat(dueRows().map(r => [r[0], r[1], cap1(r[2].replace(/\..*$/, '')) + '.']),
-    [['You can borrow', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + sroom + proom)), onMarker() && S.mStop ? 'The casino has stopped your credit.' : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : '']]));
+    // the casino's money and the juice man's each on a row of their own, never added together (2026-12-29)
+    [['You can borrow from the casino', noLimit() && !(onMarker() && S.mStop) ? 'No limit' : money(cents(room + proom)), onMarker() && S.mStop ? bounceWhy() + ' ' + bounceHow() : noBacking() ? 'The casino won’t lend: you own nothing to borrow against.' : ''],
+     ['You can borrow from the juice man', money(sroom), sroom < 1 ? 'You’ve reached his limit.' : pct(sharkRate()) + ' interest every ' + SHARK_EVERY + ' hands.']]));
   // the casino's credit
   const cv = Math.floor(Number($('cardInput').value) || 0), cpv = Math.floor(Number($('cardPayIn').value) || 0);
   $('cardSub').textContent = S.line ? 'Your ' + lnameLow : '';
@@ -8026,6 +8053,18 @@ function markerReminder(day){
     + (S.bankroll < S.card ? '<br><br>You have ' + money(S.bankroll) + ' in chips. If that can’t cover it, the marker bounces and your credit is stopped.' : '')
     + (folksAtStake() > 0 ? '<br><br>' + money(folksAtStake()) + ' of it is on ' + HOUSE + '.' : houseAtStake() > 0 ? '<br><br>' + money(houseAtStake()) + ' of it is on ' + andList(assetWords()) + '.' : ''), [payBackBtn(), okBtn()]);
 }
+// Why your credit is stopped, and how to open it again (Mike, 2026-12-29: "it said I bounced my marker but I don't know how I did
+// that. Can you make it clearer to me?"). The amounts are the ones on the record from when it bounced, so a marker that had already
+// bounced before this says them too.
+function bounceWhy(b = money){
+  const e = cashList().slice().reverse().find(x => x.k === 'mbounce' && x.s === S.session);
+  if (!e) return 'Your marker came due and you didn’t have enough chips to pay it, so the casino stopped your credit.';
+  return 'Your ' + b(e.amt) + ' loan came due and you had ' + (e.b > 0 ? 'only ' + b(e.b) + ' in' : 'no') + ' chips, ' + (e.b > 0 ? b(cents(e.amt - e.b)) + ' short, ' : '') + 'so the casino stopped your credit.';
+}
+function bounceHow(b = money){
+  const k = S.mLate == null ? 0 : S.mLate * DAY - handsThisGame();
+  return 'Pay back all ' + b(S.card) + (k > 0 ? ' within ' + handNo(k) + (k === 1 ? ' hand' : ' hands') : '') + ' to borrow again.';
+}
 function markerCash(day){
   const owed = S.card;
   if (S.bankroll >= owed){
@@ -8037,8 +8076,8 @@ function markerCash(day){
   S.mStop = true; S.mLate = day + 1;
   cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'mbounce', amt: owed });
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false;
-    fenceSheet('Your marker bounced', '📜', 'Your marker for <b>' + money(owed) + '</b> came due, and you have ' + money(S.bankroll) + ' in chips. The casino has stopped your credit.' + bullets([
-      'Pay it back by the end of tomorrow (' + markerDueText() + ').',
+    fenceSheet('Your marker bounced', '📜', bounceWhy(v => '<b>' + money(v) + '</b>') + bullets([
+      bounceHow(),
       'If you don’t, the casino takes your chips' + (assetWords().length ? ', then ' + andList(assetWords()) : '') + ', to cover it.',
       ...(folksPart(cents(S.card - S.bankroll)) > 0 ? [S.card - S.bankroll >= ownLeft() + folksLeft() ? 'Still short? It takes ' + HOUSE + '. Game over.' : 'It also takes ' + money(folksPart(cents(S.card - S.bankroll))) + ' of ' + HOUSE + '.'] : [])]), [payBackBtn(), okBtn()]); });
 }
@@ -8429,7 +8468,7 @@ function sponsorDay(day){
   guyOffer = false;
   if (d.below || livingBelow().length){
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsorlive', what: L.sponsor, amt: pay });
-    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like a ' + LEVELS[rankNo()].name + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap your prestige to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
+    fenceSheet('Your sponsor', '🤝', 'Your sponsor, ' + esc(L.sponsor) + ', pays only on days you live like ' + aRank(rankNo()) + '. Today you chose something cheaper, so nothing (' + money(pay) + ' missed). Tap your prestige to move back up.', [btn('OK', () => hideSheets(), { primary:true })]);
     return;
   }
   if (good){
@@ -8446,8 +8485,8 @@ function sponsorDay(day){
 // and eye candy and the entourage leave. Nobody is warned beforehand; this message is how the player finds out.
 function lowDay(d, avg, need){
   guyOffer = false;
-  const L = life(), who = LEVELS[Math.max(0, LIFE.findIndex(x => x.level === need))].name;
-  const out = ['Your average bet today was <b>' + money(avg) + '</b>, under what the casino expects from a ' + who + ' (' + money(need) + ').'];
+  const L = life(), who = aRank(Math.max(0, LIFE.findIndex(x => x.level === need)));
+  const out = ['Your average bet today was <b>' + money(avg) + '</b>, under what the casino expects from ' + who + ' (' + money(need) + ').'];
   if (sponsorOf(L) && d.bills){
     const pay = cents(d.bills * SPONSOR_SHARE);
     cashList().push({ t: Date.now(), s: S.session, a: 0, b: S.bankroll, k: 'nosponsor', what: L.sponsor, amt: pay });
@@ -8480,7 +8519,7 @@ function prestigeLines(rr, person, spend = 0){
   const at = v => person ? prestige(0, v) : prestige(v, 0, -spend, spend);
   const now = prestige(), lo = at(rr.lo), hi = at(rr.hi), r0 = rankOn(now), rl = rankOn(lo), rh = rankOn(hi), out = [], d2 = firstDayHold() ? ' (counts from day 2)' : '';
   if (hi <= now) out.push('Counts toward your prestige.');
-  else if (rl > r0) out.push('Makes you a <b>' + LEVELS[rl].name + '</b>' + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next prestige level:.*$/, ''));
+  else if (rl > r0) out.push('Makes you ' + aRank(rl).replace(/^(an? )?(.*)$/, '$1<b>$2</b>') + d2 + ', where you can get ' + RANK_GETS[rl] + '.' + esc(levelNote(rl)).replace(/ Next prestige level:.*$/, ''));
   else if (r0 < LEVELS.length - 1){
     const a = Math.max(0, lo - now), nx = LEVELS[r0 + 1].name;
     if (rh > r0) out.push('Worth at least ' + ptsW(a) + ' toward <b>' + nx + '</b>, and could make you one, where you can get ' + RANK_GETS[r0 + 1] + '. You find out when you buy.');
@@ -8893,7 +8932,7 @@ function cardUpgrade(){
   queueSheet(() => {
     guyOffer = false;
     fenceSheet('Your card is upgraded', '💳', '', [btn('OK', () => hideSheets(), { primary:true })],
-      { blurb: 'You’re a ' + LEVELS[r].name + ' now, so the players club tops up your card.',
+      { blurb: 'You’re ' + aRank(r) + ' now, so the players club tops up your card.',
         box: [['Free play added', amt], ['Free play now', freePlay()]], head: 'Your upgrade comes with',
         get: ['<b>' + money(amt) + '</b> more free play: chips to bet at the tables, never paid back'],
         notes: ['Free play can’t buy things. A lost bet uses it first; what you win is yours.'] });

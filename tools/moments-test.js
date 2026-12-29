@@ -67,7 +67,7 @@ fs.writeFileSync(dir + '/mo-page.html', '<!doctype html><html><head><meta charse
     await require('./page').waitBuy(p);
     await check('firstHand', `document.getElementById('dealerSay').hidden = true; const S = __bj.S; S.round = null; __bj.dealerMem().restarted = false;  S.table = 0; S.settings.decks = 6; S.bankroll = 1000; S.bet = 25; __bj.render(); document.querySelector('#actions .btn.primary').click();`, 3);
   await p.waitForTimeout(4000);
-  for (let i = 0; i < 40; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+  for (let i = 0; i < 40; i++){ const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
     if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")').catch(() => {}); else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")').catch(() => {}); else if (!(await p.evaluate(() => !!__bj.S.round))) break; await p.waitForTimeout(200); }
   await check('startOver', `const S = __bj.S; S.dead = null; __bj.newGame(true);`, 3);
   results.errors = errs;

@@ -30,7 +30,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
       if (!(await p.isVisible('#actions .betrow button:first-child'))) { await p.waitForTimeout(200); continue; }
       await p.click('#actions .betrow button:first-child');
       for (let j2 = 0; j2 < 300; j2++){
-        const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
         if (labels.some(isChip) || labels.includes('Borrow')) break;
         if (!labels.length){ await p.waitForTimeout(40); continue; }
         const pick = ['No insurance', 'No thanks'].find(l => labels.includes(l)) || (labels.includes('Stand') ? 'Stand' : labels[0]);

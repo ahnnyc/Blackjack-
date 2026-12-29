@@ -14,7 +14,7 @@ const dir = __dirname;
     await p.click('.chip.c25'); await p.waitForTimeout(900);
     await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 300; i++) {
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) break;
       if (!labels.length) { await p.waitForTimeout(50); continue; }
       const pick = (labels.includes('Double') && !global.dbl) ? (global.dbl = 'Double') : labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);

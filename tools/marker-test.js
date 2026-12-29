@@ -76,7 +76,7 @@ fs.writeFileSync(dir + '/mk-page.html', '<!doctype html><html><head><meta charse
   check('newClock', (await st()).due === 4, await st());
   await p.evaluate(() => { const S = __bj.S; S.bankroll = 5000; S.stash = [{ id:'a1', oid:'x', item:'a painting', art:'🖼️', paid:30000 }, { id:'a2', oid:'y', item:'a gold watch', art:'⌚', paid:10000 }, { id:'a3', oid:'z', item:'a hat', art:'🎩', paid:100 }]; });
   const d16 = await playTo(300);
-  check('bounced', d16.some(s => /^Your marker bounced \| Your marker for \$40,000 came due, and you have \$5,000 in chips\. The casino has stopped your credit\. \/ • Pay it back by the end of tomorrow \(after hand 375\)\. \/ • If you don’t, the casino takes your chips, then your things, your savings and your house, to cover it\.$/.test(s)), d16);
+  check('bounced', d16.some(s => /^Your marker bounced \| Your \$40,000 loan came due and you had only \$5,000 in chips, \$35,000 short, so the casino stopped your credit\. \/ • Pay back all \$40,000 within 75 hands to borrow again\. \/ • If you don’t, the casino takes your chips, then your things, your savings and your house, to cover it\.$/.test(s)), d16);
   check('stopped', (await st()).stop && (await p.evaluate(() => __bj.cardLeft())) === 0, await st());
   const b2 = await borrow(1000);
   check('cantBorrowWhileStopped', b2.dis === true, b2);

@@ -21,7 +21,7 @@ fs.writeFileSync(dir + '/bt2-page.html', '<!doctype html><html><head><meta chars
   await p.waitForTimeout(2500); const at3s = await text();
   const shuffleCall = await p.evaluate(t => __bj.lines('shuffle').flat().includes(t), at3s);
   await p.waitForFunction(() => !!__bj.S.round, null, { timeout: 15000 }).catch(() => {});
-  for (let i = 0; i < 150; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+  for (let i = 0; i < 150; i++){ const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
     if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")').catch(() => {});
     else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")').catch(() => {});
     else if (!(await p.evaluate(() => !!__bj.S.round))) break;

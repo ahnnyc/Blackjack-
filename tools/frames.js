@@ -16,7 +16,7 @@ const dir = __dirname;
   // play hands until one is won, then capture the payout
   for (let round = 0; round < 40; round++) {
     for (let i = 0; i < 200; i++) {
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) break;
       if (!labels.length) { await p.waitForTimeout(40); continue; }
       const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];

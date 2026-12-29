@@ -22,7 +22,7 @@ fs.writeFileSync(dir + '/ob-page.html', '<!doctype html><html><head><meta charse
         await p.evaluate(([hand, tb]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = tb; S.settings.decks = 6; S.bankroll = 1000000; S.bet = [25, 100, 1000, 5000][tb];
           S.shoe = hand.concat(Array(312 - hand.length).fill(6)); S.pos = 0; S.shoeDecks = 6; __bj.render(); }, [hand, tb]);
         await p.click('#actions .betrow button:first-child');
-        for (let i = 0; i < 100; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent)); if (l.includes('Hit') || l.some(x => /Insur|insurance|Even money/.test(x))) break; await p.waitForTimeout(60); }
+        for (let i = 0; i < 100; i++){ const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent)); if (l.includes('Hit') || l.some(x => /Insur|insurance|Even money/.test(x))) break; await p.waitForTimeout(60); }
         await p.waitForTimeout(500);
       };
       // insurance: you 10+7, dealer ace up, a 6 underneath
