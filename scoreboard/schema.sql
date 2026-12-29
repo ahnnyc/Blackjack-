@@ -9,3 +9,14 @@ CREATE TABLE IF NOT EXISTS players (
   joined INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS players_order ON players (p DESC, m DESC);
+
+-- The weekly race (Mike, 2026-12-29): what each player has earned since Monday, among those who started the week at the same level.
+CREATE TABLE IF NOT EXISTS weeks (
+  id TEXT NOT NULL,           -- the same secret code as in players
+  w INTEGER NOT NULL,         -- which week (weekOf in the game)
+  r INTEGER NOT NULL,         -- the level they started the week at, 0 Guppy to 9 Moby Dick
+  p INTEGER NOT NULL,         -- reputation earned that week
+  at INTEGER NOT NULL,        -- when they last played a hand
+  PRIMARY KEY (id, w)
+);
+CREATE INDEX IF NOT EXISTS weeks_order ON weeks (w, r, p DESC);

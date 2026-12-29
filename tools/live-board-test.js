@@ -2,7 +2,7 @@
 // game against the real scoreboard code on a throwaway database. Usage: node tools/live-board-test.js [folder for pictures]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, lbSync, lbRows, lbChase, lbLive, CAP };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, lbSync, lbRows, lbWeekRows, weekOf, lbChase, lbLive, CAP };\n';
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'live-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
@@ -63,21 +63,21 @@ const shots = process.argv[2];
   check('never joined: your place shows after a hand', /^#\d+\|[\d,.]+[KM]? to\|.+/.test(await chip(p)), await chip(p)); await pic(p, 'live-alone');
   check('and nothing about them was sent', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 2);
   const c0 = calls; for (let i = 0; i < 4; i++) await hand(p); check('quick hands ask the scoreboard at most once in 30 seconds', calls - c0 <= 2, calls - c0);
-  await p.waitForTimeout(1200); const agree = await p.evaluate(() => { const r = __bj.lbRows(), i = r.findIndex(x => x.you); return { n: '#' + r[i].n, chip: document.querySelector('#lbLive .n').textContent.split(' ')[0], order: r.every((x, j) => x.n === j + 1) }; });
+  await p.waitForTimeout(1200); const agree = await p.evaluate(() => { const r = __bj.lbWeekRows(), i = r.findIndex(x => x.you); return { n: '#' + r[i].n, chip: document.querySelector('#lbLive .n').textContent.split(' ')[0], order: r.every((x, j) => x.n === j + 1) }; });
   check('the felt and the board agree', agree.n === agree.chip && agree.order, agree);
 
   // passing, and being passed
   await later(p, 5); await later(p, 5); await later(p, 5);
-  await p.evaluate(() => { const me = __bj.lbRows().find(x => x.you).p; __bj.lb.chase.list.forEach((x, i) => x.p = me + (i < 4 ? 300 + i * 90 : -300 - i * 60)); __bj.lb.chase.list[0].p = me + 5; __bj.lbLive(); }); await later(p, 5); await later(p, 5); await later(p, 5);
-  const before = await chip(p), name = await p.evaluate(() => __bj.lb.chase.list[0].name); check('says who is just ahead and by how much', before.endsWith('|5 to|' + name), before); await pic(p, 'live-before');
+  await p.evaluate(() => { __bj.S.week.base -= 5000; const me = __bj.lbWeekRows().find(x => x.you).p; __bj.lb.wchase.list.forEach((x, i) => x.p = me + (i < 4 ? 300 + i * 90 : -300 - i * 60)); __bj.lb.wchase.list[0].p = me + 5; __bj.lbLive(); }); await later(p, 5); await later(p, 5); await later(p, 5);
+  const before = await chip(p), name = await p.evaluate(() => __bj.lb.wchase.list[0].name); check('says who is just ahead and by how much', before.endsWith('|5 to|' + name), before); await pic(p, 'live-before');
   await p.evaluate(() => { __bj.S.playPres += 10; __bj.render(); }); await p.waitForTimeout(1200); check('passing someone is said', new RegExp('▲\\|You passed\\|' + name).test(await chip(p)) && parseInt((await chip(p)).slice(1)) === parseInt(before.slice(1)) - 1, [before, await chip(p)]); await pic(p, 'live-passed');
   await later(p, 5); check('then back to who is next', !/passed/.test(await chip(p)), await chip(p));
-  await p.evaluate(() => { __bj.lb.chase.list[0].p += 40; }); await p.waitForTimeout(1300); check('being passed is said', (await chip(p)).endsWith(' ▼|' + name + '|passed you'), await chip(p)); await pic(p, 'live-passed-you');
+  await p.evaluate(() => { __bj.lb.wchase.list[0].p += 40; }); await p.waitForTimeout(1300); check('being passed is said', (await chip(p)).endsWith(' ▼|' + name + '|passed you'), await chip(p)); await pic(p, 'live-passed-you');
 
   // the open board: another person's new score arrives without touching anything
   // a message left over from the hands above can open over the table at any moment, and rightly takes the tap (2026-12-29)
   for (let i = 0; i < 5; i++){ await shut(p); if (await p.click('#lbLive', { timeout:2000 }).then(() => 1, () => 0)) break; }
-  check('a tap opens the board', await p.isVisible('#lbSheet')); await p.waitForTimeout(600); await pic(p, 'live-board');
+  check('a tap opens the board, on this week', await p.isVisible('#lbSheet') && await p.getAttribute('[data-tab=week]', 'aria-pressed') === 'true'); await p.click('[data-tab=best]'); await p.waitForTimeout(600); await pic(p, 'live-board');
   await save('b', 'Big Tuna', 999000, 77000); check('not there yet', !/999,000/.test(await p.innerText('#lbList')));
   await later(p, 16); await p.waitForTimeout(700); check('an open board brings in new scores by itself', /999,000/.test(await p.innerText('#lbList')), await p.innerText('#lbList'));
   await p.click('#lbSheet [data-close]');

@@ -725,6 +725,15 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #lbSheet .panel{padding-top:0}
 #lbSheet .phead{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -18px -4px;padding:14px 18px 8px;flex-wrap:wrap;row-gap:4px;border-bottom:1px solid var(--line)}
 #lbBotLine{flex:0 0 100%;margin:0;font-size:16px;color:var(--muted)}
+#fenceSheet .panel:has(#wkReport) #fenceArt{display:none}
+#wkReport li:not(.me) b{color:var(--text)}
+@media (min-height:520px){ #deadStart{position:sticky;bottom:0;box-shadow:0 0 0 6px var(--panel)} }   /* always in sight on an upright phone; sideways there's no room to spare */
+#lbRep{flex:0 0 100%;margin:0;font-size:16px;color:var(--text)} #lbRep b{color:var(--gold)}
+#wkReport,.wksay{display:block} .wksay{margin-bottom:12px} #wkReport .lb{text-align:left;margin-bottom:12px}
+#lbTabs{flex:0 0 100%;flex-wrap:nowrap}
+#lbTabs button{flex:1;color:var(--text)} #lbTabs button[aria-pressed="true"]{color:var(--gold)}
+.trip{margin:0;padding:12px;border:1.5px solid var(--gold);border-radius:12px;font-size:18px;line-height:1.4;text-align:center}
+.trip b{color:var(--gold)}
 .lb{list-style:none;margin:0;padding:0}
 .lb li{display:grid;grid-template-columns:minmax(28px, auto) minmax(0, 1fr) auto;column-gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .lb .pl{font-size:20px;font-weight:700;color:var(--gold);text-align:center}
@@ -1155,9 +1164,9 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="lbSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbH">
-    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button><p id="lbBotLine">Computer rivals play here too.</p></div>
+    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button><div class="seg" id="lbTabs"><button type="button" data-tab="week">This week</button><button type="button" data-tab="best">Best trips</button></div><p id="lbRep" class="num" hidden></p><p id="lbBotLine">Computer rivals play here too.</p></div>
     <p class="note" id="lbNote"></p>
-    <div class="lbhead" id="lbHead"><span>Player and prestige</span><span>Money</span></div>
+    <div class="lbhead" id="lbHead"><span id="lbHeadL">Player and prestige</span><span id="lbHeadR">Money</span></div>
     <ol class="lb num" id="lbList"></ol>
     <button class="btn" type="button" id="lbJoinBtn">Join the leaderboard</button>
     <button class="btn" type="button" id="lbRename">Change my name</button>
@@ -1308,6 +1317,7 @@ body.still .card.flip{animation:none}
     <div class="fate-word" id="deadArt" aria-hidden="true"></div>
     <p class="fence-say" id="deadText"></p>
     <p class="dead-lost" id="deadLost" hidden></p>
+    <p class="trip num" id="deadTrip" hidden></p>
     <div class="exp" id="deadStats"></div>
     <button class="btn primary" type="button" id="deadStart">Start over with $3,000</button>
   </div>
@@ -1331,6 +1341,7 @@ body.still .card.flip{animation:none}
       <p class="note">We’ll use it only to tell you about the high-roller rooms.</p>
     </form>
     <p id="capDone" role="status" hidden></p>
+    <p class="trip num" id="capTrip" hidden></p>
     <button class="btn" type="button" id="capNew">Start a new game with $3,000</button>
     <div class="exp" id="capStats"></div>
   </div>
@@ -7245,18 +7256,20 @@ function showDead(){
   const lost = d.won ? [] : lostWords(d.lost);
   $('deadLost').innerHTML = lost.length ? '<b>What you lost:</b> ' + lost.map(esc).join(' · ') : ''; $('deadLost').hidden = !lost.length;
   try { sumRows($('deadStats'), gameStats(d.game != null ? d.game : S.session)); } catch (e) { $('deadStats').innerHTML = ''; }   // the numbers must never stop the game-over screen showing
+  tripSay('dead');
   $('deadSheet').hidden = false; armSheet($('deadSheet'), 2000);   // Start over ignores a tap already on its way; 2 seconds here, because since 2026-12-09 it sits right over where Deal is, so a second tap on Deal must not start a new game unseen
 }
 function newGame(welcome){
   if (S.round && !S.dead) return;
   if (LB_URL) lbBest();   // the game that is ending counts, up to its last chip
-  const settings = S.settings, cash = S.cash || [];
+  const settings = S.settings, cash = S.cash || [], kept = { repBase: repNow(), week: S.week || null };
   if (firstVisit && !history.length){ S = freshState(); S.settings = settings; S.settings.decks = TABLES[0].d; }
   else {
     const next = Math.max(0, ...S.sessions.map(x => x.s)) + 1;
     { const cur = S.sessions.find(x => x.s === S.session); if (cur){ cur.end = Date.now(); cur.top = Math.max(S.gifted || 0, S.level || 0); } }   // for Past games on the Record page
     settings.decks = TABLES[0].d;
-    S = { ...freshState(), settings, session: next, sessions: S.sessions.concat({ s: next, start: START, at: Date.now() }), cash, fenceSeen: history.length, fenceLast: history.length };
+    S = { ...freshState(), settings, session: next, sessions: S.sessions.concat({ s: next, start: START, at: Date.now() }), cash, fenceSeen: history.length, fenceLast: history.length, ...kept, ...(S.clubCard ? { clubCard: S.clubCard } : {}) };
+    if (S.clubCard) cardAgain();
   }
   firstVisit = false; R = null; seen = new Set(); msgOverride = '';
   dealerHush();
@@ -7590,6 +7603,7 @@ function lifeLine(i){
 const AWAY_MS = 10 * 60 * 1000;   // back after 10 minutes or more away also counts as reopening
 function welcomeBack(){
   if (firstVisit || S.dead) return;
+  if (LB_URL && history.length) return lbReport();   // nobody has a place before their first hand
   const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed()), lines = ['Chips <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? ' · <span style="white-space:nowrap">You owe <b>' + money(owed) + '</b></span>' : '')];
   if (onMarker() && S.card > 0 && S.mDue) lines.push('Marker due ' + markerDueText());
   if (pmOwed() > 0 && S.pmDue) lines.push('Marker on ' + HOUSE + ' due ' + pmDueText());
@@ -7599,7 +7613,7 @@ function welcomeBack(){
 let hiddenAt = 0;
 addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ hiddenAt = Date.now(); return; }
-  if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS && !sheetQueue.includes(welcomeBack)){ queueSheet(welcomeBack); lbSession(); }
+  if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS && !sheetQueue.includes(welcomeBack)){ lbReturn(); queueSheet(welcomeBack); }
   hiddenAt = 0;
 });
 
@@ -7649,19 +7663,19 @@ function lbBots(now){
 // never drops, like anyone's best game. Kept with the board on the phone (lb.chase). The board says computer rivals play here.
 const LB_RIVALS = ['Gus', 'Tess M', 'Ray Ray', 'Odalys', 'Hank', 'Priya', 'Smitty', 'Wanda', 'Dex', 'Carmen L', 'Ollie', 'Yvonne', 'Moose', 'Teddy K', 'Bea', 'Lucky Pete', 'Inez', 'Curtis', 'Frankie D', 'Noor'];
 const LB_AWAY = 20 * 60000;
-function lbChase(me, hands, now){   // me: the player's prestige on the board; hands: how many they have ever played
+function lbChase(me, hands, now, week){   // me: the player's prestige on the board; hands: how many they have ever played
   if (!LB_RIVALS.length) return;
-  const any = (a, b) => a + (b - a) * Math.random(), r = Math.min(lineOf(me), PLAY_HANDS.length - 1), base = (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r];
+  const any = (a, b) => a + (b - a) * Math.random(), r = Math.min(lineOf(week ? prestige() : me), PLAY_HANDS.length - 1), slot = week ? 'wchase' : 'chase', base = (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r];
   // the free game ends at Swordfish, so nobody waits where a player can't get to; a game already past it has no limit
-  const end = LEVELS[CAP.at].at, lim = CAP.on && me < end * 1.15 && !(S.level >= CAP.at && !S.dead) ? (me < end ? end : me - 1) : Infinity;
-  let c = lb.chase;
+  const end = LEVELS[CAP.at].at, lim = !week && CAP.on && me < end * 1.15 && !(S.level >= CAP.at && !S.dead) ? (me < end ? end : me - 1) : Infinity;
+  let c = lb[slot];
   const move = (x, p) => { p = Math.floor(Math.min(p, lim === Infinity ? p : lim - any(0, 12))); if (p <= x.p) return;
     x.p = p; x.at = Math.max(x.at, Math.floor(now - any(1, 50) * 60000)); x.w = Math.max(.4, Math.min(2.2, x.w * any(.8, 1.25))); };
   if (!c || c.list.length !== 8 || me < c.me){   // the first time, or a new game
-    const s = Math.floor(any(0, LB_RIVALS.length));
-    c = lb.chase = { me, hands, at: now, pace: base, from: { me, hands }, list: [7, 18, 34, 58, -6, -15, -28, -44].map((g, i) => {
+    const other = lb[week ? 'chase' : 'wchase'], used = other ? other.list.map(x => x.name) : [], free = LB_RIVALS.filter(n => !used.includes(n)), names = free.length >= 8 ? free : LB_RIVALS, s = Math.floor(any(0, names.length));   // nobody is on both boards
+    c = lb[slot] = { me, hands, at: now, pace: base, from: { me, hands }, list: [7, 18, 34, 58, -6, -15, -28, -44].map((g, i) => {
       if (g < 0 && me + g * base < 2) g = 80 - g * 2;   // nobody can be behind someone who has only just sat down
-      const x = { name: LB_RIVALS[(s + i * 3) % LB_RIVALS.length], p: -1, w: any(.6, 1.5), at: Math.floor(now - any(1, 20) * 36e5) };
+      const x = { name: names[(s + i * 7) % names.length], p: -1, w: any(.6, 1.5), at: Math.floor(now - any(1, 20) * 36e5) };
       move(x, g > 0 ? me + g * base * any(.8, 1.2) : Math.max(me * (1 - .12 * (i - 3)), me + g * base * any(.8, 1.2))); x.p = Math.max(0, x.p); return x; }) };
     return;
   }
@@ -7692,7 +7706,94 @@ function lbNow(){   // the game being played now: { s, p, m, r }, or nothing bef
   const game = S.sessions.find(x => x.s === S.session), s = S.session + '.' + ((game && game.at) || 0), p = Math.floor(prestige()), b = lb.best;
   return { s, p: b && b.s === s ? Math.max(b.p, p) : p, m: Math.round(S.bankroll + inPlay() - (S.card || 0) - (S.shark || 0) - pmOwed()), r: Math.min(6, rankNo()) };   // the scoreboard takes ranks up to 6; a higher one is read from the points (lbRender)
 }
-function lbFollow(){ const g = lbNow() || lb.best; if (LB_URL && g){ lbChase(g.p, history.length, Date.now()); lbKeep(); } }
+function lbFollow(){ const g = lbNow() || lb.best; if (!LB_URL) return; if (g) lbChase(g.p, history.length, Date.now()); if (history.length){ weekFix(); lbChase(weekRep(), history.length, Date.now(), true); } lbKeep(); }
+/* ---------- reputation and the weekly race (Mike, 2026-12-29) ----------
+   "I want to create a game experience on which blackjack is the foundation. A metagame." You are always yourself ("Always myself"),
+   each game is a trip to Vegas, and the town remembers you ("Yes, carry it over"). Reputation is all the prestige ever earned,
+   on every trip: S.repBase holds the finished trips, this one's prestige goes on top, and it never goes down.
+   The race is on reputation earned since Monday (S.week.base is what it stood at), as Duolingo's weekly leagues are. Everyone
+   races those who started the week at the same level (S.week.r, set by the week's first hand). lb.wchase: this board's rivals. */
+const LEVEL_AT = r => LEVELS[Math.max(0, Math.min(LEVELS.length - 1, r | 0))].at;
+function repNow(){
+  // trips from before this kept only the level reached, not the exact prestige: each counts as that level's starting figure
+  if (S.repBase == null) S.repBase = S.sessions.reduce((a, x) => a + (x.s !== S.session && x.top != null ? LEVEL_AT(x.top) : 0), 0);
+  return Math.floor(S.repBase + prestige());
+}
+const weekOf = t => Math.floor(((t - 5 * 36e5) / 864e5 - 4) / 7);   // a new week at midnight Eastern as Monday starts (1 a.m. in summer), the same moment for everyone
+const weekRep = () => S.week ? Math.max(0, repNow() - S.week.base) : 0;
+function weekFix(){
+  const w = weekOf(Date.now());
+  if (!S.week) S.week = { w, base: repNow(), r: null };
+  else if (S.week.w < w){   // Monday: note where last week ended, then everyone starts from nothing
+    if (LB_URL && weekRep() > 0) lb.wlast = { w: S.week.w, p: weekRep(), r: S.week.r, bots: lb.wchase ? lb.wchase.list.map(x => x.p) : [], real: lbWeekReal().map(x => x.p) };
+    S.week = { w, base: repNow(), r: null }; lb.wchase = lb.wrows = lb.wseen = null;
+  }
+}
+const weekLeague = () => S.week && S.week.r != null ? S.week.r : Math.min(9, S.dead ? 0 : rankNo());
+const lbWeekReal = () => lb.wrows && S.week && lb.wrows.w === S.week.w ? lb.wrows.list.filter(x => !x.you) : [];
+function lbWeekOut(mine){   // what the scoreboard is asked: this week's race at my level, and how last week's ended
+  weekFix(); const l = lb.wlast;
+  return { w: S.week.w, r: weekLeague(), ...(l && l.w === S.week.w - 1 && l.r != null ? { lr: l.r } : {}), ...(mine ? { p: weekRep() } : {}) };
+}
+function lbWeekIn(got, wk){   // an older scoreboard sends no week: then only the rivals race
+  if (!wk) return;
+  lb.wrows = { w: wk.w, list: Array.isArray(got.week) ? got.week : [] };
+  if (Array.isArray(got.was) && lb.wlast && lb.wlast.w === wk.w - 1) lb.wlast.real = got.was.filter(x => !x.you).map(x => x.p);
+}
+function lbWeekRows(){
+  if (!history.length) return [];
+  weekFix();
+  const me = { name: lb.name || 'You', p: weekRep(), at: history[history.length - 1].t, you: true }, real = lbWeekReal(), taken = [me, ...real].map(x => lbKey(x.name));
+  const bots = (lb.wchase ? lb.wchase.list : []).filter(b => !taken.includes(lbKey(b.name))).map(x => ({ name: x.name, p: x.p, at: x.at, you: false }));
+  return [me, ...real.map(x => ({ ...x })), ...bots].sort((a, b) => b.p - a.p).map((x, i) => ({ ...x, n: i + 1 }));   // level with someone: you're put first
+}
+const lbNote = rows => { const me = rows.find(x => x.you); if (me) lb.wseen = { w: S.week.w, n: me.n, below: rows.filter(x => x.n > me.n).map(x => x.name) }; };   // your place as you last saw it
+const nth = n => ptsN(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const weekLeft = () => { const d = Math.ceil((((S.week.w + 1) * 7 + 4) * 864e5 + 5 * 36e5 - Date.now()) / 864e5); return d <= 1 ? 'Ends tonight.' : d + ' days left.'; };
+function lastWeek(){ const l = lb.wlast; if (!l || !S.week || l.w !== S.week.w - 1) return null; const all = [...l.bots, ...l.real]; return { n: 1 + all.filter(p => p > l.p).length, of: all.length + 1 }; }
+function lbWeekRender(state){
+  const rows = lbWeekRows(), was = lastWeek(), many = n => Math.round(n).toLocaleString('en-US');
+  $('lbNote').innerHTML = (was ? 'Last week you finished <b>' + nth(was.n) + ' of ' + was.of + '</b>. ' : '') + 'Reputation is all the prestige you’ve ever earned. This race counts what you’ve earned since Monday.'
+    + (state === 'off' ? ' You’re offline, so other people’s scores may be old.' : '');
+  $('lbRep').innerHTML = 'Your reputation: <b>' + many(repNow()) + '</b> · ' + weekLeft();
+  $('lbHead').hidden = $('lbBotLine').hidden = !rows.length;
+  $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you && lb.name ? '<span class="tag">You</span>' : '') + '</b><small>' + (x.you && !lb.name ? 'only you see this' : 'played ' + lbWhen(x.at)) + '</small></span><span class="m"><b>' + many(x.p) + '</b></span></li>').join('');
+  lbButtons();
+}
+// The report when you log on (Mike, 2026-12-29: "a report on where they sit when they log on"), on one screen in place of the levels
+// and then the whole board: your place, who passed you, who is next. The place is compared with the one you last saw.
+let lbWas = null;
+function lbReturn(){
+  if (!LB_URL || firstVisit || S.dead) return;
+  weekFix(); lbWas = lb.wseen && lb.wseen.w === S.week.w ? lb.wseen : null; lbFollow();
+  lbSync().catch(() => {}).then(() => { if (!$('fenceSheet').hidden && $('wkReport')) lbReportFill(); });
+}
+function lbReportFill(){
+  const rows = lbWeekRows(), me = rows.find(x => x.you); if (!me) return;
+  const up = rows[me.n - 2], down = rows[me.n], was = lbWas, ended = lastWeek();
+  const over = was ? rows.filter(x => x.n < me.n && was.below.includes(x.name)).map(x => x.name) : [], move = was ? was.n - me.n : 0;
+  $('fenceH').textContent = 'You’re ' + nth(me.n) + ' this week';
+  const say = !was && ended ? 'Last week you finished <b>' + nth(ended.n) + ' of ' + ended.of + '</b>. A new race has started.'
+    : over.length ? (move < 0 ? 'Down from ' + nth(was.n) + '. ' : '') + esc(over.length > 3 ? over.length + ' players' : andList(over)) + ' passed you while you were away.'
+    : was ? 'Nobody passed you while you were away.' : 'Everyone races on the prestige they earn from Monday to Sunday.';
+  const row = (x, t) => x ? '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + ptsN(x.n) + '</span><span><b>' + esc(x.you && !lb.name ? 'You' : x.name) + '</b></span><span class="m"><b>' + t + '</b></span></li>' : '';
+  $('wkReport').innerHTML = '<span class="wksay">' + say + '</span><ol class="lb num">' + row(up, up && ptsN(Math.max(1, up.p - me.p)) + ' ahead') + row(me, ptsN(me.p)) + row(down, down && ptsN(me.p - down.p) + ' behind') + '</ol>';
+}
+function lbReport(){
+  const owed = cents((S.card || 0) + (S.shark || 0) + pmOwed()), lines = ['Chips <b>' + money(S.bankroll) + '</b>' + (owed > 0 ? ' · <span style="white-space:nowrap">You owe <b>' + money(owed) + '</b></span>' : '')];
+  if (onMarker() && S.card > 0 && S.mDue) lines.push('Marker due ' + markerDueText());
+  if (pmOwed() > 0 && S.pmDue) lines.push('Marker on ' + HOUSE + ' due ' + pmDueText());
+  guyOffer = false;
+  fenceSheet('This week', '', '<span id="wkReport"></span><span class="rankmoney num">' + lines.join('<br>') + '</span>', [btn('Play', () => hideSheets(), { primary:true }), btn('See the board', () => { lbTab = 'week'; lbShow(); })]);
+  lbReportFill();
+}
+// A trip has ended: what it added to your name, and where that leaves you this week
+function tripSay(at){
+  const el = $(at + 'Trip'); el.hidden = !LB_URL; if (!LB_URL) return;
+  weekFix(); const me = lbWeekRows().find(x => x.you);
+  el.innerHTML = '<b>+' + ptsN(prestige()) + ' reputation</b>' + (me ? ' · You’re <b>' + nth(me.n) + '</b> this week' : '') + '<br>Yours is now <b>' + ptsN(repNow()) + '</b>, and you keep it.';
+}
+const keptSay = () => !LB_URL ? 'Your record is kept.' : 'Your reputation and record are kept' + (S.clubCard ? ', and so is your players club card, with ' + money(CARD.free) + ' of free play on it.' : '.');
 const lbKey = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 let lbReg = null;   // the ten, worked out once per answer from the scoreboard
 const lbRegulars = () => { if (!lbReg || lbReg.at !== lb.seen) lbReg = { at: lb.seen, list: lbBots(lb.seen) }; return lbReg.list; };
@@ -7722,18 +7823,18 @@ async function lbAsk(body, keep){   // asks the scoreboard; the rows come back a
     const res = await fetch(LB_URL, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify(body), signal: stop.signal, keepalive: !!keep, cache:'no-store' });
     const got = await res.json();
     if (!res.ok || !Array.isArray(got.rows)) throw new Error(got.error || 'server');
-    return got.rows;
+    lbWeekIn(got, body.wk); return got.rows;
   } finally { clearTimeout(t); }
 }
-const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now() }; };
+const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now(), wk: lbWeekOut(true) }; };
 let lbLine = Promise.resolve(), lbSent = 0;   // one request at a time, so an older answer can't land on a newer one
 function lbCall(make, keep){
   const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); lbFollow(); return rows; });
   lbLine = p.catch(() => {}); return p.then(r => { lbKeep(); return r; });
 }
 // a member's name goes along every time, so a scoreboard that lost its list gets them back
-function lbSync(keep){ lbSent = Date.now(); return lbCall(() => lb.name && !lbGoing ? lbScore(lb.name) : { do:'look' }, keep); }
-function lbAfterHand(){ if (!LB_URL) return; if (lb.name) lbBest(); lbFollow(); if (Date.now() - lbSent > LB_PLAY) lbSync().catch(() => {}); }
+function lbSync(keep){ lbSent = Date.now(); return lbCall(() => lb.name && !lbGoing ? lbScore(lb.name) : { do:'look', wk: lbWeekOut() }, keep); }
+function lbAfterHand(){ if (!LB_URL) return; weekFix(); if (S.week.r == null) S.week.r = Math.min(9, rankNo()); if (lb.name) lbBest(); lbFollow(); if (Date.now() - lbSent > LB_PLAY) lbSync().catch(() => {}); }
 // Live (Mike, 2026-12-29: "make the leaderboard update live while I play"). Your place shows on the felt, with whoever is just ahead
 // and by how much, and says so when you pass someone or they pass you; a tap opens the board. It changes when the hand's result
 // has been shown, never before. Real scores come in after a hand, at most every 30 seconds, and every 15 while the board is open.
@@ -7741,8 +7842,8 @@ const LB_PLAY = 30000, LB_OPEN = 15000, LB_SAY = 4500;
 let lbStand = null, lbNews = [], lbNewsTill = 0;
 const lbGap = n => n < 1e3 ? ptsN(n) : n < 9950 ? (Math.round(n / 100) / 10) + 'K' : n < 999500 ? Math.round(n / 1e3) + 'K' : (Math.round(n / 1e5) / 10) + 'M';
 function lbLive(){
-  const el = $('lbLive'), g = LB_URL ? lbNow() : null, rows = g ? lbRows() : [];
-  const i = rows.findIndex(x => x.you && x.p === g.p && (x.now || !rows.some(y => y.now)));
+  const el = $('lbLive'), g = LB_URL && lbNow() ? { s: 'w' + (weekFix(), S.week.w) } : null, rows = g ? lbWeekRows() : [];   // the week's race since 2026-12-29 (it was the best games)
+  const i = rows.findIndex(x => x.you);
   if (i < 0){ el.hidden = true; lbStand = null; lbNews = []; lbNewsTill = 0; return; }
   if ((R && R.phase === 'done' && (R.banHold || R.pacing || busy)) || (!reduced && rollUntil > Date.now())) return;   // the result, the chips and the points first
   const me = rows[i], them = rows.filter(x => !x.you), up = them.filter(x => x.n < me.n).pop(), ahead = new Map(them.map(x => [lbKey(x.name), x.n < me.n]));
@@ -7753,12 +7854,12 @@ function lbLive(){
     if (by.length) lbNews.push([who(by, by[0]), 'passed you', ' ▼']);
     lbNews = lbNews.slice(-2);
   } else { lbNews = []; lbNewsTill = 0; }
-  lbStand = { s: g.s, ahead };
+  lbStand = { s: g.s, ahead }; lbNote(rows);
   let flash = false;
   if (Date.now() >= lbNewsTill){ lbLive.say = lbNews.shift() || null; if (lbLive.say){ lbNewsTill = Date.now() + LB_SAY; flash = true; } }
   const say = lbLive.say, text = ['#' + ptsN(me.n) + (say ? say[2] : ''), ...(say ? say.slice(0, 2) : (up ? [lbGap(Math.max(1, up.p - me.p)) + ' to', up.name] : ['In the lead', '']))];
   [...el.children].forEach((x, k) => { if (x.textContent !== text[k]) x.textContent = text[k]; });
-  const label = 'Leaderboard: you are number ' + me.n + (say ? '. ' + say.slice(0, 2).join(' ') : up ? '. ' + up.name + ' is ' + ptsW(Math.max(1, up.p - me.p)) + ' ahead' : ', in the lead');
+  const label = 'This week’s race: you are number ' + me.n + (say ? '. ' + say.slice(0, 2).join(' ') : up ? '. ' + up.name + ' is ' + ptsW(Math.max(1, up.p - me.p)) + ' ahead' : ', in the lead');
   if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
   el.hidden = false;
   if (flash && !reduced){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
@@ -7772,13 +7873,21 @@ function lbWhen(at){
   const day = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }, n = Math.round((day(Date.now()) - day(at)) / 864e5);
   return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 30 ? n + ' days ago' : new Date(at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
 }
+let lbTab = 'week';   // which board is showing: this week's race, or each player's best trip
 function lbRender(state){   // state: 'load' while asking, 'off' when the scoreboard can't be reached
+  document.querySelectorAll('#lbTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === lbTab));
+  $('lbHeadL').textContent = lbTab === 'week' ? 'Player' : 'Player and prestige'; $('lbHeadR').textContent = lbTab === 'week' ? 'Earned this week' : 'Money';
+  $('lbRep').hidden = lbTab !== 'week' || !history.length;
+  if (lbTab === 'week') return lbWeekRender(state);
   const rows = lbRows(), many = n => Math.round(n).toLocaleString('en-US');
-  $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
+  $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best trip counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
     + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
   $('lbHead').hidden = $('lbBotLine').hidden = !rows.length;
   const two = rows.some(x => x.now === 'game');   // your best game and this one
   $('lbList').innerHTML = rows.map(x => '<li' + (x.you && (x.now || !two) ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.now === 'alone' ? '' : x.you ? '<span class="tag">' + (x.now ? 'This game' : two ? 'Your best' : 'You') + '</span>' : '') + '</b><small>' + LEVELS[Math.max(x.r === 6 ? lineOf(x.p) : 0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>' + (x.now === 'alone' ? 'only you see this' : 'played ' + lbWhen(x.at)) + '</small></span></li>').join('');
+  lbButtons();
+}
+function lbButtons(){
   $('lbJoinBtn').hidden = !!lb.name; $('lbRename').hidden = $('lbLeave').hidden = !lb.name;
   $('lbLeave').textContent = 'Take me off the leaderboard'; lbSure = false;
 }
@@ -7810,7 +7919,7 @@ function lbShow(){
 }
 function lbJoin(){
   hideSheets(); const mine = !!lb.name;
-  $('lbJNote').textContent = mine ? 'Pick the name everyone who plays will see.' : 'Pick a name to join. Everyone who plays will see your name, your prestige, your money and the day you last played.';
+  $('lbJNote').textContent = mine ? 'Pick the name everyone who plays will see.' : 'Pick a name to join. Everyone who plays will see your name, your prestige, your money, what you’ve earned this week and the day you last played.';
   $('lbName').value = lb.name || ''; $('lbErr').hidden = true; $('lbGo').disabled = false;
   $('lbGo').textContent = mine ? 'Save my name' : 'Join the leaderboard'; $('lbLook').textContent = mine ? 'Back' : 'Just look';
   $('lbJoinSheet').hidden = false;
@@ -7835,7 +7944,7 @@ async function lbSave(){
 async function lbQuit(){   // two taps, and only once the scoreboard has really deleted it
   if (!lbSure){ lbSure = true; $('lbLeave').textContent = 'Tap again to take me off'; return; }
   $('lbLeave').disabled = true; lbGoing = true;
-  try { await lbCall(() => ({ do:'leave', id: lb.id })); lb.name = ''; lb.id = ''; lbKeep(); lbRender(); }
+  try { await lbCall(() => ({ do:'leave', id: lb.id })); lb.name = ''; lb.id = ''; lb.wrows = null; lbKeep(); lbRender(); }
   catch (e) { lbRender(); $('lbNote').textContent = 'That didn’t go through, so you’re still on it. Try again when you’re online.'; $('lbNote').scrollIntoView({ block:'nearest' }); }
   lbGoing = false; $('lbLeave').disabled = false;
 }
@@ -7850,6 +7959,7 @@ function lbSession(){
   lbSync().then(() => ready(), () => ready('off'));
 }
 if (LB_URL){
+  $('lbTabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== lbTab){ lbTab = t.dataset.tab; lbRender(); lbToMe(); } });
   setInterval(lbTick, 1000); $('lbLive').addEventListener('click', lbShow);
   addEventListener('online', () => { if (lb.name) lbSync().catch(() => {}); });
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && lb.name) lbSync(true).catch(() => {}); });
@@ -7863,8 +7973,8 @@ const owesJuice = () => !S.dead && S.shark > 0;   // borrowed from him: no leavi
 function openBank(first, leave){
   $('bankH').textContent = first ? 'Vegas Whale' : leave ? 'Leave town?' : 'Start over?';
   $('bankNote').innerHTML = first ? introCard()
-    : leave ? 'Everything is wiped: chips, debts, stuff, people, prestige and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. Your record is kept.'
-    : 'You lose everything: chips, debts, stuff, people, prestige and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. Your record is kept.';
+    : leave ? 'Everything is wiped: chips, debts, stuff, people, prestige and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. ' + keptSay()
+    : 'You lose everything: chips, debts, stuff, people, prestige and the tables you’ve opened. You start again from the beginning with ' + money(START) + '. ' + keptSay();
   $('bankStart').textContent = first ? 'Sit down with ' + money(START) : leave ? 'Leave town' : 'Start over with ' + money(START);
   $('bankCancel').hidden = !!first;
   $('bankSheet').classList.toggle('intro', !!first);
@@ -8899,6 +9009,12 @@ function cardAfterHand(){
     fireworks(1);
   });
 }
+// Vegas remembers you (Mike, 2026-12-29: "Yes, carry it over"): the card is kept from one trip to the next. Its free play is the same
+// CARD.free every game has always given, once a game, but there from the first hand instead of after CARD.need of bets.
+function cardAgain(){
+  S.clubCard = { t: S.clubCard.t, fp: CARD.free, hand: 0, up: 0 };
+  moneyMove(CARD.free, 'freeplay', { what: 'free play' });
+}
 // Each new rank upgrades the players club card (Mike, 2026-12-11: "As the player advances, give gifts with the upping of the club
 // card. The player shouldn't have to pay for advancement", then "Yes" to this table): more free play, about 50 hands at the bet the
 // casino expects at that rank. The free item that came with each upgrade went (Mike, 2026-12-13); a game that already got one keeps it.
@@ -9065,6 +9181,7 @@ function showCap(){
   hideSheets(); capRender(); capCount(); $('capErr').hidden = true; $('capGo').disabled = false;
   $('capNew').textContent = 'Start a new game with ' + money(START);
   try { sumRows($('capStats'), gameStats(S.dead.game)); } catch (e) { $('capStats').innerHTML = ''; }
+  tripSay('cap');
   $('capSheet').hidden = false; document.querySelector('#capSheet .panel').scrollTop = 0; armSheet($('capSheet'));
 }
 const capTell = t => { $('capErr').textContent = t; $('capErr').hidden = !t; };
@@ -9475,10 +9592,10 @@ function cardFly(x){
 // A message that pops up while you're tapping (Rebet, Deal, a move) mustn't be closed or answered by that same tap:
 // its buttons ignore taps for a moment after it appears, and pop-up messages don't close when you tap outside them.
 const ARM_MS = 700;
-let armTimer = 0;
+const armTimers = new Map();   // one for each screen: with one for all, a second screen within the moment left the first one's buttons dead (2026-12-29)
 function armSheet(sh, ms){
-  sh.classList.add('arming'); clearTimeout(armTimer);
-  armTimer = setTimeout(() => sh.classList.remove('arming'), ms || ARM_MS);
+  sh.classList.add('arming'); clearTimeout(armTimers.get(sh));
+  armTimers.set(sh, setTimeout(() => sh.classList.remove('arming'), ms || ARM_MS));
 }
 function hideSheets(){ const then = afterOutcome; afterOutcome = null; fwStop(); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); if (then) then(); pumpSheets(300); }
 // Things that pop up between hands (offers, bills, sponsors, a new table, the juice man's warning)
@@ -9856,7 +9973,7 @@ if (!S.round) render();
   render();
   if (firstVisit) newGame(false);   // straight to the table, no opening card (2026-12-21)
   else if (S.dead) showDead();
-  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated){ queueSheet(welcomeBack); lbSession(); } }
+  else { if (!S.round && S.bankroll < floorMin()) brokeCheck = true; if (!justUpdated){ lbReturn(); queueSheet(welcomeBack); } }
   initCloud();
 })();
 // Picking up a new version while the app stays open (Mike, 2026-12-15: "yes, add the automatic update check"). A phone keeps
