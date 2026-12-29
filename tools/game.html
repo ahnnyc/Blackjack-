@@ -183,6 +183,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #top #rbTo{grid-column:3;grid-row:1;justify-self:end;line-height:20px}
 #top .rankbar .rb-mid{grid-column:1 / -1;grid-row:2;min-height:12px;max-width:none}
 #top .rankbar .rb-n{left:50% !important;bottom:auto;top:calc(100% + 2px);line-height:18px}
+/* "99,999,999 / 100M prestige" is 10px too wide between the buttons on a 360 to 389px phone while a wider font stands in for ours: a touch closer, same size (2026-12-29) */
+@media (min-width:360px) and (max-width:389px){ #top .rankbar.long .rb-n{letter-spacing:-.45px} }
 #top #levelPct.rankbar.top{display:flex;justify-content:center}
 @media (max-width:359px){
   #top{flex-wrap:wrap}
@@ -1351,8 +1353,8 @@ const TABLES = [
   { d: 1, min: 50000, max: 250000, open: true, chips: [50000, 100000, 250000, 1000000], name: 'Super Whale table', short: 'Super Whale' },   // Mike, 2026-12-06: "super whale is 5k to 250k"; 2026-12-07: "Don't cap limits at super whale", "Just table": open = no maximum bet (max stays only for the juice man's lending limit)   // 2026-12-07: "make lower limit of super whale table twenty five thousand"   // no 5K chip (Mike, 2026-12-07: "Take the 5K chip off the Super Whale table")
   // Past Super Whale, one table a level, each with a higher minimum (Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet rises"). max is only the juice man's lending limit, as above.
   { d: 1, min: 100000,  max: 500000,  open: true, chips: [100000, 250000, 1000000, 5000000], name: 'Blue Whale table', short: 'Blue Whale' },
-  { d: 1, min: 250000,  max: 1250000, open: true, chips: [250000, 1000000, 5000000, 25000000], name: 'Megalodon table', short: 'Megalodon' },
-  { d: 1, min: 1000000, max: 5000000, open: true, chips: [1000000, 5000000, 25000000], name: 'Leviathan table', short: 'Leviathan' },
+  { d: 1, min: 250000,  max: 1250000, open: true, chips: [250000, 1000000, 5000000, 25000000], name: 'Leviathan table', short: 'Leviathan' },
+  { d: 1, min: 1000000, max: 5000000, open: true, chips: [1000000, 5000000, 25000000], name: 'Moby Dick table', short: 'Moby Dick' },
 ];
 const DENOMS = [25000000, 5000000, 1000000, 250000, 100000, 50000, 25000, 5000, 1000, 500, 100, 25, 5];
 const chipLabel = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v);   // 1M chip: Mike, 2026-12-07 "Add a $1 million chip"
@@ -2356,8 +2358,8 @@ const LEVELS = [
   { name:'Whale',       at:250000 },
   { name:'Super Whale', at:5000000 },
   { name:'Blue Whale',  at:15000000 },   // the three past Super Whale: Mike, 2026-12-28: "after whale, let's add more levels - with each level the minimum bet rises"
-  { name:'Megalodon',   at:40000000 },
-  { name:'Leviathan',   at:100000000 },
+  { name:'Leviathan',   at:40000000 },
+  { name:'Moby Dick',   at:100000000 },
 ];
 // lineOf is the rank your prestige alone reaches. levelOf is your rank: once you reach a rank you keep it for the rest of
 // the game (Mike, 2026-12-05: "once you achieve a rank, you don't drop down"; he was bouncing between ranks as chips moved
@@ -2785,15 +2787,15 @@ const SPEND_RANK = 0.2;
 // Past Super Whale the rates grow with the gap, so an offer moves you the same share of the way as it does at Whale.
 const OFFER_BOOST = 4.5, SPEND_RATE = [0.21, 0.28, 0.19, 0.22, 0.58, 1.25, 2.63, 6.58, 15.8].map(x => x * OFFER_BOOST), USED_MIN = 0.01;
 // The least is only for offers that cost enough (Mike, 2026-12-28: "fix the loophole"): it used to go to any purchase, so 100 of the $17
-// ones climbed any level, up to Leviathan's 60,000,000 pts, on the smallest bets. An offer whose price earns less than USED_MIN of the way now
-// gives what its price earns and no more, and says "Few points". A deal is lifted to a lot only when that at most doubles it.
+// ones climbed any level, up to Moby Dick's 60,000,000, on the smallest bets. An offer whose price earns less than USED_MIN of the way now
+// gives what its price earns and no more, and says "A little prestige". A deal is lifted to a lot only when that at most doubles it.
 const tooCheap = (o, price, ru) => { const gap = LEVELS[ru + 1].at - LEVELS[ru].at, pays = price * SPEND_RATE[ru] * (o.deal ? 2 : 1); return pays < gap * (o.deal ? LOT[ru] / 2 : USED_MIN); };
 // Every offer says in words what it does for your rank, never the number (Mike, 2026-12-26: "I want the roll up to be a surprise for the
 // player, but they should be able to judge from the offer if it's worth it", then "Make all offers have this design"): the clue is in the
 // description, and the line above the button is one of four. LOT, a share of the way to the next rank, is where few ends and a
 // lot begins, and a roll never crosses it, so the line is always true. A deal is half price and counts at full price; a gamble (flop)
 // gives a lot half the time and few the other half. few and lot are an offer's two clues: which one shows follows what it gives you now.
-const LOT = [0.045, 0.03, 0.03, 0.03, 0.025, 0.025, 0.025, 0.025, 0.025], POINTS_SAY = { few: 'Few points', lot: 'A lot of points', maybe: 'Maybe many points, maybe few', deal: 'A lot of points for half the money' };
+const LOT = [0.045, 0.03, 0.03, 0.03, 0.025, 0.025, 0.025, 0.025, 0.025], POINTS_SAY = { few: 'A little prestige', lot: 'A lot of prestige', maybe: 'Maybe a lot of prestige, maybe a little', deal: 'A lot of prestige for half the money' };
 function pointsKind(o, price = o.price, p = prestige()){
   const nx = LEVELS[rankOn(p) + 1];
   if (nx && usedUp(o) && tooCheap(o, price, rankOn(p))) return 'few';
@@ -2839,7 +2841,7 @@ const personPres = k => { const v = (S.peoplePres || {})[k]; return v != null ? 
 // 1,000, Barracuda 5,000 ... Super Whale 5,000,000), so the bar reads "2,340 / 5,000 pts". Points never drop (prestige()).
 // rankPct, the share of the way, still places the bar's marker and paces the roll-up (one step per old percent).
 const ptsN = n => Math.max(0, Math.round(n)).toLocaleString('en-US');
-const ptsW = n => ptsN(n) + ' pts';
+const ptsW = n => ptsN(n) + ' prestige';   // was "pts" until 2026-12-29 (Mike: "switch to prestige"); "chips" and $ only ever mean money. The code still calls them points
 const ptsRange = (a, b) => a === b ? ptsW(a) : ptsN(a) + ' to ' + ptsW(b);
 function rankPct(p = prestige()){
   const i = rankOn(p), nx = LEVELS[i + 1];
@@ -2861,13 +2863,13 @@ function rankFlash(){
   const el = $('levelPct'); clearTimeout(flashTimer); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   flashTimer = setTimeout(() => el.classList.remove('flash'), 850);
 }
-const barPts = (p, nx) => ptsN(p) + ' / ' + (nx.at >= 1e7 ? nx.at / 1e6 + 'M pts' : ptsW(nx.at));   // past Super Whale the goal is said in millions, so the line clears the buttons on a narrow phone (2026-12-28)   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
+const barPts = (p, nx) => ptsN(p) + ' / ' + (nx.at >= 1e7 ? nx.at / 1e6 + 'M prestige' : ptsW(nx.at));   // past Super Whale the goal is said in millions, so the line clears the buttons on a narrow phone (2026-12-28)   // "2,340 / 5,000 pts"; the next rank's name is at the bar's right end
 function rankBar(li, nx){
   const el = $('levelPct');
   const dayHeld = li === 0 && firstDayHold() && lineOf(prestige()) > 0;   // enough for Minnow, but it opens on day 2 (2026-12-11)
   const held = !!nx && !reduced && Date.now() < barHold.until && barHold.li === li && barHold.s === S.session;   // still where it was before a purchase
   $('levelBtn').textContent = LEVELS[li].name; $('rbTo').textContent = nx ? nx.name + (dayHeld && !held ? ' on day 2' : '') : '';
-  el.classList.toggle('top', !nx);   // Super Whale: no next rank, so the name stands alone
+  el.classList.toggle('top', !nx); el.classList.toggle('long', !!nx && nx.at >= 1e7);   // Super Whale: no next rank, so the name stands alone
   if (!nx) return;
   const pts = held ? barHold.pts : prestige(), pc = held ? rankPct(pts) : dayHeld ? 100 : rankPct(); el.dataset.pc = pc; el.dataset.pts = pts;
   const at = barAt(held ? rankShare(pts) : dayHeld ? 100 : rankShare());   // the points sit under the marker
@@ -7450,7 +7452,7 @@ function nextGoal(){
   return nx ? 'Next goal: become ' + aRank(i + 1) + (t > 0 ? ', which opens the ' + deckTable(TABLES[t]) : '') + '. Play gets you there; buying is faster.' : 'You’re at the top: ' + LEVELS[i].name + '.';
 }
 // "a Minnow", "an ..." (none of the names starts with a vowel today, but the article should never be wrong)
-function aRank(r){ const n = LEVELS[r].name; return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
+function aRank(r){ const n = LEVELS[r].name; return n === 'Moby Dick' ? n : (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
 }
 
 /* ---------- rank-up fireworks: bigger and more colorful the higher the rank ---------- */
@@ -9771,12 +9773,12 @@ let justUpdated = false;
 try { justUpdated = sessionStorage.getItem('vw-updated') === '1'; sessionStorage.removeItem('vw-updated'); } catch (e) {}
 loadLocal();
 migrate();
-// Also near=bluewhale, near=megalodon and near=leviathan: just short of that level, at the table below its own, with the chips to move up.
+// Also near=bluewhale, near=leviathan and near=mobydick: just short of that level, at the table below its own, with the chips to move up.
 // On a preview only, never the real game: ...?near=swordfish opens a new game a hand or two short of the ending, to try it.
-const NEAR = /(^|\.)githack\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]near=(swordfish|bluewhale|megalodon|leviathan)\b/.exec(location.search) || [])[1];
+const NEAR = /(^|\.)githack\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]near=(swordfish|bluewhale|leviathan|mobydick)\b/.exec(location.search) || [])[1];
 try { if (NEAR && sessionStorage.getItem('vw-near') !== NEAR){ sessionStorage.setItem('vw-near', NEAR); firstVisit = false; history = []; R = null;
   S = freshState(); S.settings.decks = TABLES[0].d; S.bankroll = 12000; S.playPres = 9999.9; S.level = S.gifted = 2; S.lineChecked = 2;
-  const up = { bluewhale: 7, megalodon: 8, leviathan: 9 }[NEAR];
+  const up = { bluewhale: 7, leviathan: 8, mobydick: 9 }[NEAR];
   if (up){ S.playPres = LEVELS[up].at - 0.1; S.level = S.gifted = up - 1; S.table = up - 3; S.openSeen = up - 2; S.settings.decks = 1; S.bankroll = TABLES[up - 2].min * 12; }
   giveRankLine(S.level); touch(); saveLocal(); saveHistLocal(); } } catch (e) {}
 if (!S.round) render();
