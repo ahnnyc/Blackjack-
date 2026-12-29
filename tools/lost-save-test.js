@@ -15,7 +15,7 @@ const { chromium, devices } = require('playwright');
   let played = 0;
   for (let i = 0; i < 600 && played < 5; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
-    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))) { const bets = labels.some(l => /Repeat last bet/.test(l)); await p.click('#actions .betrow button:first-child'); if (!bets) played++; continue; }   // red: it puts the last bet down first
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { await p.click('#actions .chip:not([disabled])'); continue; }
@@ -27,7 +27,7 @@ const { chromium, devices } = require('playwright');
   let over = false;
   for (let i = 0; i < 600 && !over; i++) {
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // a message between hands (2026-12-11)
-    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l) || /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l) || l.startsWith('Rebet'))) { over = true; break; }
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0];

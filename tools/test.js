@@ -16,7 +16,7 @@ require('./page')('page.html', { rules: { fence: false, warn: false }, cover: tr
   if (await p.isVisible('#bankStart')) await p.click('#bankStart');
   let rounds = 0, shotTaken = false;
   for (let step = 0; step < 8000 && rounds < Number(process.argv[2] || 300); step++) {
-    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(b => b.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(b => b.textContent));
     if (!labels.length) { await p.waitForTimeout(50); continue; }
     if (labels.includes('See what happened')) { await p.click('#actions button:text-is("See what happened")'); await p.waitForTimeout(800); await p.click('#deadStart'); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); continue; }
     if (labels.includes('Hit') && !shotTaken && rounds > 3) { await p.screenshot({ path: dir + '/shot-play.png' }); shotTaken = true; }

@@ -9,7 +9,7 @@ const isChip = l => /^(5|25|100|500|1K|5K|25K|100K)$/.test(l);
   await p.click('.chip.c25');
   while (hands < HANDS) {
     if (await p.isVisible('#fenceSheet')) { visits++; await p.click('#fenceBtns button:not(.take)'); await p.waitForTimeout(200); continue; }
-    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(30); continue; }
     if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l)) && !labels.some(l => l === 'Deal')) {
       if (await tap(p, '#actions .betrow button:first-child')) { await p.waitForTimeout(60); if (await p.evaluate(() => !!__bj.S.round)) hands++; } continue; }

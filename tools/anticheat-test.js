@@ -13,7 +13,7 @@ const URL = require('./page')('ac-page.html', { hook: HOOK, rules: { fence: fals
   await p.goto(URL); await p.waitForTimeout(1500); if (await p.isVisible('#bankStart')) await p.click('#bankStart'); await p.waitForTimeout(500);
   const play = async page => {   // bet the smallest chip, deal, then stand until the hand is over
     for (let i = 0; i < 80; i++){
-      const labels = await page.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+      const labels = await page.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))){ if (await page.evaluate(() => __bj.S.bet > 0)) { await page.click('#actions .betrow button:first-child'); await page.waitForTimeout(400); continue; } }
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))){ await page.click('#actions .chip:not([disabled])'); await page.waitForTimeout(150); continue; }
       if (labels.includes('Stand')){ await page.click('#actions button:text-is("Stand")'); await page.waitForTimeout(400); continue; }
@@ -28,7 +28,7 @@ const URL = require('./page')('ac-page.html', { hook: HOOK, rules: { fence: fals
   // (a blackjack ends the hand before it can be looked at, about 1 deal in 10, so then deal another; 2026-12-27)
   for (let deal = 0, inPlay = false; deal < 8 && !inPlay; deal++){
     for (let i = 0; i < 6; i++){
-      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
       if (labels.some(l => /^(5|25|100|500|1K)$/.test(l)) && await p.evaluate(() => __bj.S.bet === 0)){ await p.click('#actions .chip:not([disabled])'); await p.waitForTimeout(200); }
       else if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))){ await p.click('#actions .betrow button:first-child'); break; }
       else await p.waitForTimeout(300);

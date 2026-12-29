@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
   let played = 0;
   for (let i = 0; i < 600 && played < 4; i++) {   // three whole hands: stops as the fourth is dealt
     if (await p.isVisible('#fenceSheet')) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); continue; }   // Welcome back, a bill or an offer
-    const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
+    const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
     if (!labels.length) { await p.waitForTimeout(80); continue; }
     if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l))) { const bets = labels.some(l => /Repeat last bet/.test(l)); await p.click('#actions .betrow button:first-child'); if (!bets) played++; continue; }   // red: it puts the last bet down first
     if (labels.some(l => /^(5|25|100|500|1K)$/.test(l))) { await p.click('#actions .chip:not([disabled])'); continue; }
