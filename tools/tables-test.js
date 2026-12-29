@@ -19,7 +19,7 @@ require('./page')('tables-page.html', { hook: 'window.__bj = { get S(){ return S
   const finish = async () => { for (const end = Date.now() + 90000; Date.now() < end;) {
       const st = await p.evaluate(() => ({ round: !!__bj.S.round, phase: __bj.S.round && __bj.S.round.phase }));
       if (!st.round) { await p.waitForSelector('#actions .chip:not([disabled])', { timeout: 20000 }).catch(() => {}); return; }
-      const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       const pick = l.includes('Stand') ? 'Stand' : ['No insurance', 'No thanks'].find(x => l.includes(x));   // never Rebet or Deal: that starts a new hand
       if (pick) await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {}); else await p.waitForTimeout(50); } };
   const look = async () => { await finish(); const r = await read();

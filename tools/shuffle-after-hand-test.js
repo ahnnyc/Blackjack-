@@ -35,7 +35,7 @@ const out = {}, fails = []; const check = (n, ok, got) => { out[n] = ok ? 'PASS'
     for (let i = 0; i < 300; i++){
       if (await p.evaluate(() => !__bj.S.round)) break;
       await p.evaluate(() => { if (__bj.S.round && [...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       const pick = labels.find(l => l === 'Stand') || labels.find(l => /^No|Decline|Take/.test(l));
       if (pick) await p.click(`#actions button:not([disabled]):text-is("${pick}")`, { timeout: 2000 }).catch(() => {});
       else await p.waitForTimeout(40);

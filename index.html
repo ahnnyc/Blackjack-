@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="c0725d298fdc6334">
+<meta name="vw-build" content="35f967a61bb4fd10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -3286,7 +3286,20 @@ function run(fn){
   Promise.resolve().then(fn)
     .then(async () => { if (R && R.phase === 'done' && !R.paid) await endOfHand(); if (R && R.phase === 'done') dealerAfterHand(); })
     .catch(e => { console.error(e); if (R) { R.countFrom = null; R.paid = true; } })
-    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand() && !betsAfterHand()) fenceAfterHand(); pumpSheets(150); });
+    .finally(() => { busy = false; saveLocal(); render(); const stop = debtsAfterHand(); if (!S.dead) creditWatch(); if (!S.dead) clubAfterHand(); if (!S.dead) cardAfterHand(); if (!S.dead) cardUpgrade(); if (!S.dead) stayAfterHand(); if (!S.dead) folksAfterHand(); if (!S.dead) brokeAfterHand(); if (!stop && !tablesAfterHand() && !betsAfterHand()) fenceAfterHand(); const q = payQuick; payQuick = null; pumpSheets(150);
+      if (q && q.on && !S.dead && !sheetQueue.length && !sheetOpen() && !shuffleDue()) rebet(); });   // tapped early: the bet goes down, unless a message or a shuffle comes first
+}
+// Repeat last bet works as soon as the result box is up (Mike, 2026-12-29: "Can it be immediately active", then "Build the preview").
+// It used to wait for the sparkle, the chips and the count: about 2 seconds after a loss, over 4 after a win. A tap now finishes all
+// of that at once and puts the bet down; dealing is still a second tap. With no tap the hand plays out as before. A message or a
+// shuffle that is due still comes before any bet (Mike, 2026-12-04 and 2026-12-15): then the tap only finishes the animation.
+let payQuick = null;   // the end of the hand now playing: {r: its round, at: when the button came alive, on: tapped, go: ends the waits}
+const QUICK_GUARD = 350;   // a tap meant for Hit or Stand, landing just as the button appears, does nothing
+const quickReady = () => !!(busy && payQuick && payQuick.at && !payQuick.on && payQuick.r === R);
+const shuffleDue = () => !rules().csm && ((S.moveShuffle && S.shoeDecks !== S.settings.decks) || (!!S.shoe && S.shoeDecks === S.settings.decks && needShuffle()));
+function quickTap(){
+  const q = payQuick; if (Date.now() - q.at < QUICK_GUARD) return;
+  q.on = true; q.go();
 }
 // The dealer shuffles as soon as a hand has reached the cut card, after you've seen how it went, so you know a fresh
 // shoe is coming before you bet (Mike, 2026-12-04: "so the player knows that a new deck is coming in and can change his bet").
@@ -3685,6 +3698,7 @@ function clearBet(){
   if (amt) flyChips(fromBox, $('bankAmt'), amt, { fade: true });
 }
 function rebet(){
+  if (quickReady()) return quickTap();
   if (busy || S.round || buyShowing()) return;
   clearTableIfDone();
   const b = Math.min(S.lastBet, maxBet());
@@ -5979,17 +5993,24 @@ const handStack = i => document.querySelector('#hands .stack[data-hand="' + i + 
 // hand waits for all of it, then sits beside the result box without moving it (placeMiddle).
 const PACE_GAP = 200;   // a short breath between one step and the next
 async function endOfHand(){
-  const r = R; r.banHold = true; r.pacing = true;
+  const r = R, q = payQuick = { r, at: 0, on: false }; q.tap = new Promise(res => { q.go = res; });
+  const beat = p => q.on ? null : Promise.race([p, q.tap]);   // an early tap on Repeat last bet ends every wait from here on
+  r.banHold = true; r.pacing = true;
   try {
     if (dealerShowing()){ dealerHush('timer'); await wait(reduced ? 0 : 380 + PACE_GAP); }
-    r.banHold = false; render();   // the result box pops (0.5 s)
-    if (!reduced) await wait(500 + PACE_GAP);
+    r.banHold = false; q.at = Date.now(); render();   // the result box pops (0.5 s), and Repeat last bet comes alive
+    if (!reduced) await beat(wait(500 + PACE_GAP));
     startWinFx(); render();
-    if (winFx && !reduced) await wait(WINFX_MS + PACE_GAP);
-    await payoutAnim();
+    if (winFx && !reduced) await beat(wait(WINFX_MS + PACE_GAP));
+    if (!q.on) await beat(payoutAnim(q));
+    if (q.on){   // everything lands now: the chips in the air go and the money shows its final number
+      r.countFrom = null; r.paid = true;
+      [...$('fx').querySelectorAll('.fly-chip')].forEach(c => c.getAnimations().forEach(a => a.finish()));
+      if (moneyRoll){ const m = moneyRoll; moneyRoll = null; m.res(); }
+    }
   } finally { r.banHold = false; r.pacing = false; }
 }
-async function payoutAnim(){
+async function payoutAnim(q){
   const dealer = $('dealerCards'), bank = $('bankAmt');
   // the dealer pays winners and collects losers
   await Promise.all(R.hands.map((h, i) => {
@@ -6003,14 +6024,16 @@ async function payoutAnim(){
     R.insRet > 0 ? flyChips($('dealerCards'), $('insStack'), R.insRet - R.ins)
                  : (($('insStack').classList.add('ghost')), flyChips($('insStack'), $('dealerCards'), R.ins, { fade: true }))
   ] : []));
+  if (q.on) return;   // finished early, and the next bet may be down already: touch nothing
   // what is yours comes back to your bankroll
   const back = R.hands.map((h, i) => [h, i]).filter(([h]) => h.ret > 0);
   if (back.length || R.insRet > 0){
-    await wait(reduced ? 0 : 160);
+    await wait(reduced ? 0 : 160); if (q.on) return;
     const flights = back.map(([h, i], k) => { const st = handStack(i); if (st) st.classList.add('ghost'); return flyChips(st, bank, h.ret, { delay: k * 120 }); });
     if (R.ins && !R.insTaken && R.insRet > 0){ $('insStack').classList.add('ghost'); flights.push(flyChips($('insStack'), bank, R.insRet)); }
     await Promise.all([...flights, countUp(R.countFrom, S.bankroll)]);
   }
+  if (q.on) return;
   R.countFrom = null; R.paid = true;
 }
 
@@ -6375,6 +6398,7 @@ function renderControls(){
         ? btn(S.bet ? 'Deal ' + money(S.bet) : 'Deal', () => { if (buyShowing()) return; if (sheetQueue.length){ hideReveal(true); rollUntil = 0; } if (S.sharkOffer && !sheetOpen()){ queueSheet(() => sharkRescue()); return pumpSheets(0); } if (sheetQueue.length && !sheetOpen()) return pumpSheets(0); run(deal); }, { primary:true, cls:'take', disabled: S.bet < minBet() })   // anything waiting (an offer, a bill) shows before the next deal
         : btn('Deal', rebet, {})
       );
+      if (!S.bet && canRe && quickReady()) r2.firstChild.disabled = false;   // Repeat last bet, before the chips have landed
       // No bet down: the same button in red, with what to do under the word; it turns green once a bet is down (Mike, 2026-12-25: "change the
       // place your bet button to deal button. Have it change colors from red to green so the player knows"; it said Rebet, in green). A tap on
       // the red one puts your last bet down. The words change too, so it never rests on colour alone. The red one says only what to do, without
