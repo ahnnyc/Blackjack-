@@ -2,7 +2,7 @@
 // database, so only Cloudflare itself is missing. Usage: node tools/leaderboard-test.js [folder for pictures]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
-const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbBots, lbRows, lbAfterHand };\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, get R(){ return R; }, set hist(h){ history = h; }, get hist(){ return history; }, get lb(){ return lb; }, render, saveLocal, newGame, prestige, welcomeBack, lbSession, lbSync, lbBest, lbBots, lbChase, CAP, lbRows, lbAfterHand };\n';
 const shots = process.argv[2];
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'board-')); fs.copyFileSync(__dirname + '/../scoreboard/worker.js', tmp + '/worker.mjs');
@@ -39,7 +39,7 @@ const shots = process.argv[2];
   const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
   if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
   // the computer players are off for the checks of the real board, and checked on their own at the end
-  const page = (u, bots) => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';").replace('const LB_BOTS = [', bots ? 'const LB_BOTS = [' : 'const LB_BOTS = [], LB_NONE = [')); return 'file://' + file; };
+  const page = (u, bots) => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';").replace('const LB_BOTS = [', bots ? 'const LB_BOTS = [' : 'const LB_BOTS = [], LB_NONE = [').replace('const LB_RIVALS = [', bots ? 'const LB_RIVALS = [' : 'const LB_RIVALS = [], LB_NOBODY = [')); return 'file://' + file; };
   const b = await chromium.launch(), ctx = await b.newContext({ viewport:{ width:390, height:797 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const open = async u => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(u); await p.waitForTimeout(1200); return p; };
@@ -101,7 +101,21 @@ const shots = process.argv[2];
   if (!(await p.isVisible('#lbJoinSheet'))) await p.click('#lbJoinBtn');
   await p.fill('#lbName', 'big  SAL'); await p.click('#lbGo'); check('a computer player’s name is taken', /already has that name/.test(await p.innerText('#lbErr')));
   await p.fill('#lbName', 'Sam'); await p.click('#lbGo'); await p.waitForTimeout(700);
-  const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 14', all.length === 14 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
+  const all = await p.evaluate(() => __bj.lbRows()); check('everyone in one order, counted 1 to 19', all.length === 19 && all.every((x, i) => x.n === i + 1 && (!i || all[i - 1].p >= x.p)) && all.filter(x => x.you).length === 1, all.map(x => [x.n, x.name, x.p])); check('full board fits', await fit('#lbSheet')); await pic('bots');
+  check('it says computer rivals play here', /Computer rivals play here too/.test(await p.innerText('#lbNote')));
+  await p.click('#lbRename'); await p.fill('#lbName', 'lucky pete'); await p.click('#lbGo'); check('a rival’s name is taken too', /already has that name/.test(await p.innerText('#lbErr')));
+  // a player's rivals over 40 sittings of 30 hands, at every stage of the game: close enough to catch, and close enough to catch you
+  const far = await p.evaluate(() => { const out = [], lb = __bj.lb, keep = lb.chase; for (const [me0, u, free] of [[0, 11, 1], [1500, 15, 1], [6000, 14, 1], [30000, 530, 0], [300000, 8000, 0], [5015731, 9000, 0], [5015731, 40000, 0]]){
+      __bj.S.level = free ? 0 : 6; __bj.CAP.on = !!free; delete lb.chase; let me = me0, hands = 100, now = Date.now(), near = 0, heels = 0, looks = 0, passed = 0, overtaken = 0, drop = 0, over = 0, was = null; __bj.lbChase(me, hands, now);
+      for (let s = 0; s < 40; s++){ now += 9 * 36e5; __bj.lbChase(me, hands, now); let l = lb.chase.list; const cap = free && me > 9000;
+        if (!cap){ looks++; if (l.some(x => x.p > me && x.p <= me + 20 * lb.chase.pace)) near++; if (l.some(x => x.p <= me && x.p >= me - 25 * lb.chase.pace) || me < 60) heels++; }
+        for (let k = 0; k < 3; k++){ const b = l.map(x => [x.name, x.p, x.p > me]); hands += 10; me += Math.round(10 * u * (.6 + .8 * Math.random())); if (free) me = Math.min(me, 10020); now += 4 * 60000; __bj.lbChase(me, hands, now); l = lb.chase.list;
+          l.forEach((x, i) => { if (x.p < b[i][1]) drop++; if (b[i][2] && x.p <= me) passed++; if (!b[i][2] && x.p > me) overtaken++; if (free && x.p > 10020) over++; }); } }
+      out.push({ me0, u, near: near / looks, heels: heels / looks, passed, overtaken, drop, over, names: new Set(lb.chase.list.map(x => x.name)).size }); } lb.chase = keep; __bj.CAP.on = false; return out; });
+  if (shots) console.log(JSON.stringify(far, null, 1));
+  check('rivals: someone within reach ahead, someone on your heels, every time you sit down', far.every(x => x.near > .95 && x.heels > .9), far);
+  check('rivals: you pass some and some pass you, at every stage', far.every(x => x.passed >= 5 && x.overtaken >= 3), far);
+  check('rivals: never drop, never wait past the end of the free game, five different names', far.every(x => !x.drop && !x.over && x.names === 5), far);
   check('the scoreboard itself holds only people', sql.prepare('SELECT COUNT(*) c FROM players').get().c === 4);
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS'); process.exitCode = fails.length ? 1 : 0;
