@@ -737,7 +737,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #topRow > #lbLive{grid-column:1;grid-row:1;justify-self:start}
 #lbLive{max-width:100%;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;text-align:left;font-size:16px;font-weight:600;line-height:16px;color:var(--text);cursor:pointer}
 #lbLive[hidden]{display:none}
-#lbLive span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lbLive span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px;margin-bottom:-4px}   /* room for the tails of y, g and p, which overflow would cut off */
 #lbLive .n{font-size:18px;font-weight:700;line-height:18px;color:var(--gold)}
 #lbLive.flash{animation:lbFlash .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes lbFlash{from{transform:scale(.8)}to{transform:none}}
