@@ -7,13 +7,20 @@ const { chromium, devices } = require('playwright');
 const PASSWORD = 'testword';   // the check swaps its own word into its copy of lock.js; the real one is not in the code
 (async () => {
   const site = await require('./serve')();
-  const fs = require('fs'), crypto = require('crypto'), lockFile = site.dir + '/lock.js';
+  const fs = require('fs'), crypto = require('crypto'), lockFile = site.dir + '/lock.js', asIs = fs.readFileSync(lockFile, 'utf8');
   fs.writeFileSync(lockFile, fs.readFileSync(lockFile, 'utf8').replace(/var KEY = '[0-9a-f]*'/, "var KEY = '" + crypto.createHash('sha256').update(PASSWORD).digest('hex') + "'"));
   const url = site.url.replace('localhost', '127.0.0.1');
   const shots = process.argv[2];
   const b = await chromium.launch();
   const fails = [];
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
+
+  // As the site has it now: no password (Mike, 2026-12-28: "remove the password screen"). Everything after this turns it on in the copy.
+  const mine = fs.readFileSync(lockFile, 'utf8'); fs.writeFileSync(lockFile, asIs);
+  for (const page of ['', 'install/']){ const c = await b.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }); await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    const q = await c.newPage(); await q.goto(url.replace(/index\.html$/, '') + page); await q.waitForTimeout(1200);
+    check(!(await q.$('#vw-lock')) && !(await q.evaluate(() => document.documentElement.classList.contains('vw-locked'))), 'a new phone is not asked for a password: ' + (page || 'game')); await c.close(); }
+  fs.writeFileSync(lockFile, mine);
 
   // A new phone, the game
   let ctx = await b.newContext({ ...devices['iPhone 13'] });
