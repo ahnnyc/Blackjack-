@@ -1,4 +1,5 @@
-// The welcome-back message lists every rank from the top with yours marked (Mike, 2026-12-26), then chips and debt, and nothing
+// The welcome-back message lists every rank from the top with yours marked (Mike, 2026-12-26) under one Prestige heading
+// (2026-12-29: not after each value), then chips and debt, and nothing
 // more; it fits without scrolling on phones. The life at a rank (lifeLine), with homes, a chef and deals counted in, is
 // checked here too. Usage: node tools/who-test.js [outdir]   (reads tools/game.html)
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
@@ -18,21 +19,21 @@ fs.writeFileSync(dir + '/who-page.html', '<!doctype html><html><head><meta chars
     if (shots) await p.screenshot({ path: shots + '/who-' + name + '.png' });
     return (await p.textContent('#fenceH')) + ' | ' + (await p.innerText('#fenceText')).replace(/\n+/g, ' / '); };
   const life = () => p.evaluate(() => __bj.lifeLine(__bj.rankNo()));
-  const AHEAD = ['Moby Dick / 100,000,000 prestige', 'Leviathan / 40,000,000 prestige', 'Blue Whale / 15,000,000 prestige', 'Super Whale / 5,000,000 prestige', 'Whale / 250,000 prestige', 'Shark / 25,000 prestige', 'Swordfish / 10,000 prestige', 'Barracuda / 5,000 prestige', 'Minnow / 1,000 prestige'];
+  const AHEAD = ['Moby Dick / 100,000,000', 'Leviathan / 40,000,000', 'Blue Whale / 15,000,000', 'Super Whale / 5,000,000', 'Whale / 250,000', 'Shark / 25,000', 'Swordfish / 10,000', 'Barracuda / 5,000', 'Minnow / 1,000'];
   const is = (n, want, got) => { out[n] = got; if (got !== want) fails.push(n); };
-  is('guppy', 'Welcome back | ' + AHEAD.join(' / ') + ' / ➤ / Guppy / 0 prestige / Chips $3,000', await show('guppy', () => {}));
+  is('guppy', 'Welcome back | Prestige / ' + AHEAD.join(' / ') + ' / ➤ / Guppy / 0 / Chips $3,000', await show('guppy', () => {}));
   check('guppyLife', /^You sleep on a friend’s couch for free and eat at the fast-food counter: \$14 a day in all\.$/, await life());
-  is('dayTwo', 'Welcome back | ' + AHEAD.join(' / ') + ' / ➤ / Guppy / Minnow on day 2 / Chips $3,000', await show('dayTwo', () => { __bj.FIRST_DAY_HOLD.on = true; __bj.S.playPres = 1200; }));
+  is('dayTwo', 'Welcome back | Prestige / ' + AHEAD.join(' / ') + ' / ➤ / Guppy / Minnow on day 2 / Chips $3,000', await show('dayTwo', () => { __bj.FIRST_DAY_HOLD.on = true; __bj.S.playPres = 1200; }));
   await p.evaluate(() => { __bj.FIRST_DAY_HOLD.on = false; });   // off in the game; the words are still checked
-  is('swordfish', 'Welcome back | ' + AHEAD.slice(0, 6).join(' / ') + ' / ➤ / Swordfish / 10,000 prestige / Barracuda / ✓ / Minnow / ✓ / Guppy / ✓ / Chips $1,000 · You owe $3,000',
+  is('swordfish', 'Welcome back | Prestige / ' + AHEAD.slice(0, 6).join(' / ') + ' / ➤ / Swordfish / 10,000 / Barracuda / ✓ / Minnow / ✓ / Guppy / ✓ / Chips $1,000 · You owe $3,000',
     (await show('swordfish', () => { const S = __bj.S; S.presHigh = 0, S.playPres = 2000; S.bankroll = 1000; S.card = 3000;   // chips below what's owed, so the debt still holds the rank back (2026-11-30)
       S.line = { id:'card2', name:'a gold card', limit:25000, rate:0.05 };
       S.stash = [{ item:'an apartment', paid:2500, oid:'apartment' }, { item:'a used car', paid:4000, oid:'usedcar' }, { item:'a gold watch', paid:2500, oid:'watch' }]; })).replace(/ \/ Marker due.*$/, ''));
   check('swordfishLife', /^You live in the apartment you own and eat at a café: \$67 a day in all\.$/, await life());
-  check('whale', /^Welcome back \| Moby Dick \/ .* \/ Super Whale \/ 5,000,000 prestige \/ ➤ \/ Whale \/ [\d,]+ prestige \/ Shark \/ ✓ .*Chips \$400,000$/,
+  check('whale', /^Welcome back \| Prestige \/ Moby Dick \/ .* \/ Super Whale \/ 5,000,000 \/ ➤ \/ Whale \/ [\d,]+ \/ Shark \/ ✓ .*Chips \$400,000$/,
     await show('whale', () => { const S = __bj.S; S.card = 0; S.presHigh = 0, S.playPres = 250000; S.stash = [{ item:'a personal chef', paid:15000, oid:'chef' }]; S.people = { candy:true, crew:true }; S.bankroll = 400000; }));
   check('whaleLife', /^You pay \$1,008 a night for a villa \(75% comped\) and have the personal chef you employ cook for you: \$1,008 a day in all\.$/, await life());
-  check('super', /^Welcome back \| Moby Dick \/ .* \/ Blue Whale \/ 15,000,000 prestige \/ ➤ \/ Super Whale \/ [\d,]+ prestige \/ Whale \/ ✓ .*Guppy \/ ✓ \/ Chips/,
+  check('super', /^Welcome back \| Prestige \/ Moby Dick \/ .* \/ Blue Whale \/ 15,000,000 \/ ➤ \/ Super Whale \/ [\d,]+ \/ Whale \/ ✓ .*Guppy \/ ✓ \/ Chips/,
     await show('super', () => { const S = __bj.S; S.presHigh = 0, S.playPres = 6000000; S.stash = []; S.people = {}; }));
   check('superLife', /^You stay in the penthouse and eat anywhere you like, all comped\.$/, await life());
   // the whole message fits, with nothing to scroll, at a middle rank with debt
