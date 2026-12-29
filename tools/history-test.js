@@ -43,6 +43,10 @@ fs.writeFileSync(dir + '/hist-page.html', '<!doctype html><html><head><meta char
   await p.click('#histBtn'); await p.click('#recordSheet [data-close]'); await p.waitForTimeout(300);
   await p.evaluate(() => document.getElementById('openRecord').click()); await p.waitForTimeout(400);
   s = await st(); check('foldsAgainOnReopen', s.box && s.label === 'Hands Played History', s);
+  // an even hand is "$0" with no equal sign in front (Mike, 2026-12-29)
+  await p.evaluate(() => { const h = __bj.history[__bj.history.length - 1]; h.n = 0; h.h.forEach(x => { x.r = 'push'; }); __bj.hideSheets(); document.getElementById('openRecord').click(); }); await p.click('#histBtn'); await p.waitForTimeout(300);
+  const even = await p.$$eval('#log .entry .net', es => es.map(e => e.textContent)); check('evenHandPlain', even.includes('$0') && !even.some(t => t.includes('=')), even);
+  if (shots) { await p.evaluate(() => document.getElementById('histBtn').scrollIntoView({ block:'start' })); await p.waitForTimeout(200); await p.screenshot({ path: shots + '/hist-3-even.png' }); }
   // net worth shows after the debt figure, only while you owe: chips minus debt
   await p.evaluate(() => { __bj.hideSheets(); __bj.S.card = 2000; __bj.S.bankroll = 500; __bj.render(); }); await p.waitForTimeout(1600);   // a new debt rolls to its number (2026-12-22)
   let nw = await p.evaluate(() => ({ owe: document.getElementById('oweV').textContent, net: document.getElementById('netV').textContent, shown: !document.getElementById('netV').hidden, red: getComputedStyle(document.getElementById('netV')).color }));

@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="3b59b1add69df5e3">
+<meta name="vw-build" content="6287ccfdb408d701">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -6621,7 +6621,7 @@ function renderRecord(){
     const r = it.r;
     when.textContent = 'Hand ' + it.num + ' · ' + stamp(r.t);
     const net = document.createElement('div'); net.className = 'net num'; net.style.color = r.n > 0 ? 'var(--good)' : r.n < 0 ? 'var(--bad)' : 'var(--text)';
-    net.textContent = (r.n > 0 ? '✓ ' : r.n < 0 ? '✕ ' : '= ') + signed(r.n);
+    net.textContent = (r.n > 0 ? '✓ ' : r.n < 0 ? '✕ ' : '') + signed(r.n);
     const what = document.createElement('div'); what.className = 'what num';
     const parts = r.h.map(h => RES_WORD[h.r] + (h.dbl ? ' (doubled)' : ''));
     what.textContent = 'Bet ' + money(r.w) + ' · ' + parts.join(', ') + (r.ins ? ' · Insurance ' + signed(r.ins.n) : '') + ' · Bankroll ' + money(r.b);
