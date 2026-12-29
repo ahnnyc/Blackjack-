@@ -7,8 +7,9 @@ const pw = require('playwright'), http = require('http'), fs = require('fs'), os
   fs.copyFileSync(__dirname + '/../site/worker.js', tmp + '/worker.mjs');
   const worker = (await import(pathToFileURL(tmp + '/worker.mjs').href)).default; let open = true;
   const srv = http.createServer(async (q, s) => { if (!open){ s.writeHead(302, { location: old.url + 'welcome/', 'access-control-allow-origin':'*' }); return s.end(); }
-    const r = await worker.fetch(new Request('http://' + q.headers.host + q.url, { method:q.method, headers: Object.fromEntries(Object.entries(q.headers).filter(([k]) => /^(range|if-)/.test(k))) }), { FROM: old.url.slice(0, -1) });
-    s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(Buffer.from(await r.arrayBuffer())); });
+    const r = await worker.fetch(new Request('https://' + q.headers.host + q.url, { method:q.method, headers: Object.fromEntries(Object.entries(q.headers).filter(([k]) => /^(range|if-)/.test(k))) }), { FROM: old.url.slice(0, -1) });
+    const head = Object.fromEntries(r.headers); if (head.location) head.location = head.location.replace('https://localhost', 'http://localhost');   // the real address is always secure; this stand-in isn't
+    s.writeHead(r.status, head); s.end(Buffer.from(await r.arrayBuffer())); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const NOW = 'http://localhost:' + srv.address().port + '/', OLD = old.url;
   const mv = old.dir + '/move.js', src = fs.readFileSync(mv, 'utf8'); if (!src.includes("old: 'https://ahnnyc.github.io/Blackjack-/', now: 'https://playvegaswhale.com/'")) throw new Error('addresses not found in move.js');
@@ -78,6 +79,8 @@ const pw = require('playwright'), http = require('http'), fs = require('fs'), os
   // the site itself
   const w = (u, o) => worker.fetch(new Request(u, o), { FROM: OLD.slice(0, -1) });
   let r = await w('https://www.playvegaswhale.com/install/?a=1'); check('www goes to the plain address', r.status === 301 && r.headers.get('location') === 'https://playvegaswhale.com/install/?a=1');
+  r = await w('http://www.playvegaswhale.com/?a=1'); check('without https too: one address, one saved game', r.status === 301 && r.headers.get('location') === 'https://playvegaswhale.com/?a=1');
+  r = await w('https://playvegaswhale.com/'); check('no visitor counter gets added to the page', /no-transform/.test(r.headers.get('cache-control')));
   r = await w('https://playvegaswhale.com/install'); check('/install goes to /install/', r.headers.get('location') === 'https://playvegaswhale.com/install/');
   r = await w('https://playvegaswhale.com/nothing.html'); check('a page that isn’t there says so', r.status === 404); r = await w('https://playvegaswhale.com/', { method:'POST' }); check('nothing can be sent to it', r.status === 405);
   check('no errors', !errs.length, errs);
