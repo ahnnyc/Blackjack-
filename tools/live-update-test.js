@@ -20,7 +20,7 @@ const fs = require('fs');
   await p.waitForTimeout(500);
   const backOnScreen = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
   const closeSheets = async () => { for (let i = 0; i < 8 && await p.isVisible('#fenceSheet'); i++) { await p.click('#fenceBtns button.take, #fenceBtns button:last-child'); await p.waitForTimeout(300); } };
-  const labels = () => p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+  const labels = () => p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
   const result = {};
   const st = async () => { const s = await p.evaluate(require('./open-save').READ) || {}; return p.evaluate(s => { return { bank: s.bankroll, bet: s.bet, round: !!s.round,
     hands: JSON.parse(localStorage.getItem('cg.history.v2') || '[]').length }; }, s); };   // the game's own save on the phone

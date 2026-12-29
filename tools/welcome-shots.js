@@ -24,7 +24,7 @@ const base = (table, gifted, pres, bank) => `(() => { const S = __bj.S; S.fenceL
 const quiet = "__bj.S.settings.rules.talk = 0;";
 const shoe = cards => `(() => { const S = __bj.S; S.shoe = ${JSON.stringify(cards)}.concat(Array.from({length:200},(_, i)=>(i*7)%52)); S.pos = 0; S.shoeDecks = S.settings.decks; })()`;
 async function bet(p, chips) { for (const c of chips) { await p.click(`#chips .chip >> text="${c}"`).catch(e => console.log('chip', c)); await p.waitForTimeout(250); } await p.waitForTimeout(1300); }
-const btns = p => p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+const btns = p => p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
 const scenes = {
   async hand(b) {   // 4-deck table: 11 against a 6
     const { p, ctx } = await fresh(b, base(1, 3, 17850, 14650));

@@ -26,7 +26,7 @@ fs.writeFileSync(dir + '/jd-page.html', '<!doctype html><html><head><meta charse
   await p.click('#actions .betrow button:first-child');
   for (let i = 0; i < 60; i++){
     if (await p.isVisible('#fenceSheet')) break;
-    const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+    const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
     if (l.includes('Stand')) await p.click('#actions button:text-is("Stand")').catch(() => {});
     else if (l.some(x => x.startsWith('No '))) await p.click('#actions button:has-text("No ")').catch(() => {});
     await p.waitForTimeout(150);

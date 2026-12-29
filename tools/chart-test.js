@@ -15,7 +15,7 @@ const isChip = l => /^(5|25|100|500|1K)$/.test(l);
       await p.click('.chip.c25'); await p.waitForTimeout(300);
       await p.click('#actions .betrow button:first-child');
       for (let i = 0; i < 300; i++) {
-        const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
         if (labels.some(isChip)) break;
         if (!labels.length) { await p.waitForTimeout(50); continue; }
         const pick = labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);

@@ -19,7 +19,7 @@ const dir = __dirname; require('./page')('fitmsg-page.html', { rules: { fence: f
         if (await p.evaluate(() => !!document.querySelector('#actions button') && [...document.querySelectorAll('#actions button')].some(x => /^Deal \$/.test(x.textContent)))) break; }   // the 6-deck table's chips ($5 to $250) since 2026-12-03
       await p.click('#actions .betrow button:first-child');
       for (let i = 0; i < 300; i++) {
-        const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
         if (labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)\b/.test(l))) break;   // the hand is over. It used to look for chip buttons, which left this row long ago, so it played on for 300 moves a round until, now and then, it went broke and opened Start over (2026-12-22)
         if (!labels.length) { await p.waitForTimeout(50); continue; }
         const pick = labels.includes('Split') ? 'Split' : labels.includes('Stand') ? 'Stand' : (['No insurance', 'No thanks'].find(l => labels.includes(l)) || labels[0]);

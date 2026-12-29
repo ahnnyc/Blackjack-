@@ -18,7 +18,7 @@ fs.writeFileSync(dir + '/bs-page.html', '<!doctype html><html><head><meta charse
       __bj.hush(); document.getElementById('dealerSayT').textContent = ''; }, [bet, order]);
     await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 60; i++){ await p.waitForTimeout(100);
-      const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       if (l.includes('Stand')){ await p.click('#actions button:text-is("Stand")'); continue; }
       if (!(await p.evaluate(() => !!__bj.S.round)) && (await p.evaluate(() => __bj.R && __bj.R.phase === 'done'))) break; }
     // the result shows first, then the sparkle and chips, then the remark (2026-12-20: one thing at a time)

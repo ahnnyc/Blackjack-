@@ -23,7 +23,7 @@ const url = require('./page')('mc-page.html', { hook: 'CARD_HOLD.on = true; MSG_
     await p.click('.chip.c25'); await p.click('#actions .betrow button:first-child');
     for (let i = 0; i < 100; i++){
       if (await p.evaluate(() => __bj.R && __bj.R.phase === 'done')) break;
-      const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+      const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
       const pick = ['Stand', 'No insurance', 'No thanks'].find(l => labels.includes(l));
       if (pick) await p.click(`#actions button:not([disabled]):text-is("${pick}")`).catch(() => {});
       await p.waitForTimeout(100);

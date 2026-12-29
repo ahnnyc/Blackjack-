@@ -40,7 +40,7 @@ const shots = process.argv[2];
       await p.waitForTimeout(700);   // let the deal start before looking for moves
       for (let i = 0; i < 400; i++){
         await p.evaluate(() => { if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) __bj.hideSheets(); });
-        const labels = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent));
+        const labels = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent));
         if (labels.some(isChip) || labels.some(l => /^(Deal|Repeat last bet|Place your bet|Bet at least)/.test(l)) || labels.some(l => l.startsWith('Rebet'))) break;
         if (!labels.length){ await p.waitForTimeout(30); continue; }
         const pick = labels[Math.floor(Math.random() * labels.length)];

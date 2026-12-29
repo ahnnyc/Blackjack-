@@ -27,7 +27,7 @@ fs.writeFileSync(dir + '/cp-page.html', '<!doctype html><html><head><meta charse
     await p.evaluate(([pre, hand]) => { const S = __bj.S; __bj.hideSheets(); S.round = null; S.table = 0; S.settings.decks = 6; S.bankroll = 10000; S.bet = 25;
       S.shoe = pre.concat(hand, Array(312 - pre.length - hand.length).fill(6)); S.pos = pre.length; S.shoeDecks = 6; __bj.render(); }, [pre, hand]);
     await p.click('#actions .betrow button:first-child');
-    for (let i = 0; i < 100; i++){ const l = await p.$$eval('#actions button:not([disabled])', bs => bs.map(x => x.textContent)); if (l.includes('Hit') || l.some(x => /Insur|insurance/.test(x))) break; await p.waitForTimeout(60); }
+    for (let i = 0; i < 100; i++){ const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', bs => bs.map(x => x.textContent)); if (l.includes('Hit') || l.some(x => /Insur|insurance/.test(x))) break; await p.waitForTimeout(60); }
     await p.waitForTimeout(400);
   };
   const tapAct = async label => { await p.click(`#actions button:text-is("${label}")`); await p.waitForTimeout(700); };
