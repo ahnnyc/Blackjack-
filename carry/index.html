@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The old address's half of the move to playvegaswhale.com (see move.js): reads the saved game here, changes nothing, and
+     hands it to arrive/ at the new address. tools/move-test.js checks it. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vegas Whale</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07021a;color:#f6f1ff;font:700 20px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}p{opacity:0;animation:in .3s 1s forwards}@keyframes in{to{opacity:1}}</style>
+<script src="../move.js" data-only-say></script>
+</head>
+<body>
+<p>One moment…</p>
+<script>
+(function () {
+  var m = window.vwMove, ask = new URLSearchParams(location.search), key = ask.get('key') || '', q = ask.get('q') || '';
+  if (!m || m.side !== 'old' || !/^[0-9a-f]{32}$/.test(key)) { location.replace('../'); return; }
+  // the sturdier copy of the save, if there is one; looking must not leave an empty one behind, or the game couldn't use it
+  function sturdy() {
+    return new Promise(function (done) {
+      setTimeout(function () { done(null); }, 4000);
+      try {
+        var r = indexedDB.open('compulsive-gambler', 1);
+        r.onupgradeneeded = function () { r.transaction.abort(); };
+        r.onerror = function () { done(null); };
+        r.onsuccess = function () {
+          try {
+            var t = r.result.transaction(['kv', 'rounds'], 'readonly'), st = t.objectStore('kv').get('sealed'), rs = t.objectStore('rounds').getAll();
+            t.oncomplete = function () { done({ sealed: st.result, rounds: rs.result || [] }); };
+            t.onerror = function () { done(null); };
+          } catch (e) { done(null); }
+        };
+      } catch (e) { done(null); }
+    });
+  }
+  function b64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  async function pack(o) {
+    var text = new TextEncoder().encode(JSON.stringify(o));
+    if (!window.CompressionStream) return 'j' + b64(text);
+    return 'z' + b64(new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+  }
+  (async function () {
+    var data = '';
+    try {
+      var keep = {}, rounds = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (/^(cg\.state\.v[23]|vw[.-].+)$/.test(k) && !/^vw(-unlocked|\.arrived|\.asking)$/.test(k)) keep[k] = localStorage.getItem(k); }
+      try { rounds = JSON.parse(localStorage.getItem('cg.history.v2') || '[]') || []; } catch (e) {}
+      var deep = await sturdy();
+      // the longer list of hands is the complete one, as in the game; the save beside it is the one that goes with it
+      if (deep) { if (deep.rounds.length > rounds.length) { rounds = deep.rounds; if (deep.sealed) keep['cg.state.v3'] = deep.sealed; } else if (!keep['cg.state.v3'] && deep.sealed) keep['cg.state.v3'] = deep.sealed; }
+      if (keep['cg.state.v3'] || keep['cg.state.v2']) {
+        data = await pack({ keep: keep, rounds: rounds });
+        // a link can only be so long: past about 1.5 million letters, the oldest hands stay behind (the game itself always comes)
+        while (data.length > 1500000 && rounds.length) { rounds = rounds.slice(Math.ceil(rounds.length / 2)); data = await pack({ keep: keep, rounds: rounds }); }
+      }
+    } catch (e) { data = '!'; }
+    location.replace(m.site.now + 'arrive/#key=' + key + '&q=' + encodeURIComponent(q) + '&d=' + data);
+  })();
+})();
+</script>
+</body>
+</html>

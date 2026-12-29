@@ -719,6 +719,10 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 .menubtn{min-height:56px;font-size:20px;font-weight:700}
 /* the leaderboard (Mike, 2026-12-27) */
 .lbhead{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted);padding:0 8px;margin-bottom:-8px}
+/* the board opens at your own row, so its name and Done stay in sight while the list scrolls under them */
+#lbSheet .panel{padding-top:0}
+#lbSheet .phead{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -18px -4px;padding:14px 18px 8px;flex-wrap:wrap;row-gap:4px;border-bottom:1px solid var(--line)}
+#lbBotLine{flex:0 0 100%;margin:0;font-size:16px;color:var(--muted)}
 .lb{list-style:none;margin:0;padding:0}
 .lb li{display:grid;grid-template-columns:minmax(28px, auto) minmax(0, 1fr) auto;column-gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .lb .pl{font-size:20px;font-weight:700;color:var(--gold);text-align:center}
@@ -1140,7 +1144,7 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="lbSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbH">
-    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button></div>
+    <div class="phead"><h2 id="lbH">Leaderboard</h2><button class="topbtn" type="button" data-close>Done</button><p id="lbBotLine">Computer rivals play here too.</p></div>
     <p class="note" id="lbNote"></p>
     <div class="lbhead" id="lbHead"><span>Player and prestige</span><span>Money</span></div>
     <ol class="lb num" id="lbList"></ol>
@@ -7563,7 +7567,9 @@ addEventListener('visibilitychange', () => {
    It comes up by itself when a new session starts (the same moments as Welcome back, after it: Mike, "Show the leaderboard
    when player plays new session"), and after Start over. LB_URL is the scoreboard's address (scoreboard/worker.js); where it is empty the
    leaderboard is switched off and doesn't show anywhere. Kept apart from the game's save (LS_BOARD), so starting over keeps it. */
-const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(location.hostname) ? 'https://scores.playvegaswhale.com/' : '';   // the real game only: a test page or a copy elsewhere never touches the real scores
+// On a preview only: ...?board=try gives a stand-in board kept on this phone, so the leaderboard can be tried without the real scores.
+const LB_TRY = /(^|\.)githack\.com$/.test(location.hostname) && /[?&]board=try\b/.test(location.search);
+const LB_URL = /^(ahnnyc\.github\.io|(www\.)?playvegaswhale\.com)$/.test(location.hostname) ? 'https://scores.playvegaswhale.com/' : LB_TRY ? 'try' : '';   // the real game only: a test page or a copy elsewhere never touches the real scores
 const LS_BOARD = 'vw.board';
 let lb = {};   // { id, name, best:{ s, p, m, r }, rows, seen } as kept on this phone
 try { lb = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}
@@ -7590,10 +7596,53 @@ function lbBots(now){
     p = Math.floor(p); return { name: b.name, p, m: Math.round(b.m * (1 + luck) / 5) * 5, r: lineOf(p), at: Math.floor(at), you: false };
   });
 }
+// Rivals (Mike, 2026-12-28: "run bots that will motivate me or any real player to continue to play and compete based upon people
+// they score around me so the score must be close enough for me to either pass them or stay ahead of them"). Five for each player
+// who has joined, on that player's own board only: two or three just ahead, the rest just behind. Distances are counted in hands,
+// at the pace this player really climbs. While you play they play too: the ones ahead slower than you, so you can catch them, the
+// ones behind sometimes faster. After a break, or once nobody is left ahead, those furthest back climb past you. Their prestige
+// never drops, like anyone's best game. Kept with the board on the phone (lb.chase). The board says computer rivals play here.
+const LB_RIVALS = ['Gus', 'Tess M', 'Ray Ray', 'Odalys', 'Hank', 'Priya', 'Smitty', 'Wanda', 'Dex', 'Carmen L', 'Ollie', 'Yvonne', 'Moose', 'Teddy K', 'Bea', 'Lucky Pete', 'Inez', 'Curtis', 'Frankie D', 'Noor'];
+const LB_AWAY = 20 * 60000;
+function lbChase(me, hands, now){   // me: the player's prestige on the board; hands: how many they have ever played
+  if (!LB_RIVALS.length) return;
+  const any = (a, b) => a + (b - a) * Math.random(), r = Math.min(lineOf(me), PLAY_HANDS.length - 1), base = (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r];
+  // the free game ends at Swordfish, so nobody waits where a player can't get to; a game already past it has no limit
+  const end = LEVELS[CAP.at].at, lim = CAP.on && me < end * 1.15 && !(S.level >= CAP.at && !S.dead) ? (me < end ? end : me - 1) : Infinity;
+  let c = lb.chase;
+  const move = (x, p) => { p = Math.floor(Math.min(p, lim === Infinity ? p : lim - any(0, 12))); if (p <= x.p) return;
+    x.p = p; x.at = Math.max(x.at, Math.floor(now - any(1, 50) * 60000)); x.w = Math.max(.4, Math.min(2.2, x.w * any(.8, 1.25))); };
+  if (!c || c.id !== lb.id || me < c.me){
+    const s = Math.floor(any(0, LB_RIVALS.length));
+    c = lb.chase = { id: lb.id, me, hands, at: now, pace: base, list: [9, 26, 55, -7, -22].map((g, i) => {
+      const x = { name: LB_RIVALS[(s + i * 3) % LB_RIVALS.length], p: -1, w: any(.6, 1.5), at: Math.floor(now - any(1, 20) * 36e5) };
+      move(x, g > 0 ? me + g * base * any(.8, 1.2) : Math.max(me * (i === 3 ? .85 : .6), me + g * base * any(.8, 1.2))); x.p = Math.max(0, x.p); return x; }) };
+    return;
+  }
+  const dh = Math.max(0, hands - c.hands), dp = me - c.me, away = now - c.at >= LB_AWAY;
+  if (!away && dh < 3) return;
+  if (dh >= 5 && dp > 0) c.pace = (c.pace + dp / dh) / 2;
+  const u = c.pace = Math.max(base / 2, Math.min(base * 20, c.pace)), ahead = () => c.list.filter(x => x.p > me).sort((a, b) => a.p - b.p), back = () => c.list.filter(x => x.p <= me).sort((a, b) => b.p - a.p);
+  if (dp > 0){   // you climbed: so did they, some of them
+    const n = Math.min(dh, 60);
+    ahead().forEach(x => { if (Math.random() < .6 && x.p < me + 55 * u) move(x, x.p + n * u * any(.05, .45)); });
+    back().forEach(x => { if (Math.random() < .7){ const p = x.p + n * u * any(.2, 1.15); move(x, p > me && back().length < 2 ? me - u * any(.5, 3) : Math.min(p, me + u * any(1, 8))); } });
+  }
+  if (away || !ahead().length){
+    for (let i = 0; i < 2; i++){   // someone within easy reach, and someone after that
+      const a = ahead(), b = back(); if (b.length < 2) break;
+      if (!a.length || a[0].p > me + 16 * u) move(b[b.length - 1], me + u * any(5, 13)); else if (a.length < 2) move(b[b.length - 1], me + u * any(20, 42));
+    }
+    const b = back(); if (b.length && b[0].p < me - 12 * u) move(b[0], me - u * any(3, 9));   // and someone on your heels
+  }
+  c.me = me; c.hands = hands; c.at = now;
+}
+// money to go with the points, much as the ten above
+const lbRivals = () => lb.name && lb.chase && lb.chase.id === lb.id ? lb.chase.list.map(x => ({ name: x.name, p: x.p, m: Math.round(Math.max(1800, 45 * Math.pow(x.p, .6)) * x.w / 5) * 5, r: lineOf(x.p), at: x.at, you: false })) : [];
 const lbKey = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 function lbRows(){   // everyone, as of the last time the scores came in; nobody at all until they first have
   if (!lb.seen) return [];
-  const real = lb.rows || [], bots = lbBots(lb.seen).filter(b => !real.some(x => lbKey(x.name) === lbKey(b.name))), above = (a, b) => a.p > b.p || (a.p === b.p && a.m > b.m);
+  const real = lb.rows || [], bots = [...lbBots(lb.seen), ...lbRivals()].filter(b => !real.some(x => lbKey(x.name) === lbKey(b.name))), above = (a, b) => a.p > b.p || (a.p === b.p && a.m > b.m);
   return [...real.map(x => ({ ...x, n: x.n + bots.filter(b => above(b, x)).length })), ...bots.map(b => ({ ...b, n: 1 + bots.filter(x => above(x, b)).length + real.filter(x => !above(b, x)).length }))].sort((a, b) => a.n - b.n);
 }
 const lbKeep = () => { try { localStorage.setItem(LS_BOARD, JSON.stringify(lb)); } catch (e) {} };
@@ -7605,6 +7654,7 @@ function lbBest(){   // this game's standing, if it is the best so far (or still
   lbKeep(); return lb.best || { p:0, m:0, r:0 };
 }
 async function lbAsk(body, keep){   // asks the scoreboard; the rows come back and are kept for the next time there's no connection
+  if (LB_TRY) return body.do === 'save' ? [{ n: 1, name: body.name, p: body.p, m: body.m, r: body.r, at: body.at, you: true }] : [];
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
   try {
     const res = await fetch(LB_URL, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify(body), signal: stop.signal, keepalive: !!keep, cache:'no-store' });
@@ -7616,7 +7666,7 @@ async function lbAsk(body, keep){   // asks the scoreboard; the rows come back a
 const lbScore = name => { const b = lbBest(), last = history[history.length - 1]; return { do:'save', id: lb.id, ...(name ? { name } : {}), p: b.p, m: b.m, r: b.r, at: last ? last.t : Date.now() }; };
 let lbLine = Promise.resolve(), lbSent = 0;   // one request at a time, so an older answer can't land on a newer one
 function lbCall(make, keep){
-  const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); return rows; });
+  const p = lbLine.then(async () => { const rows = await lbAsk(make(), keep); lb.rows = rows; lb.seen = Date.now(); const me = rows.find(x => x.you); if (me) lbChase(me.p, history.length, lb.seen); return rows; });
   lbLine = p.catch(() => {}); return p.then(r => { lbKeep(); return r; });
 }
 // a member's name goes along every time, so a scoreboard that lost its list gets them back
@@ -7630,15 +7680,36 @@ function lbRender(state){   // state: 'load' while asking, 'off' when the scoreb
   const rows = lbRows(), many = n => Math.round(n).toLocaleString('en-US');
   $('lbNote').textContent = (rows.length ? 'Ranked by prestige. Each player’s best game counts. Money is chips minus what they owe.' : state === 'load' ? 'Getting the scores…' : state === 'off' ? '' : 'Nobody has joined yet. Be the first.')
     + (state === 'off' ? (rows.length ? ' You’re offline, so these are the scores from ' + lbWhen(lb.seen) + '.' : 'The scores can’t be reached right now. Try again when you’re online.') : '');
-  $('lbHead').hidden = !rows.length;
+  $('lbHead').hidden = $('lbBotLine').hidden = !rows.length;
   $('lbList').innerHTML = rows.map(x => '<li' + (x.you ? ' class="me"' : '') + '><span class="pl">' + many(x.n) + '</span><span><b>' + esc(x.name) + (x.you ? '<span class="tag">You</span>' : '') + '</b><small>' + LEVELS[Math.max(x.r === 6 ? lineOf(x.p) : 0, Math.min(LEVELS.length - 1, x.r | 0))].name + ' · ' + many(x.p) + '</small></span><span class="m"><b>' + (Math.abs(x.m) >= 1e7 ? (x.m < 0 ? '−' : '') + shortMoney(Math.abs(x.m)) : money(x.m)) + '</b><small>played ' + lbWhen(x.at) + '</small></span></li>').join('');
   $('lbJoinBtn').hidden = !!lb.name; $('lbRename').hidden = $('lbLeave').hidden = !lb.name;
   $('lbLeave').textContent = 'Take me off the leaderboard'; lbSure = false;
 }
 let lbSure = false, lbGoing = false;   // asked once to leave; the leaving under way (a score waiting its turn must not put you back on)
+// The board opens at your own row, in the middle of the screen with the players just ahead and just behind (Mike, 2026-12-28:
+// "Yes, open the board at the player's own row"). Near the top of the list, or not on it, it opens at the top as before.
+let lbAt = 0;   // where it was put; moved since then means the player is reading, so it stays where they are
+function lbToMe(){
+  const pn = document.querySelector('#lbSheet .panel'), me = document.querySelector('#lbList .me'), head = document.querySelector('#lbSheet .phead').offsetHeight;
+  pn.scrollTop = 0;
+  if (me){
+    const top = me.offsetTop - pn.offsetTop - pn.clientTop, h = me.offsetHeight;
+    // unless you and the next two fit already; a whole number of rows above you, so none is cut in half under the title
+    if (top + 3 * h > pn.clientHeight) pn.scrollTop = Math.round(top - head - Math.floor((pn.clientHeight - head - h) / 2 / h) * (me.previousElementSibling || me).offsetHeight);
+    // low on the list the board can't scroll that far: then back up to the start of whichever row the title is covering
+    const cut = [...$('lbList').children].map(x => [x.offsetTop - pn.offsetTop - pn.clientTop - head - pn.scrollTop, x.offsetHeight]).find(([y, n]) => y < -1 && y + n > 1);
+    if (cut) pn.scrollTop += Math.floor(cut[0]);
+  }
+  lbAt = pn.scrollTop;
+}
+function lbAgain(state){   // the newest scores are in
+  if ($('lbSheet').hidden) return;
+  const pn = document.querySelector('#lbSheet .panel'), still = Math.abs(pn.scrollTop - lbAt) < 2, was = pn.scrollTop;
+  lbRender(state); if (still) lbToMe(); else pn.scrollTop = was;
+}
 function lbShow(){
-  hideSheets(); lbRender('load'); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0;
-  lbSync().then(() => { if (!$('lbSheet').hidden) lbRender(); }, () => { if (!$('lbSheet').hidden) lbRender('off'); });
+  hideSheets(); lbRender('load'); $('lbSheet').hidden = false; lbToMe();
+  lbSync().then(() => lbAgain(), () => lbAgain('off'));
 }
 function lbJoin(){
   hideSheets(); const mine = !!lb.name;
@@ -7652,13 +7723,13 @@ async function lbSave(){
   const name = $('lbName').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   if (!name) return lbTell('Type a name first.');
   if ($('lbGo').disabled) return;
-  if (LB_BOTS.some(b => lbKey(b.name) === lbKey(name))) return lbTell('Someone already has that name. Try another.');
+  if (LB_BOTS.some(b => lbKey(b.name) === lbKey(name)) || LB_RIVALS.some(n => lbKey(n) === lbKey(name))) return lbTell('Someone already has that name. Try another.');
   $('lbGo').disabled = true; lbTell('Saving…');
   if (!lb.id){ lb.id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); lbKeep(); }
   try {
     const rows = await lbCall(() => lbScore(name));
     lb.name = (rows.find(x => x.you) || { name }).name; lbKeep();
-    if (!$('lbJoinSheet').hidden){ hideSheets(); lbRender(); $('lbSheet').hidden = false; }
+    if (!$('lbJoinSheet').hidden){ hideSheets(); lbRender(); $('lbSheet').hidden = false; lbToMe(); }
   } catch (e) {
     lbTell(e.message === 'taken' ? 'Someone already has that name. Try another.' : e.message === 'name' || e.message === 'not joined' ? 'That name can’t be used. Try another.' : e.message === 'full' ? 'The leaderboard is full.' : 'The leaderboard can’t be reached right now. Try again when you’re online.');
   }
@@ -7677,7 +7748,7 @@ function lbSession(){
   if (!LB_URL || firstVisit || S.dead) return;
   const played = history.length, ready = off => queueSheet(() => {
     if (history.length !== played || !lbRows().length) return pumpSheets(0);
-    lbRender(off); $('lbSheet').hidden = false; document.querySelector('#lbSheet .panel').scrollTop = 0; armSheet($('lbSheet'));
+    lbRender(off); $('lbSheet').hidden = false; lbToMe(); armSheet($('lbSheet'));
   });
   lbSync().then(() => ready(), () => ready('off'));
 }

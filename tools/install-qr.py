@@ -4,7 +4,7 @@ Needs: pip install qrcode.   Run:  python3 tools/install-qr.py
 """
 import qrcode
 
-URL = "https://ahnnyc.github.io/Blackjack-/install/"
+URL = "https://playvegaswhale.com/install/"
 qr = qrcode.QRCode(border=4, error_correction=qrcode.constants.ERROR_CORRECT_M)
 qr.add_data(URL)
 qr.make(fit=True)

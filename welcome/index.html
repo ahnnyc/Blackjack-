@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <!-- The public listing for Vegas Whale (Mike, 2026-12-20: "update the web page so it has the same features as an app page in the
      app store. A visitor should learn about the game, see screenshots, etc."). It does not load lock.js: anyone may read it;
-     Play opens the game, which asks for the password as before. Every fact here was read from the game's code or its history. -->
+     Play opens the game (no password since 2026-12-28). Every fact here was read from the game's code or its history. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../move.js"></script>
 <meta name="robots" content="noindex, nofollow">
 <title>Vegas Whale: early test version</title>
 <meta name="description" content="An early test version of Vegas Whale, casino blackjack on your phone. Climb from Guppy to Whale. Free, no real money.">
@@ -14,15 +15,15 @@
 <meta property="og:site_name" content="Vegas Whale">
 <meta property="og:title" content="Vegas Whale: casino blackjack on your phone">
 <meta property="og:description" content="An early test version. Casino blackjack: climb from Guppy to Whale. Free, no real money.">
-<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/welcome/share.jpg?v=20261227">
+<meta property="og:image" content="https://playvegaswhale.com/welcome/share.jpg?v=20261227">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Vegas Whale icon and name beside three screens from the game: a blackjack win, the dealer's best-move tip and a new prestige level.">
-<meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/welcome/">
+<meta property="og:url" content="https://playvegaswhale.com/welcome/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vegas Whale: casino blackjack on your phone">
 <meta name="twitter:description" content="An early test version. Casino blackjack: climb from Guppy to Whale. Free, no real money.">
-<meta name="twitter:image" content="https://ahnnyc.github.io/Blackjack-/welcome/share.jpg?v=20261227">
+<meta name="twitter:image" content="https://playvegaswhale.com/welcome/share.jpg?v=20261227">
 <!-- The game's own home-screen settings: its start address is the game, so "Download app" on Android installs the game itself (2026-12-20). -->
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -225,7 +226,7 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
         <button class="btn second" type="button" data-add id="getApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>Download app</button>
       </div>
       <p class="devnote" id="devNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>
-        <span><b>This is an early test version.</b> Thanks for trying it. Expect changes, rough edges and the odd bug. Play asks for the password you were given.</span></p>
+        <span><b>This is an early test version.</b> Thanks for trying it. Expect changes, rough edges and the odd bug.</span></p>
     </header>
 
     <ul class="facts" aria-label="At a glance">
@@ -290,7 +291,7 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
       <h3>iPhone</h3>
       <ol class="num">
         <li><div>Open this page in <b>Safari</b>. On an iPhone, only Safari can add it.</div></li>
-        <li><div>Tap <b>Play online</b>, and type the password if you're asked.</div></li>
+        <li><div>Tap <b>Play online</b>.</div></li>
         <li><div>Tap <b>Share</b> <span class="sym" aria-label="Share symbol: a square with an arrow pointing up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 14V2.5"/><path d="M8.5 6 12 2.5 15.5 6"/></svg></span>. Don't see it? Tap <span class="sym dots" aria-label="three dots">&middot;&middot;&middot;</span> first.</div></li>
         <li><div>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div></li>
       </ol>
@@ -298,13 +299,13 @@ footer p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:46ch}
     <div class="os" data-os="android">
       <h3>Android</h3>
       <ol class="num">
-        <li><div>Open this page in <b>Chrome</b> and tap <b>Play online</b>. Type the password if you're asked.</div></li>
+        <li><div>Open this page in <b>Chrome</b> and tap <b>Play online</b>.</div></li>
         <li><div>Tap the menu button <span class="sym dots" aria-label="three dots">&#8942;</span> at the top right.</div></li>
         <li><div>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</div></li>
       </ol>
     </div>
     </div>
-    <p style="margin-top:16px">More help, picked for your phone: <a href="../install/">the install page</a> (it asks for the password too).</p>
+    <p style="margin-top:16px">More help, picked for your phone: <a href="../install/">the install page</a>.</p>
     <a class="btn play" href="../" style="width:100%;margin-top:4px">Play online</a>
   </div>
 </div>

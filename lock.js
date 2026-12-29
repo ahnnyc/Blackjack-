@@ -1,12 +1,13 @@
+// OFF since 2026-12-28 (Mike: "remove the password screen"): KEY is empty, so nobody is asked. Kept so it can be put back.
 // The password screen (Mike, 2026-12-13: "password protect the web page so that people can't stumble across the page
 // and download the app", then "Go with the password screen inside the page").
 // A light lock: it stops someone who finds the address, not someone who reads the code on GitHub.
 // Each phone asks once and remembers. A phone that already has a game saved is let straight in, so players who had the
 // game before the lock never see it. Capitals and spaces don't matter (phones capitalise the first letter; a phrase may be typed with or without spaces).
-// To change the password: put the SHA-256 of the new password, in lower case with the spaces taken out, in KEY, and change VERSION in sw.js.
+// To put a password back, or change it: put the SHA-256 of the new password, in lower case with the spaces taken out, in KEY, and change VERSION in sw.js.
 // Not shown on this computer (localhost), so the checks in tools/ open the game as before; lock-test.js uses 127.0.0.1.
 (function () {
-  var KEY = 'eac1886c983b7acfa9bd004566277e55fd9685ba62d56a2691d2b6cd4bd55979';   // chosen by Mike 2026-12-13; empty = no password asked
+  var KEY = '';   // empty = no password asked (Mike, 2026-12-28: "remove the password screen")
   var OK = 'vw-unlocked';
   if (!KEY || location.hostname === 'localhost') return;
   try {
