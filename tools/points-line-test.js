@@ -20,15 +20,16 @@ const url = require('./page')('pl-page.html', { hook: 'window.__bj = { get S(){ 
         for (const { o } of G.availableOffers()){ G.render(); o.kind === 'people' ? G.hostOffer(o.id) : G.fenceOffer(o, true);
           const u = document.querySelector('#fenceBtns .o-up'), t = document.querySelector('#fenceSheet .o-blurb'), k = o.kind === 'people' ? G.pointsKind({ kind: 'people' }, G.PEOPLE[o.id].prestige) : G.pointsKind(o), src = o.kind === 'people' ? G.PEOPLE[o.id] : o;
           if (!u || u.textContent !== G.POINTS_SAY[k] || !kinds.includes(u.textContent)) bad.push(o.id + ' line: ' + (u && u.textContent));
-          if (!t || t.textContent.trim() !== src.blurb + (k === 'few' || k === 'lot' ? ' ' + src[k] : '')) bad.push(o.id + ' clue missing: ' + (t && t.textContent));
+          if (!t || t.textContent.trim() !== src.blurb + ((k === 'few' || k === 'lot') && src[k] ? ' ' + src[k] : '')) bad.push(o.id + ' clue missing: ' + (t && t.textContent));
           if (/\d ?pts|faster/.test(document.querySelector('#fenceSheet .panel').innerText)) bad.push(o.id + ' shows points');
           saw[r + k] = (saw[r + k] || 0) + 1; G.hideSheets(); } } }
     for (let r = 0; r < 6; r++) for (const k of Object.keys(G.POINTS_SAY)) if (!saw[r + k]) bad.push('no ' + k + ' at rank ' + r);
     // a gamble's ending matches what it gave, on a bought card
     S.settings.rules.motion = false;
-    for (const o of G.OFFERS.filter(o => o.flop)) for (const u of [0.2, 0.8]){ set(o.vegas ? 0 : 4, o.price * 20); G.RANK_LUCK.roll = () => u; const p0 = G.prestige(); G.hideSheets(); G.fenceBuy(o);
+    for (const o of G.OFFERS.filter(o => o.flop)) for (const u of [0.2, 0.8]){ set(o.vegas ? 0 : 4, o.price * 20); G.RANK_LUCK.roll = () => u; const p0 = G.prestige(), cheap = G.pointsKind(o) === 'few';   // too cheap for the level: wins or loses, both few (2026-12-28)
+      G.hideSheets(); G.fenceBuy(o);
       const t = document.querySelector('#fenceSheet .o-blurb'), r = o.vegas ? 0 : 4, much = G.prestige() - p0 >= (G.LEVELS[r + 1].at - G.LEVELS[r].at) * G.LOT[r] - 1;
-      if (!t || t.textContent.trim() !== (u > 0.5 ? o.out : o.flop) || much !== u > 0.5) bad.push(o.id + ' ending: ' + (t && t.textContent) + ' ' + much); G.hideSheets(); }
+      if (!t || t.textContent.trim() !== (u > 0.5 ? o.out : o.flop) || much !== (u > 0.5 && !cheap)) bad.push(o.id + ' ending: ' + (t && t.textContent) + ' ' + much); G.hideSheets(); }
     return { bad, saw };
   });
   await b.close(); const ok = !r.bad.length && !errs.length;
