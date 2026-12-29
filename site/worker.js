@@ -5,7 +5,8 @@ const TYPES = { html:'text/html; charset=utf-8', js:'text/javascript; charset=ut
 export default {
   async fetch(req, env){
     const url = new URL(req.url);
-    if (url.hostname.startsWith('www.')){ url.hostname = url.hostname.slice(4); return Response.redirect(url.href, 301); }
+    // one address only: a phone would keep a second saved game under www. or http
+    if (url.hostname.startsWith('www.') || url.protocol === 'http:'){ url.hostname = url.hostname.replace(/^www\./, ''); url.protocol = 'https:'; return Response.redirect(url.href, 301); }
     // the old address asks this before sending anyone here (move.js)
     if (url.pathname === '/here') return new Response('{"here":"vegas-whale"}', { headers: { 'content-type':'application/json', 'access-control-allow-origin':'*', 'cache-control':'no-store' } });
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Not here', { status: 405 });
@@ -20,6 +21,7 @@ export default {
     const head = new Headers();
     for (const h of ['etag', 'last-modified', 'cache-control', 'content-range', 'accept-ranges']) if (res.headers.get(h)) head.set(h, res.headers.get(h));
     if (!res.headers.get('content-encoding') && res.headers.get('content-length')) head.set('content-length', res.headers.get('content-length'));
+    head.set('cache-control', (head.get('cache-control') || 'max-age=600') + ', no-transform');   // or Cloudflare adds its visitor counter to the page
     head.set('content-type', TYPES[path.slice(path.lastIndexOf('.') + 1)] || 'application/octet-stream');
     return new Response(res.status === 304 ? null : res.body, { status: res.status, headers: head });
   }
