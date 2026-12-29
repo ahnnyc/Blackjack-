@@ -36,7 +36,8 @@ const shots = process.argv[2];
   sql.exec("DELETE FROM players WHERE id LIKE 'f%'");
 
   // 2. the game
-  const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8');
+  const file = require('./page')('lb-page.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7), html = fs.readFileSync(file, 'utf8').replace("let lbTab = 'week'", "let lbTab = 'best'");   // this one checks the Best trips board; week-race-test.js has the weekly race and the report
+  if (!html.includes("let lbTab = 'best'")) throw new Error('lbTab not found');
   if (!/const LB_URL = [^\n]*/.test(html)) throw new Error('LB_URL not found');
   // the computer players are off for the checks of the real board, and checked on their own at the end
   const page = (u, bots) => { fs.writeFileSync(file, html.replace(/const LB_URL = [^\n]*/, "const LB_URL = '" + u + "';").replace('const LB_BOTS = [', bots ? 'const LB_BOTS = [' : 'const LB_BOTS = [], LB_NONE = [').replace('const LB_RIVALS = [', bots ? 'const LB_RIVALS = [' : 'const LB_RIVALS = [], LB_NOBODY = [')); return 'file://' + file; };
@@ -65,12 +66,12 @@ const shots = process.argv[2];
 
   // a new session: the game opened again, then back after 10 minutes away
   await p.close(); p = await open(URL); await p.waitForTimeout(800);
-  check('reopening: Welcome back first', await p.isVisible('#fenceSheet') && !(await p.isVisible('#lbSheet')));
-  await p.click('#fenceBtns button'); await p.waitForTimeout(900); check('then the leaderboard by itself', await p.isVisible('#lbSheet') && /Sam/.test(await me())); await pic('session');
+  check('reopening: the report, one screen', await p.isVisible('#wkReport') && !(await p.isVisible('#lbSheet')));
+  await p.waitForTimeout(900); await p.click('#fenceBtns button >> nth=1'); await p.waitForTimeout(900); check('See the board opens it', await p.isVisible('#lbSheet')); await p.click('[data-tab=best]'); check('with me on it', /Sam/.test(await me())); await pic('session');
   await p.waitForTimeout(800); await p.click('#lbSheet [data-close]'); check('Done closes it', !(await p.isVisible('#lbSheet')));
   const hide = v => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable:true, get: () => v }); dispatchEvent(new Event('visibilitychange')); }, v);
   await hide('hidden'); await p.evaluate(() => { const n = Date.now; Date.now = () => n() + 11 * 60 * 1000; }); await hide('visible'); await p.waitForTimeout(800);
-  await p.click('#fenceBtns button'); await p.waitForTimeout(900); check('back after 10 minutes: shown again', await p.isVisible('#lbSheet')); await p.waitForTimeout(800); await p.click('#lbSheet [data-close]');
+  check('back after 10 minutes: the report again', await p.isVisible('#wkReport')); await p.waitForTimeout(800); await p.click('#fenceBtns button'); await p.waitForTimeout(900); check('Play goes straight to the table', !(await p.isVisible('#lbSheet')) && !(await p.isVisible('#fenceSheet')));
   await p.evaluate(() => { __bj.lbSession(); __bj.hist.push({ ...__bj.hist[0] }); }); await p.waitForTimeout(900); check('a hand already played: it doesn’t interrupt', !(await p.isVisible('#lbSheet'))); await p.evaluate(() => { __bj.hist.pop(); });
 
   // offline: nothing breaks, the old scores show with a note, and the score goes up by itself when the connection is back
