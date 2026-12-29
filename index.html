@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="bd9874aa471e6503">
+<meta name="vw-build" content="c1221304551ed694">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -3420,7 +3420,8 @@ function lossThump(delay){
 // a blackjack that wins; a round that wins three times your usual bet or more (a big loss alone gets nothing);
 // your hand has four or more cards (five until 2026-12-27; "Make it a rule that you play the sound effects when many cards are played": always a cheer if it wins
 // and an aww if it loses, bust included; a push gets neither); the dealer draws to five or
-// more cards and beats you, whatever you had (18 or better only until 2026-12-27). The long shots:
+// more cards and beats you, whatever you had (18 or better only until 2026-12-27); a double that got a poor card loses to a dealer
+// who drew out of a bad hand (badDouble; Mike, 2026-12-29). The long shots:
 // Cheer: the chance of every card you drew not busting you, times the chance your final hand then beats the dealer's face-up card.
 // Aww: the chance of the dealer beating the hand you stood on, seen from the face-up card. Never a shorter bust, a natural or a dealer blackjack.
 // With every move right and the same bet each time, a cheer about one hand in 10 and an aww one in 10 (simulated without splits). A split that both wins and loses gets neither.
@@ -3441,13 +3442,17 @@ function longShot(cards, won){   // the chance of how this hand came out, from 0
   return p;
 }
 const roundNet = () => R.hands.reduce((a, h) => a + (h.ret || 0) - (h.bet || 0), 0) + (R.insRet || 0) - (R.ins || 0);   // what the round won, once it is settled
+// "make an aww sound when the player double down and doesn't get a favorable card, and the dealer has a bad hand but draws the win" (Mike,
+// 2026-12-29): both in one hand, about one hand in 80. A poor card leaves the double on 17 or less, which wins only if the dealer busts;
+// a bad hand is a hard 12 to 16 at any point before the dealer's last card.
+const badDouble = h => h.doubled && val(h.cards).t <= 17 && R.dealer.some((_, k) => { if (k < 2) return false; const v = val(R.dealer.slice(0, k)); return !v.soft && v.t >= 12 && v.t <= 16; });
 function crowdMood(){
   const out = R.hands.map(outcomeOf), won = r => r === 'win' || r === 'bj' || r === 'charlie', lost = r => r === 'lose' || r === 'bust';
   const W = out.some(won), L = out.some(lost), d = R.dealer; if (W === L) return '';
   if (L && d.length === 2 && val(d).t === 21) return '';
   if (W && (out.includes('bj') || roundNet() >= BIG_WIN * usualBet())) return 'cheer';
   const hit = R.hands.some((h, i) => ((W ? won : lost)(out[i]) && h.cards.length >= MANY_CARDS) || ((W ? out[i] === 'win' : out[i] === 'lose')
-    && ((L && d.length >= DEALER_MANY) || longShot(h.cards, W) <= LONG_SHOT)));
+    && ((L && (d.length >= DEALER_MANY || badDouble(h))) || longShot(h.cards, W) <= LONG_SHOT)));
   return hit ? (W ? 'cheer' : 'aww') : '';
 }
 function crowd(delay = 0){   // once a round, just after the bell or the thump
