@@ -69,6 +69,7 @@ page = f"""<!doctype html>
   ['load', 'pageshow', 'orientationchange'].forEach(function (n) {{ addEventListener(n, look); }});
 }})();
 </script>
+<script src="move.js"></script>
 <script src="lock.js"></script>
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -81,8 +82,8 @@ page = f"""<!doctype html>
 <!-- Link preview when the game's address is shared (Mike, 2026-12-20): the home-screen icon, as on the install page. -->
 <meta property="og:title" content="Vegas Whale">
 <meta property="og:description" content="Casino blackjack on your phone. Walk in with $3,000 and climb from Guppy to Super Whale.">
-<meta property="og:image" content="https://ahnnyc.github.io/Blackjack-/icon-512.png?v=j4">
-<meta property="og:url" content="https://ahnnyc.github.io/Blackjack-/">
+<meta property="og:image" content="https://playvegaswhale.com/icon-512.png?v=j4">
+<meta property="og:url" content="https://playvegaswhale.com/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#09362b">
 <link rel="manifest" href="manifest.webmanifest">

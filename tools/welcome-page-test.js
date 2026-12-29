@@ -65,7 +65,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   const kb = imgs.reduce((a, f) => a + fs.statSync(path.join(__dirname, '..', 'welcome', f)).size, 0) / 1024;
   check(kb < 700, 'screenshots weigh ' + Math.round(kb) + ' KB in all (under 700)');
   const og = await p.$eval('meta[property="og:image"]', m => m.content), tw = await p.$eval('meta[name="twitter:card"]', m => m.content);
-  check(/^https:\/\/ahnnyc\.github\.io\/Blackjack-\/welcome\/share\.jpg(\?|$)/.test(og) && tw === 'summary_large_image', 'share tags point at welcome/share.jpg, large card');
+  check(/^https:\/\/playvegaswhale\.com\/welcome\/share\.jpg(\?|$)/.test(og) && tw === 'summary_large_image', 'share tags point at welcome/share.jpg, large card');
   check(/early test version/i.test(await p.$eval('meta[property="og:description"]', m => m.content)), 'the share text says it is an early test version');
   const share = await p.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('missing'); i.src = u; }), W + 'share.jpg');
   check(share === '1200x630', 'share picture is 1200x630: ' + share);
