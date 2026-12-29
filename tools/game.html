@@ -229,6 +229,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 .rankmap{display:flex;flex-direction:column;gap:2px}
 .panel:has(.rankmap) .fence-art{display:none}   /* no picture, so no gap for one */
 .rankmap > span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px;white-space:nowrap;padding:4px 4px 4px 28px;font-size:17px;line-height:1.3;color:var(--muted)}
+.rankmap .rh{justify-content:flex-end;font-size:16px;font-weight:700;color:var(--text)} .rankmap .rh span + span{display:none}
 .rankmap .here{position:relative;font-weight:700;color:var(--gold)}
 .rankmap .here .rn{font-size:20px}
 .rankmap .ra{position:absolute;left:2px;font-size:18px;line-height:26px}
@@ -236,7 +237,7 @@ body.still .rankbar .rb-fill, body.still .rankbar .rb-k{transition:none}
 .rankmap .rt i{display:block;height:100%;border-radius:4px;background:var(--gold)}
 .rankmoney{display:block;margin-top:12px;font-size:18px;text-align:center}
 @media (max-height:620px){ .rankmap{gap:0} .rankmap > span{padding-block:0;line-height:1.2} .rankmoney{margin-top:6px} }
-@media (max-height:500px) and (min-width:560px){ .rankmap{display:block;columns:2;column-gap:20px} .rankmap > span{break-inside:avoid;padding-block:0} .rankmoney{margin-top:0} }   /* a phone on its side */
+@media (max-height:500px) and (min-width:560px){ .rankmap{display:block;columns:2;column-gap:20px} .rankmap > span{break-inside:avoid;padding-block:0} .rankmap .rh{column-span:all;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding-left:0;text-align:right} .rankmap .rh span + span{display:block} .rankmoney{margin-top:0} }   /* a phone on its side */
 .rankword{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.15;color:var(--gold);text-align:center}
 #bank .lbl{font-size:16px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 #bank .amt{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
@@ -400,7 +401,7 @@ body.still #dealerSay{transition:none}
 #banner .amt{font-size:clamp(19px, 6.4vw, 26px);font-weight:700;margin-left:10px;white-space:nowrap}
 /* what the hand did for your rank, on its own line under the result (Mike, 2026-12-19: "Add the note after each hand"),
    in the plain text color whatever the result, so it never reads as part of the win or loss */
-#banner .rk{display:block;margin-top:2px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
+#banner .rk{display:block;margin-top:2px;font-size:17px;font-weight:600;line-height:1.25;color:var(--text);text-wrap:balance}   /* too long for one line, it wraps in the middle of the box; kept to one line it ran off the right side (2026-12-29) */
 #banner .rk[hidden]{display:none}
 #banner.tight .rk{display:none}
 #banner.good{border-color:var(--good)} #banner.good .big,#banner.good .amt{color:var(--good)}
@@ -6181,7 +6182,7 @@ function render(){
         const res = document.createElement('div');
         const net = cents(h.ret - h.bet);
         res.className = 'res num ' + (net > 0 ? 'good' : net < 0 ? 'bad' : 'even');
-        res.textContent = (net > 0 ? '✓ ' : net < 0 ? '✕ ' : '= ') + SHORT_WORD[h.r] + (net ? ' ' + signed(net) : '');
+        res.textContent = (net > 0 ? '✓ ' : net < 0 ? '✕ ' : '') + SHORT_WORD[h.r] + (net ? ' ' + signed(net) : '');
         box.append(res);
       }
       hs.append(box);
@@ -6203,7 +6204,7 @@ function render(){
     const wasHidden = ban.hidden || ban.dataset.round !== String(history.length);
     ban.hidden = false; ban.dataset.round = String(history.length);
     ban.className = (n > 0 ? 'good' : n < 0 ? 'bad' : '') + (R.banOff ? ' out' : '');
-    $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '= ') + big;
+    $('bannerBig').textContent = (n > 0 ? '✓ ' : n < 0 ? '✕ ' : '') + big;   // no equal sign on a push (Mike, 2026-12-29)
     $('bannerAmt').textContent = n === 0 ? '$0' : signed(n);
     { const rk = $('bannerRank'), note = (R.rankNote || '').replace(/\.$/, '').replace('No prestige this hand: wrong move', 'Wrong move: no prestige'); rk.hidden = !note; rk.textContent = note; }
     if (wasHidden){ bannerAt = Date.now(); delete ban.dataset.pinned; void ban.offsetWidth; ban.classList.add('pop'); }
@@ -7564,16 +7565,16 @@ function fireworks(rank){
 /* ---------- welcome back: all the ranks and where you stand, each time the app is opened again ---------- */
 // Every rank from the top, with an arrow at yours and how far to the next, so a player sees the whole game at a glance (Mike,
 // 2026-12-26: "include the list of all the ranks and show them where they're at ... The less text, the better"). Ranks behind
-// you have a tick, ranks ahead show the points they open at. How you live is on Your story, not here.
+// you have a tick, ranks ahead show the prestige they open at, under a Prestige heading (Mike, 2026-12-29: not after each value). How you live is on Your story, not here.
 function rankMap(){
   const i = rankNo(), p = prestige(), nx = LEVELS[i + 1];
   const row = (L, r) => {
     const here = r === i, name = '<span class="rn">' + L.name + '</span>';
-    if (!here) return '<span role="listitem" class="' + (r < i ? 'done' : 'ahead') + '">' + name + (r < i ? '<span aria-label="Reached">✓</span>' : '<span>' + ptsW(L.at) + '</span>') + '</span>';
+    if (!here) return '<span role="listitem" class="' + (r < i ? 'done' : 'ahead') + '">' + name + (r < i ? '<span aria-label="Reached">✓</span>' : '<span>' + ptsN(L.at) + '</span>') + '</span>';
     return '<span role="listitem" class="here" aria-current="true"><span class="ra" aria-hidden="true">➤</span>' + name
-      + (nx ? '<span class="rp">' + (heldOn(p) ? nx.name + ' on day 2' : ptsW(p)) + '</span><span class="rt" aria-hidden="true"><i style="width:' + (heldOn(p) ? 100 : rankShare(p)).toFixed(1) + '%"></i></span>' : '') + '</span>';
+      + (nx ? '<span class="rp">' + (heldOn(p) ? nx.name + ' on day 2' : ptsN(p)) + '</span><span class="rt" aria-hidden="true"><i style="width:' + (heldOn(p) ? 100 : rankShare(p)).toFixed(1) + '%"></i></span>' : '') + '</span>';
   };
-  return '<span class="rankmap num" role="list" aria-label="The prestige levels, from the top">' + LEVELS.map(row).reverse().join('') + '</span>';
+  return '<span class="rankmap num" role="list" aria-label="The prestige levels, from the top, and the prestige each one takes"><span class="rh" aria-hidden="true"><span>Prestige</span><span>Prestige</span></span>' + LEVELS.map(row).reverse().join('') + '</span>';
 }
 // The life at a rank in one sentence, with that rank's perks and whatever you own or have paid ahead counted in, and what
 // it actually costs a day after all of that. The same sentence everywhere, so no two messages disagree about a price.
