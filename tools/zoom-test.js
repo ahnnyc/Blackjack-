@@ -6,6 +6,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
 (async () => {
   const site = await require('./serve')(), f = site.dir + '/index.html', shots = process.argv[2];
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('initial-scale=1,maximum-scale=1,user-scalable=no,viewport', 'initial-scale=1,maximum-scale=5,viewport'));
+  // the password screen is off (2026-12-28); this copy turns it on, so it stays covered should it come back
+  fs.writeFileSync(site.dir + '/lock.js', fs.readFileSync(site.dir + '/lock.js', 'utf8').replace(/var KEY = '[0-9a-f]*'/, "var KEY = '" + '0'.repeat(64) + "'"));
   const b = await chromium.launch(); const fails = [];
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   for (const host of ['127.0.0.1', 'localhost']){   // 127.0.0.1 shows the password screen
