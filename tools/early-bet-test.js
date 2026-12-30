@@ -4,7 +4,7 @@
 // A shuffle or a message that is due still comes before any bet. Usage: node tools/early-bet-test.js [chromium|webkit]
 const pw = require('playwright'), eng = process.argv[2] || 'chromium';
 const url = require('./page')('earlybet-page.html', { rules: { fence: false, warn: false, sound: false },
-  hook: 'fenceAfterHand = betsAfterHand = folksAfterHand = stayAfterHand = cardAfterHand = () => false; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, get q(){ return payQuick; }, get roll(){ return !!moneyRoll; }, history, money, render, hideSheets, queueSheet, shuffleDue, get hist(){ return history; } };' });
+  hook: 'fenceAfterHand = folksAfterHand = stayAfterHand = cardAfterHand = () => false; window.__bj = { get S(){ return S; }, get R(){ return R; }, get busy(){ return busy; }, get q(){ return payQuick; }, get roll(){ return !!moneyRoll; }, history, money, render, hideSheets, queueSheet, shuffleDue, get hist(){ return history; } };' });
 const c = (rank, suit) => suit * 13 + rank;
 // you, dealer up, you, dealer: 20 against 17, 17 against 20, 20 each
 const HANDS = { win: [c(12, 0), c(6, 2), c(11, 1), c(9, 3)], lose: [c(12, 0), c(9, 2), c(6, 1), c(11, 3)], push: [c(12, 0), c(9, 2), c(11, 1), c(12, 3)] };
