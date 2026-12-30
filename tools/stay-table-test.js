@@ -3,7 +3,7 @@
 // up" when your chips cover a table above you, once per time you newly qualify. Amounts follow the table minimums of 2026-12-19 ($100, $1,000, $5,000).
 // Usage: node tools/stay-table-test.js [shotsdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const dir = __dirname, shots = process.argv[2];
-const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, tableNo, giveRankLine, tablesAfterHand, brokeAfterHand, canSit, sheetQueue };\n";
+const HOOK = "window.__bj = { get S(){ return S; }, hideSheets, render, applyMotion, tableNo, giveRankLine, sharkMax, tablesAfterHand, brokeAfterHand, canSit, sheetQueue };\n";
 fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>' +
   fs.readFileSync(dir + '/game.html', 'utf8').replace('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */') + '</body></html>');
 (async () => {
@@ -67,10 +67,17 @@ fs.writeFileSync(dir + '/st-page.html', '<!doctype html><html><head><meta charse
   // 6) nothing to borrow: cut off as before
   await at(3, 2000, { shark: 1e7 }); await after();
   const s6 = await sheet();
-  check('cutOffWhenNoCredit', (await table()) === 2 && /^Cut off \|.*nothing left to borrow from the casino\. You’re now at the 2-deck table/.test(s6 || ''), [await table(), s6]);
-  // only the juice man left: he isn't offered while you have chips (Mike, 2026-12-27)
+  check('cutOffWhenNoCredit', (await table()) === 2 && /^Cut off \|.*no one left to lend you enough to stay\. You’re now at the 2-deck table/.test(s6 || ''), [await table(), s6]);
+  // only the juice man left: he offers before you're moved down (Mike, 2026-12-29)
   await at(3, 2000, { shark: 1e7 }); await p.evaluate(() => { __bj.S.shark = 0; }); await after();
-  check('noJuiceWithChips', (await table()) === 2 && /^Cut off/.test((await sheet()) || ''), [await table(), await sheet()]);
+  check('juiceOffers', (await table()) === 3 && /^Short for this table \|.*The casino won’t lend to you now\. The juice man will, up to \$[\d,]+\./.test((await sheet()) || '') && JSON.stringify(await btns()) === '["Move down","Go to the juice man"]', [await table(), await sheet(), await btns()]);
+  if (shots) await p.screenshot({ path: shots + '/juice-offer.png' });
+  await tap('Go to the juice man'); check('juiceOpens', await p.isVisible('#sharkBorrow'), '');
+  await p.fill('#sharkInput', '5000'); await p.dispatchEvent('#sharkInput', 'input'); await p.click('#sharkBorrow'); await p.waitForTimeout(1200);
+  check('juiceKeepsSeat', (await table()) === 3 && await p.evaluate(() => __bj.S.bankroll === 7000 && __bj.S.shark === 5000), [await table(), await p.evaluate(() => [__bj.S.bankroll, __bj.S.shark])]);
+  // he can't lend enough to keep you there: no offer, moved down
+  await at(3, 2000, { shark: 1e7 }); await p.evaluate(() => { __bj.S.shark = __bj.sharkMax() - 2999; }); await after();
+  check('juiceTooLittle', (await table()) === 2 && /^Cut off/.test((await sheet()) || ''), [await table(), await sheet()]);
   // the button names the table you're going to, not OK (Mike, 2026-12-05: "go to x deck table")
   check('cutOffButton', JSON.stringify(await btns()) === JSON.stringify(['Go to the 2\u2011deck table']), await btns());
   if (shots) await p.screenshot({ path: shots + '/cut-off.png' });
