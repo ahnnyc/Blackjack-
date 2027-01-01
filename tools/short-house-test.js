@@ -56,7 +56,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     await at({ bankroll: 1200 }, false); await p.evaluate(() => { __bj.S.settings.rules.fence = false; __bj.S.bet = 1000; __bj.render(); });
     await p.click('#actions .betrow button:first-child');
     for (let k = 0; k < 200; k++){
-      const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', x => x.map(y => y.textContent)); const c = ['No insurance', 'Stand', 'Hit'].find(x => l.includes(x));
+      const l = await p.$$eval('#actions button:not([disabled]):not(.nobet)', x => x.map(y => y.textContent)); const c = ['No insurance', 'No thanks', 'Stand', 'Hit'].find(x => l.includes(x));
       if (c) await p.click('#actions button:not([disabled]):text-is("' + c + '")', { timeout: 500 }).catch(() => {});
       if (await p.isVisible('#warnOk')) await p.click('#warnOk').catch(() => {});
       if (await p.evaluate(() => __bj.S.round && __bj.S.round.phase === 'done')) break; await p.waitForTimeout(40); }
