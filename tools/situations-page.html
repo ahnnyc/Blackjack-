@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vegas Whale situations</title>
+<meta name="claude:search" content="Draft situations for the casino game Vegas Whale. A reader can try them one at a time, taking or passing on each and seeing how it turns out, or read every situation with all its endings, filtered by level, type and words. Dark green casino table look.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0d3b2e;color:#fbf6e6;font:17px/1.5 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:34px}h3{font-size:24px}
+main>*,header>*{max-width:1080px;margin-inline:auto}
+header{padding:36px 18px 44px}main{padding:36px 18px 60px;background:#fbf6e6;color:#1d1a14}
+p{margin-block:10px}
+button,select,input{font:600 17px 'Libre Franklin',system-ui,sans-serif;min-height:48px;border-radius:10px;border:2px solid #1d1a14;padding:8px 16px}
+button{cursor:pointer}:focus-visible{outline:4px solid #e9b949;outline-offset:2px}
+.top{display:grid;grid-template-columns:1fr minmax(0,460px);gap:36px;align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);gap:22px}.top>div:first-child{display:contents}.top h1{order:1}.top .intro{order:2;margin:-12px 0 0}.top label{order:3}.card{order:4}.score{order:5;margin:0}#again{order:6}}
+.card{background:#fbf6e6;color:#1d1a14;border-radius:18px;padding:24px;box-shadow:0 0 0 4px #e9b949;min-height:390px;display:flex;flex-direction:column;gap:12px}
+.card p{margin:0;font-size:19px}.card .btns{margin-top:auto;display:grid;gap:10px}
+.go{background:#0d3b2e;color:#fff}.no{background:#fff;color:#1d1a14}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin:20px 0;max-width:420px}
+.score b{display:block;font:400 32px Limelight,Georgia,serif}
+label{font-weight:600;display:grid;gap:4px}
+header select{background:#fff;color:#1d1a14;max-width:320px}
+.find{display:flex;flex-wrap:wrap;gap:12px;margin:20px auto}.find label{flex:1 1 190px}.find select,.find input{width:100%;background:#fff;color:#1d1a14}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:0 44px}
+.it{border-top:2px solid #1d1a14;padding:18px 0 26px}.it p{margin:8px 0}
+.cost{font-weight:800}ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+li{padding-left:58px;position:relative}li>i{position:absolute;left:0;font:800 17px 'Libre Franklin',sans-serif}
+.res{display:block;font-weight:800}.small{font-size:16px}
+</style></head><body>
+<header><div class="top"><div><h1>Vegas Whale situations</h1>
+<p class="intro">Try them the way a player would: take one on or walk away, and see what comes of it. In the game, the news comes at any time while you play. Here it comes straight away.</p>
+<label for="lv">Level<select id="lv"></select></label>
+<div class="score"><div>Your chips<b id="cash"></b></div><div>Won or lost on situations<b id="net"></b></div><div>Prestige (example)<b id="pres"></b></div><div>Taken on<b id="n"></b></div></div>
+<button id="again" class="no">Start over</button></div>
+<div class="card" id="card" aria-live="polite"></div></div></header>
+<main><h2 id="count"></h2><p>Every one, with all its endings and how often each comes up. Prices are examples: they follow the player’s chips.</p>
+<div class="find"><label for="fl">Level<select id="fl"></select></label><label for="fa">Appeals to<select id="fa"><option value="">Everything</option><option value="Conscience">The conscience</option><option value="Money">Greed</option><option value="Heart">The heart</option><option value="Glory">Glory</option><option value="Trouble">A problem to fix</option></select></label><label for="fq">Words<input id="fq" type="search" placeholder="dog, yacht, ring"></label></div>
+<div class="list" id="list"></div></main>
+<script>{/*DATA*/
+const $=i=>document.getElementById(i),P={'-2':'Costs you a lot of prestige','-1':'Costs you a little prestige',0:'No prestige',1:'A little prestige',2:'Some prestige',3:'A lot of prestige'},PT=[-25,-10,0,12,30,50];
+const nice=x=>{const k=x<100?5:x<1000?10:x<10000?100:1000;return Math.max(k,Math.round(x/k)*k)},m=x=>(x<0?'−':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US');
+const KIND={Money:'Greed',Heart:'The heart',Glory:'Glory',Trouble:'A problem to fix',Conscience:'The conscience'};
+const res=(c,b)=>{if(b<0)return 'You’re out the '+m(c)+', plus a bill for '+m(nice(-b*c));if(!b)return 'You’re out the '+m(c);const g=b===1?c:nice(b*c);return g===c?'You get your '+m(c)+' back':g>c?'You get '+m(g)+' back: '+m(g-c)+' ahead':'You get '+m(g)+' back: '+m(c-g)+' behind'};
+const gain=(c,b)=>b===1?0:b<0?-c-nice(-b*c):b?nice(b*c)-c:-c;
+const opts=Object.entries(LV).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('lv').innerHTML=opts;$('fl').innerHTML='<option value="">All levels</option>'+opts;
+let st,cur;
+const pts=()=>{$('cash').textContent=m(st.cash);$('net').textContent=(st.net>0?'+':'')+m(st.net);$('pres').textContent=(st.p>0?'+':st.p<0?'−':'')+Math.abs(st.p)+' pts';$('n').textContent=st.n+' of '+st.seen};
+const next=()=>{const all=D.filter(d=>d.l===$('lv').value);if(!st.deck.length)st.deck=all.slice().sort(()=>Math.random()-.5);cur=st.deck.pop();const c=nice(st.cash*cur.c/100);
+ $('card').innerHTML=`<h3>${cur.t}</h3><p>${cur.s}</p><div class="btns"><span class="small">Your cash: ${m(st.cash)}</span><button class="go">${cur.v}: ${m(c)}</button><button class="no">No thanks</button></div>`;
+ const [a,b]=$('card').querySelectorAll('button');b.onclick=()=>{st.seen++;pts();next()};
+ a.onclick=()=>{let u=Math.random()*100,e=cur.e[cur.e.length-1];for(const x of cur.e){u-=x[0];if(u<0){e=x;break}}const g=gain(c,e[1]);st.cash+=g;st.net+=g;st.p+=PT[e[2]+2];st.n++;st.seen++;pts();
+  $('card').innerHTML=`<span class="small">Some time later</span><h3>${cur.t}</h3><p>${e[3]}</p><div class="btns"><strong>${res(c,e[1])}</strong><strong>${P[e[2]]}</strong><button class="go">Next</button></div>`;$('card').querySelector('button').onclick=next}};
+const start=()=>{st={cash:LV[$('lv').value][1],net:0,p:0,n:0,seen:0,deck:[]};pts();next()};
+$('lv').onchange=start;$('again').onclick=start;start();
+const draw=()=>{const q=$('fq').value.trim().toLowerCase(),r=D.filter(d=>(!$('fl').value||d.l===$('fl').value)&&(!$('fa').value||d.a===$('fa').value)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+ $('count').textContent=r.length+(r.length===1?' situation':' situations');
+ $('list').innerHTML=r.map(d=>{const c=nice(LV[d.l][1]*d.c/100);return `<div class="it"><span class="small">${LV[d.l][0]} · ${KIND[d.a]}</span><h3>${d.t}</h3><p>${d.s}</p><span class="cost">${d.v}: ${m(c)}</span><ul>${d.e.map(e=>`<li><i>${e[0]}%</i>${e[3]}<span class="res">${res(c,e[1])}. ${P[e[2]]}.</span></li>`).join('')}</ul></div>`}).join('')};
+$('fl').onchange=$('fa').onchange=$('fq').oninput=draw;draw();
+}</script></body></html>

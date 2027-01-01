@@ -45,12 +45,12 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     await p.evaluate(() => { const S = __bj.S; S.fenceLast = -1e9; if (S.bankroll < 300) S.bankroll = 1000; });   // offers as often as the game allows
     const h = await hand(25); hands++;   // $25 a hand: the $1,000 card (2026-12-15) comes on about the 40th
     if (h.sheet && /Your players club card/.test(h.sheet)){ award = h; betAtAward = h.after.bet; await shot('club-1-award'); break; }
-    if (h.after.offers || (h.sheet && /Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
+    if (h.after.offers || (h.sheet && /No thanks|Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
   }
   check('noOffersBeforeCard', early.length === 0 && hands > 1, early);
   check('cardAt1000', !!award && betAtAward >= 1000 && betAtAward - 25 * 3 < 1000, { betAtAward, hands });   // a split or double can add more than one bet
   check('awardSheet', /Your players club card/.test(award && award.sheet) && /\$500 of free play: chips to bet at the tables, never paid back/.test(award && award.sheet)
-    && !/yours to keep/.test(award && award.sheet) && /The casino’s offers, starting now/.test(award && award.sheet)
+    && !/yours to keep/.test(award && award.sheet) && /People will start coming to you/.test(award && award.sheet)
     && /Free play can’t buy things/.test(award && award.sheet), award && award.sheet);
   const got = await p.evaluate(() => { const S = __bj.S, g = S.stash.find(x => x.oid === 'shirt'), c = S.cash.filter(x => x.k === 'freeplay'); return { fp: S.clubCard.fp, gift: g && { paid: g.paid, gift: g.gift }, entries: c.map(x => x.a) }; });
   check('cardContents', got.fp === 500 && !got.gift && got.entries.length === 1 && got.entries[0] === 500, got);

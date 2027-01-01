@@ -52,7 +52,9 @@ const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.arg
   const vis = (p, id) => p.evaluate(i => !document.getElementById(i).hidden, id);
   const shot = async (p, n) => { if (shots) await p.screenshot({ path: shots + '/' + n + '.png' }); };
   // plays real hands with the real buttons until the ending shows
-  const play = async (p, max = 14) => { for (let n = 0; n < max; n++){
+  // (counts hands really dealt: a tap on Deal the table wasn't ready for used to use up one of the 14 tries on a slow machine, 2027-01-01)
+  const play = async (p, max = 14) => { const hands = () => p.evaluate(() => __bj.hist.length), h0 = await hands(), t0 = Date.now(); let n = 0;
+    for (; n < max && Date.now() - t0 < 120000; n = await hands() - h0){
       if (await p.evaluate(() => !!__bj.S.dead)) return n;
       await p.evaluate(() => { if (!__bj.S.bet) { const c = [...document.querySelectorAll('.chipbtn, #chips button, .chip')].find(x => x.offsetParent && !x.disabled); if (c) c.click(); } });
       for (let i = 0; i < 60; i++){
