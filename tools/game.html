@@ -9148,9 +9148,14 @@ const sitKey = r => 'GMBSSW'[Math.min(r, 5)];
 const sitId = t => t[0].replace(/[^a-z0-9]+/gi, '').toLowerCase();
 const sitList = () => S.sits || (S.sits = []);   // the ones you're in and haven't heard back on
 const niceSum = x => { const k = x < 100 ? 5 : x < 1000 ? 10 : x < 10000 ? 100 : 1000; return Math.max(k, Math.round(x / k) * k); };
-const sitCost = t => niceSum(spendable() * t[2] / 100);
+// Situations go by your own money: your chips less everything you owe, never what you've borrowed (Mike, 2027-01-01: "you just
+// offered to have the player buy a $25k" one with a net worth of $800 and $25k just borrowed). None come up while more than half your chips are borrowed.
+const sitOwed = () => cents((S.card || 0) + (S.shark || 0) + pmOwed());
+const sitOwn = () => cents(Math.max(0, spendable() - sitOwed()));
+const sitOpen = () => sitOwed() * 2 <= spendable();
+const sitCost = t => niceSum(sitOwn() * t[2] / 100);
 // News comes SIT_WAIT hands after you said yes, and never within SIT_GAP hands of the last news or situation. A bill waits until it is
-// no more than SIT_BILL of your own chips (Mike: taken only when the player has the money), so it can never leave you broke.
+// no more than SIT_BILL of your own money (Mike: taken only when the player has the money), so it can never leave you broke.
 const SIT_WAIT = [6, 30], SIT_GAP = 3, SIT_BILL = 0.25;
 // Prestige follows what you put in, as an offer's did (SPEND_RATE), times how the ending went (SIT_PRES); SIT_K evens out that
 // situations cost a different share of your chips than offers did, so the climb takes about as long (tools/situations-sim.js).
@@ -9175,7 +9180,7 @@ function drawSit(){
 function showSit(t, cleared){
   if (!rules().fence || S.round || S.dead || !hasCard()) return pumpSheets(0);
   if (!cleared && tableInUse()) return clearForOffer(() => showSit(t, true));
-  const cost = sitCost(t); if (cost > spendable()) return pumpSheets(0);
+  const cost = sitCost(t); if (!sitOpen() || cost > sitOwn()) return pumpSheets(0);
   S.sitSeen = [sitId(t)].concat((S.sitSeen || []).filter(x => x !== sitId(t))).slice(0, 400); touch(); saveLocal();
   guyOffer = true;
   const go = btn(t[1] + ': ' + money(cost), () => takeSit(t, cost), { primary:true, cls:'take' });
@@ -9196,14 +9201,14 @@ function takeSit(t, cost){
   tablesAfterHand();
 }
 const sitBack = x => x.b === 0 ? 0 : x.b === 1 ? x.cost : Math.sign(x.b) * niceSum(Math.abs(x.b) * x.cost);   // chips back, or a bill below zero
-const sitReady = () => sitList().find(x => handsThisGame() >= x.due && -sitBack(x) <= spendable() * SIT_BILL);
+const sitReady = () => sitList().find(x => handsThisGame() >= x.due && -sitBack(x) <= sitOwn() * SIT_BILL);
 function sitMoney(x, got){
   if (got < 0) return 'You’re out the ' + money(x.cost) + ', and there’s a bill for ' + money(-got) + '.';
   if (!got) return 'You’re out the ' + money(x.cost) + '.';
   return got === x.cost ? 'You get your ' + money(got) + ' back.' : 'You get ' + money(got) + ' back: ' + money(Math.abs(got - x.cost)) + (got > x.cost ? ' ahead.' : ' behind.');
 }
 function sitNews(x, cleared){
-  if (S.round || S.dead || !sitList().includes(x) || -sitBack(x) > spendable()) return pumpSheets(0);
+  if (S.round || S.dead || !sitList().includes(x) || -sitBack(x) > sitOwn()) return pumpSheets(0);
   if (!cleared && tableInUse()) return clearForOffer(() => sitNews(x, true));
   guyOffer = false;
   S.sits = sitList().filter(y => y !== x);
@@ -9232,8 +9237,9 @@ function fenceAfterHand(){
   if (news && Math.min(since(S.fenceLast), since(S.sitLast)) >= SIT_GAP){ S.sitLast = n; return queueSheet(() => sitNews(news)); }
   if (since(S.fenceLast) < OFFER_GAP || since(S.sitLast) < SIT_GAP || !hasCard()) return;
   if (!(history[n - 1].n > 0) || winRun() < ROLL_WINS || Math.random() >= ROLL_CHANCE) return;
+  if (!sitOpen()) return;   // mostly borrowed chips
   const t = drawSit();
-  if (sitCost(t) > spendable() * SPEND_SHARE * 2) return;   // next to no chips: nothing to put in
+  if (sitCost(t) > sitOwn() * SPEND_SHARE * 2) return;   // next to no chips: nothing to put in
   S.fenceLast = n;
   queueSheet(() => showSit(t));
 }
