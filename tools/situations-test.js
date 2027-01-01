@@ -56,6 +56,9 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log((c ? 'ok 
     for (const id of long){ await ev(id => { __bj.hideSheets(); __bj.S.bankroll = 4000000; __bj.showSit(Object.values(__bj.SITS).flat().find(t => __bj.sitId(t) === id)); }, id); await p.waitForTimeout(250);
       const r = await ev(() => { const pn = document.querySelector('#fenceSheet .panel'), bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()), f = parseFloat(getComputedStyle(document.querySelector('.o-blurb')).fontSize); return { over: pn.scrollHeight - pn.clientHeight, low: Math.max(...bs.map(x => x.bottom)) - innerHeight, wide: pn.scrollWidth - pn.clientWidth, f }; });
       ok(r.over <= 1 && r.low <= 0 && r.wide <= 1 && r.f >= 16, 'fits ' + w + '×' + h, id + ' ' + JSON.stringify(r)); } if (shot) await p.screenshot({ path: shot + '-' + w + '.png' }); }
+  // every one of them on the smallest phone: a long title takes a line too, so the longest text isn't always the tallest (2027-01-01)
+  const tall = await ev(() => Object.values(__bj.SITS).flat().filter(t => { __bj.hideSheets(); __bj.showSit(t); const pn = document.querySelector('#fenceSheet .panel'); return !pn.textContent.includes(t[3]) || pn.scrollHeight - pn.clientHeight > 1; }).map(t => t[0]));
+  ok(!tall.length, 'every situation fits 320×568', tall.join(', '));
   // and the longest endings, on the smallest phone
   const ends = await ev(() => Object.values(__bj.SITS).flat().flatMap(t => t[4].map(e => ({ t: t[0], x: e[3], b: e[1], p: e[2] }))).sort((a, b) => b.x.length - a.x.length).slice(0, 8));
   for (const e of ends){ await ev(() => { __bj.hideSheets(); __bj.q.length = 0; }); await p.waitForTimeout(700); await news({ ...e, cost: 3000, r: 3, due: 0 }, 400000, 12000);
