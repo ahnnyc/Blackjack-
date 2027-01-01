@@ -45,7 +45,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
     await p.evaluate(() => { const S = __bj.S; S.fenceLast = -1e9; if (S.bankroll < 300) S.bankroll = 1000; });   // offers as often as the game allows
     const h = await hand(25); hands++;   // $25 a hand: the $1,000 card (2026-12-15) comes on about the 40th
     if (h.sheet && /Your players club card/.test(h.sheet)){ award = h; betAtAward = h.after.bet; await shot('club-1-award'); break; }
-    if (h.after.offers || (h.sheet && /Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
+    if (h.after.offers || (h.sheet && /No thanks|Buy for|Tip \$|Hire|Take it/.test(h.sheet))) early.push(h);
   }
   check('noOffersBeforeCard', early.length === 0 && hands > 1, early);
   check('cardAt1000', !!award && betAtAward >= 1000 && betAtAward - 25 * 3 < 1000, { betAtAward, hands });   // a split or double can add more than one bet

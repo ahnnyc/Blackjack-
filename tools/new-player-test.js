@@ -27,7 +27,7 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
       if (process.env.SHOTS && seen.length < 12) await p.screenshot({ path: process.env.SHOTS + '/np-' + n + '-' + seen.length + '.png' });
       seen.push(n + ': ' + t.h + (t.cat ? ' [' + t.cat + ']' : '') + ' {' + t.btns.join('|') + '}');
       if (/players club card/i.test(t.h)) note('card', n);
-      if (t.btns.some(x => /^(Buy|Rent|Hire|Lease|Tip|Take it|See it)/.test(x))) note('offer', n);
+      if (t.btns.some(x => /: \$[\d,]+$/.test(x))) note('offer', n);
       if (t.h === 'Collectibles') note('collIntro', n);
       const no = t.btns.find(x => /^(No thanks|Not now|OK|Show me)$/.test(x)) || t.btns[0];
       await p.click(`#fenceBtns button:text-is("${no}")`); await p.waitForTimeout(200);
@@ -63,9 +63,9 @@ const isChip = l => /^(5|25|100|250|500|1K|5K|25K|100K)$/.test(l);
   console.log(seen.join('\n'));
   const after = seen.findIndex(x => / Collectibles /.test(x)), next = seen[after + 1] || '';
   check('cardByHand220', first.card != null && first.card <= 220, first.card);   // $1,000 of bets: hand 200 at $5, sooner with doubles and splits
-  // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first offer is a Vegas experience
+  // no collectibles since 2026-12-16 (Mike: "turn off purchasing items"): the first thing to come up is a situation (they took the place of the offers, 2027-01-01)
   check('firstOfferSoonAfterCard', first.offer != null && first.offer > first.card && first.offer - first.card <= 60, first);   // offers wait for a winning run, about one hand in 9: 60 hands without one is about 1 in 1,000
-  check('noCollectiblesCard', after < 0 && seen.some(x => /\{(Buy|Tip) [^|]*\|No thanks\}/.test(x)), seen.slice(0, 3));   // a tip is an experience too: some games offer one first (2026-12-18)
+  check('noCollectiblesCard', after < 0 && seen.some(x => /: \$[\d,]+\|No thanks\}/.test(x)), seen.slice(0, 3));
   check('minnowWithinAnHour', first.minnow != null && first.minnow <= 150, first.minnow);
   check('minnowAsSoonAsEarned', first.minnow != null && first.minnow === first.minnowEarned, first);   // no day-1 hold since 2026-12-20
   check('noErrors', !errs.length, errs);
