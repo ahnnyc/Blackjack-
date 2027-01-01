@@ -13,6 +13,9 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log((c ? 'ok 
   const lines = fs.readFileSync(__dirname + '/situations.txt', 'utf8').split('\n').filter(l => l && l[0] !== '#'), game = await ev(() => Object.entries(__bj.SITS).flatMap(([k, a]) => a.map(t => k + '|' + t[0] + '|' + t[3] + '|' + t[4].map(e => e[3]).join('|'))));
   ok(lines.length === game.length && lines.every((l, i) => { const f = l.split('|'); return game[i] === f[0] + '|' + f[2] + '|' + f[5] + '|' + f.slice(6).map(x => x.split(';')[3]).join('|'); }), 'the game holds every situation in situations.txt', game.length);
   ok(await ev(() => { const ids = Object.values(__bj.SITS).flat().map(__bj.sitId); return new Set(ids).size === ids.length; }), 'every one can be told apart');
+  // early situations make money on average, and it gets harder with wealth (Mike, 2027-01-01)
+  const back = await ev(() => Object.fromEntries(Object.entries(__bj.SITS).map(([k, v]) => [k, v.reduce((a, t) => a + t[4].reduce((b, e) => b + e[0] / 100 * e[1], 0), 0) / v.length])));
+  ok(Object.entries({ G: 1.3, M: 1.15, B: 0.95, S: 0.65, W: 0.3 }).every(([k, x]) => Math.abs(back[k] - x) < 0.03), 'money back per dollar, by level', JSON.stringify(back));
   // no repeats: a whole level is seen before any comes back, and a new game remembers
   const rep = await ev(() => { const S = () => __bj.S, out = {}; [['G', 0], ['M', 1000], ['B', 5000], ['S', 10000], ['W', 250000]].forEach(([k, at]) => { S().playPres = at; S().gifted = 0; S().presHigh = at; S().level = null; S().sitSeen = []; const n = __bj.SITS[k].length, got = [];
       for (let i = 0; i < n * 3; i++){ const t = __bj.drawSit(), id = __bj.sitId(t); got.push(id); S().sitSeen = [id].concat(S().sitSeen.filter(x => x !== id)); }
@@ -53,6 +56,11 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log((c ? 'ok 
     for (const id of long){ await ev(id => { __bj.hideSheets(); __bj.S.bankroll = 4000000; __bj.showSit(Object.values(__bj.SITS).flat().find(t => __bj.sitId(t) === id)); }, id); await p.waitForTimeout(250);
       const r = await ev(() => { const pn = document.querySelector('#fenceSheet .panel'), bs = [...document.querySelectorAll('#fenceBtns button')].map(x => x.getBoundingClientRect()), f = parseFloat(getComputedStyle(document.querySelector('.o-blurb')).fontSize); return { over: pn.scrollHeight - pn.clientHeight, low: Math.max(...bs.map(x => x.bottom)) - innerHeight, wide: pn.scrollWidth - pn.clientWidth, f }; });
       ok(r.over <= 1 && r.low <= 0 && r.wide <= 1 && r.f >= 16, 'fits ' + w + '×' + h, id + ' ' + JSON.stringify(r)); } if (shot) await p.screenshot({ path: shot + '-' + w + '.png' }); }
+  // and the longest endings, on the smallest phone
+  const ends = await ev(() => Object.values(__bj.SITS).flat().flatMap(t => t[4].map(e => ({ t: t[0], x: e[3], b: e[1], p: e[2] }))).sort((a, b) => b.x.length - a.x.length).slice(0, 8));
+  for (const e of ends){ await ev(() => { __bj.hideSheets(); __bj.q.length = 0; }); await p.waitForTimeout(700); await news({ ...e, cost: 3000, r: 3, due: 0 }, 400000, 12000);
+    const r = await ev(() => { const pn = document.querySelector('#fenceSheet .panel'), ok = document.querySelector('#fenceBtns button').getBoundingClientRect(); return { shown: !document.getElementById('fenceSheet').hidden, over: pn.scrollHeight - pn.clientHeight, low: ok.bottom - innerHeight }; });
+    ok(r.shown && r.over <= 1 && r.low <= 0, 'ending fits 320×568', e.t + ' ' + JSON.stringify(r)); } if (shot) await p.screenshot({ path: shot + '-end.png' });
   ok(!errs.length, 'no errors', errs.join(' | '));
   await b.close(); process.exit(bad ? 1 : 0);
 })();
