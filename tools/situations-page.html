@@ -37,12 +37,12 @@ li{padding-left:58px;position:relative}li>i{position:absolute;left:0;font:800 17
 <button id="again" class="no">Start over</button></div>
 <div class="card" id="card" aria-live="polite"></div></div></header>
 <main><h2 id="count"></h2><p>Every one, with all its endings and how often each comes up. Prices are examples: they follow the player’s chips.</p>
-<div class="find"><label for="fl">Level<select id="fl"></select></label><label for="fa">Appeals to<select id="fa"><option value="">Everything</option><option value="Money">Greed</option><option value="Heart">The heart</option><option value="Glory">Glory</option><option value="Trouble">A problem to fix</option></select></label><label for="fq">Words<input id="fq" type="search" placeholder="dog, yacht, ring"></label></div>
+<div class="find"><label for="fl">Level<select id="fl"></select></label><label for="fa">Appeals to<select id="fa"><option value="">Everything</option><option value="Conscience">The conscience</option><option value="Money">Greed</option><option value="Heart">The heart</option><option value="Glory">Glory</option><option value="Trouble">A problem to fix</option></select></label><label for="fq">Words<input id="fq" type="search" placeholder="dog, yacht, ring"></label></div>
 <div class="list" id="list"></div></main>
 <script>{/*DATA*/
 const $=i=>document.getElementById(i),P={'-2':'Costs you a lot of prestige','-1':'Costs you a little prestige',0:'No prestige',1:'A little prestige',2:'Some prestige',3:'A lot of prestige'},PT=[-25,-10,0,12,30,50];
 const nice=x=>{const k=x<100?5:x<1000?10:x<10000?100:1000;return Math.max(k,Math.round(x/k)*k)},m=x=>(x<0?'−':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US');
-const KIND={Money:'Greed',Heart:'The heart',Glory:'Glory',Trouble:'A problem to fix'};
+const KIND={Money:'Greed',Heart:'The heart',Glory:'Glory',Trouble:'A problem to fix',Conscience:'The conscience'};
 const res=(c,b)=>{if(b<0)return 'You’re out the '+m(c)+', plus a bill for '+m(nice(-b*c));if(!b)return 'You’re out the '+m(c);const g=b===1?c:nice(b*c);return g===c?'You get your '+m(c)+' back':g>c?'You get '+m(g)+' back: '+m(g-c)+' ahead':'You get '+m(g)+' back: '+m(c-g)+' behind'};
 const gain=(c,b)=>b===1?0:b<0?-c-nice(-b*c):b?nice(b*c)-c:-c;
 const opts=Object.entries(LV).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('lv').innerHTML=opts;$('fl').innerHTML='<option value="">All levels</option>'+opts;
