@@ -3,7 +3,7 @@
 // here, never sent. Usage: node tools/cap-test.js [folder for pictures, or -] [a, b, c or d, for a quarter of it]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite'), { pathToFileURL } = require('url');
-const HOOK = 'window.__bj = { get S(){ return S; }, set hist(h){ history = h; }, render, saveLocal, newGame, prestige, levelOf, get queue(){ return sheetQueue; }, queueSheet, fenceSheet, okBtn, get hist(){ return history; }, get acct(){ return acct; }, get lb(){ return lb; }, get R(){ return R; }, get busy(){ return busy; }, touch, saveHistLocal, repNow, pastGames, lbFollow, gameStats };\nCAP.on = true;\n';
+const HOOK = 'window.__bj = { get S(){ return S; }, set hist(h){ history = h; }, render, saveLocal, newGame, prestige, levelOf, get queue(){ return sheetQueue; }, queueSheet, fenceSheet, okBtn, get hist(){ return history; }, get acct(){ return acct; }, get lb(){ return lb; }, get R(){ return R; }, get busy(){ return busy; }, touch, saveHistLocal, repNow, pastGames, lbFollow, gameStats, idbSaveRound };\nCAP.on = true;\n';
 const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.argv[3] || '';
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cap-')); fs.copyFileSync(__dirname + '/../signup/worker.js', tmp + '/worker.mjs');
@@ -150,7 +150,8 @@ const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.arg
   p = await capped(); await p.evaluate(() => { delete __bj.S.dead.game; __bj.touch(); __bj.saveLocal(); }); await atCap(p); was = await snap(p); await send(p, 'old@example.com'); await enter(p, code()); check('a game already sitting on the ending carries on', await on(p) && same(was, await snap(p)) && (await snap(p)).wins === 0, [was, await snap(p)]);
   // a marker due at the end of the very day it was won isn't forgotten
   p = await capped();
-  await p.evaluate(() => { const S = __bj.S, h = __bj.hist[0]; while (__bj.hist.length < 75) __bj.hist.push({ ...h, t: h.t + __bj.hist.length }); S.staySeen = 74; S.debtSeen = 74; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 1000; S.mDue = 1; __bj.saveHistLocal(); __bj.touch(); __bj.saveLocal(); }); await p.waitForTimeout(300); await atCap(p); was = await snap(p);
+  await p.evaluate(() => { const S = __bj.S, h = __bj.hist[0]; while (__bj.hist.length < 75) __bj.hist.push({ ...h, t: h.t + __bj.hist.length }); S.staySeen = 74; S.debtSeen = 74; S.line = { id:'marker', name:'a casino marker', limit:100000, rate:0 }; S.card = 1000; S.mDue = 1; __bj.saveHistLocal(); __bj.touch(); __bj.saveLocal(); for (let i = 1; i < 75; i++) __bj.idbSaveRound(i, localStorage.getItem('cg.state.v3')); });   // in both of the places real hands are kept
+  await p.waitForTimeout(300); await atCap(p); was = await snap(p);
   check('held back while the win stands', was.card === 1000 && was.hands === 75, was); await send(p, 'due@example.com'); await enter(p, code()); await on(p); g = await snap(p); check('a marker due that day is cashed on carrying on', g.card === 0 && g.chips === was.chips - 1000, [was, g]);
   }
   if (!half || half === 'c'){
