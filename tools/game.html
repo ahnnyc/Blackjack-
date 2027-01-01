@@ -10021,7 +10021,7 @@ async function acctCheck(ms){   // has another device played on? true when its g
   } catch (e) { if (e.message === 'signed out') acctGone(); return false; }
 }
 // the screens
-const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; };
+const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; if (t) $('acctErr').scrollIntoView({ block:'nearest' }); };   // a phone's keyboard leaves little room: the message comes into sight
 const acctWhy = e => navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : ({ email:'That doesn’t look like an email. Check it and try again.', 'wrong code':'That code isn’t right. Check it and try again.', 'old code':'That code has run out. Ask for a new one.', 'slow down':'Too many tries. Wait a minute, then try again.', mail:'The email couldn’t be sent. Check the address and try again.' })[e.message] || 'That didn’t go through. Try again in a moment.';
 let acctSure = '';
 function acctShow(){

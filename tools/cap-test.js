@@ -178,7 +178,7 @@ const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.arg
     const up = h - 300, seen = (a, c) => p.evaluate(([a, c]) => [a, c].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), [a, c]);
     await p.setViewportSize({ width:w, height:up }); await p.focus('#acctEmail'); await p.waitForTimeout(300); let s = await seen('#acctEmail', '#acctSend'); check(w + ' wide, keyboard up: the email box and its button show', s[0] && s[1], s); await shot(p, '8-' + w + '-keyboard-email');
     later(); await p.fill('#acctEmail', 'w' + w + '@example.com'); await p.tap('#acctSend'); await p.waitForSelector('#acctCode:visible'); await p.waitForTimeout(200); s = await seen('#acctCode', '#acctGo'); check(w + ' wide, keyboard up: the code box and its button show', s[0] && s[1], s); await shot(p, '9-' + w + '-keyboard-code');
-    await p.fill('#acctCode', wrong()); await p.tap('#acctGo'); await p.waitForTimeout(400); s = await seen('#acctCode', '#acctErr'); check(w + ' wide, keyboard up: so does a wrong-code message', s[0] && s[1], s); }
+    await p.fill('#acctCode', wrong()); await p.evaluate(() => { document.querySelector('#capSheet .panel').scrollTop = 60; document.getElementById('acctGo').click(); }); await p.waitForTimeout(500); s = await seen('#acctCode', '#acctErr'); check(w + ' wide, keyboard up: so does a wrong-code message', s[0] && s[1], s); }
   check('no errors', !errs.length, errs);
   await b.close(); srv.close(); bsrv.close(); fs.rmSync(file, { force:true }); console.log(fails.length ? 'FAILED: ' + fails.join('; ') : 'ALL OK'); process.exit(fails.length ? 1 : 0);
 })();

@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="620365c36e999a13">
+<meta name="vw-build" content="1860f8cef5f75888">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -10087,7 +10087,7 @@ async function acctCheck(ms){   // has another device played on? true when its g
   } catch (e) { if (e.message === 'signed out') acctGone(); return false; }
 }
 // the screens
-const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; };
+const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; if (t) $('acctErr').scrollIntoView({ block:'nearest' }); };   // a phone's keyboard leaves little room: the message comes into sight
 const acctWhy = e => navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : ({ email:'That doesn’t look like an email. Check it and try again.', 'wrong code':'That code isn’t right. Check it and try again.', 'old code':'That code has run out. Ask for a new one.', 'slow down':'Too many tries. Wait a minute, then try again.', mail:'The email couldn’t be sent. Check the address and try again.' })[e.message] || 'That didn’t go through. Try again in a moment.';
 let acctSure = '';
 function acctShow(){
