@@ -64,8 +64,8 @@ fs.writeFileSync(dir + '/ch-page.html', '<!doctype html><html><head><meta charse
   // below the rank that offers them: no bring-back row
   await p.evaluate(() => { __bj.hideSheets(); const S = __bj.S; S.bankroll = 50000; S.presHigh = 0, S.playPres = 30000; __bj.render(); __bj.hideSheets(); __bj.openCashier('expTop'); }); await p.waitForTimeout(300);
   check('belowRankHidden', !(await rows()).some(x => /Entourage/.test(x)), await rows());
-  // neutral pictures
-  check('noManWoman', !/A man|A woman|a man|a woman/.test(require('fs').readFileSync(dir + '/game.html', 'utf8')), '');
+  // neutral pictures of your company (the people in the situations' stories are who they are, 2027-01-01)
+  check('noManWoman', !/A man|A woman|a man|a woman/.test(require('fs').readFileSync(dir + '/game.html', 'utf8').replace(/\/\*SITS\*\/[\s\S]*?\/\*SITS-END\*\//, '')), '');
   check('neutralArt', await p.evaluate(() => !/[💃🕺👯]/u.test(JSON.stringify(__bj.PEOPLE))), '');
   await p.evaluate(() => { __bj.S.people = {}; __bj.S.gone = {}; });
   // Super Whale: the penthouse and the meals are both comped by the casino, so neither can be changed (Mike, 2026-12-08:
