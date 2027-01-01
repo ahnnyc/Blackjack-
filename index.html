@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="fc18d123d78b9404">
+<meta name="vw-build" content="0e71fd7957e284a7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -790,12 +790,12 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #storyCredit .stmt .v{font-weight:700;text-align:right}
 /* Your story, tightened (Mike, 2026-11-30: "tighten all the spacing up so that the screen isn't long") */
 #storyPart{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
-#acctSheet form{display:flex;flex-direction:column;gap:12px;margin:0} #acctSheet form[hidden]{display:none}
+#acctForms form,#capAcct form{display:flex;flex-direction:column;gap:12px;margin:0} #acctForms form[hidden],#capAcct form[hidden]{display:none}
 #acctEmail,#acctCode{box-sizing:border-box;width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
 #acctCode{font-size:32px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
 #acctEmail::placeholder{color:var(--muted);opacity:1;font-weight:400}
 #acctEmail:focus,#acctCode:focus{outline:3px solid var(--text);outline-offset:2px}
-#acctSheet p{margin:0 0 12px;font-size:18px} #acctErr{font-weight:700}
+#acctSheet p,#capAcct p,#capIn p{margin:0 0 12px;font-size:18px} #acctErr{font-weight:700}
 #acctIn .btn{display:block;width:100%;margin:0 0 12px} #pickSheet p{margin:0 0 14px;font-size:18px} #pickErr{font-weight:700}
 #acctWho{font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .pickgame{display:block;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;border-radius:14px;border:1.5px solid var(--gold);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:18px;line-height:1.45;cursor:pointer}
@@ -835,20 +835,12 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #lbName{box-sizing:border-box;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
 #lbForm{display:flex;flex-direction:column;gap:14px;margin:0}
 #lbErr{font-size:18px;font-weight:700;color:var(--text);margin:0}
-/* the end of the free game: what's coming, and the email sign-up (Mike, 2026-12-28) */
+/* Swordfish: an email and a code to keep playing (Mike, 2027-01-01) */
 #capSheet h2{font-size:30px;line-height:1.1;text-wrap:balance}
-#capSheet h2 span{white-space:nowrap}
-.caplist{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
-.caplist li{display:flex;gap:14px;align-items:center;padding:10px 2px;border-bottom:1.5px solid var(--line);font-size:19px;font-weight:600;line-height:1.25}
-.caplist svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#capForm{display:flex;flex-direction:column;gap:12px;margin:0}
-#capForm label{font-size:20px;font-weight:700}
-#capEmail{box-sizing:border-box;width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:20px;font-weight:600;-webkit-user-select:text;user-select:text}
-#capEmail::placeholder{color:var(--muted);opacity:1;font-weight:400}
-#capEmail:focus{outline:3px solid var(--text);outline-offset:2px}
-#capErr{font-size:18px;font-weight:700;color:var(--text);margin:0}
-#capDone{margin:0;padding:14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.25);font-size:19px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
-#capDone b{display:block;font-size:22px;color:var(--gold);margin-bottom:2px}
+#capAcct form p{margin:0}
+@media (max-height:330px){ #capSheet .phead{display:none} }   /* a small phone with its keyboard up: room for the box and its button */
+#capAcct #acctErr{margin:0 0 10px}
+#capIn .btn{display:block;width:100%;margin:0} #capWho{overflow-wrap:anywhere}
 #storyPart .gtitle{margin:6px 0 0}
 .cash-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 14px;border:2px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3)}
 .cash-top span{font-size:18px;font-weight:600}
@@ -1262,34 +1254,36 @@ body.still .card.flip{animation:none}
 <div class="sheet" id="acctSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="acctH">
     <div class="phead"><h2 id="acctH">Sign in</h2><button class="topbtn" type="button" data-close>Done</button></div>
-    <form id="acctAsk" novalidate>
-      <p class="note" id="acctNote"></p>
-      <input id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" aria-label="Your email" placeholder="Your email">
-      <button class="btn primary" type="submit" id="acctSend">Email me a code</button>
-      <p class="note">We use your email only to sign you in.</p>
-    </form>
-    <form id="acctType" novalidate hidden>
-      <p class="note" id="acctSent"></p>
-      <input id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="The 6-digit code">
-      <button class="btn primary" type="submit" id="acctGo">Sign in</button>
-      <button class="btn" type="button" id="acctBack">Use another email</button>
-    </form>
     <div id="acctIn" hidden>
       <p id="acctWho"></p><p class="note" id="acctState"></p>
       <button class="btn" type="button" id="acctOut">Sign out on this device</button>
       <button class="btn" type="button" id="acctErase">Delete my account</button>
     </div>
-    <p id="acctErr" role="status" aria-live="polite" hidden></p>
+    <div id="acctForms">
+      <form id="acctAsk" novalidate>
+        <p class="note" id="acctNote"></p>
+        <input id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" aria-label="Your email" placeholder="Your email">
+        <button class="btn primary" type="submit" id="acctSend">Email me a code</button>
+        <p class="note">We use your email only to sign you in.</p>
+      </form>
+      <form id="acctType" novalidate hidden>
+        <p class="note" id="acctSent"></p>
+        <input id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="The 6-digit code">
+        <button class="btn primary" type="submit" id="acctGo">Sign in</button>
+        <button class="btn" type="button" id="acctBack">Use another email</button>
+      </form>
+      <p id="acctErr" role="status" aria-live="polite" hidden></p>
+    </div>
   </div>
 </div>
 
 <div class="sheet" id="pickSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pickH">
-    <div class="phead"><h2 id="pickH">Which game do you want to keep?</h2></div>
-    <p>Your account already has a game. You keep one, on every device. The other is gone for good.</p>
+    <div class="phead"><h2 id="pickH"></h2></div>
+    <p id="pickText"></p>
     <button type="button" class="pickgame" data-pick="acct"></button>
     <button type="button" class="pickgame" data-pick="here"></button>
-    <p>Your reputation will be the higher of the two.</p>
+    <p id="pickRep">Your reputation will be the higher of the two.</p>
     <p id="pickErr" role="status" aria-live="polite" hidden></p>
   </div>
 </div>
@@ -1446,21 +1440,13 @@ body.still .card.flip{animation:none}
 
 <div class="sheet" id="capSheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="capH">
-    <div class="phead"><h2 id="capH">The <span>high-roller</span> rooms are coming</h2></div>
-    <ul class="caplist">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9.5 11.5 13.5 15.5 21 7M15.5 7H21v5.5"/></svg>Climb to Super Whale and beyond</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 5V4a1.5 1.5 0 0 1 1.8-1.4l7.7 1.7a1.5 1.5 0 0 1 1.2 1.8L17.500 17"/></svg>High limits, fewer decks</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500V7A3.500 3.500 0 0 0 7 10.500M17 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 14v4M8 20.500h8M9.500 18h5"/></svg>Weekly tournaments</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2.500 20a6 6 0 0 1 12 0M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500a6 6 0 0 1 4 5.500"/></svg>Play against your friends</li>
-    </ul>
-    <form id="capForm" novalidate>
-      <label for="capEmail">Hear when they open</label>
-      <input id="capEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="Your email">
-      <p id="capErr" role="status" aria-live="polite" hidden></p>
-      <button class="btn primary" type="submit" id="capGo">Tell me when they open</button>
-      <p class="note">We’ll use it only to tell you about the high-roller rooms.</p>
-    </form>
-    <p id="capDone" role="status" hidden></p>
+    <div class="phead"><h2 id="capH">Keep playing?</h2></div>
+    <div id="capAcct"></div>
+    <div id="capIn" hidden>
+      <p id="capWho"></p>
+      <button class="btn primary" type="button" id="capKeep">Keep playing</button>
+    </div>
+    <p class="note" id="capOff" hidden>This copy of the game can’t send codes, so you can only start a new game here.</p>
     <p class="trip num" id="capTrip" hidden></p>
     <button class="btn" type="button" id="capNew">Start a new game with $3,000</button>
     <div class="exp" id="capStats"></div>
@@ -2519,8 +2505,8 @@ const levelOf = v => Math.max(firstDayHold() ? Math.min(lineOf(v), 0) : lineOf(v
 // boost. That's wrong."): they used to be measured toward Minnow, already past, so every one showed +0%.
 const rankOn = v => { const l = levelOf(v); return l === 0 && firstDayHold() ? lineOf(v) : l; };
 const heldOn = v => rankOn(v) > levelOf(v);   // earned a rank that opens on day 2
-// The free game ends in a win at Swordfish (Mike, 2026-12-28: "Build the preview", of a cap at Swordfish with an email sign-up
-// to see who wants more before anything is sold). Only a game that climbs into Swordfish ends: one already there plays on.
+// The game ends in a win at Swordfish (Mike, 2026-12-28), and an email and a 6-digit code carry it on (Mike, 2027-01-01: "let me
+// enter my email to get a code that allows me to continue to play"). Only a game that climbs into Swordfish ends: one already there plays on.
 // The test pages (opened from a file) jump to any rank, so it's off there unless a test turns it on.
 const CAP = { on: typeof location === 'undefined' || location.protocol !== 'file:', at: 3 };
 const DEFAULT_RULES = { h17:true, bj32:true, peek:true, insurance:true, evenMoney:true, doubleAny:true, das:true,
@@ -7831,7 +7817,7 @@ const LB_AWAY = 20 * 60000;
 function lbChase(me, hands, now, week){   // me: the player's prestige on the board; hands: how many they have ever played
   if (!LB_RIVALS.length) return;
   const any = (a, b) => a + (b - a) * Math.random(), r = Math.min(lineOf(week ? prestige() : me), PLAY_HANDS.length - 1), slot = week ? 'wchase' : 'chase', base = (LEVELS[r + 1].at - LEVELS[r].at) / PLAY_HANDS[r];
-  // the free game ends at Swordfish, so nobody waits where a player can't get to; a game already past it has no limit
+  // a game ends at Swordfish, so nobody waits where a player can't get to; one that carried on, or was already past it, has no limit
   const end = LEVELS[CAP.at].at, lim = !week && CAP.on && me < end * 1.15 && !(S.level >= CAP.at && !S.dead) ? (me < end ? end : me - 1) : Infinity;
   let c = lb[slot];
   const move = (x, p) => { p = Math.floor(Math.min(p, lim === Infinity ? p : lim - any(0, 12))); if (p <= x.p) return;
@@ -9619,8 +9605,8 @@ function winGame(){
     fireworks(6);
   }, D * 2 + 400);
 }
-// Reaching Swordfish wins the free game (CAP). Play stops at once, so no bill or debt can spoil it; the message waits for the
-// hand's result, the points and the bar. Reopening the game comes back to the sign-up screen (showDead), as every ending does.
+// Reaching Swordfish wins the game (CAP). Play stops at once, so no bill or debt can spoil it; the message waits for the
+// hand's result, the points and the bar. Reopening the game comes back to the Keep playing screen (showDead), as every ending does.
 function capGame(){
   if (LB_URL) lbBest();   // the winning game counts on the leaderboard
   S.capDue = false; sheetQueue.length = 0;
@@ -9632,21 +9618,31 @@ function capGame(){
     if (S.dead !== mine) return;
     if (Date.now() - from < 8000 && (busy || fxLive() || rollUntil > Date.now() || Date.now() - from < D * 2 + 1200)) return setTimeout(show, 200);
     guyOffer = false; dealerHush();
-    fenceSheet('You made it!', { rank: CAP.at }, 'You beat the free game in <b>' + mine.hands.toLocaleString('en-US') + (mine.hands === 1 ? ' hand' : ' hands') + '</b>, with <b>' + money(mine.chips) + '</b> in chips.',
+    fenceSheet('You made it!', { rank: CAP.at }, 'You reached Swordfish in <b>' + mine.hands.toLocaleString('en-US') + (mine.hands === 1 ? ' hand' : ' hands') + '</b>, with <b>' + money(mine.chips) + '</b> in chips.',
       [btn('See what’s next', () => showDead(), { primary:true })]);
     mustAnswer = true;
     fireworks(CAP.at);
   };
   setTimeout(show, 200);
 }
-// The email sign-up (signup/worker.js keeps the list). No address is sent until a player types one and taps the button.
-// A preview sends too, and the list marks those as tests. Empty address: a test page or a computer's own copy, nowhere to send.
+// Carrying on from Swordfish (Mike, 2027-01-01): the same game, as if it had never ended. The win comes out of the record, so the game
+// isn't counted as finished now and again when it really ends. It can't end here twice: S.level stays at Swordfish, and the ending is
+// only for a game climbing into it. A bill or debt that fell due on the winning hand was held back by the win; it comes now.
+function capOn(){
+  if (!(S.dead && S.dead.cap) || acctFrozen) return;
+  const game = S.dead.game != null ? S.dead.game : S.session;
+  S.dead = null; S.capDue = false; S.level = S.gifted = Math.max(CAP.at, S.level || 0, S.gifted || 0); S.lineChecked = 0;
+  S.cash = cashList().filter(c => !(c.cap && c.k === 'won' && c.s === game));
+  mustAnswer = false; touch(); saveLocal(); saveCloudState(); hideSheets(); render();
+  if (LB_URL) lbFollow();
+  debtsAfterHand(); if (!S.dead) stayAfterHand(); if (!S.dead) brokeAfterHand();
+}
+// The count of players who reach the end (signup/worker.js keeps it). Until 2027-01-01 that service also took emails for a waiting
+// list; the game no longer sends it any. Empty address: a test page or a computer's own copy, nowhere to send.
 const SIGNUP_URL = /^https:$/.test(location.protocol) ? 'https://signup.playvegaswhale.com/' : '';
-const LS_SIGNUP = 'vw.signup';
-let signedUp = ''; try { signedUp = localStorage.getItem(LS_SIGNUP) || ''; } catch (e) {}
 // Counts who reaches the end, email or not (Mike, 2026-12-28: "count the players who reach Swordfish too"). Once for each phone or
 // browser, however many games it wins: a random number made just for this, with nothing about the player, their game or their email.
-// If it can't be sent (offline), the sign-up screen tries again each time it opens.
+// If it can't be sent (offline), the Keep playing screen tries again each time it opens.
 const LS_REACHED = 'vw.reached';   // the number, then 'sent' once it has been counted
 let reachedId = '', reachedBusy = false; try { reachedId = localStorage.getItem(LS_REACHED) || ''; } catch (e) {}
 async function capCount(){
@@ -9659,33 +9655,21 @@ async function capCount(){
     if (res.ok && (await res.json()).ok) keep('sent');
   } catch (e) {} finally { reachedBusy = false; }
 }
-function capRender(){
-  $('capForm').hidden = !!signedUp; $('capDone').hidden = !signedUp;
-  if (signedUp) $('capDone').innerHTML = '<b>You’re on the list</b>We’ll write when they open:<br>' + esc(signedUp);
-}
+let capSure = false;
 function showCap(){
-  hideSheets(); capRender(); capCount(); $('capErr').hidden = true; $('capGo').disabled = false;
+  if (acct.pick && !acct.pick.auto) return acctPickShow();   // signed in, but which game to keep isn't answered yet
+  hideSheets(); capCount(); capSure = false;
+  $('capAcct').hidden = !ACCT_ON || !!acct.s; $('capIn').hidden = !acct.s; $('capOff').hidden = ACCT_ON;
+  $('capWho').textContent = 'You’re signed in as ' + (acct.email || '') + '.';
+  if (ACCT_ON && !acct.s){ acctHome(true); acctStep(acctWaiting()); }
   $('capNew').textContent = 'Start a new game with ' + money(START);
   try { sumRows($('capStats'), gameStats(S.dead.game)); } catch (e) { $('capStats').innerHTML = ''; }
   tripSay('cap');
   $('capSheet').hidden = false; document.querySelector('#capSheet .panel').scrollTop = 0; armSheet($('capSheet'));
 }
-const capTell = t => { $('capErr').textContent = t; $('capErr').hidden = !t; };
-async function capSend(){
-  if ($('capGo').disabled) return;
-  const email = $('capEmail').value.trim();
-  if (!email) return capTell('Type your email first.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return capTell('That doesn’t look like an email. Check it and try again.');
-  $('capGo').disabled = true; capTell('Sending…');
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 10000);
-  try {
-    const res = await fetch(SIGNUP_URL || 'about:blank', { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify({ email }), signal: stop.signal, cache:'no-store' });
-    const got = await res.json(); if (!res.ok || !got.ok) throw new Error(got.error || 'server');
-    signedUp = email; try { localStorage.setItem(LS_SIGNUP, email); } catch (e) {}
-    capTell(''); $('capEmail').blur(); capRender(); $('capDone').scrollIntoView({ block:'nearest' });
-  } catch (e) {
-    capTell(e.message === 'email' ? 'That doesn’t look like an email. Check it and try again.' : e.message === 'slow down' ? 'Too many tries. Wait a minute, then try again.' : navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : 'That didn’t go through. Try again in a moment.');
-  } finally { clearTimeout(t); $('capGo').disabled = false; }
+function capFresh(){   // two taps: the game on this screen can still be carried on
+  if (!capSure){ capSure = true; $('capNew').textContent = 'Tap again: this game will be gone'; return; }
+  newGame(false);
 }
 // the dealer remarks on what you just bought (Mike, 2026-11-29). It comes up at once, and the rank roll-up waits until it
 // has been read (Mike, 2026-12-16: "have the dealers comment appear after the purchases made and before the rank rollup
@@ -10378,7 +10362,7 @@ async function acctPush(keep, swap){   // sends what the account doesn't have ye
     acctShow(); return false;
   } finally { acctBusy = false; }
 }
-function acctGone(){ acct = {}; acctKeep(); queueSheet(() => fenceSheet('Signed out', '', 'This device has been signed out. Sign in again from the menu to carry on with your account’s game.', [okBtn()])); }
+function acctGone(){ acct = {}; acctKeep(); if (!$('capSheet').hidden){ showCap(); return acctTell('This device was signed out. Sign in again to keep playing.'); } queueSheet(() => fenceSheet('Signed out', '', 'This device has been signed out. Sign in again from the menu to carry on with your account’s game.', [okBtn()])); }
 async function acctTake(clash, mine){   // the account's game takes this one's place; the page starts again with it
   if (acctFrozen) return false;
   const was = acctPicking; acctPicking = true;   // nothing goes up meanwhile
@@ -10412,7 +10396,7 @@ async function acctCheck(ms){   // has another device played on? true when its g
   } catch (e) { if (e.message === 'signed out') acctGone(); return false; }
 }
 // the screens
-const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; };
+const acctTell = t => { $('acctErr').textContent = t; $('acctErr').hidden = !t; if (t) $('acctErr').scrollIntoView({ block:'nearest' }); };   // a phone's keyboard leaves little room: the message comes into sight
 const acctWhy = e => navigator.onLine === false ? 'You’re offline. Try again when you’re connected.' : ({ email:'That doesn’t look like an email. Check it and try again.', 'wrong code':'That code isn’t right. Check it and try again.', 'old code':'That code has run out. Ask for a new one.', 'slow down':'Too many tries. Wait a minute, then try again.', mail:'The email couldn’t be sent. Check the address and try again.' })[e.message] || 'That didn’t go through. Try again in a moment.';
 let acctSure = '';
 function acctShow(){
@@ -10421,8 +10405,23 @@ function acctShow(){
   $('acctWho').textContent = acct.email || '';
   $('acctState').textContent = acct.dirty ? (acctOff ? 'Not saved to your account yet. It will be when you’re online.' : 'Saving…') : 'Your game is saved. Sign in with this email on any device to carry on where you left off.';
 }
+// The two steps, email then code, are one set of boxes: on the sign-in screen, or on the Swordfish screen where they carry the game on.
+function acctHome(cap){
+  const box = $(cap ? 'capAcct' : 'acctForms');
+  if ($('acctAsk').parentNode !== box){ if (cap) box.append($('acctErr'), $('acctAsk'), $('acctType')); else box.append($('acctAsk'), $('acctType'), $('acctErr')); }   // at Swordfish a message sits above the box, clear of a phone's keyboard
+  $('acctGo').textContent = cap ? 'Keep playing' : 'Sign in';
+  if (cap){ $('acctNote').textContent = 'Type your email for a code to carry on with this same game. It’s free.'; acctTell(''); }
+}
+// A code on its way is remembered for as long as it works, so closing the game to read the email comes back to where to type it.
+const LS_MAIL = 'vw.mail', CODE_LIFE = 10 * 60000;
+const acctMail = email => { try { email ? localStorage.setItem(LS_MAIL, JSON.stringify({ email, at: Date.now() })) : localStorage.removeItem(LS_MAIL); } catch (e) {} };
+function acctWaiting(){ try { const m = JSON.parse(localStorage.getItem(LS_MAIL) || 'null'); return m && Date.now() - m.at < CODE_LIFE ? m.email : ''; } catch (e) { return ''; } }
+function acctStep(email){   // where to type the code sent to this address; with none, where to type the address
+  $('acctAsk').hidden = !!email; $('acctType').hidden = !email;
+  if (email){ $('acctEmail').value = email; $('acctCode').value = ''; $('acctSent').textContent = 'We sent a 6-digit code to ' + email + '. It can take a minute; check spam too.'; }
+}
 function acctOpen(note, then){
-  hideSheets(); acctThen = then || null; acctSure = ''; acctTell('');
+  hideSheets(); acctHome(false); acctThen = then || null; acctSure = ''; acctTell('');
   $('acctNote').textContent = note || 'Play the same game on every device. We’ll email you a code.';
   $('acctH').textContent = acct.s ? 'Your account' : 'Sign in';
   $('acctAsk').hidden = !!acct.s; $('acctType').hidden = true; $('acctIn').hidden = !acct.s;
@@ -10434,8 +10433,7 @@ async function acctSendCode(){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return acctTell(acctWhy({ message:'email' }));
   $('acctSend').disabled = true; acctTell('Sending…');
   try {
-    await acctAsk({ do:'code', email }); acctTell(''); $('acctAsk').hidden = true; $('acctType').hidden = false;
-    $('acctSent').textContent = 'We sent a 6-digit code to ' + email + '. It can take a minute; check spam too.'; $('acctCode').value = ''; $('acctCode').focus();
+    await acctAsk({ do:'code', email }); acctTell(''); acctMail(email); acctStep(email); $('acctCode').focus();
   } catch (e) { acctTell(acctWhy(e)); }
   $('acctSend').disabled = false;
 }
@@ -10445,19 +10443,24 @@ async function acctEnter(){
   const code = $('acctCode').value.replace(/\D/g, ''), email = $('acctEmail').value.trim().toLowerCase();
   if (code.length !== 6) return acctTell('Type all 6 digits.');
   $('acctGo').disabled = true; acctTell('Signing in…'); acctPicking = true;
+  const capped = !!(S.dead && S.dead.cap);   // a game that has just reached Swordfish is never swapped for the account's without asking
   try {
     const got = await acctAsk({ do:'enter', email, code, ...(lb.name && lb.id ? { board: lb.id } : {}) });
-    acct = { s: got.s, email, board: got.board, ver: 0, sent: 0, dirty: true, tried: [], ...(got.game ? { pick: { ...got.game, auto: !history.length || got.swapped } } : {}) }; acctKeep();
+    acct = { s: got.s, email, board: got.board, ver: 0, sent: 0, dirty: true, tried: [], ...(got.game ? { pick: { ...got.game, ...(capped ? { only: !!got.swapped } : { auto: !history.length || got.swapped }) } } : {}) }; acctKeep(); acctMail('');
     lb.id = got.board; lb.name = got.name; lb.rows = lb.wrows = null; lbKeep(); acctTell('');
-    if (!got.game){ acctPicking = false; if (S.updatedAt) await acctPush(); else { acct.dirty = false; acctKeep(); } const then = acctThen; if (then) then(); else acctOpen(); lbSync().catch(() => {}); return; }
+    if (!got.game){ acctPicking = false; if (S.updatedAt) await acctPush(); else { acct.dirty = false; acctKeep(); } const then = acctThen; if (capped) capOn(); else if (then) then(); else acctOpen(); lbSync().catch(() => {}); return; }
     if (acct.pick.auto) await acctTake(false, acct.pick.meta); else acctPickShow();
-  } catch (e) { acctPicking = !!acct.pick; acctTell(acctWhy(e)); }
+  } catch (e) { acctPicking = !!acct.pick; if (e.message === 'old code'){ acctMail(''); acctStep(''); } acctTell(acctWhy(e)); }   // run out: back to where a new one is asked for, the address still there
   finally { $('acctGo').disabled = false; }
 }
 // Two games, one account: asked until it's answered, and again if the game was closed on the question. Nothing goes up or comes down before.
 function acctPickShow(){
   hideSheets(); $('pickErr').hidden = true;
-  document.querySelector('[data-pick=acct]').innerHTML = '<b>Your account’s game</b>' + acctGame(acct.pick.meta); document.querySelector('[data-pick=here]').innerHTML = '<b>This device’s game</b>' + acctGame(acctMeta());
+  // the service lets a device's game take the account's place once; after that, this one can only go on under another email
+  const only = !!acct.pick.only; $('pickRep').hidden = only;
+  $('pickH').textContent = only ? 'This email already has a game' : 'Which game do you want to keep?';
+  $('pickText').textContent = only ? 'That game can’t be replaced again. Play it, and the game on this device is gone for good. Or keep this device’s game with another email.' : 'Your account already has a game. You keep one, on every device. The other is gone for good.';
+  document.querySelector('[data-pick=acct]').innerHTML = '<b>Your account’s game</b>' + acctGame(acct.pick.meta); document.querySelector('[data-pick=here]').innerHTML = '<b>' + (only ? 'Use another email' : 'This device’s game') + '</b>' + (only ? 'Keeps this device’s game: ' : '') + acctGame(acctMeta());
   document.querySelectorAll('[data-pick]').forEach(b => b.disabled = false); $('pickSheet').hidden = false; armSheet($('pickSheet'));
 }
 async function acctPicked(mine){
@@ -10465,10 +10468,14 @@ async function acctPicked(mine){
   all.forEach(b => b.disabled = true); tell('One moment…');
   try {
     if (!mine) return void await acctTake(false, acct.pick.meta);
+    if (acct.pick.only){   // out of that account again, with this device's game untouched
+      try { await acctAsk({ do:'out', s: acct.s }); } catch (e) { if (e.message !== 'signed out') throw e; }
+      acct = {}; acctPicking = false; acctKeep(); lb.name = ''; lb.id = ''; lb.rows = lb.wrows = null; lbKeep(); $('acctEmail').value = ''; return void showDead();
+    }
     const more = Math.max(0, (acct.pick.meta.R || 0) - repNow()); if (more){ S.repBase += more; if (S.week) S.week.base += more; }
     acct.ver = acct.pick.ver; acct.dirty = true; touch(); saveLocal();
     if (!(await acctPush(false, true))) throw new Error(navigator.onLine === false ? 'offline' : 'server');
-    delete acct.pick; acctPicking = false; acctKeep(); acctOpen(); render(); if (acct.dirty) acctPush(); lbSync().catch(() => {});
+    delete acct.pick; acctPicking = false; acctKeep(); if (S.dead && S.dead.cap) capOn(); else { acctOpen(); render(); } if (acct.dirty) acctPush(); lbSync().catch(() => {});
   } catch (e) { all.forEach(b => b.disabled = false); tell(acctWhy(e)); }
 }
 function acctPickTick(){
@@ -10495,7 +10502,7 @@ if (ACCT_ON){
   $('openAcct').addEventListener('click', () => acctOpen());
   $('acctAsk').addEventListener('submit', e => { e.preventDefault(); acctSendCode(); });
   $('acctType').addEventListener('submit', e => { e.preventDefault(); acctEnter(); });
-  $('acctBack').addEventListener('click', () => { $('acctType').hidden = true; $('acctAsk').hidden = false; acctTell(''); });
+  $('acctBack').addEventListener('click', () => { acctMail(''); acctStep(''); acctTell(''); });
   $('acctOut').addEventListener('click', () => acctLeave(false)); $('acctErase').addEventListener('click', () => acctLeave(true));
   document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => acctPicked(b.dataset.pick === 'here')));
   setInterval(acctPickTick, 1000);
@@ -10539,8 +10546,8 @@ $('lbRename').addEventListener('click', lbJoin);
 $('lbLook').addEventListener('click', lbShow);
 $('lbLeave').addEventListener('click', lbQuit);
 $('lbForm').addEventListener('submit', e => { e.preventDefault(); lbSave(); });
-$('capForm').addEventListener('submit', e => { e.preventDefault(); capSend(); });
-$('capNew').addEventListener('click', () => newGame(false));
+$('capKeep').addEventListener('click', capOn);
+$('capNew').addEventListener('click', capFresh);
 $('openTale').addEventListener('click', () => { hideSheets(); renderTale(); $('taleSheet').hidden = false; });
 $('taleNext').addEventListener('click', () => { tale.n++; tale.hands = 0; taleSave(); renderTale(); $('taleNote').scrollIntoView({ block:'nearest' }); });
 $('openSettings').addEventListener('click', () => { hideSheets(); renderRules(); $('settingsSheet').hidden = false; });
