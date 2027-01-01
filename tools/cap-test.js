@@ -44,10 +44,13 @@ const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.arg
   // 2. the game
   const file = require('./page')('cap-page' + half + '.html', { hook: HOOK, rules: { fence:false, warn:false } }).slice(7);
   const html = fs.readFileSync(file, 'utf8'); if (!/const SIGNUP_URL = [^\n]*/.test(html)) throw new Error('SIGNUP_URL not found');
-  fs.writeFileSync(file, html.replace(/const SIGNUP_URL = [^\n]*/, "const SIGNUP_URL = 'http://127.0.0.1:" + srv.address().port + "/';").replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + bsrv.address().port + "/';"));
+  fs.writeFileSync(file, html.replaceAll("location.protocol !== 'file:'", 'false').replace(/const SIGNUP_URL = [^\n]*/, "const SIGNUP_URL = 'http://127.0.0.1:" + srv.address().port + "/';").replace(/const LB_URL = [^\n]*/, "const LB_URL = 'http://127.0.0.1:" + bsrv.address().port + "/';"));
+  // opened from a web address, as players do: opened as a file, the browser now and then came back from a reload with nothing saved (2027-01-01)
+  const psrv = http.createServer((q, s) => { if (q.url !== '/'){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type':'text/html; charset=utf-8', 'cache-control':'no-store' }); s.end(fs.readFileSync(file)); });
+  await new Promise(r => psrv.listen(0, '127.0.0.1', r)); const home = 'http://127.0.0.1:' + psrv.address().port + '/';
   const b = await chromium.launch();
   const phone = async (w = 390, h = 797, save = null) => { const c = await b.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:2, isMobile:true, hasTouch:true, reducedMotion:'reduce' }); if (!shots) await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-    if (save) await c.addInitScript(s => { if (!localStorage.getItem('cg.state.v3')) for (const k in s) localStorage.setItem(k, s[k]); }, save); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(pathToFileURL(file).href); await p.waitForTimeout(1200); return p; };
+    if (save) await c.addInitScript(s => { if (!localStorage.getItem('cg.state.v3')) for (const k in s) localStorage.setItem(k, s[k]); }, save); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(home); await p.waitForTimeout(1200); return p; };
   const near = p => p.evaluate(() => { const S = __bj.S; S.bankroll = 12000; S.playPres = 9999.9; S.level = S.gifted = 2; S.lineChecked = 2; S.shark = 0; __bj.render(); });
   const vis = (p, id) => p.evaluate(i => !document.getElementById(i).hidden, id);
   const shot = async (p, n) => { if (shots) await p.screenshot({ path: shots + '/' + n + '.png' }); };
@@ -183,5 +186,5 @@ const shots = process.argv[2] === '-' ? '' : process.argv[2], half = process.arg
     later(); await p.fill('#acctEmail', 'w' + w + '@example.com'); await p.tap('#acctSend'); await p.waitForSelector('#acctCode:visible'); await p.waitForTimeout(200); s = await seen('#acctCode', '#acctGo'); check(w + ' wide, keyboard up: the code box and its button show', s[0] && s[1], s); await shot(p, '9-' + w + '-keyboard-code');
     await p.fill('#acctCode', wrong()); await p.evaluate(() => { document.querySelector('#capSheet .panel').scrollTop = 60; document.getElementById('acctGo').click(); }); await p.waitForTimeout(500); s = await seen('#acctCode', '#acctErr'); check(w + ' wide, keyboard up: so does a wrong-code message', s[0] && s[1], s); }
   check('no errors', !errs.length, errs);
-  await b.close(); srv.close(); bsrv.close(); fs.rmSync(file, { force:true }); console.log(fails.length ? 'FAILED: ' + fails.join('; ') : 'ALL OK'); process.exit(fails.length ? 1 : 0);
+  await b.close(); srv.close(); bsrv.close(); psrv.close(); fs.rmSync(file, { force:true }); console.log(fails.length ? 'FAILED: ' + fails.join('; ') : 'ALL OK'); process.exit(fails.length ? 1 : 0);
 })();
