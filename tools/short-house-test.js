@@ -32,7 +32,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   ok(await p.isVisible('#cashSheet') && (await st()).room === 100000 && (await p.evaluate(() => __bj.S.bankroll)) === 700, 'choosing it opens borrowing, up to $100,000, chips kept');
   await p.fill('#cardInput', '5000'); await p.dispatchEvent('#cardInput', 'input'); await p.click('#cardBorrow'); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => __bj.S.bankroll === 5700 && __bj.S.card === 5000 && __bj.tableNo() === 2 && !__bj.S.dead), 'borrowed $5,000: still at the same table');
-  await at({ home: 100000, card: 100000 }); ok((await btns()).includes(PARENTS + ' The casino keeps $100,000 of your house. You can buy it back.'), 'your house fully borrowed against: offered, with what the casino keeps (2026-12-28): ' + await btns());
+  await at({ home: 100000, card: 100000 }); ok((await btns()).includes(PARENTS + ' The casino keeps $100,000 of your house. You can buy it back for 20% more.'), 'your house fully borrowed against: offered, with what the casino keeps (2026-12-28): ' + await btns());
   await at({ savings: 5000, home: 300000, card: 100000 }); t = await btns();
   ok(t.length === 4 && /^Pay back your marker/.test(t[1]) && /^Borrow against your house \$205,000/.test(t[2]) && /^Borrow against your house and your parents’ house \$505,000/.test(t[3]), 'some of your house left: pay back (2026-12-29), then both choices: ' + t);
   if (shots) await p.screenshot({ path: shots + '/short-both.png' });
