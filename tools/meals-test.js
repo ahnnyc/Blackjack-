@@ -46,8 +46,8 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   const sw = await bill(6000000, { bankroll: 900000 }, 0, 'superwhale'), swSpent = await spent(), room = await bill(6000000, { bankroll: 900000 }, 3);
   check('superWhaleMeal', /^ \| [A-Z][^|]+ \/ You [^|]*(breakfast|brunch|morning meal)[^|]* at [^|]+ \/ (?:[^|/]+ \/ ){2,5}COMPED \/ On the house, as always\.$/.test(sw) && swSpent === 0, [sw, swSpent]);
   check('superWhaleRoom', /The penthouse: comped/.test(room), room);
-  check('youHad', [g, w, sw].every(t => /\. \/ [A-Z0-9][^|/]* \/ [A-Z0-9][^|/]* \/ /.test(t)), [g, w, sw]);   // what you had, as a list (Mike, 2026-12-21)
-  check('youAteAt', [g, w, sw].every(t => / \/ You [a-z][^|/]* at [A-Z][^|/]*\. \/ [A-Z0-9]/.test(t)), [g, w, sw]);   // and says where (Mike, 2026-12-15: "say you ate at")   // each card says you ate it (Mike, 2026-12-11: "make it clear the player had the meal")
+  check('youHad', [g, w, sw].every(t => /\. \/ (?:\$[\d,]+ \/ )?[A-Z0-9][^|/]* \/ [A-Z0-9][^|/]* \/ /.test(t)), [g, w, sw]);   // what you had, as a list (Mike, 2026-12-21)
+  check('youAteAt', [g, w, sw].every(t => / \/ You [a-z][^|/]* at [A-Z][^|/]*\. \/ (?:\$[\d,]+ \/ )?[A-Z0-9]/.test(t)), [g, w, sw]);   // and says where (Mike, 2026-12-15: "say you ate at")   // each card says you ate it (Mike, 2026-12-11: "make it clear the player had the meal")
   // Meal comps by where you eat (Mike, 2026-12-08: "it would be unusual to get comped before that", "The house shouldn't comp
   // me on fast food meals", Shark about half). The luckiest roll (0) never comps fast food or the food court, even betting big
   // or in debt, which comped before.
@@ -83,7 +83,8 @@ fs.writeFileSync(dir + '/ml-page.html', '<!doctype html><html><head><meta charse
   // never the same dish twice in a row
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => 0; });
   const d1 = await bill(0, { bankroll: 1000 }, 1), d2 = await bill(0, { bankroll: 1000 }, 1);
-  const dish = d => { const a = d.split(' / '); return a[a.findIndex(x => /^You /.test(x)) + 1]; };
+  const dish = d => { const a = d.split(' / ').filter(x => !/^\$[\d,]+$/.test(x));   // the price comes before the list on the cheaper cards (2027-01-02)
+    return a[a.findIndex(x => /^You /.test(x)) + 1]; };
   check('noRepeat', dish(d1) !== dish(d2), [d1, d2]);   // the dish (since the menu card, part 2 is the opening phrase, which may repeat)
   // the chef cooks
   await p.evaluate(() => { __bj.MEAL_LUCK.roll = () => Math.random(); });

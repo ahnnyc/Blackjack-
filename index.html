@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="67853b7059d51059">
+<meta name="vw-build" content="d07548023fcd2e08">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -988,6 +988,22 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
   .mc.c-cafe{font-size:21px} .mc.c-cafe .mc-place{font-size:30px} .mc.c-cafe .mc-meal, .mc.c-cafe .mc-mood{font-size:20px} .mc.c-cafe .mc-price{font-size:28px}
   .mc .mc-stamp{margin-top:8px}
 }
+/* A meal never scrolls (Mike, 2027-01-02: "We don't want scrolling, so reduce it to where it can fit on the screen"): the card
+   tightens a step at a time, only as far as this screen needs (fitOffer). Nothing goes under 16px. */
+.mc.c-fast .mc-item, .mc.c-court .mc-item, .mc.c-diner .mc-item{display:block}   /* the price sits at the top right and the words run on under it */
+.mc.c-fast .mc-price, .mc.c-court .mc-price, .mc.c-diner .mc-price{float:right;margin-left:12px}
+#fenceSheet.m1 .panel{padding:10px 12px 12px;gap:8px} .m1 #fenceArt{margin:0;padding:0;line-height:1} #fenceSheet.m1 .panel:has(.mc) #fenceArt svg{display:block;margin:0 auto;width:40px;height:40px}
+.m1 .mc .mc-list li{margin:3px 0} .m1 .mc .mc-mood{margin-bottom:6px} .m1 .mc .mc-list + .mc-note, .m1 .mc .mc-item + .mc-note{margin-top:6px} .m1 .mc .mc-stamp, .m1 .mc .mc-item + .mc-stamp{margin-top:6px}
+.m2 .fence-say .mc{padding:12px 14px;line-height:1.35} .m2 .mc.c-fast .mc-top{margin:-12px -14px 6px} .m2 .fence-say .mc.c-diner{padding-top:22px} .m2 .fence-say .mc.c-fine, .m2 .fence-say .mc.c-pent{padding:15px 16px}
+.m2 .mc.c-cafe{font-size:20px;line-height:1.2;border-width:5px} .m2 .mc.c-cafe .mc-place{font-size:28px} .m2 .mc.c-cafe .mc-meal, .m2 .mc.c-cafe .mc-mood{font-size:19px;margin:2px 0 4px} .m2 .mc.c-cafe .mc-price{font-size:26px}
+.m2 .mc.c-fine, .m2 .mc.c-pent .mc-list, .m2 .mc.c-pent .mc-mood, .m2 .mc.c-pent .mc-note{font-size:18px;line-height:1.25}
+.m2 .mc .mc-item{gap:3px} .m2 .mc .mc-note{margin-top:4px}
+.m3 #fenceArt{display:none} #fenceSheet.m3{padding:calc(6px + env(safe-area-inset-top, 0px)) 10px calc(6px + env(safe-area-inset-bottom, 0px))} #fenceSheet.m3 .panel{padding:8px 10px;gap:6px}
+.m3 .mc .mc-stamp{font-size:18px;padding:0 10px;margin-top:4px}
+.m4 .fence-say .mc{line-height:1.22} .m4 .mc .mc-list li{margin:1px 0} .m4 .mc.c-fine, .m4 .mc.c-pent .mc-list, .m4 .mc.c-pent .mc-mood, .m4 .mc.c-pent .mc-note{font-size:17px;line-height:1.15}
+.m4 .mc.c-fast .mc-top, .m4 .mc.c-court .mc-top{font-size:24px} .m4 .mc.c-cafe{font-size:18px;line-height:1.1} .m4 .mc.c-cafe .mc-mood{font-size:18px}
+.m4 .mc.c-fine .mc-list li + li::before, .m4 .mc.c-chef .mc-list li + li::before, .m4 .mc.c-pent .mc-list li + li::before{line-height:1;margin:0}
+.m4 .mc.c-fine .mc-place, .m4 .mc.c-chef .mc-place, .m4 .mc.c-pent .mc-place{font-size:21px} .m4 .mc.c-fine .mc-price, .m4 .mc.c-chef .mc-price, .m4 .mc.c-pent .mc-price{font-size:20px}
 /* A purchase offer as a card (Mike, 2026-12-11: "Less text in the offers", "Highlight the advantages in bullet points",
    "Make the layout more attractive and professional"): the picture in a lit gold circle, the kind of offer and its name
    centred, a short description, the price beside your cash, then "What you get" with a ticked circle for each advantage
@@ -1516,236 +1532,241 @@ const MEAL_NAMES = ['breakfast', 'lunch', 'dinner'], MEAL_ART = ['🍳', '🥪',
 // dinner], eight of each, as [what you had, restaurant]: one fun line per thing on the table since 2026-12-21 (Mike: "list what you had and that could be descriptive and fun"); the price is the rank's own (LIFE.meals).
 // Each dish names its toppings, sides and a drink (Mike, 2026-12-07: "make the food messages more descriptive in the one line?
 // Toppings, sides, drinks", then "Remove any meals that lack description, but keep enough meals so they don't repeat").
+// Since 2027-01-02 (Mike: "add a lot more detail and specifics about what was eaten, such as the flavor of the champagne or wine,
+// or the ingredients of a pastry", "when the player is initially broke ... have the description of the food be really unappetizing.
+// So we could see the transition"): three lines each, and the food climbs by rank: awful at the counter, so-so at the food court,
+// honest at the diner, lovely at the café, superb above, impossible in the penthouse. Wine and champagne say what they taste of.
+// A line is at most 76 letters and a meal 172, so every card fits a phone without scrolling (tools/meal-fit-test.js).
 const MENUS = {
   'the fast-food counter': [
     [
-      [["The Captain’s Muffin: egg, bacon and cheese, all hands on deck", "Hash browns shaped like little anchors", "A coffee strong enough to raise a sail"], "Burger Me Timbers"],
-      [["A pair of chicken biscuits, dealt face up", "Honey butter, melting over both", "An orange juice, no bluffing"], "Cluck of the Draw"],
-      [["A breakfast dog: maple sausage in a pancake bun", "Syrup in a squirt bottle, and nobody watching", "A coffee with too much cream, just how you like it"], "Hot Diggity Dealer"],
-      [["Three breakfast tacos: egg, potato, and a surprise", "Salsa that says good morning loudly", "A horchata, sweet with cinnamon"], "Full House of Tacos"],
-      [["Moon rocks: cinnamon sugar potato puffs, still warm", "An egg and cheese crater sandwich", "A coffee, black as space"], "The Tater in the Moon"],
-      [["Breakfast pizza: egg, sausage and a sunny disposition", "A garlic knot for the road", "An iced coffee"], "Slice of Luck"],
-      [["Half a dozen doughnuts, glazed five minutes ago", "One with sprinkles, because you’re a grown-up", "A coffee for dunking"], "Don’t Worry, Be Doughy"],
-      [["The Wake-Up Wallop: egg, sausage, cheese and a hash brown, all inside the bun", "Hot sauce, two packets", "A coffee in a cup too hot to hold"], "The Last Bun Standing"],
+      [["The Captain’s Muffin: rubbery egg, gray sausage, cheese still in its plastic", "Hash browns, cold and weeping oil", "Coffee that tastes of the pot it was boiled in"], "Burger Me Timbers"],
+      [["A chicken biscuit, dry as chalk, with a hair that isn’t yours", "Margarine, sweating in its packet", "Warm orange drink, no oranges involved"], "Cluck of the Draw"],
+      [["A breakfast dog from yesterday, wrinkled as a thumb in the bath", "A pancake bun gone soggy on one side, hard on the other", "Coffee with a skin on it"], "Hot Diggity Dealer"],
+      [["Three egg tacos: one watery, one burnt, one blue at the edges", "Salsa that fizzes, and shouldn’t", "Lukewarm horchata, lumpy at the bottom"], "Full House of Tacos"],
+      [["Potato puffs, raw in the middle and black outside", "A crater sandwich: powdered egg and a sweaty cheese square", "Coffee with grounds you have to chew"], "The Tater in the Moon"],
+      [["Last night’s pizza, reheated until it fought back", "Sausage crumbs, or possibly gravel", "Iced coffee, mostly the ice machine"], "Slice of Luck"],
+      [["A stale doughnut with one bite already missing", "Glaze that cracks like old paint and tastes of fryer", "Coffee, gray, with a fruit fly doing laps"], "Don’t Worry, Be Doughy"],
+      [["The Wake-Up Wallop: a soggy bun around an egg that bounces", "Sausage, mostly gristle", "Hot sauce, to hide the evidence"], "The Last Bun Standing"],
     ],
     [
-      [["The Plank: a foot-long burger you walk from one end to the other", "Cannonball tots, crisp and golden", "A root beer that leaves you a foam mustache"], "Burger Me Timbers"],
-      [["A royal flush of chicken strips: ten, jack, queen, king and one extra crispy ace", "Pepper gravy for dunking", "A lemonade, tart and icy"], "Cluck of the Draw"],
-      [["The Double Down: two hot dogs, one bun, no regrets", "Mustard, onions and relish up to the elbows", "A cherry soda, fizzing right up your nose"], "Hot Diggity Dealer"],
-      [["Three of a kind, crunchy, plus a pair, soft", "Chips and warm queso", "A lime soda, cold enough to sting"], "Full House of Tacos"],
-      [["The Lunar Lander: a crispy fish sandwich that touches down gently", "Fries with a dusting of sea salt stardust", "A blueberry slush"], "The Tater in the Moon"],
-      [["Two slices, folded, eaten standing up like a champion", "Pepperoni curled into tiny cups", "A cola with the good ice"], "Slice of Luck"],
-      [["A grilled cheese on a glazed doughnut, and it works", "Kettle chips, salty enough to balance the books", "A cold glass of milk"], "Don’t Worry, Be Doughy"],
-      [["The Undefeated: a cheeseburger that has never lost a fight", "Curly fries, still springy", "A strawberry shake with real strawberries"], "The Last Bun Standing"],
+      [["The Plank: a foot of gray burger that bends like a wet one", "Tots, frozen in the middle", "Root beer, flat and faintly soapy"], "Burger Me Timbers"],
+      [["Chicken strips, all breading, with a sad gray string inside", "Gravy you could hang wallpaper with", "Lemonade that stains the cup"], "Cluck of the Draw"],
+      [["Two hot dogs that have been rolling since Tuesday", "A bun with a green spot, which you eat around", "Warm cherry soda that tastes like cough syrup"], "Hot Diggity Dealer"],
+      [["Three tacos of mystery meat, leaking orange grease", "Queso with a skin thick enough to knock on", "Flat lime soda in a sticky cup"], "Full House of Tacos"],
+      [["A fish square that smells like low tide", "Slimy lettuce, brown at the ribs", "Blueberry slush, which is blue and nothing else"], "The Tater in the Moon"],
+      [["Two slices, sweating under a heat lamp since ten", "Pepperoni curled up around little pools of grease", "Cola with somebody’s straw in it"], "Slice of Luck"],
+      [["Grilled cheese on a stale doughnut, and it doesn’t work", "Broken chips from the bottom of the bag", "Milk, on the turn"], "Don’t Worry, Be Doughy"],
+      [["The Undefeated: a cheeseburger nobody has ever finished", "Curly fries, limp as shoelaces", "A strawberry shake the pink of stomach medicine"], "The Last Bun Standing"],
     ],
     [
-      [["The Treasure Chest: a double cheeseburger buried in onion rings", "Shoestring fries, a whole tangled net of them", "A chocolate shake, thick as wet sand"], "Burger Me Timbers"],
-      [["The Full Bucket: drumsticks, thighs and nobody to share with", "Buttered corn on the cob", "Coleslaw, so there’s a vegetable", "A sweet tea the size of your head"], "Cluck of the Draw"],
-      [["The Chili Jackpot: a chili cheese dog that takes seven napkins", "Waffle fries, crisp in every little square", "A vanilla shake to cool things down"], "Hot Diggity Dealer"],
-      [["The Whole Enchilada: that’s its name, and it means it", "Rice and beans, fighting for room on the plate", "Mango soda in a glass bottle"], "Full House of Tacos"],
-      [["One Giant Heap: fries under cheese, bacon and ranch", "A slider orbiting on the side", "A cookies and cream shake, light on gravity"], "The Tater in the Moon"],
-      [["The Lucky Seven: seven cheeses on one enormous slice", "Garlic knots, shiny with butter", "An orange soda, bright and bubbly"], "Slice of Luck"],
-      [["Fried chicken between two warm doughnuts", "Hot honey, dripping down your wrist", "A peach iced tea"], "Don’t Worry, Be Doughy"],
-      [["Round Twelve: three patties, three cheeses, one winner", "Onion rings stacked like championship belts", "A cola to celebrate"], "The Last Bun Standing"],
+      [["A gray patty, cold in the middle, its bun stuck to the wrapper", "Limp fries that taste of last week’s fish", "Flat cola, mostly melted ice"], "Burger Me Timbers"],
+      [["The Full Bucket: pink at the bone, feathers optional", "Corn, boiled until it gave up", "Coleslaw, warm, which it should never be"], "Cluck of the Draw"],
+      [["A chili dog, heavy on the gristle and the regret", "Cheese from a pump that coughs", "Waffle fries, soggy in every little square"], "Hot Diggity Dealer"],
+      [["The Whole Enchilada: a wet tortilla full of something brown", "Crunchy rice, which is not a style here", "Beans, scraped off the pan, pan included"], "Full House of Tacos"],
+      [["One Giant Heap: old fries under cheese that won’t melt", "Bacon bits, no relation to bacon", "A watery shake with one chunk you don’t discuss"], "The Tater in the Moon"],
+      [["The Lucky Seven: seven cheeses, none of them cheese", "A garlic knot you could tie a boat up with", "Orange soda, flat as the crust"], "Slice of Luck"],
+      [["Cold fried chicken between two doughnuts from Monday", "Honey from a bottle with ants in the cap", "Iced tea with a greasy rainbow on top"], "Don’t Worry, Be Doughy"],
+      [["Round Twelve: three patties, all of them losers", "Onion rings with no onion, just ring", "Cola, warm, in a cup that leaks"], "The Last Bun Standing"],
     ],
   ],
   'the casino food court': [
     [
-      [["A scallion pancake rolled around egg and crispy bacon", "Chili crisp, a brave spoonful", "Hot jasmine tea"], "The Wobbly Tiger Wok"],
-      [["A warm pita of eggs, feta and tomato", "Potatoes with lemon and oregano", "A mint tea"], "Pita Begs for Mercy"],
-      [["An everything bagel that really means everything", "A big spin of scallion cream cheese", "A hazelnut coffee that smells like a warm hug"], "Bagels of Fortune"],
-      [["Sweet rice porridge with cinnamon and brown sugar", "Buttered toast cut in triangles", "A big cup of cocoa"], "Soup Dreams"],
-      [["The Early Curd: egg, cheddar and ham pressed on sourdough", "Tater coins, crisp and salty", "An orange juice"], "Pip Pip Havarti"],
-      [["A breakfast calzone that’s been saving up all night", "Marinara for dipping", "An iced latte"], "The Pepperoni Portfolio"],
-      [["Breakfast ramen with bacon and a jammy egg", "Toast soldiers for the broth", "A cold brew"], "The Noodle Shuffle"],
-      [["Huevos rancheros that open with a big number", "Black beans in the rhythm section", "A Mexican hot chocolate"], "The Encore Avocado"],
+      [["A scallion pancake, a bit greasy, folded around plain egg", "Bacon, chewy in the middle", "Tea from a bag that has worked before"], "The Wobbly Tiger Wok"],
+      [["A pita of scrambled egg and a pinch of feta", "Potatoes, warm on one side", "Mint tea, more tea than mint"], "Pita Begs for Mercy"],
+      [["An everything bagel that’s mostly poppy seeds", "Cream cheese, thick in one spot and nowhere else", "Hazelnut coffee from a push-button machine"], "Bagels of Fortune"],
+      [["Rice porridge, a little gluey, with a shake of cinnamon", "Toast, buttered in the middle only", "Cocoa with the powder still floating"], "Soup Dreams"],
+      [["The Early Curd: egg, ham and cheddar on dry toast", "Tater coins, half of them crisp", "Orange juice from a carton"], "Pip Pip Havarti"],
+      [["A breakfast calzone, lava at one end and cool at the other", "Marinara, a bit too sweet", "An iced latte, going watery"], "The Pepperoni Portfolio"],
+      [["Breakfast ramen in a salty broth", "An egg, boiled a minute too long", "Cold brew, bitter but awake"], "The Noodle Shuffle"],
+      [["Huevos rancheros on a tortilla losing its crunch", "Black beans, from a can and not ashamed of it", "Hot chocolate, thin but hot"], "The Encore Avocado"],
     ],
     [
-      [["Tiger-stripe noodles, charred at the edges", "Dumplings, pan-fried on one side and pillowy on the other", "An iced tea with lychee"], "The Wobbly Tiger Wok"],
-      [["Falafel that rises to the occasion", "Hummus with a lake of olive oil in the middle", "Pickles, crunchy and pink", "A pomegranate soda"], "Pita Begs for Mercy"],
-      [["The Grand Prize: pastrami, Swiss and mustard on a toasted bagel", "A pickle you didn’t have to ask for", "A cream soda"], "Bagels of Fortune"],
-      [["Tomato soup that tastes like a snow day", "Grilled cheese, cut corner to corner", "An apple cider"], "Soup Dreams"],
-      [["The Miss Havarti: havarti, pear and honey on rye", "Potato chips, kettle-cooked", "A sparkling lemonade"], "Pip Pip Havarti"],
-      [["A white slice with ricotta and garlic, earning interest", "A pepperoni slice, for a balanced portfolio", "A cola"], "The Pepperoni Portfolio"],
-      [["Peanut noodles, tossed in the air by a cook who loves the job", "Cucumber salad, cool and smashed", "A yuzu soda"], "The Noodle Shuffle"],
-      [["The Headliner: a burrito that needs its own dressing room", "Guacamole, front and center", "A watermelon agua fresca"], "The Encore Avocado"],
+      [["Noodles, a bit clumpy, with a few charred tips", "Three dumplings, stuck together as friends", "Canned lychee tea"], "The Wobbly Tiger Wok"],
+      [["Falafel, crunchy outside and dry inside", "Hummus, smooth enough, served fridge-cold", "Two pink pickles, the best thing on the tray"], "Pita Begs for Mercy"],
+      [["Pastrami and Swiss, sliced thin and counted carefully", "A toasted bagel that takes some chewing", "A pickle spear gone soft"], "Bagels of Fortune"],
+      [["Tomato soup, hot and a little too sweet", "Grilled cheese, browned on its good side", "Saltines, two to a packet"], "Soup Dreams"],
+      [["The Miss Havarti: mild cheese and pear on rye", "Honey, stingy with it", "A bag of chips, one third air"], "Pip Pip Havarti"],
+      [["A white slice with a cautious amount of garlic", "A pepperoni slice, still bendy", "Cola with too much ice"], "The Pepperoni Portfolio"],
+      [["Peanut noodles, sticky and quite filling", "Cucumber salad, mostly vinegar", "Yuzu soda, sharp and cold"], "The Noodle Shuffle"],
+      [["The Headliner: a burrito that’s two thirds rice", "Guacamole, a dollar extra and browning", "Watermelon drink, pale pink and sweet"], "The Encore Avocado"],
     ],
     [
-      [["Wildly sticky orange chicken", "Fried rice with an egg on top", "A fortune cookie that says something nice", "A ginger ale"], "The Wobbly Tiger Wok"],
-      [["Chicken carved off the spit, stuffed in till the pita begs for mercy", "Garlic sauce, so sit alone", "Fries tucked inside", "A lemonade"], "Pita Begs for Mercy"],
-      [["A pizza bagel the size of a steering wheel", "Extra cheese, stretching clear across the table", "A cold root beer"], "Bagels of Fortune"],
-      [["Chicken noodle that fixes everything", "A sourdough roll the size of a pillow", "Butter, a serious amount", "A ginger tea"], "Soup Dreams"],
-      [["The Great Eight: eight cheeses, one sandwich, no survivors", "Tomato soup for dunking", "A cold beer"], "Pip Pip Havarti"],
-      [["The Big Withdrawal: a whole pie, all yours", "Breadsticks, compounded daily", "A frosty beer"], "The Pepperoni Portfolio"],
-      [["A deck of 52 handmade noodles in spicy beef broth", "Pork buns, soft as clouds", "An iced green tea"], "The Noodle Shuffle"],
-      [["Loud nachos: steak, jalapeño and four kinds of cheese", "Salsa that gets an encore", "A margarita with a salted rim"], "The Encore Avocado"],
+      [["Orange chicken, sweet and more batter than bird", "Fried rice with four peas in it", "A fortune cookie: “Chew slowly.”"], "The Wobbly Tiger Wok"],
+      [["Spit-roasted chicken, dry at the edges, decent in the middle", "Plenty of garlic sauce, which helps", "Fries tucked inside, going soft"], "Pita Begs for Mercy"],
+      [["A pizza bagel the size of a steering wheel, and as tough", "Cheese that slides off in one piece", "Root beer, cold at least"], "Bagels of Fortune"],
+      [["Chicken noodle, light on the chicken", "A sourdough roll, yesterday’s, warmed up well", "Butter, in one small foil square"], "Soup Dreams"],
+      [["The Great Eight: eight cheeses that all taste like one", "Tomato soup for dunking, and it needs it", "A light beer in a plastic cup"], "Pip Pip Havarti"],
+      [["The Big Withdrawal: a whole pie, doughy in the middle", "Breadsticks with a dusting of garlic", "Draft beer, mostly foam"], "The Pepperoni Portfolio"],
+      [["Beef noodles in spicy broth, three slices of beef", "A pork bun, soft, with a shy filling", "Iced green tea from a bottle"], "The Noodle Shuffle"],
+      [["Loud nachos: steak in some bites, bare chips in others", "Jalapeños from a jar", "A margarita, mostly mix and salt"], "The Encore Avocado"],
     ],
   ],
   'the casino’s diner': [
     [
-      [["The Royal Stack: nine buttermilk flapjacks and a paper crown", "Butter the size of a golf ball", "Bacon, crisp enough to snap", "A coffee that refills itself"], "Big Earl’s Flapjack Palace"],
-      [["The Griddle Riddle: eggs, ham and something delicious nobody can name", "Rye toast, buttered to the edges", "A coffee in a chipped mug"], "The Rusty Spatula"],
-      [["A heart-shaped waffle, buttered in every single square", "Strawberries and whipped cream", "A sausage patty for balance", "A hot cocoa"], "The Waffle Elopement"],
-      [["Biscuits and sausage gravy, seconds already on the way", "Two eggs, any way you like, dear", "Peach jam from Dot’s own kitchen", "A coffee"], "Aunt Dot’s Second Helping"],
-      [["A three-egg omelet with ham, cheese and a rumor of peppers", "Hash browns, scattered and crisp", "Coffee, cup after cup after cup"], "The Bottomless Cup"],
-      [["Corned beef hash slung from six feet away, never misses", "Two poached eggs that landed on top", "Sourdough toast", "A tomato juice"], "Hash Slinger Sal’s"],
-      [["Breakfast, served until you wake up", "French toast an inch thick", "Warm maple syrup and bacon", "A coffee, quietly"], "The Snoring Rooster"],
-      [["Apple pie for breakfast, nobody’s stopping you", "A slab of cheddar on top", "Two eggs so it counts as a meal", "A coffee"], "Pie Before Dinner"],
+      [["The Royal Stack: nine fluffy buttermilk flapjacks and a paper crown", "Salted butter and warm syrup, down all sides", "Bacon, crisp enough to snap"], "Big Earl’s Flapjack Palace"],
+      [["Two eggs over easy on griddled ham with brown edges", "Rye toast, buttered to the crust", "Hot, strong coffee in a chipped mug"], "The Rusty Spatula"],
+      [["A heart-shaped waffle, crisp outside and steamy inside", "Strawberries and real whipped cream", "A sage sausage patty, for balance"], "The Waffle Elopement"],
+      [["Flaky biscuits under peppery sausage gravy", "Two eggs, any way you like, dear", "Dot’s own peach jam, with cinnamon"], "Aunt Dot’s Second Helping"],
+      [["A three-egg omelet with ham, peppers and sharp cheddar", "Hash browns with a proper brown crust", "Coffee, cup after cup after cup"], "The Bottomless Cup"],
+      [["Corned beef hash, slung from six feet, crisp where it landed", "Two poached eggs, runny and golden", "Sourdough toast and a peppery tomato juice"], "Hash Slinger Sal’s"],
+      [["French toast an inch thick, with nutmeg and vanilla", "Warm maple syrup and smoky bacon", "Coffee, poured quietly"], "The Snoring Rooster"],
+      [["Warm apple pie, tart apples, heavy on the cinnamon", "A slab of sharp cheddar melting on top", "Two fried eggs, so it counts as breakfast"], "Pie Before Dinner"],
     ],
     [
-      [["The Court Jester: a patty melt with a fried egg on top", "Onion rings, one for each finger", "A chocolate malt with the extra in the tin"], "Big Earl’s Flapjack Palace"],
-      [["A smashed burger with edges like lace", "Fries in a paper boat", "A cherry cola made at the counter"], "The Rusty Spatula"],
-      [["A club sandwich between two waffles", "Sweet potato fries with maple dip", "A vanilla malt"], "The Waffle Elopement"],
-      [["Chicken pot pie with a crust that sighs when you open it", "A little salad so Dot won’t worry", "A glass of lemonade"], "Aunt Dot’s Second Helping"],
-      [["A turkey melt with bacon and avocado", "Potato salad, the good kind", "Iced tea with no end in sight"], "The Bottomless Cup"],
-      [["A Reuben, piled till Sal gets nervous", "A half-sour pickle", "Chips, slung with love", "A black cherry soda"], "Hash Slinger Sal’s"],
-      [["The Midday Snooze: a grilled ham and cheese and a booth with a pillow", "A cup of split pea soup", "A cold glass of milk"], "The Snoring Rooster"],
-      [["Cherry pie first, then a BLT if you still need one", "Kettle chips", "An iced tea"], "Pie Before Dinner"],
+      [["The Court Jester: a patty melt with sweet onions and a fried egg", "Onion rings, crunchy, one per finger", "A chocolate malt, with the extra in the tin"], "Big Earl’s Flapjack Palace"],
+      [["A smashed burger with lacy edges, pickles and mustard", "Salty fries in a paper boat", "Cherry cola, made at the counter"], "The Rusty Spatula"],
+      [["A turkey club between two crisp waffles", "Sweet potato fries with maple dip", "A vanilla malt, thick enough to slow the straw"], "The Waffle Elopement"],
+      [["Chicken pot pie: thyme, peas and a crust that sighs", "A little salad, so Dot won’t worry", "Lemonade, squeezed this morning"], "Aunt Dot’s Second Helping"],
+      [["A turkey melt with bacon, avocado and Swiss", "Potato salad with dill and a mustard kick", "Iced tea with lemon and no end in sight"], "The Bottomless Cup"],
+      [["A Reuben piled high: corned beef, kraut, Swiss, tangy dressing", "A half-sour pickle, loud", "Black cherry soda in the bottle"], "Hash Slinger Sal’s"],
+      [["The Midday Snooze: ham and Swiss, grilled in butter", "Split pea soup, smoky from the bone", "Cold milk, and a pillow in the booth"], "The Snoring Rooster"],
+      [["Cherry pie first, sour cherries and a sugared crust", "Then a BLT with thick bacon and ripe tomato", "Kettle chips and iced tea"], "Pie Before Dinner"],
     ],
     [
-      [["Breakfast for dinner, by order of the King", "Steak and eggs, both done right", "Hash browns with a crackly lid", "A coffee, decaf if you must"], "Big Earl’s Flapjack Palace"],
-      [["Meatloaf with a ketchup crust, the way it should be", "Mashed potatoes with a gravy lake", "Green beans, still snappy", "A root beer float"], "The Rusty Spatula"],
-      [["Fried chicken on a cheddar waffle, a perfect marriage", "Hot honey down the aisle", "Slaw as the witness", "A sweet tea"], "The Waffle Elopement"],
-      [["Pot roast that gave up and fell apart", "Carrots, sweet and buttery", "Rolls, hot, take two", "Banana pudding you said you had no room for"], "Aunt Dot’s Second Helping"],
-      [["A hot open-faced turkey sandwich, swimming in gravy", "Stuffing, crisp on top", "Cranberry sauce, still shaped like the can", "Coffee, again"], "The Bottomless Cup"],
-      [["Chicken-fried steak that hangs off the plate", "White pepper gravy", "Corn, creamed", "A slice of Sal’s mother’s cheesecake"], "Hash Slinger Sal’s"],
-      [["A roast half chicken, the one that didn’t get up", "Buttered noodles", "Peas, for the look of it", "A cream soda"], "The Snoring Rooster"],
-      [["Pie, then dinner, in that order", "Coconut cream, a mile high", "A sirloin with onions", "A baked potato, fully dressed"], "Pie Before Dinner"],
+      [["Breakfast for dinner: a seared sirloin and two sunny eggs", "Hash browns with a crackly lid", "Coffee, decaf if you must"], "Big Earl’s Flapjack Palace"],
+      [["Meatloaf with a sweet, sticky ketchup crust", "Mashed potatoes around a lake of brown gravy", "A root beer float, fizzing over"], "The Rusty Spatula"],
+      [["Fried chicken on a cheddar waffle, a perfect marriage", "Hot honey down the aisle", "Cool, crunchy slaw as the witness"], "The Waffle Elopement"],
+      [["Pot roast that gave up and fell apart in its gravy", "Buttered carrots and hot yeast rolls", "Banana pudding you said you had no room for"], "Aunt Dot’s Second Helping"],
+      [["Hot turkey on white bread, swimming in gravy", "Sage stuffing, crisp on top", "Cranberry sauce, still shaped like the can"], "The Bottomless Cup"],
+      [["Chicken-fried steak, crunchy and bigger than the plate", "White gravy with plenty of black pepper", "Sal’s mother’s cheesecake, lemon in the middle"], "Hash Slinger Sal’s"],
+      [["Half a roast chicken with paprika skin", "Buttered egg noodles with parsley", "Peas, and a cream soda to sleep on"], "The Snoring Rooster"],
+      [["Coconut cream pie, toasted on top and a mile high", "Then a sirloin under soft fried onions", "A baked potato, fully dressed"], "Pie Before Dinner"],
     ],
   ],
   'a café': [
     [
-      [["Lemon ricotta pancakes, sugared like snow", "Raspberries, warm from the pan", "A teapot of mimosas"], "The Teapot’s Had a Few"],
-      [["Croque madame with an egg tucked in on top", "A pain au chocolat, all flaky layers", "A café au lait in a bowl", "A blanket, on request"], "Le Petit Nap"],
-      [["Churros with thick, dark chocolate", "Eggs with chorizo and peppers", "A blood orange mimosa"], "The Sizzling Castanet"],
-      [["A croissant that took three days, complaining", "Salted butter and apricot jam", "Soft scrambled eggs", "A cappuccino"], "The Reluctant Croissant"],
-      [["Whipped ricotta toast with figs and honey", "A soft egg with olive oil", "A bellini, peachy and cold"], "Basil and the Fig"],
-      [["Smoked salmon on potato pancakes", "Dill cream and capers", "A Bloody Mary with a garden in it"], "The Crooked Umbrella"],
-      [["The Grand Toast: brioche with berries and vanilla cream", "The Petit Toast: cinnamon, for after", "A café crème"], "Monsieur Toast"],
-      [["A Dutch baby pancake that puffed up and sat right back down", "Lemon and powdered sugar", "A lavender latte"], "The Lemon’s Day Off"],
+      [["Lemon ricotta pancakes, airy as a sponge, sugared like snow", "Raspberries, warm and jammy from the pan", "A teapot of mimosas with fresh orange"], "The Teapot’s Had a Few"],
+      [["Croque madame: ham, nutty Gruyère and a runny egg", "Pain au chocolat, two dark batons in flaky butter layers", "Café au lait in a bowl, and a blanket"], "Le Petit Nap"],
+      [["Churros in cinnamon sugar with thick dark chocolate", "Eggs with smoky chorizo and sweet peppers", "A blood orange mimosa, tart and ruby"], "The Sizzling Castanet"],
+      [["A croissant that took three days: shattering crust, honeyed middle", "Salted butter and apricot jam", "A cappuccino with a cocoa-dark finish"], "The Reluctant Croissant"],
+      [["Whipped ricotta toast with ripe figs and thyme honey", "A soft egg in peppery olive oil", "A bellini: white peach and tiny bubbles"], "Basil and the Fig"],
+      [["Smoked salmon on hot, lacy potato pancakes", "Dill cream, capers and a squeeze of lemon", "A Bloody Mary with horseradish and a garden in it"], "The Crooked Umbrella"],
+      [["The Grand Toast: custardy brioche, berries, vanilla cream", "The Petit Toast: cinnamon, for after", "A café crème, nutty and smooth"], "Monsieur Toast"],
+      [["A Dutch baby: crisp edges, custard middle, all puff", "Lemon and a drift of powdered sugar", "A lavender latte, floral and barely sweet"], "The Lemon’s Day Off"],
     ],
     [
-      [["Tiny sandwiches, dozens, and nobody counting", "Scones with clotted cream and jam", "A teapot of gin punch"], "The Teapot’s Had a Few"],
-      [["Quiche with leeks and bacon, still trembling", "A green salad in a sharp little dressing", "A glass of rosé", "A hammock until three"], "Le Petit Nap"],
-      [["Grilled shrimp in garlic, still sizzling at the table", "Tomato bread, rubbed by an expert", "A glass of cold sherry"], "The Sizzling Castanet"],
-      [["Chicken salad on a croissant that finally came around", "Tomato bisque", "A sparkling water with a twist"], "The Reluctant Croissant"],
-      [["Pesto pasta, made by an actual Basil", "Tomatoes that taste like August", "A glass of pinot grigio"], "Basil and the Fig"],
-      [["Fish and chips on a rainy window seat, rain provided", "Mushy peas, minty", "A pint of cider"], "The Crooked Umbrella"],
-      [["Mushroom toast with an egg and a little truffle oil", "Endive salad with walnuts", "A glass of champagne, to toast the toast"], "Monsieur Toast"],
-      [["Crab linguine with lemon, in no hurry at all", "Warm focaccia", "A limoncello spritz"], "The Lemon’s Day Off"],
+      [["Tiny sandwiches: cucumber and mint, egg and cress, nobody counting", "Warm scones, clotted cream, strawberry jam", "A teapot of gin punch with lemon and clove"], "The Teapot’s Had a Few"],
+      [["Quiche with sweet leeks and bacon, still trembling", "Greens in a sharp mustard dressing", "Rosé: wild strawberry, dry as a good joke"], "Le Petit Nap"],
+      [["Shrimp spitting in garlic, chili and olive oil", "Tomato bread, rubbed by an expert", "Cold sherry: almonds and sea salt"], "The Sizzling Castanet"],
+      [["Tarragon chicken salad on a croissant that came around", "Tomato bisque with a swirl of cream", "Sparkling water with a twist of grapefruit"], "The Reluctant Croissant"],
+      [["Pesto pasta, pounded with pine nuts by an actual Basil", "Tomatoes that taste like August", "Pinot grigio: green pear and lemon peel"], "Basil and the Fig"],
+      [["Cod in crackling beer batter, by a rainy window, rain provided", "Minted mushy peas and malt vinegar", "A pint of cider, all bruised apple"], "The Crooked Umbrella"],
+      [["Wild mushroom toast, a soft egg and truffle oil", "Endive salad with walnuts and blue cheese", "Champagne, toasty too, to toast the toast"], "Monsieur Toast"],
+      [["Crab linguine with lemon, chili and no hurry at all", "Rosemary focaccia, warm and salty", "A limoncello spritz, like sunshine with ice"], "The Lemon’s Day Off"],
     ],
     [
-      [["Honey-roasted chicken with thyme", "Crisp potatoes in duck fat", "A teapot of old fashioneds, strong as a handshake"], "The Teapot’s Had a Few"],
-      [["Beef stew in red wine, simmered since yesterday", "Buttered noodles", "A crème brûlée with a proper crack", "A glass of Burgundy"], "Le Petit Nap"],
-      [["Paella for one, in a pan for four", "The crunchy bits from the bottom, all yours", "A pitcher of sangria", "A round of applause"], "The Sizzling Castanet"],
-      [["Lobster on a warm buttered croissant, all is forgiven", "Fries as thin as matchsticks", "A glass of Chablis"], "The Reluctant Croissant"],
-      [["Pork chop with roasted figs, sticky and sweet", "Polenta, soft as a sweater", "A glass of Chianti"], "Basil and the Fig"],
-      [["Shepherd’s pie under a crooked roof of mash", "Honey carrots", "A sticky toffee pudding", "A pint of dark ale"], "The Crooked Umbrella"],
-      [["Steak on toast with garlic butter", "Fries, naturally", "A chocolate tart, which is not toast", "A glass of Bordeaux"], "Monsieur Toast"],
-      [["Whole roasted sea bass with lemon and herbs", "Potatoes, slow-cooked and smug", "A lemon tart", "A glass of cold white wine"], "The Lemon’s Day Off"],
+      [["Honey-roasted chicken with thyme and crackling skin", "Potatoes crisped in duck fat", "A teapot of old fashioneds: orange, oak, trouble"], "The Teapot’s Had a Few"],
+      [["Beef stewed since yesterday in red wine and bay", "Crème brûlée, vanilla-flecked, with a proper crack", "Burgundy: black cherry and damp forest"], "Le Petit Nap"],
+      [["Paella with saffron, mussels and smoky sausage", "The crunchy bits from the bottom, all yours", "Sangria: red wine, orange and cinnamon"], "The Sizzling Castanet"],
+      [["Lobster in tarragon butter on a warm croissant, all forgiven", "Fries as thin as matchsticks", "Chablis: green apple and oyster shell"], "The Reluctant Croissant"],
+      [["A pork chop with sticky roasted figs and balsamic", "Polenta, soft as a sweater, full of Parmesan", "Chianti: sour cherry and dried herbs"], "Basil and the Fig"],
+      [["Shepherd’s pie, rich lamb under a crooked roof of mash", "Sticky toffee pudding, dates and hot caramel", "Dark ale with a coffee finish"], "The Crooked Umbrella"],
+      [["Sliced steak on toast with garlic and parsley butter", "A bitter chocolate tart, which is not toast", "Bordeaux: blackcurrant and pencil shavings"], "Monsieur Toast"],
+      [["Whole sea bass, roasted with fennel and lemon", "A lemon tart, sharp, in a butter crust", "A cold white: grapefruit and sea breeze"], "The Lemon’s Day Off"],
     ],
   ],
   'fine dining': [
     [
-      [["Lobster Benedict under a velvet robe of hollandaise", "Asparagus, standing at attention", "A glass of champagne"], "The Velvet Lobster"],
-      [["Eggs with shaved truffle, which the stars predicted", "Brioche, toasted to its true calling", "A champagne cocktail"], "Fork and Destiny"],
-      [["A brioche in the shape of a duke", "Six butters, ranked by title", "Scrambled eggs, scandalously soft", "A glass of sparkling rosé"], "The Duke of Butter"],
-      [["A truffle omelet, and he won’t say where he found it", "Buttered toast fingers", "A glass of brut champagne"], "The Truffle Pig’s Secret"],
-      [["A dozen oysters in little lemon bow ties", "Warm brown bread and salted butter", "A flute of champagne"], "The Well-Dressed Oyster"],
-      [["Beet-cured salmon, pink with embarrassment", "Buckwheat pancakes", "Horseradish cream", "A glass of rosé champagne"], "The Blushing Beet"],
-      [["Steak and eggs, all in", "Potatoes, crisp and peppery", "A Bloody Mary with a shrimp on lookout"], "The Sirloin Standoff"],
-      [["Soft eggs and bone marrow on toast, by candlelight, at ten in the morning", "Pickled shallots", "A glass of champagne"], "Moonlight and Marrow"],
+      [["Butter-poached lobster Benedict in a velvet robe of hollandaise", "Asparagus at attention, in brown butter and almonds", "Champagne: green apple, warm brioche, gossiping bubbles"], "The Velvet Lobster"],
+      [["Slow-scrambled eggs under black truffle, as the stars predicted", "Brioche, toasted to its true calling", "A champagne cocktail: bitters, sugar, a twist of fate"], "Fork and Destiny"],
+      [["A brioche duke, glazed gold, with an orange blossom heart", "Six butters by title, from seaweed to smoked honey", "Sparkling rosé: raspberry and cream"], "The Duke of Butter"],
+      [["A truffle omelet, pale gold, with a custard center", "Toast fingers in hazelnut butter", "Brut champagne: lemon peel, chalk and almond"], "The Truffle Pig’s Secret"],
+      [["A dozen briny oysters in little lemon bow ties", "Pink shallot vinegar and warm brown bread", "Champagne: sea spray, pear and toast"], "The Well-Dressed Oyster"],
+      [["Beet-cured salmon with dill and orange zest, blushing", "Buckwheat pancakes with horseradish cream", "Rosé champagne: wild strawberry and rose petal"], "The Blushing Beet"],
+      [["Dry-aged steak and two eggs, all in", "Potatoes crisped with rosemary and sea salt", "A Bloody Mary, smoky, with a shrimp on lookout"], "The Sirloin Standoff"],
+      [["Soft eggs and roasted marrow on sourdough, by candlelight, at ten", "Pickled shallots and flaky salt", "Champagne: baked apple, honey and smoke"], "Moonlight and Marrow"],
     ],
     [
-      [["A lobster roll in a buttered bun, served on a cushion", "Potato chips with caviar cream", "A glass of white Burgundy"], "The Velvet Lobster"],
-      [["Duck breast with cherries, foretold on the back of the menu", "Potatoes whipped into a cloud", "A glass of Pinot Noir"], "Fork and Destiny"],
-      [["Sole in brown butter, filleted at the table with a bow", "New potatoes, rolling in it", "A glass of Sancerre"], "The Duke of Butter"],
-      [["Handmade pasta under a blizzard of black truffle", "A salad of bitter leaves", "A glass of Barbaresco"], "The Truffle Pig’s Secret"],
-      [["Oysters baked in black tie: spinach, cream and breadcrumbs", "A crisp gem salad", "A martini, very cold"], "The Well-Dressed Oyster"],
-      [["A garden on a plate: thirty vegetables, one very proud gardener", "Goat cheese, whipped", "A glass of Grüner Veltliner"], "The Blushing Beet"],
-      [["A steak tartare, mixed at your table, no bluffing", "Fries stacked like chips", "A glass of Malbec"], "The Sirloin Standoff"],
-      [["Short rib ravioli in moonlit broth", "Parmesan, falling like snow", "A glass of Nebbiolo"], "Moonlight and Marrow"],
+      [["A lobster roll with chives and lemon, served on a cushion", "Potato chips with caviar cream", "White Burgundy: hazelnut, butter and lemon curd"], "The Velvet Lobster"],
+      [["Duck breast, rosy, with port-soaked cherries and star anise", "Potatoes whipped into a buttery cloud", "Pinot Noir: cranberry, clove and a good omen"], "Fork and Destiny"],
+      [["Sole in brown butter and capers, filleted with a bow", "New potatoes, rolling in parsley", "Sancerre: gooseberry and flint"], "The Duke of Butter"],
+      [["Hand-cut pasta in butter under a blizzard of truffle", "Bitter leaves with aged balsamic", "Barbaresco: dried rose, cherry and tar"], "The Truffle Pig’s Secret"],
+      [["Oysters baked in black tie: spinach, cream, anise, crumbs", "Crisp gem lettuce with lemon and anchovy", "A martini: icy, juniper, one olive"], "The Well-Dressed Oyster"],
+      [["Thirty vegetables, raw, roasted and pickled, one proud gardener", "Whipped goat cheese with thyme honey", "Grüner Veltliner: white pepper and lime"], "The Blushing Beet"],
+      [["Steak tartare with capers, mustard and a quail egg", "Hot fries, stacked like chips", "Malbec: plum, violet and a straight face"], "The Sirloin Standoff"],
+      [["Short rib ravioli in a dark, moonlit broth", "Parmesan, falling like snow", "Nebbiolo: rose petal, cherry and leather"], "Moonlight and Marrow"],
     ],
     [
-      [["A two-pound lobster in cognac cream, still wearing its jacket", "Butter, clarified and candlelit", "A chocolate velvet cake", "A bottle of Chardonnay"], "The Velvet Lobster"],
-      [["The Fated Fillet: beef tenderloin you were always going to order", "Bone marrow butter", "A chocolate soufflé that rises on cue", "A glass of Cabernet"], "Fork and Destiny"],
-      [["Butter-basted ribeye, basted by the Duke himself", "Buttered leeks", "A butter cake with butter ice cream", "A glass of Barolo"], "The Duke of Butter"],
-      [["Roast chicken with truffles hidden under the skin", "Potato gratin, layer upon layer", "A truffle honey ice cream", "A glass of old Burgundy"], "The Truffle Pig’s Secret"],
-      [["The Seafood Gala: oysters, crab, prawns and scallops in evening dress", "Three sauces, formally introduced", "A bottle of Muscadet"], "The Well-Dressed Oyster"],
-      [["Venison with roasted beets and blackberries", "Celery root purée", "A warm chocolate and beet cake that wins people over", "A glass of Syrah"], "The Blushing Beet"],
-      [["The Showdown: a dry-aged porterhouse against you", "Creamed spinach", "Onion rings the size of bracelets", "A bottle of Cabernet"], "The Sirloin Standoff"],
-      [["Lamb roasted over embers, carved in the dark by someone very good at it", "Garlic, soft enough to spread", "A moon-shaped meringue", "A glass of Rioja"], "Moonlight and Marrow"],
+      [["A two-pound lobster in cognac cream, still wearing its jacket", "Chocolate velvet cake with a raspberry lining", "Chardonnay: baked apple, vanilla and toast"], "The Velvet Lobster"],
+      [["The Fated Fillet: tenderloin under melting marrow butter", "A dark chocolate soufflé that rises on cue", "Cabernet: cassis, cedar and mint"], "Fork and Destiny"],
+      [["Ribeye basted in thyme and garlic butter by the Duke himself", "Warm butter cake with brown butter ice cream", "Barolo: cherry, rose and old libraries"], "The Duke of Butter"],
+      [["Roast chicken with truffle slipped under crackling skin", "Potato gratin, forty layers of cream and Gruyère", "Old Burgundy: mushroom, plum and secrets"], "The Truffle Pig’s Secret"],
+      [["The Seafood Gala: crab, prawns and seared scallops in evening dress", "Saffron mayonnaise, formally introduced", "Muscadet: lemon, salt and wet stone"], "The Well-Dressed Oyster"],
+      [["Venison in juniper with blackberries and roasted beets", "Warm chocolate and beet cake, dark as velvet", "Syrah: black pepper, olive and smoke"], "The Blushing Beet"],
+      [["The Showdown: a 45-day porterhouse, charred and nutty, against you", "Creamed spinach with a whisper of nutmeg", "Cabernet: blackberry, tobacco and nerve"], "The Sirloin Standoff"],
+      [["Ember-roasted lamb with rosemary and sweet, soft garlic", "A moon-shaped meringue full of passion fruit", "Rioja: strawberry, vanilla and worn leather"], "Moonlight and Marrow"],
     ],
   ],
   'the chef’s table': [
     [
-      [["Whatever Odette feels like: today, an omelet that could make you cry", "Morels in cream", "A glass of champagne, and one for Odette"], "Chef Odette’s Kitchen Counter"],
-      [["A single perfect egg, forty minutes in the making", "Caviar, a generous spoon", "A glass of champagne in the candlelight"], "Nine Seats and a Candle"],
-      [["Truffled porridge, so good the room goes quiet", "Honeycomb, cut at the table", "A pot of white tea"], "The Whispering Spoon"],
-      [["Breakfast in the dark: warm, buttery, wonderful", "It was a brioche with foie gras, they tell you later", "A mimosa, found by feel"], "The Blindfold"],
-      [["Eel over warm rice, brushed with sauce older than you are", "Miso soup with clams", "Green tea, whisked to a froth"], "Master Kenji’s Quiet Knife"],
-      [["A flowerpot of yogurt, honey and chocolate soil", "Petals, all edible, he promises", "Elderflower champagne"], "The Edible Garden of Dr. Plum"],
-      [["A lucky thirteen of tiny pastries", "Smoked trout with cream", "A glass of vintage champagne"], "The Thirteenth Course"],
-      [["Dessert first: a chocolate soufflé at nine in the morning", "Then eggs, with lobster", "A coffee, before all of it or after"], "The Upside-Down Table"],
+      [["An omelet like silk, with morels in cream and Madeira", "Warm madeleines, lemon and browned butter", "Champagne: toasted almond and quince, and one for Odette"], "Chef Odette’s Kitchen Counter"],
+      [["One perfect egg, forty minutes in the making", "Caviar, a generous spoon, all salt and hazelnut", "Champagne by candlelight: honeycomb, citrus, chalk"], "Nine Seats and a Candle"],
+      [["Truffled porridge with aged Parmesan, and the room goes quiet", "Honeycomb, cut at the table, tasting of thyme", "White tea: melon, hay and hush"], "The Whispering Spoon"],
+      [["Something warm and buttery: brioche with seared foie gras, they say later", "Something cold: a fig, drunk on port", "A mimosa, found by feel"], "The Blindfold"],
+      [["Grilled eel on warm rice, glazed with sauce older than you", "Clam miso, deep as the harbor", "Whisked green tea: grass, cream and calm"], "Master Kenji’s Quiet Knife"],
+      [["A flowerpot of sheep’s yogurt, honey and chocolate soil", "Candied violets and rose petals, freshly picked", "Elderflower champagne: lychee and spring rain"], "The Edible Garden of Dr. Plum"],
+      [["Thirteen tiny pastries, from pistachio rose to salted plum", "Applewood-smoked trout with lemon cream", "Vintage champagne: brioche, ginger and candied lemon"], "The Thirteenth Course"],
+      [["Dessert first: a chocolate soufflé with a molten heart", "Then soft eggs with lobster and chives", "Coffee: jasmine, blackberry and backwards"], "The Upside-Down Table"],
     ],
     [
-      [["Odette’s bouillabaisse, thirty years in the perfecting", "Toasts with garlic and saffron", "She watches your first bite", "A glass of Bandol rosé"], "Chef Odette’s Kitchen Counter"],
-      [["Seven small plates, each better than the last", "Scallop with brown butter and hazelnut", "A glass of Meursault"], "Nine Seats and a Candle"],
-      [["Seven soups, served in whispers", "Lobster bisque with a thimble of cognac", "A glass of dry sherry"], "The Whispering Spoon"],
-      [["Five bites, five guesses, no wrong answers", "The third one was sea urchin", "A glass of something golden"], "The Blindfold"],
-      [["Twelve pieces of sushi, handed to you one at a time", "Fatty tuna that melts before you can thank him", "Cold sake"], "Master Kenji’s Quiet Knife"],
-      [["Pick your own salad, from the table", "A mushroom that turns out to be a truffle dumpling", "A glass of cold Riesling"], "The Edible Garden of Dr. Plum"],
-      [["Six courses, and a wink", "Halibut in a crust of herbs", "A glass of white Rhône"], "The Thirteenth Course"],
-      [["An onion tart, flipped before your eyes", "Tuna, seared on the outside only", "A pineapple cake, the right way up for once", "A glass of Vouvray"], "The Upside-Down Table"],
+      [["Bouillabaisse, thirty years in the perfecting: saffron, fennel, orange", "Garlic toasts, and she watches your first bite", "Bandol rosé: peach, sea salt and wild thyme"], "Chef Odette’s Kitchen Counter"],
+      [["Seared scallop in brown butter and toasted hazelnut", "Six more small plates, each better than the last", "Meursault: butter, almond and warm pear"], "Nine Seats and a Candle"],
+      [["Lobster bisque with tarragon and a thimble of cognac", "Six more soups, served in whispers", "Dry sherry: walnut, salt and orange peel"], "The Whispering Spoon"],
+      [["Sea urchin on warm toast: sweet, briny, and you guessed mango", "Four more bites, no wrong answers", "Something golden: apricot, ginger and nerve"], "The Blindfold"],
+      [["Twelve pieces of sushi, handed to you one at a time", "Fatty tuna that melts before you can thank him", "Cold sake: white peach, rice and rain"], "Master Kenji’s Quiet Knife"],
+      [["A salad you pick from the table, in a pear and mustard dew", "A mushroom that is really a truffle dumpling", "Riesling: lime, slate and honeysuckle"], "The Edible Garden of Dr. Plum"],
+      [["Halibut in a crust of chervil, basil and lemon", "Five more courses, and a wink", "White Rhône: apricot, beeswax and fennel"], "The Thirteenth Course"],
+      [["An onion tart, flipped: caramel, thyme, black olive", "Pineapple cake with rum, the right way up for once", "Vouvray: quince, honey and wool socks"], "The Upside-Down Table"],
     ],
     [
-      [["Nine courses and one long story", "Turbot in champagne sauce", "The cheese cart, all of it", "Odette’s own plum brandy"], "Chef Odette’s Kitchen Counter"],
-      [["Everyone gets the same dinner, and nobody complains", "Wagyu grilled over cherry wood", "A pear poached in port", "Wine until the candle goes out"], "Nine Seats and a Candle"],
-      [["A consommé clear enough to read by", "Duck with figs, carved in silence", "Somebody finally says wow", "A glass of Sauternes"], "The Whispering Spoon"],
-      [["Twelve courses you never see", "The one you loved most was a carrot", "Wagyu, unmistakable", "A bottle with the label covered"], "The Blindfold"],
-      [["Eighteen courses and exactly four words", "Wagyu, seared for eleven seconds", "A small nod from Kenji", "Sake from a very old barrel"], "Master Kenji’s Quiet Knife"],
-      [["A tree hung with tiny lamb chops", "A pond of green pea soup, with croutons that float", "The table itself is chocolate", "A glass of plum wine"], "The Edible Garden of Dr. Plum"],
-      [["Twelve courses, then the one they don’t announce", "Lobster, quail, venison, and on it goes", "The thirteenth is your favorite childhood dessert", "A glass of Madeira"], "The Thirteenth Course"],
-      [["Petits fours, cheese, wagyu, soup, bread, in that order", "You say hello as you leave", "A bottle of red Burgundy"], "The Upside-Down Table"],
+      [["Turbot in champagne sauce, with leeks and caviar", "The cheese cart, all of it, ripe and running", "Odette’s own plum brandy: almond, fire and gossip"], "Chef Odette’s Kitchen Counter"],
+      [["Wagyu over cherry wood, edges like candy", "A pear poached in port, clove and orange", "Wine until the candle goes out: fig, cocoa, smoke"], "Nine Seats and a Candle"],
+      [["Duck with roasted figs and lavender honey, carved in silence", "Consommé clear enough to read by", "Sauternes: apricot, saffron and somebody finally saying wow"], "The Whispering Spoon"],
+      [["Wagyu, unmistakable, in something like smoke and soy", "The bite you loved most: a carrot, roasted in hay", "A covered bottle: blackberry, violet, mystery"], "The Blindfold"],
+      [["Wagyu, seared eleven seconds, with fresh wasabi and salt", "Eighteen courses, four words and one small nod", "Old barrel sake: cedar, caramel and dried pear"], "Master Kenji’s Quiet Knife"],
+      [["Tiny lamb chops in mint and pistachio, picked from a tree", "The table itself: dark chocolate, sea salt legs", "Plum wine: marzipan, cherry and dusk"], "The Edible Garden of Dr. Plum"],
+      [["Quail stuffed with chestnuts, then venison in juniper", "The thirteenth: your favorite childhood dessert, exactly", "Madeira: toffee, burnt orange and walnuts"], "The Thirteenth Course"],
+      [["Petits fours, cheese, wagyu in red wine, soup, in that order", "Hot bread and smoked butter to finish", "Burgundy: raspberry, truffle and goodbye, or hello"], "The Upside-Down Table"],
     ],
   ],
   'anywhere you like': [
     [
-      [["Pancakes so light they’re tied to the plate", "Syrup from a very generous maple", "A bottle of champagne"], "The Cloud Nine Supper Club"],
-      [["Moon-egg omelet with a whole tin of caviar", "Toast browned by starlight", "A bottle of champagne, chilled on the dark side"], "The Moonbeam Room"],
-      [["Oysters that open themselves, politely", "Eggs with golden caviar", "Champagne, with a dolphin at the window"], "Table Two, Under the Sea"],
-      [["Bacon, crisped with one careful breath", "Fire-roasted peaches with cream", "A bottle of champagne, opened from across the room"], "The Dragon’s Singed Eyebrow"],
-      [["Breakfast in Paris, 1925, with everyone there", "Croissants from a bakery that closed a century ago", "Champagne, and jazz"], "The Time Traveler’s Table"],
-      [["Eggs Phoenix, gone in a flash and then there again", "Figs in warm honey", "A champagne cocktail that never empties"], "The Phoenix and the Fig"],
-      [["A soufflé the size of a chandelier", "You’re lifted to the top with a spoon", "A bottle of champagne on the way up"], "The Grand Soufflé"],
-      [["Three wishes, all of them breakfast", "Waffles, caviar, and more waffles", "A bottle of champagne, straight from the lamp"], "The Genie’s Kitchen"],
+      [["Vanilla pancakes so light they’re tied to the plate", "Syrup from a very generous maple, smoky and warm", "Champagne: pear, brioche and altitude"], "The Cloud Nine Supper Club"],
+      [["Moon-egg omelet with a whole tin of golden caviar", "Toast browned by starlight, with truffle butter", "Champagne from the dark side: icy citrus and stardust"], "The Moonbeam Room"],
+      [["Oysters that open politely: cucumber, cream and tide", "Coddled eggs with caviar and seaweed butter", "Champagne: salt, lemon, and a dolphin at the window"], "Table Two, Under the Sea"],
+      [["Maple bacon, crisped with one careful breath", "Fire-roasted peaches, brown sugar and cold cream", "Champagne: toast, more toast and ginger"], "The Dragon’s Singed Eyebrow"],
+      [["Croissants, Paris, 1925: cultured butter, caramel crust", "Jam from strawberries that no longer exist", "Champagne: honey, hazelnut and live jazz"], "The Time Traveler’s Table"],
+      [["Eggs Phoenix: saffron, chili, gone in a flash, then back", "Figs in warm honey and cardamom", "An endless champagne cocktail: orange, clove and embers"], "The Phoenix and the Fig"],
+      [["A Gruyère soufflé the size of a chandelier, trembling", "A spoon that lifts you to the crisp, golden top", "Champagne on the way up: apple, almond, air"], "The Grand Soufflé"],
+      [["Waffles, crisp as wishes, with caviar and sour cream", "More waffles: salted caramel and roasted banana", "Champagne from the lamp: pineapple, smoke and sparks"], "The Genie’s Kitchen"],
     ],
     [
-      [["Lobster on a cloud of lemon foam, floating at eye level", "Sunshine, by the slice", "A bottle of vintage rosé champagne"], "The Cloud Nine Supper Club"],
-      [["Scallops with pearls you get to keep", "A slice of real moon cheese", "A bottle of white Burgundy, faintly glowing"], "The Moonbeam Room"],
-      [["King crab, no cracking required", "Seaweed salad, picked while you watch", "A bottle of Chablis aged in a shipwreck"], "Table Two, Under the Sea"],
-      [["A tomahawk steak, seared to your exact wishes by an actual dragon", "Smoked potatoes", "A bottle of ancient red"], "The Dragon’s Singed Eyebrow"],
-      [["Lunch with an emperor, who insists you take the peacock", "Grapes, peeled", "Wine from an amphora"], "The Time Traveler’s Table"],
-      [["A roast that carves itself and passes you the best piece", "Saffron rice, every grain a little gold", "A bottle of Grand Cru"], "The Phoenix and the Fig"],
-      [["A cheese soufflé you walk into and eat your way out of", "A salad waiting at the exit", "A bottle of Sancerre"], "The Grand Soufflé"],
-      [["Name any dish from anywhere, and it’s in front of you", "Your grandmother’s recipe, exactly", "A bottle of whatever you were just thinking of"], "The Genie’s Kitchen"],
+      [["Lobster afloat on lemon foam, with basil rain", "Sunshine by the slice: warm, buttery, a little like mango", "Vintage rosé champagne: blood orange and silk"], "The Cloud Nine Supper Club"],
+      [["Scallops in vanilla butter, with pearls you get to keep", "Real moon cheese: nutty, crumbly, weightless", "White Burgundy, glowing: lemon curd and moon rock"], "The Moonbeam Room"],
+      [["King crab in drawn butter, no cracking required", "Seaweed salad, sesame and lime, picked as you watch", "Shipwreck Chablis: green apple, salt and treasure"], "Table Two, Under the Sea"],
+      [["A tomahawk steak, seared by an actual dragon: pepper, smoke, crust", "Ember potatoes with scorched garlic butter", "Ancient red: black fig, leather and lava"], "The Dragon’s Singed Eyebrow"],
+      [["An emperor’s peacock, glazed in honey and pomegranate", "Muscat grapes, peeled, by order", "Wine from an amphora: raisin, pine and conquest"], "The Time Traveler’s Table"],
+      [["A roast that carves itself: crackling, fennel, apple", "Saffron rice, every grain a little gold", "Grand Cru: wild cherry, incense and ash"], "The Phoenix and the Fig"],
+      [["A cheese soufflé you walk into: Comté, nutmeg, cloud", "A crisp salad waiting at the exit, in walnut oil", "Sancerre: lime, chalk and fresh air"], "The Grand Soufflé"],
+      [["Any dish from anywhere: it’s here, and it’s hot", "Your grandmother’s recipe, right down to the secret pinch", "The wine you were just thinking of, plum and all"], "The Genie’s Kitchen"],
     ],
     [
-      [["A sunset, held until you’ve finished", "Wagyu, tender as a daydream", "A Bordeaux of the best year ever"], "The Cloud Nine Supper Club"],
-      [["A seven-course eclipse, dessert when the light comes back", "Black truffle, black cod, black cherries", "A bottle of wine that remembers the stars"], "The Moonbeam Room"],
-      [["A lobster the size of a sofa", "An octopus string quartet", "A treasure chest of chocolates", "Champagne from the captain’s cabin"], "Table Two, Under the Sea"],
-      [["The Hoard: wagyu and lobster on gold plates you keep", "Marshmallows, toasted by the chef", "A port older than the castle"], "The Dragon’s Singed Eyebrow"],
-      [["The best dinner you ever had, again", "Same table, same company, same joke", "The very same bottle"], "The Time Traveler’s Table"],
-      [["A feast in flames, and nothing burnt", "Duck, quail and squash with sage", "A cake that relights itself", "The oldest cognac on earth"], "The Phoenix and the Fig"],
-      [["Five courses, all soufflé, not one has ever fallen", "The last is chocolate and hums a waltz", "A bottle of sweet golden wine"], "The Grand Soufflé"],
-      [["Everything on every menu, one perfect bite of each", "No bill, no dishes, no feeling too full", "A bottle that refills until you say when"], "The Genie’s Kitchen"],
+      [["Wagyu, tender as a daydream, in black garlic and honey", "A sunset, held for dessert: apricot, rose, spun sugar", "The best Bordeaux ever: cassis, violet and velvet"], "The Cloud Nine Supper Club"],
+      [["Black cod in sweet miso, black truffle on top", "Black cherry and dark chocolate when the light comes back", "A red that remembers the stars: plum, iron, night"], "The Moonbeam Room"],
+      [["A lobster the size of a sofa, in vanilla and lime butter", "A treasure chest of sea salt caramels", "The captain’s champagne: brine, biscuit and gold"], "Table Two, Under the Sea"],
+      [["The Hoard: wagyu and lobster on gold plates you keep", "Marshmallows toasted by the chef, bourbon and vanilla", "Port older than the castle: fig, toffee and cinders"], "The Dragon’s Singed Eyebrow"],
+      [["The best dinner you ever had, again, down to the last crumb", "Same table, same company, same joke, still funny", "The very same bottle: cherry, cedar and 1961"], "The Time Traveler’s Table"],
+      [["Duck in flaming orange and cognac, and nothing burnt", "A spiced cake that relights itself: fig, clove, rum", "The oldest cognac on earth: apricot, oak and sunset"], "The Phoenix and the Fig"],
+      [["Lobster soufflé, tarragon and cream, never once fallen", "A dark chocolate one that hums a waltz", "Sweet golden wine: peach, honey and saffron"], "The Grand Soufflé"],
+      [["One perfect bite of everything on every menu, truffles included", "No bill, no dishes, no feeling too full", "A bottle that refills: cherry, vanilla and “say when”"], "The Genie’s Kitchen"],
     ],
   ],
 };
 // How each meal is set (Mike, 2026-12-05: "Flavor the message with things like a lovely meal at, or a leisurely dinner at,
 // or a quick bite at"): a few openers per place and meal, [breakfast, lunch, dinner], one picked at random.
 const MEAL_MOOD = {   // matched to how you eat there (Mike, 2026-12-05: "had a quick bite at, or chowed down at, for fast food places, but enjoyed a long leisurely dinner at, for high-end places")
-  'the fast-food counter': [['Grabbed a quick breakfast at', 'Wolfed down breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Chowed down on lunch at', 'Scarfed down lunch at'], ['Chowed down on dinner at', 'Grabbed a cheap supper at', 'Wolfed down dinner at']],
+  'the fast-food counter': [['Choked down breakfast at', 'Braved breakfast at', 'Survived breakfast at'], ['Choked down lunch at', 'Risked lunch at', 'Survived lunch at'], ['Choked down dinner at', 'Risked a cheap supper at', 'Survived dinner at']],   // the food is awful when you're broke (Mike, 2027-01-02)
   'the casino food court': [['Grabbed coffee and breakfast at', 'Had a quick breakfast at', 'Picked up breakfast at'], ['Grabbed a quick lunch at', 'Had lunch between hands at', 'Chowed down on lunch at'], ['Grabbed dinner at', 'Had a quick supper at', 'Filled up on dinner at']],
   'the casino’s diner': [['Settled into a booth for a hearty breakfast at', 'Dug into a big morning meal at', 'Lingered over coffee and breakfast at'], ['Dug into lunch at', 'Had a filling midday meal at', 'Slid into a booth for lunch at'], ['Tucked into a comfort-food supper at', 'Dug into a hearty dinner at', 'Filled up on supper at']],
   'a café': [['Enjoyed a relaxed breakfast at', 'Lingered over brunch at', 'Had a lovely brunch at'], ['Enjoyed a pleasant lunch at', 'Took a long lunch at', 'Had a lovely lunch at'], ['Enjoyed a relaxed dinner at', 'Had a lovely supper at', 'Lingered over dinner at']],
@@ -8730,7 +8751,7 @@ function mealCard(L, i, place, raw, mood, stamp, note){
   const line = (c, t) => '<span class="mc-' + c + '">' + t + '</span>';
   return '<span class="mc c-' + k + '">' + (top ? line('top', top.map(t => '<span>' + esc(t) + '</span>').join('')) : '') + (k === 'fast' || k === 'court' ? '' : line('place', esc(cap1(place))))
     + line('mood', esc(how))
-    + '<span class="mc-item"><ul class="mc-list">' + items + '</ul>' + line('price', price) + '</span>'   // the big price back beside the list (Mike, 2026-12-21: "you removed the large price")
+    + '<span class="mc-item">' + (['fast', 'court', 'diner'].includes(k) ? line('price', price) : '') + '<ul class="mc-list">' + items + '</ul>' + (['fast', 'court', 'diner'].includes(k) ? '' : line('price', price)) + '</span>'   // the big price back beside the list (Mike, 2026-12-21: "you removed the large price")
     + (stamp ? '<span class="mc-stamp">' + stamp + '</span>' : '') + line('note', esc(note)) + '</span>';
 }
 // the sponsor: at the end of each day, pays a share of the day's bills if you played well
@@ -9348,14 +9369,15 @@ function creditWatch(){
 // where the top bar ends, measured as it is laid out on this screen (one row, or two on the narrowest phones)
 function rankClear(){ $('fenceSheet').style.setProperty('--rk', Math.ceil($('top').getBoundingClientRect().bottom) + 'px'); fitOffer(); }
 function fitOffer(){
-  const s = $('fenceSheet'), pn = s.querySelector('.panel'), c = s.classList; c.remove('fit1', 'fit2', 'fit3', 'side');
+  const s = $('fenceSheet'), pn = s.querySelector('.panel'), c = s.classList; c.remove('fit1', 'fit2', 'fit3', 'side', 'm1', 'm2', 'm3', 'm4');
+  if (!s.hidden && pn.querySelector('.mc')) for (const k of ['m1', 'm2', 'm3', 'm4']) if (pn.scrollHeight > pn.clientHeight + 1) c.add(k);   // a meal tightens until it fits (Mike, 2027-01-02)
   if (s.hidden || !c.contains('seebar')) return;
   const over = () => pn.scrollHeight > pn.clientHeight + 1;
   if (over() && innerWidth >= 560 && innerHeight <= 500) c.add('side');
   for (const k of ['fit1', 'fit2', 'fit3']) if (over()) c.add(k);
 }
 window.addEventListener('resize', () => requestAnimationFrame(rankClear));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rankClear());   // the real letters can be wider than the stand-ins
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => rankClear()); document.fonts.addEventListener('loadingdone', () => rankClear()); }   // the real letters can be wider than the stand-ins
 // the button that takes a priced offer: "Buy for $185", with how long it lasts in small words under it
 function priceBtn(verb, price, per, onClick){
   const b = btn(verb + ' ' + money(price), onClick, { primary:true, cls:'take' });
