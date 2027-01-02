@@ -87,6 +87,26 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await rank(4, { bankroll: 100, home: 299900 }); for (const v of [7, 50, 30, 20, 20]){ await open(); if (await p.isVisible('#buyGo')){ await type('#buyIn', v); if (await p.isEnabled('#buyGo')) await p.click('#buyGo'); await p.waitForTimeout(200); } }
   s = await st(); ok(s.chips >= 0 && Math.abs(s.home - 299983.33) < .03, 'odd amounts never buy more than was paid for (' + JSON.stringify(s) + ')');
 
+  // Mike's own sequence (2027-01-02): house and savings lost, borrowed on his parents' house, won, paid it back, and couldn't
+  // find Buy back. Credit now has a button near the top, in view as it opens, that goes straight to it.
+  await rank(4, { bankroll: 0, savings: 0, home: 0 }); await broke(); await p.click('#fenceBtns button[data-k="folks"]'); await p.waitForTimeout(400);
+  await type('#cardInput', 100000); await p.click('#cardBorrow'); await p.waitForTimeout(400);
+  await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); __bj.S.bankroll = 500000; __bj.render(); });
+  await p.click('#openCredit'); await p.waitForTimeout(400);
+  ok(!(await p.isVisible('#buyJump')), 'still owing on the parents’ house: no button yet');
+  await p.click('#cardPayOpts button:has-text("Pay it all")'); await p.waitForTimeout(500);
+  await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); });
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844]]){ await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => __bj.hideSheets()); await p.click('#openCredit'); await p.waitForTimeout(300);
+    const v = await p.evaluate(() => { const x = document.querySelector('#buyJump'), r = x.getBoundingClientRect(), pn = document.querySelector('#cashSheet .panel').getBoundingClientRect(); return { t: x.textContent, in: r.height > 0 && r.top >= pn.top && r.bottom <= pn.bottom, fits: x.scrollWidth <= x.clientWidth + 1, size: parseFloat(getComputedStyle(x).fontSize) }; });
+    ok(v.t === 'Buy back your house and your savings' && v.in && v.fits && v.size >= 16, w + 'x' + h + ': paid back, the button is in view as Credit opens (' + JSON.stringify(v) + ')'); }
+  await shot('credit-top');
+  await p.click('#buyJump'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const r = document.querySelector('#buyOpts button').getBoundingClientRect(), pn = document.querySelector('#cashSheet .panel').getBoundingClientRect(); return r.top >= pn.top && r.bottom <= pn.bottom; }), 'and it goes to Buy back'); await shot('credit-jumped');
+  await p.click('#buyOpts button[data-k="home"]'); await p.waitForTimeout(300); await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); }); await p.click('#openCredit'); await p.waitForTimeout(300);
+  ok(await p.innerText('#buyJump') === 'Buy back your savings', 'house back: only the savings left'); await p.click('#buyJump'); await p.click('#buyOpts button[data-k="savings"]'); await p.waitForTimeout(300); s = await st();
+  ok(s.home === 300000 && s.sav === 5000 && s.folks === 300000 && s.chips === 35000, 'house for $360,000 and savings for $5,000, all his again (' + JSON.stringify(s) + ')');
+  await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); }); await p.click('#openCredit'); ok(!(await p.isVisible('#buyJump')), 'nothing left to buy: no button');
+
   // part of it, by amount
   await rank(4, { bankroll: 40000, savings: 0, home: 270000 }); await open();
   await type('#buyIn', 38000);

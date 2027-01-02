@@ -673,6 +673,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #buyCtl:not([hidden]){display:flex;flex-direction:column;gap:8px}
 .payopts .btn span{font-size:16px;font-weight:400;color:var(--muted)}
 .payopts .btn:disabled span{color:inherit}
+#buyJump{width:100%;margin-bottom:20px}
 #buyOpts .btn:disabled{opacity:.7}   /* it carries the price and the 20%, so it stays readable (2027-01-02) */
 .payopts .own{font-size:16px;color:var(--muted);margin:2px 0 0}
 .seg button{min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:none;font-size:16px}
@@ -1274,6 +1275,7 @@ body.still .card.flip{animation:none}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cashH">
     <div class="phead"><h2 id="cashH">Credit</h2><button class="topbtn" type="button" data-close>Done</button></div>
     <div class="exp glance" id="borrowH"></div>
+    <button class="btn primary" type="button" id="buyJump" hidden></button>   <!-- straight to Buy back, far down the screen (2027-01-02) -->
     <section class="lender" id="cardBox" aria-labelledby="cardH">
       <h3 class="lhead" id="cardH">Casino credit</h3>
       <p class="lsub" id="cardSub"></p>
@@ -8413,6 +8415,10 @@ function buyBack(parts){
 function buyLabels(){
   const list = buyList(), box = $('buyBox'), owe = S.card > 0, v = Math.floor(Number($('buyIn').value) || 0);
   box.hidden = !list.length || !!S.dead;
+  // Buy back is a screen and a half down, and the top only said "The casino took it": once you owe the casino nothing, a button
+  // near the top goes to it (Mike, 2027-01-02, his parents' house paid off: "unable to get my house and savings back")
+  $('buyJump').hidden = box.hidden || owe || S.bankroll < 1 || $('borrowH').hidden;
+  $('buyJump').textContent = 'Buy back ' + (list.length > 2 ? 'what the casino took' : list.map(x => x.what).join(' and '));
   if (box.hidden) return;
   $('buyNote').textContent = owe ? 'The casino kept ' + andAmts(list.map(x => money(x.gone) + ' of ' + x.what)) + '. Pay off your marker and you can ' + backWords(list.some(x => x.key === 'home'), list.length > 1) + '.' : 'What the casino kept. Buy it back and you can borrow against it again.';
   $('buyOpts').hidden = $('buyCtl').hidden = owe;
@@ -10536,6 +10542,7 @@ $('levelPct').addEventListener('click', () => openStuff());   // the whole bar o
 $('deadStart').addEventListener('click', () => newGame(true));
 $('buyIn').addEventListener('input', () => { $('cashErr').hidden = true; cashierLabels(); });
 $('buyClear').addEventListener('click', () => { $('buyIn').value = 0; $('cashErr').hidden = true; cashierLabels(); });
+$('buyJump').addEventListener('click', () => $('buyBox').scrollIntoView({ block:'start' }));
 $('buyGo').addEventListener('click', () => buyBack(buySplit(Math.min(Math.floor(Number($('buyIn').value) || 0), Math.floor(S.bankroll)))));
 ['card', 'shark', 'pm'].forEach(w => {
   ['Pay', 'Bor'].forEach(k => $(w + k + 'Tab').addEventListener('click', () => { credOpen = credOpen === w + k ? null : w + k; $('cashErr').hidden = true; cashierLabels(); credShow(w); }));
