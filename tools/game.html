@@ -673,7 +673,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #buyCtl:not([hidden]){display:flex;flex-direction:column;gap:8px}
 .payopts .btn span{font-size:16px;font-weight:400;color:var(--muted)}
 .payopts .btn:disabled span{color:inherit}
-#buyJump{width:100%;margin-bottom:20px}
+#buyJump{width:100%;height:auto;min-height:48px;padding-block:11px;margin-bottom:20px}
 #buyOpts .btn:disabled{opacity:.7}   /* it carries the price and the 20%, so it stays readable (2027-01-02) */
 .payopts .own{font-size:16px;color:var(--muted);margin:2px 0 0}
 .seg button{min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:none;font-size:16px}
@@ -8418,7 +8418,7 @@ function buyLabels(){
   // Buy back is a screen and a half down, and the top only said "The casino took it": once you owe the casino nothing, a button
   // near the top goes to it (Mike, 2027-01-02, his parents' house paid off: "unable to get my house and savings back")
   $('buyJump').hidden = box.hidden || owe || S.bankroll < 1 || $('borrowH').hidden;
-  $('buyJump').textContent = 'Buy back ' + (list.length > 2 ? 'what the casino took' : list.map(x => x.what).join(' and '));
+  $('buyJump').textContent = 'Buy back ' + (list.length > 2 ? 'what the casino took' : list.map(x => x.what).join(' and ').replace('and your savings', 'and savings'));
   if (box.hidden) return;
   $('buyNote').textContent = owe ? 'The casino kept ' + andAmts(list.map(x => money(x.gone) + ' of ' + x.what)) + '. Pay off your marker and you can ' + backWords(list.some(x => x.key === 'home'), list.length > 1) + '.' : 'What the casino kept. Buy it back and you can borrow against it again.';
   $('buyOpts').hidden = $('buyCtl').hidden = owe;

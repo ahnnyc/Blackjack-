@@ -97,8 +97,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.click('#cardPayOpts button:has-text("Pay it all")'); await p.waitForTimeout(500);
   await p.evaluate(() => { __bj.queue.length = 0; __bj.hideSheets(); });
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]){ await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => __bj.hideSheets()); await p.click('#openCredit'); await p.waitForTimeout(300);
-    const v = await p.evaluate(() => { const x = document.querySelector('#buyJump'), r = x.getBoundingClientRect(), pn = document.querySelector('#cashSheet .panel').getBoundingClientRect(); return { t: x.textContent, in: r.height > 0 && r.top >= pn.top && r.bottom <= pn.bottom, fits: x.scrollWidth <= x.clientWidth + 1, size: parseFloat(getComputedStyle(x).fontSize) }; });
-    ok(v.t === 'Buy back your house and your savings' && v.in && v.fits && v.size >= 16, w + 'x' + h + ': paid back, the button is in view as Credit opens (' + JSON.stringify(v) + ')'); }
+    const v = await p.evaluate(() => { const x = document.querySelector('#buyJump'), r = x.getBoundingClientRect(), pn = document.querySelector('#cashSheet .panel').getBoundingClientRect(); return { t: x.textContent, in: r.height > 0 && r.top >= pn.top && r.bottom <= pn.bottom, pad: (() => { const g = document.createRange(); g.selectNodeContents(x); const q = g.getBoundingClientRect(); return Math.round(Math.min(q.top - r.top, r.bottom - q.bottom)); })(), fits: x.scrollWidth <= x.clientWidth + 1, size: parseFloat(getComputedStyle(x).fontSize) }; });
+    ok(v.t === 'Buy back your house and savings' && v.in && v.pad >= 8 && v.fits && v.size >= 16, w + 'x' + h + ': paid back, the button is in view as Credit opens (' + JSON.stringify(v) + ')'); }
   await shot('credit-top');
   await p.click('#buyJump'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => { const r = document.querySelector('#buyOpts button').getBoundingClientRect(), pn = document.querySelector('#cashSheet .panel').getBoundingClientRect(); return r.top >= pn.top && r.bottom <= pn.bottom; }), 'and it goes to Buy back'); await shot('credit-jumped');
