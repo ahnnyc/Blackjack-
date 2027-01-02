@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="f011c9ee45c9c84c">
+<meta name="vw-build" content="a5fc854044fdcceb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -8434,21 +8434,28 @@ function costWords(){
   if (sv > 0) out.push(money(sv) + ' of your savings');
   if (hs > 0) out.push(money(hs) + ' of your house');
   if (fk > 0) out.push(money(fk) + ' of ' + HOUSE);
-  return out.length ? 'The casino keeps ' + andAmts(out) + (things > 0 ? '.' : '. You can buy it back.') : '';
+  return out.length ? 'The casino keeps ' + andAmts(out) + (things > 0 ? '.' : '. You can ' + backWords(hs > 0, sv > 0 || fk > 0) + '.') : '';
 }
 // Buying back what the casino kept (Mike, 2026-12-28: "Yes, build the buy-back and put it live"): on the Credit screen, once you
-// owe the casino nothing, you pay it what it kept, all or part, at the same price, and can borrow against it again. Your house
-// first, then your savings, then your parents' house. The limit for your rank is unchanged.
+// owe the casino nothing, you pay it what it kept, all or part, and can borrow against it again. Your house first, then your
+// savings, then your parents' house. The limit for your rank is unchanged. Your own house costs HOUSE_EXTRA more than what the
+// casino kept (Mike, 2027-01-02: "i can buy it back later but at a premium. Say 20%"); the other two cost what was kept.
+const HOUSE_EXTRA = 20;   // percent
+const backPrice = (key, amt) => key === 'home' ? cents(amt * (100 + HOUSE_EXTRA) / 100) : amt;
+const backWords = (house, more) => 'buy it back' + (!house ? '' : more ? ', your house for ' + HOUSE_EXTRA + '% more' : ' for ' + HOUSE_EXTRA + '% more');
 const buyList = () => [
   { key:'home', what:'your house', left: homeLeft(), full: OWN_HOUSE },
   { key:'savings', what:'your savings', left: savingsLeft(), full: SAVINGS },
   ...(folksLegacy() && !S.folksLost ? [{ key:'folks', what: HOUSE, left: folksLeft(), full: FOLKS_HOUSE }] : []),
-].map(x => ({ ...x, gone: Math.max(0, cents(x.full - x.left)) })).filter(x => x.gone > 0);
-// an amount spread over them in that order: [{ key, what, full, left, gone, amt }]
-const buySplit = amt => { let n = amt; return buyList().map(x => { const a = Math.min(n, x.gone); n = cents(n - a); return { ...x, amt: a }; }).filter(x => x.amt > 0); };
+].map(x => ({ ...x, gone: Math.max(0, cents(x.full - x.left)) })).filter(x => x.gone > 0).map(x => ({ ...x, price: backPrice(x.key, x.gone) }));
+// chips to spend, spread over them in that order: [{ key, what, full, left, gone, price, amt, cost }], amt what it buys, cost what you pay
+const buySplit = chips => { let n = Math.max(0, chips); return buyList().map(x => {
+  const cost = Math.min(n, x.price), amt = cost >= x.price ? x.gone : x.key === 'home' ? Math.floor(cost * 10000 / (100 + HOUSE_EXTRA) + 1e-6) / 100 : cost;
+  n = cents(n - cost); return { ...x, amt, cost }; }).filter(x => x.amt > 0); };
+const partWords = x => money(x.amt) + ' of ' + x.what + (x.cost > x.amt ? ' for ' + money(x.cost) : '');
 function buyBack(parts){
   parts = parts.filter(x => x.amt > 0);
-  const total = cents(parts.reduce((a, x) => a + x.amt, 0));
+  const total = cents(parts.reduce((a, x) => a + x.cost, 0));
   if (S.dead || !(total > 0)) return;
   if (S.card > 0) return cashErr('Pay back your marker first.', 'card');
   if (total > S.bankroll) return cashErr('You have ' + money(S.bankroll) + ', not enough.', 'card');
@@ -8456,35 +8463,35 @@ function buyBack(parts){
   if (folksOn() && backing(stashList(), false) < 1) S.mix = true;
   for (const x of parts){
     S[x.key] = Math.min(x.full, cents(x.left + x.amt));
-    moneyMove(-x.amt, 'buyback', { item: (x.amt < x.gone ? 'part of ' : '') + x.what });
+    moneyMove(-x.cost, 'buyback', { item: (x.amt < x.gone ? 'part of ' : '') + x.what });
   }
   if (S.mix && !mixOn()) S.mix = false;
   touch(); saveLocal(); saveCloudState();
   hideSheets(); render(); showMove(before, $('bankAmt'), $('openCredit'));
   const now = cardLimit();
   guyOffer = false;
-  fenceSheet('Bought back', '🏡', bullets(parts.map(x => cap1(x.what) + ': <b>' + money(x.amt) + '</b> bought back. ' + (x.amt < x.gone ? 'You have ' + money(cents(x.left + x.amt)) + ' of ' + money(x.full) + '.' : 'All yours again.'))).replace(/^(<br>)+/, '')
+  fenceSheet('Bought back', '🏡', bullets(parts.map(x => cap1(x.what) + ': <b>' + money(x.amt) + '</b> bought back' + (x.cost > x.amt ? ' for <b>' + money(x.cost) + '</b>' : '') + '. ' + (x.amt < x.gone ? 'You have ' + money(cents(x.left + x.amt)) + ' of ' + money(x.full) + '.' : 'All yours again.'))).replace(/^(<br>)+/, '')
     + (S.line ? '<br>You can borrow up to <b>' + money(now) + '</b>' + (now > limit ? ', up from ' + money(limit) : '') + '.' : ''), [okBtn()]);
-  say('Bought back ' + andAmts(parts.map(x => money(x.amt) + ' of ' + x.what)) + '.');
+  say('Bought back ' + andAmts(parts.map(partWords)) + '.');
   tablesAfterHand();
 }
 function buyLabels(){
   const list = buyList(), box = $('buyBox'), owe = S.card > 0, v = Math.floor(Number($('buyIn').value) || 0);
   box.hidden = !list.length || !!S.dead;
   if (box.hidden) return;
-  $('buyNote').textContent = owe ? 'The casino kept ' + andAmts(list.map(x => money(x.gone) + ' of ' + x.what)) + '. Pay off your marker and you can buy it back.' : 'What the casino kept. Buy it back and you can borrow against it again.';
+  $('buyNote').textContent = owe ? 'The casino kept ' + andAmts(list.map(x => money(x.gone) + ' of ' + x.what)) + '. Pay off your marker and you can ' + backWords(list.some(x => x.key === 'home'), list.length > 1) + '.' : 'What the casino kept. Buy it back and you can borrow against it again.';
   $('buyOpts').hidden = $('buyCtl').hidden = owe;
   $('buyOpts').replaceChildren(...list.map(x => {
-    const b = document.createElement('button'), t = document.createElement('b'), u = document.createElement('span'), can = S.bankroll >= x.gone;
+    const b = document.createElement('button'), t = document.createElement('b'), u = document.createElement('span'), can = S.bankroll >= x.price, extra = x.price > x.gone;
     b.type = 'button'; b.className = 'btn'; b.dataset.k = x.key;
-    t.textContent = cap1(x.what) + ': ' + money(x.gone);
-    u.textContent = can ? (x.left > 0 ? 'You have ' + money(x.left) + ' of it now.' : 'The casino has all of it now.') : 'You have ' + money(S.bankroll) + ' in chips. Buy part of it below.';
-    b.append(t, u); b.disabled = !can; b.addEventListener('click', () => buyBack([{ ...x, amt: x.gone }])); return b;
+    t.textContent = cap1(x.what) + ': ' + money(x.price);
+    u.textContent = (extra ? 'The casino kept ' + money(x.gone) + '. Buying it back costs ' + HOUSE_EXTRA + '% more.' + (can ? '' : ' ') : '') + (can ? extra ? '' : (x.left > 0 ? 'You have ' + money(x.left) + ' of it now.' : 'The casino has all of it now.') : 'You have ' + money(S.bankroll) + ' in chips. Buy part of it below.');
+    b.append(t, u); b.disabled = !can; b.addEventListener('click', () => buyBack([{ ...x, amt: x.gone, cost: x.price }])); return b;
   }), Object.assign(document.createElement('p'), { className:'own', textContent:'Or another amount:' }));
-  const parts = buySplit(Math.min(v, Math.floor(S.bankroll))), sum = cents(parts.reduce((a, x) => a + x.amt, 0));
-  $('buyWhat').textContent = sum > 0 ? 'Buys ' + andAmts(parts.map(x => money(x.amt) + ' of ' + x.what)) + '.' : '';
+  const parts = buySplit(Math.min(v, Math.floor(S.bankroll))), sum = cents(parts.reduce((a, x) => a + x.cost, 0));
+  $('buyWhat').textContent = sum > 0 ? 'Buys ' + andAmts(parts.map(partWords)) + '.' : '';
   $('buyWhat').hidden = !(sum > 0);
-  $('buyGo').textContent = sum > 0 ? 'Buy back ' + money(sum) : 'Buy back';
+  $('buyGo').textContent = sum > 0 ? 'Buy back for ' + money(sum) : 'Buy back';
   $('buyGo').disabled = !(sum > 0); $('buyClear').disabled = v <= 0;
 }
 function borrowMore(kind){
@@ -8537,6 +8544,7 @@ function markerCollect(day){
   if (fromHome > 0) lines.push(homeLeft() > 0 ? money(fromHome) + ' of your house. It now backs ' + money(homeLeft()) + '.' : 'Your house. It’s gone, but you play on.');
   if (fromFolks > 0) lines.push(money(fromFolks) + ' of ' + HOUSE + '. It now backs ' + money(folksLeft()) + '.');
   lines.push(S.card > 0 ? 'You still owe ' + money(S.card) + '. Your credit stays stopped until you pay it all back.' : 'You owe nothing on it now, and your credit is open again.');
+  if (fromHome > 0) lines.push((S.card > 0 ? 'Once that’s paid, you' : 'You') + ' can buy your house back on the Credit screen for <b>' + money(backPrice('home', cents(OWN_HOUSE - homeLeft()))) + '</b>, ' + HOUSE_EXTRA + '% more than the casino took.');
   queueSheet(() => { if (S.dead) return pumpSheets(0); guyOffer = false; fenceSheet('End of day ' + day, '📜', 'You didn’t pay your marker, so the casino collected the <b>' + money(owed) + '</b> you owed:' + bullets(lines), [okBtn()]); });
 }
 // Your parents' house (Mike, 2026-12-16: "when he runs out of credit, give him the option to use his parents' house to borrow
