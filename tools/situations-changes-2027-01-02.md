@@ -321,7 +321,7 @@ There’s a baker in the street, holding an umbrella over a wedding cake. It’s
 
 - 50%: The wedding cake got there standing up straight, in an ice cream truck, with the music on. The driver couldn’t turn it off. It played right through the vows. The bride says that she wouldn’t change it, and the whole block had free ice cream.
 - 30%: The wedding cake was perfect, and then the ice cream truck met a speed bump. They opened the doors, and two hundred guests ate it out of the back, with wooden spoons. You’re paying to have the truck cleaned. The groom had seconds.
-- 20%: The ice cream truck kept the wedding cake very cold. They couldn’t cut it. They bent two knives, and then the best man went to look for a saw. Everybody’s been told whose idea it was. It thawed on Tuesday, and the baker says it was lovely.
+- 20%: The ice cream truck kept the wedding cake nice and cold. But children kept waving, and the driver had to stop and tell each one that he’d sold out. It got there after the last dance. Everybody’s been told whose idea it was. The baker says it’s her best-traveled cake.
 
 
 ## Swordfish and Shark: Rain on Thursday → The game on her break
