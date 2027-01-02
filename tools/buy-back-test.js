@@ -69,6 +69,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await shot('default');
   await p.evaluate(() => { __bj.S.bankroll = 359999; }); await open(); await p.locator('#buyBox').scrollIntoViewIfNeeded();
   ok(await p.isDisabled('#buyOpts button[data-k="home"]') && /^Your house: \$360,000/.test(await p.innerText('#buyOpts button[data-k="home"]')), 'a dollar short of $360,000: not the whole house: ' + (await p.innerText('#buyOpts button[data-k="home"]')).replace(/\n+/g, ' / '));
+  { const c = await p.evaluate(() => { const lum = v => { const a = v.slice(0, 3).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }, rgb = t => t.match(/[\d.]+/g).map(Number);
+      const bt = document.querySelector('#buyOpts button[data-k="home"]'), op = +getComputedStyle(bt).opacity, bg = rgb(getComputedStyle(document.querySelector('#cashSheet .panel, .sheet:not([hidden]) .panel')).backgroundColor), fg = rgb(getComputedStyle(bt.querySelector('span')).color).slice(0, 3).map((x, i) => x * op + bg[i] * (1 - op));
+      const a = lum(fg), b = lum(bg); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
+    ok(c >= 4.5, 'its price can be read while it can’t be tapped: contrast ' + c.toFixed(1) + ' to 1'); }
   await type('#buyIn', 120000); await p.locator('#buyGo').scrollIntoViewIfNeeded();
   for (const w of [320, 375, 390]){ await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(250);
     ok(await p.evaluate(() => [...document.querySelectorAll('#buyBox button, #buyBox p')].filter(x => x.offsetParent).every(x => x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 2)), w + ' wide: Buy back holds its words'); }

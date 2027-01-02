@@ -40,7 +40,7 @@
 <script src="opening.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="vw-build" content="a5fc854044fdcceb">
+<meta name="vw-build" content="9f01090ea5c1c9ba">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -738,6 +738,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #buyCtl:not([hidden]){display:flex;flex-direction:column;gap:8px}
 .payopts .btn span{font-size:16px;font-weight:400;color:var(--muted)}
 .payopts .btn:disabled span{color:inherit}
+#buyOpts .btn:disabled{opacity:.7}   /* it carries the price and the 20%, so it stays readable (2027-01-02) */
 .payopts .own{font-size:16px;color:var(--muted);margin:2px 0 0}
 .seg button{min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:none;font-size:16px}
 .seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}

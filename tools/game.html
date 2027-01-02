@@ -673,6 +673,7 @@ body:has(#fenceSheet.seebar:not([hidden])) #top .topbtn{opacity:.3}
 #buyCtl:not([hidden]){display:flex;flex-direction:column;gap:8px}
 .payopts .btn span{font-size:16px;font-weight:400;color:var(--muted)}
 .payopts .btn:disabled span{color:inherit}
+#buyOpts .btn:disabled{opacity:.7}   /* it carries the price and the 20%, so it stays readable (2027-01-02) */
 .payopts .own{font-size:16px;color:var(--muted);margin:2px 0 0}
 .seg button{min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:none;font-size:16px}
 .seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}
